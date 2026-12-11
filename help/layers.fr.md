@@ -60,13 +60,17 @@ les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 
 ### Fonds et relief (IGN, Géoplateforme, WMTS)
 
-| Couche | Remarques |
-| --- | --- |
-| Plan IGN | fond de carte général |
-| Photographies aériennes | dernières orthophotos (BD ORTHO) |
-| Estompage | calculé à partir du modèle de terrain de l'IGN |
-| Courbes de niveau | |
-| Relief du terrain HD, relief du sursol HD | estompages des modèles de terrain et de surface LiDAR HD, là où le LiDAR HD est disponible ; le modèle de surface montre bâtiments et arbres |
+| Couche | Affichée à partir du | Remarques |
+| --- | --- | --- |
+| Plan IGN | toutes échelles | fond de carte général |
+| Photographies aériennes | toutes échelles | dernières orthophotos (BD ORTHO) |
+| Estompage | 1:5 000 000 | calculé à partir du modèle de terrain de l'IGN (pas de tuiles au-delà) |
+| Courbes de niveau | 1:100 000 | illisibles à plus petite échelle |
+| Relief du terrain HD | 1:50 000 | estompage du modèle de terrain LiDAR HD, là où le LiDAR HD est disponible |
+| Relief du sursol HD | 1:25 000 | estompage du modèle de surface LiDAR HD : bâtiments, haies et arbres près du point de décollage |
+
+Il n'y a pas de limite en zoom avant : au-delà de son dernier niveau de
+tuiles, QGIS agrandit le plus détaillé.
 
 ### Obstacles et bâtiments (BD TOPO, Géoplateforme, WFS)
 

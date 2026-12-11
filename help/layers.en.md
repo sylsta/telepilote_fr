@@ -56,13 +56,17 @@ heaviest are only drawn from a given scale (for instance buildings from
 
 ### Base maps and relief (IGN, Géoplateforme, WMTS)
 
-| Layer | Notes |
-| --- | --- |
-| Plan IGN | general base map |
-| Aerial photographs | latest orthophotos (BD ORTHO) |
-| Hillshade | computed from the IGN's terrain model |
-| Contour lines | |
-| Terrain relief HD, above-ground relief HD | hillshades of the LiDAR HD terrain and surface models, where LiDAR HD is available; the surface model shows buildings and trees |
+| Layer | Drawn from | Notes |
+| --- | --- | --- |
+| Plan IGN | every scale | general base map |
+| Aerial photographs | every scale | latest orthophotos (BD ORTHO) |
+| Hillshade | 1:5,000,000 | computed from the IGN's terrain model (no tiles beyond) |
+| Contour lines | 1:100,000 | unreadable at smaller scales |
+| Terrain relief HD | 1:50,000 | hillshade of the LiDAR HD terrain model, where LiDAR HD is available |
+| Above-ground relief HD | 1:25,000 | hillshade of the LiDAR HD surface model: buildings, hedges and trees near the take-off point |
+
+There is no limit when zooming in: beyond its last level of tiles, QGIS
+enlarges the most detailed one.
 
 ### Obstacles and buildings (BD TOPO, Géoplateforme, WFS)
 

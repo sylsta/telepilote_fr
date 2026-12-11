@@ -260,6 +260,7 @@ CATALOG: tuple[LayerSource, ...] = (
         tile_matrix_set="PM_6_17",
         opacity=0.5,
         legend=False,
+        min_scale=5_000_000,
     ),
     LayerSource(
         id="contours",
@@ -270,6 +271,7 @@ CATALOG: tuple[LayerSource, ...] = (
         url=GEOPF_WMTS,
         layer="ELEVATION.CONTOUR.LINE",
         tile_matrix_set="PM_6_18",
+        min_scale=100_000,
     ),
     LayerSource(
         id="lidar_dtm",
@@ -284,6 +286,7 @@ CATALOG: tuple[LayerSource, ...] = (
         tile_matrix_set="PM_0_18",
         opacity=0.6,
         legend=False,
+        min_scale=50_000,
     ),
     LayerSource(
         id="lidar_dsm",
@@ -300,6 +303,7 @@ CATALOG: tuple[LayerSource, ...] = (
         tile_matrix_set="PM_0_18",
         opacity=0.6,
         legend=False,
+        min_scale=25_000,
     ),
     # --- Obstacles and buildings (BD TOPO) ------------------------------
     LayerSource(

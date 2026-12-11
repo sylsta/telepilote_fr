@@ -98,3 +98,17 @@ def test_layers_without_real_legend():
 def test_reference_points_have_their_own_style():
     styles = [s.vector_style for s in catalog.CATALOG if s.theme == "geodesy"]
     assert len(styles) == len(set(styles)) == 5
+
+
+def test_visibility_scales_of_base_maps_and_relief():
+    scales = {
+        s.id: s.min_scale for s in catalog.CATALOG if s.theme in ("base", "relief")
+    }
+    assert scales == {
+        "plan_ign": 0,
+        "orthophotos": 0,
+        "shading": 5_000_000,
+        "contours": 100_000,
+        "lidar_dtm": 50_000,
+        "lidar_dsm": 25_000,
+    }
