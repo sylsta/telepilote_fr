@@ -124,10 +124,15 @@ class OfflinePage(QWidget):
         # lambda would keep calling a deleted widget.
         if canvas is not None:
             canvas.extentsChanged.connect(self.refresh_estimate)
-        self.project().layersAdded.connect(self.refresh_estimate)
-        self.project().layersRemoved.connect(self.refresh_estimate)
+        # The layers taken are the visible ones of the layer tree: follow
+        # the tree itself. (Not the project's layersAdded: it is emitted
+        # before the new layer is put in the tree, so the layer would not
+        # be found visible yet.)
+        root = self.project().layerTreeRoot()
+        root.addedChildren.connect(self.refresh_estimate)
+        root.removedChildren.connect(self.refresh_estimate)
         # A layer ticked or unticked in the layer tree: taken or not.
-        self.project().layerTreeRoot().visibilityChanged.connect(self.refresh_estimate)
+        root.visibilityChanged.connect(self.refresh_estimate)
         # Another project opened: its own state (online or offline).
         QgsProject.instance().readProject.connect(self._project_changed)
         QgsProject.instance().cleared.connect(self._project_changed)
