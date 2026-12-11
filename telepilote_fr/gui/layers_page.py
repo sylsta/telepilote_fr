@@ -17,6 +17,7 @@ Layout (narrow panel)::
     UAS zones: cycle of 2026-11-26, valid until 2026-12-23
     [Import the SIA dataset…]  [SIA download page]
     [☑☑] [☐☐] [☑↺]  [       Add to project       ]
+    ▸ Offline                                   (gui/offline_box.py)
 
 * the three icon buttons only change the ticks: every layer (**Select
   all**), none (**Select none**) or the default layers again (**Select
@@ -58,6 +59,7 @@ from telepilote_fr.__about__ import __slug__
 from telepilote_fr.core import layer_catalog as catalog
 from telepilote_fr.core import sia
 from telepilote_fr.gui import layer_loader, style
+from telepilote_fr.gui.offline_box import OfflineBox
 from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.compat import qenum
 from telepilote_fr.toolbelt.log_handler import (
@@ -94,7 +96,13 @@ class LayersPage(QWidget):
     """Choose layers of the catalogue and add them to the project."""
 
     def __init__(
-        self, parent=None, project=None, factory=None, canvas=None, bridge=None
+        self,
+        parent=None,
+        project=None,
+        factory=None,
+        canvas=None,
+        bridge=None,
+        task_manager=None,
     ):
         """
         :param parent: parent widget.
@@ -106,6 +114,8 @@ class LayersPage(QWidget):
         :param bridge: QGIS's layer tree / canvas bridge
             (``iface.layerTreeCanvasBridge()``), whose own setup for the
             first layers is paused meanwhile (see layer_loader.add_layers).
+        :param task_manager: task manager of the offline downloads (QGIS's
+            by default; False in the tests, which run the task themselves).
         """
         super().__init__(parent)
         self._project = project
@@ -114,6 +124,7 @@ class LayersPage(QWidget):
         # project (None: no framing, as in the tests without a canvas).
         self._canvas = canvas
         self._bridge = bridge
+        self._task_manager = task_manager
         self._build_ui()
         self._load_checks()
         self.refresh_sia_status()
@@ -203,6 +214,11 @@ class LayersPage(QWidget):
         layout.addWidget(self.sia_label)
         layout.addLayout(sia_row)
         layout.addLayout(buttons)
+        # Offline areas (gui/offline_box.py), folded by default.
+        self.offline_box = OfflineBox(
+            project=self._project, canvas=self._canvas, task_manager=self._task_manager
+        )
+        layout.addWidget(self.offline_box)
 
         self.add_button.clicked.connect(lambda: self.add_checked())
         self.select_all_button.clicked.connect(lambda: self.select_all())

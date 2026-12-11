@@ -1,0 +1,293 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Offline areas with QGIS: download task, switch, extents, page section.
+
+No network: the tiles come from a fake ``fetch`` and the objects from a
+memory layer. The download task is run in the test's thread (``run`` then
+``finished``), as QGIS's task manager would in the background.
+"""
+
+import pytest
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsFeature,
+    QgsGeometry,
+    QgsPointXY,
+    QgsProject,
+    QgsRasterLayer,
+    QgsRectangle,
+    QgsVectorLayer,
+)
+from qgis.gui import QgsMapCanvas
+from qgis.PyQt.QtCore import QBuffer, QByteArray, QIODevice
+from qgis.PyQt.QtGui import QColor, QImage
+from qt_helpers import destroy
+
+from telepilote_fr.core import offline
+from telepilote_fr.gui import layer_loader
+from telepilote_fr.gui import offline as offline_gui
+from telepilote_fr.gui.offline_box import OfflineBox
+from telepilote_fr.toolbelt.compat import qenum
+
+#: Take-off point near Montpellier, and a small area around it (the margin
+#: of 1 km is added by the page; the tests plan the box directly).
+LON, LAT = 3.88, 43.61
+
+
+def _box(half_m=300):
+    x, y = offline.lonlat_to_mercator(LON, LAT)
+    return offline.Box(x - half_m, y - half_m, x + half_m, y + half_m)
+
+
+def _png() -> bytes:
+    image = QImage(256, 256, qenum(QImage, "Format.Format_ARGB32"))
+    image.fill(QColor(200, 30, 30, 128))
+    data = QByteArray()
+    buffer = QBuffer(data)
+    buffer.open(qenum(QIODevice, "OpenModeFlag.WriteOnly"))
+    image.save(buffer, "PNG")
+    return bytes(data)
+
+
+PNG = _png()
+
+
+def _points_layer(name="objects"):
+    """Memory layer with one point in the area and one far away."""
+    layer = QgsVectorLayer("Point?crs=EPSG:4326&field=name:string", name, "memory")
+    features = []
+    for label, lon, lat in (("in", LON, LAT), ("out", LON + 1, LAT + 1)):
+        feature = QgsFeature(layer.fields())
+        feature.setAttribute("name", label)
+        feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(lon, lat)))
+        features.append(feature)
+    layer.dataProvider().addFeatures(features)
+    return layer
+
+
+def _run(task):
+    ok = task.run()
+    task.finished(ok)
+    return ok
+
+
+@pytest.fixture
+def project():
+    project = QgsProject()
+    yield project
+    project.clear()
+
+
+def test_download_task_writes_the_area(qgis_app, tmp_path):
+    box = _box()
+    area_plan = offline.plan(["plan_ign", "power_lines", "sia_uas_zones"], box)
+    results = []
+    task = offline_gui.DownloadTask(
+        "Montpellier",
+        tmp_path / "montpellier",
+        area_plan,
+        on_done=results.append,
+        fetch=lambda url: PNG,
+        layer_factory=lambda source: _points_layer(),
+        pause=0,
+    )
+    assert _run(task)
+    area = results[0].area
+    assert area.name == "Montpellier" and not results[0].failed
+    assert set(area.layers) == {"plan_ign", "power_lines"}  # SIA: local file
+    tiles = area.path_of("plan_ign")
+    assert offline.read_tile(tiles, 17, *offline.tile_range(box, 17)[::2]) == PNG
+    raster = QgsRasterLayer(str(tiles), "plan", "gdal")
+    assert raster.isValid(), raster.error().summary()
+    objects = QgsVectorLayer(f"{area.path_of('power_lines')}|layername=power_lines")
+    assert objects.isValid()
+    # Only the objects of the area.
+    assert [f["name"] for f in objects.getFeatures()] == ["in"]
+
+
+def test_missing_tiles_are_reported(qgis_app, tmp_path):
+    area_plan = offline.plan(["plan_ign", "power_lines"], _box())
+    task = offline_gui.DownloadTask(
+        "No tiles",
+        tmp_path / "no-tiles",
+        area_plan,
+        fetch=lambda url: None,
+        layer_factory=lambda source: _points_layer(),
+        pause=0,
+    )
+    assert _run(task)  # the objects were downloaded
+    assert [layer_id for layer_id, _ in task.result.failed] == ["plan_ign"]
+    assert task.result.area.layers == {"power_lines": "power_lines.gpkg"}
+    assert not (tmp_path / "no-tiles" / "plan_ign.mbtiles").exists()
+
+
+def test_cancelled_download_leaves_nothing(qgis_app, tmp_path):
+    folder = tmp_path / "cancelled"
+    task = offline_gui.DownloadTask(
+        "Cancelled",
+        folder,
+        offline.plan(["plan_ign"], _box()),
+        fetch=lambda url: PNG,
+        pause=0,
+    )
+    task.cancel()
+    assert not _run(task)
+    assert task.result.cancelled and not folder.exists()
+
+
+def _prepared_area(tmp_path) -> offline.Area:
+    task = offline_gui.DownloadTask(
+        "Area",
+        tmp_path / "area",
+        offline.plan(["plan_ign", "power_lines"], _box()),
+        fetch=lambda url: PNG,
+        layer_factory=lambda source: _points_layer(),
+        pause=0,
+    )
+    assert _run(task)
+    return task.result.area
+
+
+def test_go_offline_and_back_online(qgis_app, tmp_path, project):
+    area = _prepared_area(tmp_path)
+    # "Online" layers of the project: a memory layer for the objects, and
+    # another MBTiles file standing for the WMTS service.
+    vector = _points_layer("Power lines")
+    vector.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
+    online_tiles = tmp_path / "online.mbtiles"
+    with offline.MBTilesWriter(online_tiles, "x", "image/png", _box(), [10]) as out:
+        x0, _, y0, _ = offline.tile_range(_box(), 10)
+        out.put(10, x0, y0, PNG)
+    raster = QgsRasterLayer(str(online_tiles), "Plan IGN", "gdal")
+    raster.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "plan_ign")
+    raster.setOpacity(0.5)
+    other = _points_layer("Mine")  # not from the catalogue: untouched
+    project.addMapLayers([vector, raster, other])
+    vector_source, raster_source = vector.source(), raster.source()
+
+    report = offline_gui.go_offline(project, area)
+    assert sorted(report.switched) == ["Plan IGN", "Power lines"]
+    assert vector.providerType() == "ogr" and "power_lines.gpkg" in vector.source()
+    assert raster.source() == str(area.path_of("plan_ign"))
+    assert raster.isValid() and raster.opacity() == pytest.approx(0.5)
+    assert vector.featureCount() == 1
+    assert other.providerType() == "memory"
+    assert offline_gui.current_area(project).folder == area.folder
+
+    report = offline_gui.go_online(project)
+    assert sorted(report.switched) == ["Plan IGN", "Power lines"]
+    assert vector.providerType() == "memory" and vector.source() == vector_source
+    assert raster.source() == raster_source and raster.isValid()
+    assert not offline_gui.is_offline(vector)
+    assert offline_gui.current_area(project) is None
+
+
+def test_layers_missing_from_the_area_stay_online(qgis_app, tmp_path, project):
+    area = _prepared_area(tmp_path)
+    buildings = _points_layer("Buildings")
+    buildings.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "buildings")
+    project.addMapLayer(buildings)
+    report = offline_gui.go_offline(project, area)
+    assert report.missing == ["Buildings"] and not report.switched
+    assert buildings.providerType() == "memory"
+
+
+def test_flypath_box(qgis_app, project):
+    assert offline_gui.flypath_box(project) is None
+    group = project.layerTreeRoot().insertGroup(0, "FlyPath")
+    group.setCustomProperty("flypath_group", True)
+    path = QgsVectorLayer("Point?crs=EPSG:4326", "waypoints", "memory")
+    feature = QgsFeature()
+    feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(LON, LAT)))
+    path.dataProvider().addFeatures([feature])
+    path.updateExtents()
+    project.addMapLayer(path, False)
+    group.addLayer(path)
+    box = offline_gui.flypath_box(project)
+    x, y = offline.lonlat_to_mercator(LON, LAT)
+    assert box.xmin == pytest.approx(x, abs=1) and box.ymax == pytest.approx(y, abs=1)
+    # A single point: the margin makes it an area.
+    assert box.buffered(1_000).ground_size()[0] == pytest.approx(2_000, rel=0.01)
+
+
+def test_canvas_box(qgis_app, project):
+    canvas = QgsMapCanvas()
+    try:
+        canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:2154"))
+        canvas.setExtent(QgsRectangle(765_000, 6_276_000, 775_000, 6_286_000))
+        box = offline_gui.canvas_box(canvas, project)
+        width, height = box.ground_size()
+        assert 9_000 < width < 30_000 and 9_000 < height < 30_000
+    finally:
+        destroy(canvas)
+
+
+def test_offline_box(qgis_app, personal_root, project):
+    canvas = QgsMapCanvas()
+    box_widget = OfflineBox(project=project, canvas=canvas, task_manager=False)
+    try:
+        canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+        b = _box()
+        canvas.setExtent(QgsRectangle(b.xmin, b.ymin, b.xmax, b.ymax))
+        assert box_widget.refresh_estimate() is None  # no catalogue layer yet
+        assert not box_widget.prepare_button.isEnabled()
+
+        layer = _points_layer("Power lines")
+        layer.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
+        project.addMapLayer(layer)  # layersAdded: the estimate follows
+        assert box_widget.last_plan is not None
+        assert box_widget.prepare_button.isEnabled()
+        assert "MB" in box_widget.estimate_label.text()
+
+        box_widget.name_edit.setText("Field test")
+        task = box_widget.prepare(confirm=lambda text: True)
+        assert task is not None and not box_widget.prepare_button.isEnabled()
+        task._layer_factory = lambda source: _points_layer()
+        task._pause = 0
+        _run(task)
+        assert box_widget.areas_combo.count() == 1
+        assert "Field test" in box_widget.areas_combo.currentText()
+
+        box_widget.use_offline()
+        assert layer.providerType() == "ogr"
+        assert box_widget.online_button.isEnabled()
+        assert "Field test" in box_widget.state_label.text()
+        box_widget.back_online()
+        assert layer.providerType() == "memory"
+        assert not box_widget.online_button.isEnabled()
+    finally:
+        destroy(box_widget)
+        destroy(canvas)
+
+
+def test_too_large_area_is_refused(qgis_app, personal_root, project, monkeypatch):
+    canvas = QgsMapCanvas()
+    box_widget = OfflineBox(project=project, canvas=canvas, task_manager=False)
+    try:
+        layer = _points_layer("Power lines")
+        layer.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
+        project.addMapLayer(layer)
+        canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+        b = _box()
+        canvas.setExtent(QgsRectangle(b.xmin, b.ymin, b.xmax, b.ymax))
+        informed = []
+        monkeypatch.setattr(
+            "telepilote_fr.gui.dialogs.inform", lambda *args: informed.append(args)
+        )
+        # Thresholds below the estimate of one object layer (2 MB).
+        monkeypatch.setattr(
+            "telepilote_fr.toolbelt.preferences.offline_thresholds",
+            lambda: (2**19, 2**20),
+        )
+        assert box_widget.prepare(confirm=lambda text: True) is None
+        assert informed
+        # Between the two thresholds: asked, and "No" starts nothing.
+        monkeypatch.setattr(
+            "telepilote_fr.toolbelt.preferences.offline_thresholds",
+            lambda: (2**20, 2**30),
+        )
+        assert box_widget.prepare(confirm=lambda text: False) is None
+        assert box_widget.prepare(confirm=lambda text: True) is not None
+    finally:
+        destroy(box_widget)
+        destroy(canvas)

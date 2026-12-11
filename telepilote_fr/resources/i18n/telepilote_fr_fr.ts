@@ -975,142 +975,142 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>LayersPage</name>
     <message>
-        <location filename="../../gui/layers_page.py" line="126"/>
+        <location filename="../../gui/layers_page.py" line="137"/>
         <source>Layers useful to prepare a flight in France. Tick them and click Add to project: they go into a Télépilote FR group. Hover a layer for its source and licence.</source>
         <translation>Couches utiles pour préparer un vol en France. Cochez-les et cliquez sur Ajouter au projet : elles vont dans un groupe Télépilote FR. Survolez une couche pour voir sa source et sa licence.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="134"/>
+        <location filename="../../gui/layers_page.py" line="145"/>
         <source>For geo-awareness only: the official sources (AIP, NOTAM, orders) prevail, and the remote pilot remains responsible.</source>
         <translation>Pour la géovigilance uniquement : les sources officielles (AIP, NOTAM, arrêtés) font foi, et le télépilote reste responsable.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="167"/>
+        <location filename="../../gui/layers_page.py" line="178"/>
         <source>Import the SIA dataset…</source>
         <translation>Importer le jeu du SIA…</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="169"/>
+        <location filename="../../gui/layers_page.py" line="180"/>
         <source>Read the ZIP file of the UAS geographical zones downloaded from the SIA</source>
         <translation>Lire le fichier ZIP des zones géographiques UAS téléchargé auprès du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="174"/>
+        <location filename="../../gui/layers_page.py" line="185"/>
         <source>SIA download page</source>
         <translation>Page de téléchargement du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="176"/>
+        <location filename="../../gui/layers_page.py" line="187"/>
         <source>Open the page of the SIA where the dataset is downloaded (free)</source>
         <translation>Ouvrir la page du SIA où se télécharge le jeu de données (gratuit)</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="184"/>
+        <location filename="../../gui/layers_page.py" line="195"/>
         <source>Select all</source>
         <translation>Tout sélectionner</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="186"/>
+        <location filename="../../gui/layers_page.py" line="197"/>
         <source>Select none</source>
         <translation>Tout désélectionner</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="189"/>
+        <location filename="../../gui/layers_page.py" line="200"/>
         <source>Select the default layers</source>
         <translation>Sélectionner les couches par défaut</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="191"/>
+        <location filename="../../gui/layers_page.py" line="202"/>
         <source>Add to project</source>
         <translation>Ajouter au projet</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="233"/>
+        <location filename="../../gui/layers_page.py" line="249"/>
         <source>Source: {}</source>
         <translation>Source : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="234"/>
+        <location filename="../../gui/layers_page.py" line="250"/>
         <source>Licence: {}</source>
         <translation>Licence : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="241"/>
+        <location filename="../../gui/layers_page.py" line="257"/>
         <source>Drawn from 1:{}</source>
         <translation>Affichée à partir du 1:{}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="304"/>
+        <location filename="../../gui/layers_page.py" line="320"/>
         <source>Tick at least one layer.</source>
         <translation>Cochez au moins une couche.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="326"/>
+        <location filename="../../gui/layers_page.py" line="342"/>
         <source>Layers added: {}.</source>
         <translation>Couches ajoutées : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="332"/>
+        <location filename="../../gui/layers_page.py" line="348"/>
         <source>Already in the project: {}.</source>
         <translation>Déjà dans le projet : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="339"/>
+        <location filename="../../gui/layers_page.py" line="355"/>
         <source>Could not add {}: {}</source>
         <translation>Impossible d'ajouter {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="345"/>
+        <location filename="../../gui/layers_page.py" line="361"/>
         <source>No UAS zones dataset imported yet: download it from the SIA (free), then click Import the SIA dataset…</source>
         <translation>Aucun jeu de zones UAS importé : téléchargez-le auprès du SIA (gratuit), puis cliquez sur Importer le jeu du SIA…</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="356"/>
+        <location filename="../../gui/layers_page.py" line="372"/>
         <source>The imported UAS zones are outdated: download the dataset of the current cycle from the SIA and import it.</source>
         <translation>Les zones UAS importées sont périmées : téléchargez le jeu du cycle en cours auprès du SIA et importez-le.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="370"/>
+        <location filename="../../gui/layers_page.py" line="386"/>
         <source>UAS geographical zones of the SIA</source>
         <translation>Zones géographiques UAS du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="372"/>
+        <location filename="../../gui/layers_page.py" line="388"/>
         <source>SIA dataset (*.zip *.json)</source>
         <translation>Jeu de données du SIA (*.zip *.json)</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="381"/>
+        <location filename="../../gui/layers_page.py" line="397"/>
         <source>Could not import {}: {}</source>
         <translation>Impossible d'importer {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="387"/>
+        <location filename="../../gui/layers_page.py" line="403"/>
         <source>UAS zones of the cycle starting {} imported: {} zones ({} volumes), valid until {}.</source>
         <translation>Zones UAS du cycle commençant le {} importées : {} zones ({} volumes), valables jusqu'au {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="401"/>
+        <location filename="../../gui/layers_page.py" line="417"/>
         <source>{} volumes without a readable geometry were skipped.</source>
         <translation>{} volumes sans géométrie lisible ont été ignorés.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="416"/>
+        <location filename="../../gui/layers_page.py" line="432"/>
         <source>UAS zones of the SIA: none imported yet.</source>
         <translation>Zones UAS du SIA : aucun jeu importé.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="423"/>
+        <location filename="../../gui/layers_page.py" line="439"/>
         <source>UAS zones: cycle of {}, valid until {}.</source>
         <translation>Zones UAS : cycle du {}, valable jusqu'au {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="427"/>
+        <location filename="../../gui/layers_page.py" line="443"/>
         <source>UAS zones: next cycle, in force from {}.</source>
         <translation>Zones UAS : prochain cycle, en vigueur à partir du {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="431"/>
+        <location filename="../../gui/layers_page.py" line="447"/>
         <source>UAS zones: cycle of {} outdated since {}: import the current one.</source>
         <translation>Zones UAS : cycle du {} périmé depuis le {} : importez le cycle en cours.</translation>
     </message>
@@ -1239,254 +1239,495 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
 </context>
 <context>
-    <name>SettingsPage</name>
+    <name>Offline</name>
     <message>
-        <location filename="../../gui/settings_page.py" line="109"/>
-        <source>Libraries</source>
-        <translation>Bibliothèques</translation>
+        <location filename="../../gui/offline.py" line="142"/>
+        <source>Télépilote FR: offline area {}</source>
+        <translation>Télépilote FR : zone hors ligne {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="111"/>
-        <source>Drones are stored in libraries. The personal library is in your QGIS profile. A team library is a folder shared by your team, for instance a Nextcloud folder: everyone who adds it here sees and edits the same drones.</source>
-        <translation>Les drones sont rangés dans des bibliothèques. La bibliothèque personnelle est dans votre profil QGIS. Une bibliothèque d'équipe est un dossier partagé par votre équipe, par exemple un dossier Nextcloud : toutes les personnes qui l'ajoutent ici voient et modifient les mêmes drones.</translation>
+        <location filename="../../gui/offline.py" line="230"/>
+        <source>{} tiles of {} received</source>
+        <translation>{} tuiles reçues sur {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="122"/>
+        <location filename="../../gui/offline.py" line="238"/>
+        <source>the service did not answer</source>
+        <translation>le service n'a pas répondu</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline.py" line="263"/>
+        <source>could not write the objects</source>
+        <translation>impossible d'écrire les objets</translation>
+    </message>
+</context>
+<context>
+    <name>OfflineBox</name>
+    <message>
+        <location filename="../../gui/offline_box.py" line="65"/>
+        <source>{} MB</source>
+        <translation>{} Mo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="79"/>
+        <source>Offline</source>
+        <translation>Hors ligne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="107"/>
+        <source>Download the online layers of the project for an area, to use them in the field without network.</source>
+        <translation>Téléchargez les couches en ligne du projet pour une zone, pour les utiliser sur le terrain sans réseau.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="113"/>
+        <source>Map view</source>
+        <translation>Vue de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="114"/>
+        <source>FlyPath mission</source>
+        <translation>Mission FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="116"/>
+        <source>Extent to prepare, plus a margin of {} m around it. FlyPath mission: the layers of the mission shown by FlyPath.</source>
+        <translation>Emprise à préparer, plus une marge de {} m autour. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="123"/>
+        <source>Area {}</source>
+        <translation>Zone {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="125"/>
+        <source>Aerial photographs up to zoom 18</source>
+        <translation>Photographies aériennes jusqu'au zoom 18</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="127"/>
+        <source>Zoom 18 (about 0.6 m per pixel) is used anyway for areas of up to {} km a side; beyond, zoom 17 unless this is ticked. Each zoom level multiplies the volume by four.</source>
+        <translation>Le zoom 18 (environ 0,6 m par pixel) est utilisé de toute façon pour les zones jusqu'à {} km de côté ; au-delà, zoom 17 sauf si cette case est cochée. Chaque niveau de zoom multiplie le volume par quatre.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="134"/>
+        <source>Prepare the area</source>
+        <translation>Préparer la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="137"/>
+        <source>Area</source>
+        <translation>Zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="138"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
+        <location filename="../../gui/offline_box.py" line="145"/>
+        <source>Use offline</source>
+        <translation>Utiliser hors ligne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="147"/>
+        <source>Point the layers of the project to the files of this area</source>
+        <translation>Faire pointer les couches du projet vers les fichiers de cette zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="149"/>
+        <source>Back online</source>
+        <translation>Repasser en ligne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="151"/>
+        <source>Point the layers of the project to their services again</source>
+        <translation>Faire pointer de nouveau les couches du projet vers leurs services</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="155"/>
+        <source>Prepared</source>
+        <translation>Préparées</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="203"/>
+        <source>FlyPath shows no mission in the project.</source>
+        <translation>FlyPath n'affiche aucune mission dans le projet.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="205"/>
+        <source>No map view.</source>
+        <translation>Pas de vue de la carte.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="208"/>
+        <source>Add layers to the project first: they are the ones taken.</source>
+        <translation>Ajoutez d'abord des couches au projet : ce sont elles qui sont emportées.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="213"/>
+        <source>{w:.1f} × {h:.1f} km, {n} layers: ≈ {tiles} tiles, {size}, about {minutes} min.</source>
+        <translation>{w:.1f} × {h:.1f} km, {n} couches : ≈ {tiles} tuiles, {size}, environ {minutes} min.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="227"/>
+        <source>Too large: zoom in or choose a smaller area.</source>
+        <translation>Trop volumineux : zoomez ou choisissez une zone plus petite.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="229"/>
+        <source>Large download.</source>
+        <translation>Téléchargement volumineux.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="256"/>
+        <source>Offline area</source>
+        <translation>Zone hors ligne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="257"/>
+        <source>About {} to download, above the limit of {} set in the settings. Zoom in, choose a smaller area, or untick the aerial photographs at zoom 18.</source>
+        <translation>Environ {} à télécharger, au-delà de la limite de {} fixée dans les réglages. Zoomez, choisissez une zone plus petite, ou décochez les photographies aériennes au zoom 18.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="265"/>
+        <source>About {} to download (about {} min). Continue?</source>
+        <translation>Environ {} à télécharger (environ {} min). Continuer ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="285"/>
+        <source>Downloading {}… (progress in the task bar)</source>
+        <translation>Téléchargement de {}… (avancement dans la barre des tâches)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="294"/>
+        <source>Offline area cancelled.</source>
+        <translation>Zone hors ligne annulée.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="297"/>
+        <source>Nothing could be downloaded for the offline area.</source>
+        <translation>Rien n'a pu être téléchargé pour la zone hors ligne.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="303"/>
+        <source>Offline area {} ready: {} layers.</source>
+        <translation>Zone hors ligne {} prête : {} couches.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="312"/>
+        <source>Not downloaded: {} ({}).</source>
+        <translation>Non téléchargée : {} ({}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="347"/>
+        <source>The project uses the online services.</source>
+        <translation>Le projet utilise les services en ligne.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="349"/>
+        <source>Project offline: {} (prepared {}).</source>
+        <translation>Projet hors ligne : {} (préparée le {}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="353"/>
+        <source>Prepared {} days ago: the regulatory layers may have changed.</source>
+        <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="366"/>
+        <source>Layers offline ({}): {}.</source>
+        <translation>Couches hors ligne ({}) : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="374"/>
+        <source>Not in this area, still online: {}.</source>
+        <translation>Absentes de cette zone, toujours en ligne : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="382"/>
+        <source>This area was prepared {} days ago: the regulatory layers may have changed since.</source>
+        <translation>Cette zone a été préparée il y a {} jours : les couches réglementaires ont pu changer depuis.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_box.py" line="397"/>
+        <source>Layers online again: {}.</source>
+        <translation>Couches de nouveau en ligne : {}.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <location filename="../../gui/settings_page.py" line="110"/>
+        <source>Libraries</source>
+        <translation>Bibliothèques</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="112"/>
+        <source>Drones are stored in libraries. The personal library is in your QGIS profile. A team library is a folder shared by your team, for instance a Nextcloud folder: everyone who adds it here sees and edits the same drones.</source>
+        <translation>Les drones sont rangés dans des bibliothèques. La bibliothèque personnelle est dans votre profil QGIS. Une bibliothèque d'équipe est un dossier partagé par votre équipe, par exemple un dossier Nextcloud : toutes les personnes qui l'ajoutent ici voient et modifient les mêmes drones.</translation>
+    </message>
+    <message>
         <location filename="../../gui/settings_page.py" line="123"/>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="124"/>
         <source>Description</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="124"/>
+        <location filename="../../gui/settings_page.py" line="125"/>
         <source>Folder</source>
         <translation>Dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="125"/>
+        <location filename="../../gui/settings_page.py" line="126"/>
         <source>Status</source>
         <translation>État</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="153"/>
+        <location filename="../../gui/settings_page.py" line="154"/>
         <source>Add a team library…</source>
         <translation>Ajouter une bibliothèque d'équipe…</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="154"/>
+        <location filename="../../gui/settings_page.py" line="155"/>
         <source>Add from Nextcloud…</source>
         <translation>Ajouter depuis Nextcloud…</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="156"/>
+        <location filename="../../gui/settings_page.py" line="157"/>
         <source>Choose the team folder among the folders synchronised by the Nextcloud desktop client</source>
         <translation>Choisir le dossier d'équipe parmi les dossiers synchronisés par le client de bureau Nextcloud</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="161"/>
+        <location filename="../../gui/settings_page.py" line="162"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="163"/>
+        <location filename="../../gui/settings_page.py" line="164"/>
         <source>Removes the library from the list; no file is deleted</source>
         <translation>Retire la bibliothèque de la liste ; aucun fichier n'est supprimé</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="165"/>
+        <location filename="../../gui/settings_page.py" line="166"/>
         <source>Use the new folder</source>
         <translation>Utiliser le nouveau dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="167"/>
+        <location filename="../../gui/settings_page.py" line="168"/>
         <source>The folder of this library moved: use the folder where it was found in your Nextcloud</source>
         <translation>Le dossier de cette bibliothèque a été déplacé : utiliser le dossier où elle a été trouvée dans votre Nextcloud</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="180"/>
+        <location filename="../../gui/settings_page.py" line="181"/>
         <source>Found in your Nextcloud folders:</source>
         <translation>Trouvées dans vos dossiers Nextcloud :</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="183"/>
+        <location filename="../../gui/settings_page.py" line="184"/>
         <source>Add the selected library</source>
         <translation>Ajouter la bibliothèque sélectionnée</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="190"/>
+        <location filename="../../gui/settings_page.py" line="191"/>
         <source>Save new items in</source>
         <translation>Enregistrer les nouveaux éléments dans</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="201"/>
+        <location filename="../../gui/settings_page.py" line="202"/>
         <source>User</source>
         <translation>Utilisateur</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="207"/>
+        <location filename="../../gui/settings_page.py" line="208"/>
         <source>Written as "modified by" in the files you save, so that your colleagues know who changed what. Leave empty to use your login name.</source>
         <translation>Inscrit comme « modifié par » dans les fichiers que vous enregistrez, pour que vos collègues sachent qui a modifié quoi. Laissez vide pour utiliser votre identifiant de connexion.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="214"/>
+        <location filename="../../gui/settings_page.py" line="215"/>
         <source>Your name</source>
         <translation>Votre nom</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="264"/>
+        <location filename="../../gui/settings_page.py" line="223"/>
+        <source>Offline areas</source>
+        <translation>Zones hors ligne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="229"/>
+        <source>MB</source>
+        <translation>Mo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="231"/>
+        <source>Ask to confirm above</source>
+        <translation>Demander confirmation au-delà de</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="232"/>
+        <source>Refuse above</source>
+        <translation>Refuser au-delà de</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="234"/>
+        <source>Estimated volume of the layers downloaded for an area. The aerial photographs weigh the most: shrink the area rather than raising these limits.</source>
+        <translation>Volume estimé des couches téléchargées pour une zone. Les photographies aériennes pèsent le plus : réduisez la zone plutôt que de relever ces limites.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="290"/>
         <source>Personal</source>
         <translation>Personnelle</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="269"/>
+        <location filename="../../gui/settings_page.py" line="295"/>
         <source>Shared with the whole team: changing it here changes it for everyone using this library</source>
         <translation>Partagé avec toute l'équipe : le modifier ici le modifie pour toutes les personnes qui utilisent cette bibliothèque</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="310"/>
+        <location filename="../../gui/settings_page.py" line="336"/>
         <source>QGIS profile</source>
         <translation>profil QGIS</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="311"/>
+        <location filename="../../gui/settings_page.py" line="337"/>
         <source>Personal library, on this computer only</source>
         <translation>Bibliothèque personnelle, sur cet ordinateur seulement</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="318"/>
+        <location filename="../../gui/settings_page.py" line="344"/>
         <source>moved: found in {}</source>
         <translation>déplacée : trouvée dans {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="319"/>
+        <location filename="../../gui/settings_page.py" line="345"/>
         <source>The folder of this library moved. Select it and click Use the new folder.</source>
         <translation>Le dossier de cette bibliothèque a été déplacé. Sélectionnez-la et cliquez sur Utiliser le nouveau dossier.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="327"/>
+        <location filename="../../gui/settings_page.py" line="353"/>
         <source>not found</source>
         <translation>introuvable</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="328"/>
+        <location filename="../../gui/settings_page.py" line="354"/>
         <source>The folder does not exist on this computer.</source>
         <translation>Le dossier n'existe pas sur cet ordinateur.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="333"/>
+        <location filename="../../gui/settings_page.py" line="359"/>
         <source>local folder, not shared</source>
         <translation>dossier local, non partagé</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="334"/>
+        <location filename="../../gui/settings_page.py" line="360"/>
         <source>This folder is not synchronised by the Nextcloud desktop client: your colleagues will not see its content. Choose a folder inside your Nextcloud folder (Add from Nextcloud…), unless it is shared another way (network drive...).</source>
         <translation>Ce dossier n'est pas synchronisé par le client de bureau Nextcloud : vos collègues ne verront pas son contenu. Choisissez un dossier dans votre dossier Nextcloud (Ajouter depuis Nextcloud…), sauf s'il est partagé autrement (lecteur réseau…).</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="344"/>
+        <location filename="../../gui/settings_page.py" line="370"/>
         <source>Nextcloud (macOS)</source>
         <translation>Nextcloud (macOS)</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="346"/>
+        <location filename="../../gui/settings_page.py" line="372"/>
         <source>Nextcloud ({})</source>
         <translation>Nextcloud ({})</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="351"/>
+        <location filename="../../gui/settings_page.py" line="377"/>
         <source>synchronisation paused</source>
         <translation>synchronisation en pause</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="353"/>
+        <location filename="../../gui/settings_page.py" line="379"/>
         <source>{} file(s) not downloaded</source>
         <translation>{} fichier(s) non téléchargé(s)</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="355"/>
+        <location filename="../../gui/settings_page.py" line="381"/>
         <source>virtual files</source>
         <translation>fichiers virtuels</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="358"/>
+        <location filename="../../gui/settings_page.py" line="384"/>
         <source>identity conflict</source>
         <translation>conflit d'identité</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="360"/>
+        <location filename="../../gui/settings_page.py" line="386"/>
         <source>Synchronised by the Nextcloud desktop client.</source>
         <translation>Synchronisé par le client de bureau Nextcloud.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="364"/>
+        <location filename="../../gui/settings_page.py" line="390"/>
         <source>Two versions of the library identity were saved at the same time (Nextcloud conflict copy). The main file is used; you can delete {} in the library folder.</source>
         <translation>Deux versions de l'identité de la bibliothèque ont été enregistrées en même temps (copie de conflit Nextcloud). Le fichier principal est utilisé ; vous pouvez supprimer {} dans le dossier de la bibliothèque.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="373"/>
+        <location filename="../../gui/settings_page.py" line="399"/>
         <source>Files of this library may be missing on this computer, for instance in the field without network. In the Nextcloud client, make this folder always available offline, and resume the synchronisation if it is paused.</source>
         <translation>Des fichiers de cette bibliothèque peuvent manquer sur cet ordinateur, par exemple sur le terrain sans réseau. Dans le client Nextcloud, rendez ce dossier toujours disponible hors ligne, et reprenez la synchronisation si elle est en pause.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="439"/>
+        <location filename="../../gui/settings_page.py" line="465"/>
         <source>Team library</source>
         <translation>Bibliothèque d'équipe</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="440"/>
+        <location filename="../../gui/settings_page.py" line="466"/>
         <source>No folder synchronised by the Nextcloud desktop client was found on this computer. Install and configure the client, or use Add a team library… to choose the folder by hand.</source>
         <translation>Aucun dossier synchronisé par le client de bureau Nextcloud n'a été trouvé sur cet ordinateur. Installez et configurez le client, ou utilisez Ajouter une bibliothèque d'équipe… pour choisir le dossier à la main.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="456"/>
+        <location filename="../../gui/settings_page.py" line="482"/>
         <source>Nextcloud folder:</source>
         <translation>Dossier Nextcloud :</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="466"/>
+        <location filename="../../gui/settings_page.py" line="492"/>
         <source>Choose or create the team folder inside your Nextcloud folder</source>
         <translation>Choisissez ou créez le dossier d'équipe dans votre dossier Nextcloud</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="480"/>
+        <location filename="../../gui/settings_page.py" line="506"/>
         <source>Folder of the team library</source>
         <translation>Dossier de la bibliothèque d'équipe</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="489"/>
+        <location filename="../../gui/settings_page.py" line="515"/>
         <source>This folder is already in the list.</source>
         <translation>Ce dossier est déjà dans la liste.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="511"/>
+        <location filename="../../gui/settings_page.py" line="537"/>
         <source>Name of the library:</source>
         <translation>Nom de la bibliothèque :</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="567"/>
+        <location filename="../../gui/settings_page.py" line="593"/>
         <source>{} — created by {} — {}</source>
         <translation>{} — créée par {} — {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="624"/>
+        <location filename="../../gui/settings_page.py" line="650"/>
         <source>Could not write the identity of library '{}': {}</source>
         <translation>Impossible d'écrire l'identité de la bibliothèque « {} » : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="640"/>
+        <location filename="../../gui/settings_page.py" line="666"/>
         <source>Library changed</source>
         <translation>Bibliothèque modifiée</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="641"/>
+        <location filename="../../gui/settings_page.py" line="667"/>
         <source>The library '{}' was renamed or described by {} since this page was opened. Replace their change with yours?</source>
         <translation>La bibliothèque « {} » a été renommée ou décrite par {} depuis l'ouverture de cette page. Remplacer sa modification par la vôtre ?</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="644"/>
+        <location filename="../../gui/settings_page.py" line="670"/>
         <source>someone else</source>
         <translation>quelqu'un d'autre</translation>
     </message>

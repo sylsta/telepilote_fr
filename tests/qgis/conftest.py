@@ -126,6 +126,8 @@ _KEYS = (
     preferences.KEY_DEFAULT_LIBRARY,
     preferences.KEY_USER_NAME,
     preferences.KEY_ANNOUNCED,
+    preferences.KEY_OFFLINE_WARN_MB,
+    preferences.KEY_OFFLINE_MAX_MB,
 )
 
 

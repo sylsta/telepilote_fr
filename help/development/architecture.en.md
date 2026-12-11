@@ -33,6 +33,8 @@ telepilote_fr/
 │   ├── layers_page.py    the Layers page (catalogue, SIA import)
 │   ├── layer_loader.py   adding catalogue layers to the project
 │   ├── layer_styles.py   styles of the vector layers
+│   ├── offline.py        offline areas: download task, switch, extents
+│   ├── offline_box.py    the Offline section of the Layers page
 │   ├── about_page.py     purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels
@@ -160,3 +162,21 @@ layers into a GeoPackage. Each area is a folder of
 `<personal library>/offline` described by `offline.json`
 (`Area`, `write_area`, `read_area`, `areas`); an area is reported as old
 after 28 days (`STALE_DAYS`, one AIRAC cycle).
+
+`gui/offline.py` does it. `DownloadTask` (a `QgsTask`: QGIS task bar,
+cancellable) fetches the tiles with `QgsBlockingNetworkRequest` (QGIS
+proxy and SSL settings), at most 10 requests per second, and writes the
+objects of each WFS layer for the area with `QgsVectorFileWriter`
+(`filterExtent`: only the area is requested); a layer of which fewer than
+half the tiles arrived counts as failed, and a cancelled download removes
+its folder. `go_offline` / `go_online` change the data source of the
+catalogue layers of the project (MBTiles read by the `gdal` provider,
+GeoPackage by `ogr`), keeping style, opacity, scales and place in the
+tree; the online source is kept in the custom property
+`telepilote_fr/online_source`, the area in use in the project file
+(`telepilote_fr/offline_area`). The raster renderer is made again for the
+new data (RGBA bands for MBTiles, one ARGB band for WMTS).
+`flypath_box` reads, without changing anything, the group of FlyPath's
+layers (custom property `flypath_group`). `gui/offline_box.py` is the
+page section: estimate, thresholds of the settings
+(`preferences.offline_thresholds`), prepared areas, switch.

@@ -42,6 +42,7 @@ from qgis.PyQt.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QSpinBox,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -216,9 +217,34 @@ class SettingsPage(QgsOptionsPageWidget):
         user_layout.addLayout(user_form)
         user_layout.addWidget(user_help)
 
+        # --- Offline areas -------------------------------------------
+        # Thresholds of the download of an offline area (Layers page):
+        # the estimate is compared with them before anything is fetched.
+        offline_box = QGroupBox(self.tr("Offline areas"))
+        self.offline_warn_spin = QSpinBox()
+        self.offline_max_spin = QSpinBox()
+        for spin in (self.offline_warn_spin, self.offline_max_spin):
+            spin.setRange(10, 20_000)
+            spin.setSingleStep(50)
+            spin.setSuffix(" " + self.tr("MB"))
+        offline_form = QFormLayout()
+        offline_form.addRow(self.tr("Ask to confirm above"), self.offline_warn_spin)
+        offline_form.addRow(self.tr("Refuse above"), self.offline_max_spin)
+        offline_help = style.help_label(
+            self.tr(
+                "Estimated volume of the layers downloaded for an area. The "
+                "aerial photographs weigh the most: shrink the area rather "
+                "than raising these limits."
+            )
+        )
+        offline_layout = QVBoxLayout(offline_box)
+        offline_layout.addLayout(offline_form)
+        offline_layout.addWidget(offline_help)
+
         layout = QVBoxLayout(self)
         layout.addWidget(libraries_box, 1)
         layout.addWidget(user_box)
+        layout.addWidget(offline_box)
         layout.addStretch()
 
         self.add_button.clicked.connect(lambda: self.add_library())
@@ -657,6 +683,9 @@ class SettingsPage(QgsOptionsPageWidget):
         self.user_edit.setText(
             "" if custom == preferences.system_user_name() else custom
         )
+        warn, limit = preferences.offline_thresholds()
+        self.offline_warn_spin.setValue(warn // 2**20)
+        self.offline_max_spin.setValue(limit // 2**20)
         self._refresh_found()
         self._update_buttons()
 
@@ -668,6 +697,9 @@ class SettingsPage(QgsOptionsPageWidget):
         never overwriting a colleague's change without asking.
         """
         preferences.set_user_name(self.user_edit.text())
+        preferences.set_offline_thresholds(
+            self.offline_warn_spin.value(), self.offline_max_spin.value()
+        )
         libraries = [
             lib if lib.personal else self._write_identity(lib) for lib in self._rows()
         ]

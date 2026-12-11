@@ -38,6 +38,8 @@ KEY_DEFAULT_LIBRARY = f"{__slug__}/default_library"
 KEY_USER_NAME = f"{__slug__}/user_name"
 KEY_ANNOUNCED = f"{__slug__}/announced_libraries"
 KEY_SORT = f"{__slug__}/sort"
+KEY_OFFLINE_WARN_MB = f"{__slug__}/offline/warn_mb"
+KEY_OFFLINE_MAX_MB = f"{__slug__}/offline/max_mb"
 
 
 # ----------------------------------------------------------------------
@@ -191,3 +193,29 @@ def set_sort_order(tab: str, value: str) -> None:
     """Remember the sort order of a tab's list (unknown values ignored)."""
     if value in SORT_ORDERS:
         QgsSettings().setValue(f"{KEY_SORT}/{tab}", value)
+
+
+# ----------------------------------------------------------------------
+# Offline areas
+# ----------------------------------------------------------------------
+def offline_thresholds() -> tuple[int, int]:
+    """``(warn, limit)`` in bytes for the download of an offline area.
+
+    Above ``warn`` the user confirms, above ``limit`` the download is
+    refused (defaults: core.offline.WARN_BYTES and MAX_BYTES, 250 MiB and
+    1 GiB). Stored in MiB; the limit is never below the warning.
+    """
+    from telepilote_fr.core import offline  # light, pure Python
+
+    settings = QgsSettings()
+    warn = settings.value(KEY_OFFLINE_WARN_MB, offline.WARN_BYTES // 2**20, type=int)
+    limit = settings.value(KEY_OFFLINE_MAX_MB, offline.MAX_BYTES // 2**20, type=int)
+    warn = max(1, warn)
+    return warn * 2**20, max(warn, limit) * 2**20
+
+
+def set_offline_thresholds(warn_mb: int, limit_mb: int) -> None:
+    """Remember the thresholds, in MiB."""
+    settings = QgsSettings()
+    settings.setValue(KEY_OFFLINE_WARN_MB, int(warn_mb))
+    settings.setValue(KEY_OFFLINE_MAX_MB, max(int(warn_mb), int(limit_mb)))
