@@ -16,15 +16,16 @@ Layout (narrow panel)::
     +--------------------------------------------+
     UAS zones: cycle of 2026-11-26, valid until 2026-12-23
     [Import the SIA dataset…]  [SIA download page]
-    [☑] [☐]  [         Add to project          ]
+    [☑☑] [☐☐] [☑↺]  [       Add to project       ]
 
-* the two icon buttons tick every layer (**Select all**) or none
-  (**Select none**), so that a selection can be started from scratch;
+* the three icon buttons only change the ticks: every layer (**Select
+  all**), none (**Select none**) or the default layers again (**Select
+  the default layers**: those marked ``flight_prep`` in the catalogue, UAS
+  zones, drone restriction map, ZICAD, Plan IGN, power lines, point
+  structures; they head their theme on the page);
 * **Add to project** adds the ticked layers to the *Télépilote FR* group
   of the project (gui/layer_loader.py); the ticks are remembered. The
-  first time, the layers marked ``flight_prep`` in the catalogue are
-  ticked (UAS zones, drone restriction map, ZICAD, Plan IGN, power lines,
-  point structures);
+  first time, the default layers are ticked;
 * the UAS geographical zones come from a file the user downloads from the
   SIA (its shop cannot be used by a program reliably): **Import the SIA
   dataset…** reads the ZIP file, converts it (core/sia.py) and, if the
@@ -38,7 +39,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from qgis.core import QgsApplication, QgsSettings
+from qgis.core import QgsSettings
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
@@ -172,20 +173,21 @@ class LayersPage(QWidget):
         sia_row.addWidget(self.import_button)
         sia_row.addWidget(self.download_button)
 
-        # Two icon-only buttons (QGIS's own selection icons, so that they
-        # look like the rest of QGIS), then the main button taking the rest
-        # of the row.
-        self.select_all_button = self._icon_button(
-            "mActionSelectAll.svg", self.tr("Select all")
-        )
+        # Three icon-only buttons (the plugin's own tick-box icons, see
+        # gui/style.py), then the main button taking the rest of the row.
+        self.select_all_button = self._icon_button("select_all", self.tr("Select all"))
         self.select_none_button = self._icon_button(
-            "mActionDeselectAll.svg", self.tr("Select none")
+            "select_none", self.tr("Select none")
+        )
+        self.select_default_button = self._icon_button(
+            "select_default", self.tr("Select the default layers")
         )
         self.add_button = QPushButton(self.tr("Add to project"))
         self.add_button.setDefault(True)
         buttons = QHBoxLayout()
         buttons.addWidget(self.select_all_button)
         buttons.addWidget(self.select_none_button)
+        buttons.addWidget(self.select_default_button)
         buttons.addWidget(self.add_button, 1)
 
         layout = QVBoxLayout(self)
@@ -199,6 +201,7 @@ class LayersPage(QWidget):
         self.add_button.clicked.connect(lambda: self.add_checked())
         self.select_all_button.clicked.connect(lambda: self.select_all())
         self.select_none_button.clicked.connect(lambda: self.select_none())
+        self.select_default_button.clicked.connect(lambda: self.select_default())
         self.import_button.clicked.connect(lambda: self.import_sia())
         self.download_button.clicked.connect(
             lambda: QDesktopServices.openUrl(QUrl(SIA_DOWNLOAD_URL))
@@ -206,11 +209,12 @@ class LayersPage(QWidget):
         self.tree.itemChanged.connect(lambda *_: self._save_checks())
 
     @staticmethod
-    def _icon_button(icon_name: str, text: str) -> QToolButton:
-        """Icon-only tool button; ``text`` is its tooltip and accessible name
-        (read by screen readers, and used if the icon is missing)."""
+    def _icon_button(role: str, text: str) -> QToolButton:
+        """Icon-only tool button with the plugin icon ``role``; ``text`` is
+        its tooltip and accessible name (read by screen readers, and shown
+        if the icon is missing)."""
         button = QToolButton()
-        button.setIcon(QgsApplication.getThemeIcon(icon_name))
+        button.setIcon(style.plugin_icon(role))
         button.setText(text)
         button.setToolTip(text)
         button.setAccessibleName(text)
@@ -256,7 +260,7 @@ class LayersPage(QWidget):
 
     def _load_checks(self):
         settings = QgsSettings()
-        # First use: the flight preparation set; afterwards, the user's
+        # First use: the default layers (flight preparation set); afterwards, the user's
         # ticks, even none at all.
         if settings.contains(KEY_CHECKED):
             raw = settings.value(KEY_CHECKED, "", type=str)
@@ -278,6 +282,11 @@ class LayersPage(QWidget):
     def select_none(self) -> None:
         """Untick every layer (remembered: the page then starts empty)."""
         self.set_checked([])
+
+    def select_default(self) -> None:
+        """Tick the default layers again (the flight preparation set, the
+        one ticked the first time), and only them."""
+        self.set_checked(catalog.flight_prep_ids())
 
     def add_checked(self):
         """Add the ticked layers to the project and report.

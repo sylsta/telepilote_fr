@@ -1,0 +1,6 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- Select none: two stacked tick boxes, both empty. -->
+  <rect x="7.5" y="2.5" width="14" height="14" rx="2" fill="#ffffff" stroke="#5b5b5b" stroke-width="1.5"/>
+  <rect x="2.5" y="7.5" width="14" height="14" rx="2" fill="#ffffff" stroke="#5b5b5b" stroke-width="1.5"/>
+</svg>

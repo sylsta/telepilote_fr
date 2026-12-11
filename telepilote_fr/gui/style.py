@@ -117,11 +117,19 @@ IMAGES_DIR = DIR_PLUGIN_ROOT / "resources" / "images"
 #: The plugin's own icons, by role:
 #:
 #: * ``plugin``: the plugin itself (Plugins submenu, toolbar button,
-#:   settings page), the quadcopter on the navy square.
+#:   settings page), the quadcopter on the navy square;
+#: * ``select_all``, ``select_none``: two stacked tick boxes, ticked or
+#:   empty (the Layers page). QGIS's own "select all" icons show selected
+#:   map features, a different idea, hence our own;
+#: * ``select_default``: a ticked box with a blue "restore" badge, to tick
+#:   the default layers again (the Layers page).
 #:
 #: Settings and Help keep the standard QGIS icons, known to every user.
 PLUGIN_ICONS: dict[str, str] = {
     "plugin": "icon-small.svg",
+    "select_all": "select_all.svg",
+    "select_none": "select_none.svg",
+    "select_default": "select_default.svg",
 }
 
 

@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- Select all: two stacked tick boxes, both ticked. -->
+  <rect x="7.5" y="2.5" width="14" height="14" rx="2" fill="#ffffff" stroke="#5b5b5b" stroke-width="1.5"/>
+  <path d="M10.5 9.5l2.5 2.5 5-5.5" fill="none" stroke="#2f7d32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="2.5" y="7.5" width="14" height="14" rx="2" fill="#ffffff" stroke="#5b5b5b" stroke-width="1.5"/>
+  <path d="M5.5 14.5l2.5 2.5 5-5.5" fill="none" stroke="#2f7d32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

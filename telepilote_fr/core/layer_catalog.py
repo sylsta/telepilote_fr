@@ -159,6 +159,9 @@ class LayerSource:
     geometry_type: str = ""
 
 
+#: Inside each theme, the layers of the "flight preparation" set (ticked by
+#: default) come first, so that they head their section of the page; the
+#: order of the entries is the order of the page.
 CATALOG: tuple[LayerSource, ...] = (
     # --- Regulation ------------------------------------------------------
     LayerSource(
@@ -196,24 +199,6 @@ CATALOG: tuple[LayerSource, ...] = (
         flight_prep=True,
     ),
     LayerSource(
-        id="drone_restrictions_objects",
-        theme="regulation",
-        title=QT_TRANSLATE_NOOP("Layers", "Drone restrictions (objects)"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers",
-            "The same restrictions as objects, with the maximum height as text "
-            '("limite") and remarks; drawn from 1:250,000.',
-        ),
-        kind=WFS,
-        url=GEOPF_WFS,
-        layer="TRANSPORTS.DRONES.RESTRICTIONS:carte_restriction_drones_lf",
-        crs="EPSG:4326",
-        min_scale=250_000,
-        opacity=0.5,
-        vector_style=STYLE_DRONE_RESTRICTIONS,
-        attribution="DGAC – IGN",
-    ),
-    LayerSource(
         id="zicad",
         theme="regulation",
         title=QT_TRANSLATE_NOOP("Layers", "No aerial data capture zones (ZICAD)"),
@@ -231,6 +216,24 @@ CATALOG: tuple[LayerSource, ...] = (
         flight_prep=True,
         legend=False,
         min_scale=5_000_000,
+    ),
+    LayerSource(
+        id="drone_restrictions_objects",
+        theme="regulation",
+        title=QT_TRANSLATE_NOOP("Layers", "Drone restrictions (objects)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "The same restrictions as objects, with the maximum height as text "
+            '("limite") and remarks; drawn from 1:250,000.',
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="TRANSPORTS.DRONES.RESTRICTIONS:carte_restriction_drones_lf",
+        crs="EPSG:4326",
+        min_scale=250_000,
+        opacity=0.5,
+        vector_style=STYLE_DRONE_RESTRICTIONS,
+        attribution="DGAC – IGN",
     ),
     # --- Base maps -------------------------------------------------------
     LayerSource(

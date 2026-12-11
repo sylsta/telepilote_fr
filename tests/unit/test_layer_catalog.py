@@ -54,6 +54,20 @@ def test_draw_order_by_theme_then_vectors_first():
     assert catalog.draw_order(["unknown", "plan_ign"]) == ["plan_ign"]
 
 
+def test_default_layers_head_their_theme():
+    # The layers ticked by default come first in their section of the page.
+    for key, _title, sources in catalog.by_theme():
+        flags = [s.flight_prep for s in sources]
+        assert flags == sorted(flags, reverse=True), key
+    regulation = [s.id for s in catalog.by_theme()[0][2]]
+    assert regulation == [
+        "sia_uas_zones",
+        "drone_restrictions_map",
+        "zicad",
+        "drone_restrictions_objects",
+    ]
+
+
 def test_wmts_uri():
     uri, provider = catalog.qgis_uri(catalog.BY_ID["plan_ign"])
     assert provider == "wms"

@@ -170,7 +170,7 @@ def test_failed_layer_is_reported(page, project):
     assert project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME) is None
 
 
-def test_select_all_and_none_buttons(page, project):
+def test_selection_buttons(page, project):
     page.set_checked(["buildings"])
     page.select_all_button.click()
     assert page.checked_ids() == [s.id for s in catalog.CATALOG]
@@ -182,8 +182,16 @@ def test_select_all_and_none_buttons(page, project):
     again = LayersPage(factory=fake_factory)
     assert again.checked_ids() == []
     destroy(again)
+    page.select_default_button.click()
+    assert page.checked_ids() == catalog.flight_prep_ids()
+    assert project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME) is None
     assert page.select_all_button.toolTip() == "Select all"
-    assert not page.select_all_button.icon().isNull()
+    for button in (
+        page.select_all_button,
+        page.select_none_button,
+        page.select_default_button,
+    ):
+        assert not button.icon().isNull()
 
 
 def test_empty_project_gets_lambert93_and_france(personal_root, project):

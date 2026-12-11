@@ -15,10 +15,28 @@ SVG = "{http://www.w3.org/2000/svg}svg"
 
 
 def test_icons_are_valid_svg():
-    for name in ("icon.svg", "icon-small.svg"):
+    for name in (
+        "icon.svg",
+        "icon-small.svg",
+        "select_all.svg",
+        "select_none.svg",
+        "select_default.svg",
+    ):
         root = ET.parse(IMAGES / name).getroot()
         assert root.tag == SVG, name
         assert root.get("viewBox"), name
+
+
+def test_style_icons_exist():
+    # Every icon named in gui/style.py PLUGIN_ICONS is in resources/images.
+    import re
+
+    source = (PLUGIN / "gui" / "style.py").read_text(encoding="utf-8")
+    block = source.split("PLUGIN_ICONS: dict[str, str] = {", 1)[1].split("}", 1)[0]
+    names = re.findall(r'"([\w-]+\.svg)"', block)
+    assert "select_default.svg" in names
+    for name in names:
+        assert (IMAGES / name).is_file(), name
 
 
 def test_metadata_uses_the_large_icon():
