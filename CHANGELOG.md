@@ -21,5 +21,6 @@ Added: libraries: a personal one and team libraries shared with Nextcloud, found
 Added: settings in Settings > Options > Télépilote FR: libraries, default library, user name, limits of the offline downloads
 Added: public interface `telepilote_fr.api` for other plugins
 Added: interface and documentation in English and French
+Added: for testers, `make profile` in the source repository (scripts/qgis_profile.py) creates a lean QGIS profile: Télépilote FR, FlyPath and FlyPath Plus enabled, the toolbars a pilot does not need hidden
 
 <!-- --8<-- [end:changes] -->

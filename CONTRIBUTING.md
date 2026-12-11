@@ -25,7 +25,7 @@ The layout follows the Oslandia QGIS plugin template, as in
 | `tests/unit/` | tests that run without QGIS |
 | `tests/qgis/` | tests that need QGIS (real Qt widgets) |
 | `help/` | documentation sources (MkDocs) |
-| `scripts/` | release helpers |
+| `scripts/` | release helpers, test profile (`qgis_profile.py`) |
 | `requirements/` | Python requirements of the tooling |
 
 ## Development setup
@@ -54,6 +54,10 @@ The layout follows the Oslandia QGIS plugin template, as in
 3. Enable the plugin (and FlyPath, to check the placement of the panel
    next to it), and use the *Plugin Reloader* plugin to reload Télépilote
    FR after each change.
+
+   Alternatively, `make profile` creates a lean QGIS profile named
+   `telepilote`, with the working tree already linked and enabled (see
+   *Development > Test profile* in the documentation).
 
 ## Code conventions
 

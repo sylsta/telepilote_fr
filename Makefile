@@ -17,7 +17,7 @@ VERSION      := $(shell sed -n 's/^version=//p' $(PLUGIN)/metadata.txt)
 PY_SOURCES   := $(shell find $(PLUGIN) -name '*.py' -not -path '*/__pycache__/*')
 
 .PHONY: help install-dev lint format test test-qgis i18n-update i18n-compile i18n-reset \
-        changelog docs docs-serve zip upload deploy dev clean
+        changelog docs docs-serve zip upload deploy dev profile clean
 
 help:
 	@echo "install-dev   install development tools and pre-commit hooks"
@@ -35,6 +35,7 @@ help:
 	@echo "upload        upload the zip to plugins.qgis.org (OSGEO_USER/OSGEO_PASSWORD)"
 	@echo "deploy        unzip the plugin into QGIS_PLUGINS"
 	@echo "dev           compile the translations and link the sources into QGIS_PLUGINS"
+	@echo "profile       create a lean QGIS profile \"telepilote\" linked to the sources"
 
 install-dev:
 	$(PYTHON) -m pip install -r requirements/development.txt
@@ -123,6 +124,16 @@ dev: i18n-compile
 		echo "i18n-update?): git am will refuse patches touching them."; \
 		echo "Commit them, or run 'make i18n-reset' first."; \
 	fi
+
+# Lean test profile (scripts/qgis_profile.py): a new QGIS profile named
+# "telepilote" with this working tree linked, FlyPath and FlyPath Plus
+# copied from the default profile, and the toolbars a pilot does not need
+# hidden. Extra arguments go through PROFILE_ARGS, for instance:
+#   make profile PROFILE_ARGS="--force --dev ~/dev/flypath-plus"
+#   make profile PROFILE_ARGS="--root /tmp/qgis-test"
+PROFILE_ARGS ?=
+profile: i18n-compile
+	$(PYTHON) scripts/qgis_profile.py --dev "$(CURDIR)" $(PROFILE_ARGS)
 
 clean:
 	rm -rf build dist site .pytest_cache .ruff_cache
