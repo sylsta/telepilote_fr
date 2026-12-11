@@ -127,16 +127,22 @@ class LayersPage(QWidget):
     # User interface
     # ------------------------------------------------------------------
     def _build_ui(self):
-        intro = style.help_label(
+        # Short texts on the page, the details in tooltips: in the narrow
+        # panel, the catalogue is what needs the room.
+        intro = style.help_label(self.tr("Tick the layers, then Add to project."))
+        intro.setToolTip(
             self.tr(
-                "Layers useful to prepare a flight in France. Tick them and "
-                "click Add to project: they go into a Télépilote FR group. "
-                "Hover a layer for its source and licence."
+                "Layers useful to prepare a flight in France. They go into a "
+                "Télépilote FR group of the project. Hover a layer for its "
+                "source and licence."
             )
         )
+        # The warning stays visible: it is a matter of safety.
         warning = style.help_label(
-            "⚠ "
-            + self.tr(
+            "⚠ " + self.tr("For geo-awareness only: the official sources prevail.")
+        )
+        warning.setToolTip(
+            self.tr(
                 "For geo-awareness only: the official sources (AIP, NOTAM, "
                 "orders) prevail, and the remote pilot remains responsible."
             )

@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <!-- Default selection: a ticked box with a "restore" arrow badge. -->
-  <rect x="2.5" y="2.5" width="15" height="15" rx="2" fill="#ffffff" stroke="#5b5b5b" stroke-width="1.5"/>
-  <path d="M5.8 10l3 3 5.5-6" fill="none" stroke="#2f7d32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Default selection: a ticked box with a blue "restore" badge.
+       No fill and a mid-grey line, readable on light and dark themes. -->
+  <rect x="2.5" y="2.5" width="15" height="15" rx="2" fill="none" stroke="#8c8c8c" stroke-width="1.5"/>
+  <path d="M5.8 10l3 3 5.5-6" fill="none" stroke="#43a047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="17.5" cy="17.5" r="6" fill="#1f6fb2"/>
   <path d="M20.6 17.5A3.1 3.1 0 1 1 17.5 14.4" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
   <path d="M16.1 12.8l1.7 1.6-1.7 1.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

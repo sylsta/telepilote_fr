@@ -156,13 +156,20 @@ class OfflinePage(QWidget):
         self.online_button.setToolTip(
             self.tr("Point the layers of the project to their services again")
         )
-        state_layout = QVBoxLayout(state_box)
-        state_layout.addWidget(self.state_label)
+        # One row: the state, and the button beside it (it is only enabled
+        # when the project is offline).
+        state_layout = QHBoxLayout(state_box)
+        state_layout.addWidget(self.state_label, 1)
         state_layout.addWidget(self.online_button)
 
         # --- Prepare ---------------------------------------------------
         prepare_box = QGroupBox(self.tr("Prepare an area"))
         intro = style.help_label(
+            self.tr(
+                "The visible layers of the project, for the area outlined on the map."
+            )
+        )
+        intro.setToolTip(
             self.tr(
                 "Download the online layers of the project for an area, to use "
                 "them in the field without network. The visible layers of the "

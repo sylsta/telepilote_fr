@@ -173,7 +173,11 @@ def renderer_for(style: str):
             )
         )
     if style == catalog.STYLE_OUTLINE:
-        return _single(_fill("0,0,0,0", "90,90,90,255", "0.3"))
+        # A very light tint (10 %) rather than no fill: on the map the
+        # objects stay see-through, and their legend symbol in the layer
+        # tree is a tinted square, not an empty one easily taken for an
+        # unticked check box.
+        return _single(_fill("90,90,90,26", "90,90,90,255", "0.3"))
     marker = _REFERENCE_POINTS.get(style)
     if marker is not None:
         return _single(_reference_point(*marker))
