@@ -1,8 +1,8 @@
 # Couches
 
 La page **Couches** du panneau ajoute au projet, en un clic, les couches
-utiles pour préparer un vol en France : réglementation, fonds, relief,
-obstacles, géodésie et RTK, cadastre.
+utiles pour préparer un vol en France : réglementation, espaces protégés,
+fonds, relief, obstacles, géodésie et RTK, cadastre.
 
 !!! warning "Pour la géovigilance uniquement"
     Ces couches montrent des données ouvertes officielles telles qu'elles
@@ -18,8 +18,8 @@ obstacles, géodésie et RTK, cadastre.
 2. Cliquez sur **Ajouter au projet**.
 
 Les couches vont dans le groupe **Télépilote FR** en haut de l'arbre des
-couches, dans un sous-groupe par thème : *Réglementation*, *Obstacles et
-bâtiments*, *Géodésie et RTK*, *Cadastre*, *Relief* et *Fonds de carte*,
+couches, dans un sous-groupe par thème : *Réglementation*, *Espaces
+protégés*, *Obstacles et bâtiments*, *Géodésie et RTK*, *Cadastre*, *Relief* et *Fonds de carte*,
 de haut en bas, pour que la réglementation et les obstacles restent
 visibles au-dessus des fonds. La page présente les thèmes dans le même
 ordre. Un sous-groupe est créé avec sa première
@@ -32,7 +32,8 @@ métropolitaine, puis seulement les couches sont ajoutées : les services
 sont interrogés tout de suite pour la France, pas pour le monde entier. Un
 projet qui contient déjà des couches garde sa projection et sa vue.
 
-Les estompages et les ZICAD sont ajoutés **sans légende** : leur service ne
+Les estompages, les ZICAD et les espaces protégés sont ajoutés **sans
+légende** : leur service ne
 publie qu'une image générique, que QGIS afficherait comme un cadre vide
 « aucune légende disponible » dans l'arbre des couches. Les légendes des
 autres couches images sont repliées : dépliez-les avec la flèche au
@@ -46,8 +47,8 @@ coches : toutes les couches (*Tout sélectionner*), aucune (*Tout
 désélectionner*) ou de nouveau les couches par défaut (*Sélectionner les
 couches par défaut*). Les couches par défaut, cochées la première fois,
 sont l'ensemble habituel pour un vol : zones géographiques UAS,
-restrictions drones (carte), ZICAD, Plan IGN, lignes électriques et
-constructions ponctuelles. Elles sont en tête de leur thème dans la page.
+restrictions drones (carte), ZICAD, parcs nationaux, réserves naturelles
+nationales, Plan IGN, lignes électriques et constructions ponctuelles. Elles sont en tête de leur thème dans la page.
 
 Les objets (WFS) ne sont demandés que pour l'emprise de la carte (sauf
 les stations RGP, téléchargées en une fois), et les
@@ -64,6 +65,32 @@ les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 | Restrictions drones (carte) | DGAC – IGN, Géoplateforme (WMTS) | la carte des restrictions pour la catégorie Ouverte et l'aéromodélisme affichée sur le Géoportail |
 | Restrictions drones (objets) | DGAC – IGN, Géoplateforme (WFS) | les mêmes restrictions en objets : l'attribut `limite` donne la hauteur maximale en texte (« Vol interdit », « Hauteur maximale de vol de 30 m »…), `remarque` le contexte ; affichées à partir du 1:250 000 |
 | Zones interdites à la captation aérienne de données (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones où photos, vidéos ou autres données ne peuvent pas être captées depuis un aéronef sans dérogation, **même là où le vol est permis** ; affichées à partir du 1:5 000 000 |
+
+### Espaces protégés (PatriNat, Géoplateforme, WMTS)
+
+Les espaces naturels protégés ont souvent leurs propres règles pour les
+drones : vol interdit ou soumis à autorisation, interdiction de déranger
+la faune, hauteur minimale. Ces couches montrent **où** de telles règles
+peuvent s'appliquer ; les règles elles-mêmes sont dans le décret ou
+l'arrêté de chaque espace (voir sa fiche sur l'INPN ou le site de son
+gestionnaire). Elles sont affichées en partie transparentes, sans
+légende ; survolez une couche dans la page pour sa description.
+
+| Couche | Pourquoi pour un télépilote |
+| --- | --- |
+| Parcs nationaux (cochée par défaut) | dans le cœur d'un parc, le vol est souvent interdit ou soumis à une autorisation du parc |
+| Réserves naturelles nationales (cochée par défaut) | règles propres à chaque réserve, souvent restrictives (survol, dérangement) |
+| Réserves intégrales de parcs nationaux | la protection la plus stricte, dans le cœur des parcs |
+| Réserves naturelles régionales, réserves naturelles de Corse | règles propres à chaque réserve |
+| Arrêtés de protection de biotope | arrêtés préfectoraux pouvant interdire le survol ou le dérangement |
+| Réserves nationales de chasse et de faune sauvage | dérangement de la faune |
+| Natura 2000 – zones de protection spéciale (oiseaux) | dérangement des oiseaux ; une évaluation des incidences peut être demandée |
+| Parcs naturels régionaux | pour information : la charte du parc peut fixer des règles locales |
+
+Les données sont produites par PatriNat (OFB, MNHN) pour l'INPN, données
+ouvertes dont la source doit être citée, et diffusées par la Géoplateforme
+de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
+était hors service en décembre 2026.
 
 ### Obstacles et bâtiments (BD TOPO, Géoplateforme, WFS)
 

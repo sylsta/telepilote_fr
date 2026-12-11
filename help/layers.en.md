@@ -1,8 +1,8 @@
 # Layers
 
 The **Layers** page of the panel adds to the project, in one click, the
-layers useful to prepare a flight in France: regulation, base maps, relief,
-obstacles, geodesy and RTK, cadastre.
+layers useful to prepare a flight in France: regulation, protected areas,
+base maps, relief, obstacles, geodesy and RTK, cadastre.
 
 !!! warning "For geo-awareness only"
     These layers show official open data as published, and grant no
@@ -17,7 +17,8 @@ obstacles, geodesy and RTK, cadastre.
 2. Click **Add to project**.
 
 The layers go into the **Télépilote FR** group at the top of the layer
-tree, in one sub-group per theme: *Regulation*, *Obstacles and buildings*,
+tree, in one sub-group per theme: *Regulation*, *Protected areas*,
+*Obstacles and buildings*,
 *Geodesy and RTK*, *Cadastre*, *Relief* and *Base maps*, from the top down,
 so that the regulation and the obstacles stay visible above the base maps.
 The page lists the themes in the same order.
@@ -30,7 +31,8 @@ only then are the layers added: the services are asked for France straight
 away, not for the whole world. A project that already has layers keeps its
 projection and its view.
 
-The hillshades and the ZICAD are added **without legend**: their service
+The hillshades, the ZICAD and the protected areas are added **without
+legend**: their service
 only publishes a generic placeholder image, which QGIS would show as an
 empty "no legend available" box in the layer tree. The legends of the
 other image layers are folded: unfold them with the arrow when needed.
@@ -42,7 +44,8 @@ The three icons left of **Add to project** only change the ticks: every
 layer (*Select all*), none (*Select none*), or the default layers again
 (*Select the default layers*). The default layers, ticked the first time,
 are the usual set for a flight: UAS geographical zones, drone restrictions
-(map), ZICAD, Plan IGN, power lines and point structures. They come first
+(map), ZICAD, national parks, national nature reserves, Plan IGN, power
+lines and point structures. They come first
 in their theme on the page.
 
 The objects (WFS) are only requested for the extent of the map (except
@@ -60,6 +63,31 @@ heaviest are only drawn from a given scale (for instance buildings from
 | Drone restrictions (map) | DGAC – IGN, Géoplateforme (WMTS) | the map of the restrictions for the open category and model aircraft shown on the Géoportail |
 | Drone restrictions (objects) | DGAC – IGN, Géoplateforme (WFS) | the same restrictions as objects: the attribute `limite` gives the maximum height as text ("Vol interdit", "Hauteur maximale de vol de 30 m"…), `remarque` the context; drawn from 1:250,000 |
 | No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed**; drawn from 1:5,000,000 |
+
+### Protected areas (PatriNat, Géoplateforme, WMTS)
+
+Protected natural areas often have their own rules for drones: flying
+forbidden or subject to an authorisation, ban on disturbing the wildlife,
+minimum height. These layers show **where** such rules may apply; the
+rules themselves are in the decree or order of each area (see its page on
+the INPN or the site of its manager). They are drawn partly transparent,
+without legend; hover a layer in the page for its description.
+
+| Layer | Why it matters for a remote pilot |
+| --- | --- |
+| National parks (ticked by default) | in the core of a park, flying is often forbidden or subject to an authorisation of the park |
+| National nature reserves (ticked by default) | own rules of each reserve, often restrictive (overflight, disturbance) |
+| Integral reserves of national parks | the strictest protection, inside the core of the parks |
+| Regional nature reserves, nature reserves of Corsica | own rules of each reserve |
+| Biotope protection orders | prefectoral orders which may forbid overflight or disturbance |
+| National hunting and wildlife reserves | disturbance of the wildlife |
+| Natura 2000 – bird areas (SPA) | disturbance of the birds; an impact assessment may be required |
+| Regional nature parks | for information: the charter of the park may set local rules |
+
+The data are produced by PatriNat (OFB, MNHN) for the INPN, open data
+whose source must be cited, and served by the IGN Géoplateforme. The
+INPN's own map service is not used: it was out of service in December
+2026.
 
 ### Obstacles and buildings (BD TOPO, Géoplateforme, WFS)
 

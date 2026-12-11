@@ -16,6 +16,13 @@ Sources (checked in December 2026, see the documentation for details)
   parcels and geodetic marks. Open access, no key; the WFS is limited to
   30 requests per second per IP address, so every WFS layer is restricted
   to the extent of the map and shown only from a given scale;
+* **PatriNat** (OFB, MNHN, CNRS, IRD), on the Géoplateforme WMTS: the
+  protected natural areas (national parks, nature reserves, biotope
+  protection orders, Natura 2000 bird areas...), the reference data of
+  the INPN. The INPN's own WMS (inpn.mnhn.fr, ws.carmencarto.fr) is not
+  used: it was unreliable (server errors in December 2026, after a cyber
+  attack on the MNHN servers earlier in 2026), while the Géoplateforme serves the
+  same data with the other layers;
 * **Centipède RTK** (``map.centipede-rtk.org``, Lizmap): WFS of the GNSS
   base stations, Open Database License;
 * **SIA** (French aeronautical information service): the UAS geographical
@@ -60,6 +67,10 @@ CENTIPEDE_WFS = "https://map.centipede-rtk.org/index.php/lizmap/service/cent/cen
 LICENCE_OUVERTE = "Licence Ouverte / Open Licence 2.0 (Etalab)"
 ODBL = "Open Database License (ODbL) 1.0"
 IGN = "IGN – Géoplateforme"
+PATRINAT = "PatriNat (OFB, MNHN) – IGN Géoplateforme"
+#: The INPN data are open data, free of charge, with no named licence on
+#: data.gouv.fr ("Other (Open)"): the source must be cited.
+LICENCE_INPN = QT_TRANSLATE_NOOP("Layers", "Open data of the INPN (source to be cited)")
 
 #: Themes, in one single order used everywhere: the sections of the Layers
 #: page from top to bottom, and the theme sub-groups of the project from the
@@ -69,6 +80,7 @@ IGN = "IGN – Géoplateforme"
 #: in the order in which the user finds them in the layer tree.
 THEMES: tuple[tuple[str, str], ...] = (
     ("regulation", QT_TRANSLATE_NOOP("Layers", "Regulation")),
+    ("protected", QT_TRANSLATE_NOOP("Layers", "Protected areas")),
     ("obstacles", QT_TRANSLATE_NOOP("Layers", "Obstacles and buildings")),
     ("geodesy", QT_TRANSLATE_NOOP("Layers", "Geodesy and RTK")),
     ("cadastre", QT_TRANSLATE_NOOP("Layers", "Cadastre")),
@@ -235,6 +247,174 @@ CATALOG: tuple[LayerSource, ...] = (
         opacity=0.5,
         vector_style=STYLE_DRONE_RESTRICTIONS,
         attribution="DGAC – IGN",
+    ),
+    # --- Protected areas (PatriNat, Géoplateforme WMTS) ----------------
+    # Each one has its own rules, which may restrict or forbid flying
+    # (overflight, disturbance of the wildlife): they are shown to check
+    # the rules of the area, not as no-fly zones. The two kinds most often
+    # restrictive for drones are ticked by default. No real legend (the
+    # LegendURL is the generic LEGEND.jpg), hence legend=False; partly
+    # transparent, so that the map shows through.
+    LayerSource(
+        id="protected_pn",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "National parks"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "National parks: in their core, flying is often forbidden or "
+            "subject to an authorisation of the park.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_PN",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        flight_prep=True,
+        legend=False,
+    ),
+    LayerSource(
+        id="protected_rnn",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "National nature reserves"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "National nature reserves: each one has its own rules, often "
+            "restrictive for drones (overflight, disturbance).",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_RNN",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        flight_prep=True,
+        legend=False,
+    ),
+    LayerSource(
+        id="protected_ripn",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "Integral reserves of national parks"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Integral reserves inside the core of the national parks: the "
+            "strictest protection.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_RIPN",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        legend=False,
+    ),
+    LayerSource(
+        id="protected_rnr",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "Regional nature reserves"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Regional nature reserves: each one has its own rules.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_RNR",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        legend=False,
+    ),
+    LayerSource(
+        id="protected_rnc",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "Nature reserves of Corsica"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Nature reserves of Corsica: each one has its own rules.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_RNC",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        legend=False,
+    ),
+    LayerSource(
+        id="protected_apb",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "Biotope protection orders"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Biotope protection orders (prefectoral): they may forbid "
+            "overflight or the disturbance of the species.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_APB",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        legend=False,
+    ),
+    LayerSource(
+        id="protected_rncfs",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "National hunting and wildlife reserves"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "National hunting and wildlife reserves: avoid disturbing the wildlife.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_RNCFS",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        legend=False,
+    ),
+    LayerSource(
+        id="protected_zps",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "Natura 2000 – bird areas (SPA)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Natura 2000 special protection areas (Birds directive): avoid "
+            "disturbing the birds; an impact assessment may be required.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_ZPS",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        legend=False,
+    ),
+    LayerSource(
+        id="protected_pnr",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "Regional nature parks"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Regional nature parks: for information, the charter of the park "
+            "may set local rules.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_PNR",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        legend=False,
     ),
     # --- Obstacles and buildings (BD TOPO) ------------------------------
     LayerSource(

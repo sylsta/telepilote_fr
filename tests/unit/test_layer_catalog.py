@@ -31,6 +31,8 @@ def test_flight_preparation_set():
         "sia_uas_zones",
         "drone_restrictions_map",
         "zicad",
+        "protected_pn",
+        "protected_rnn",
         "power_lines",
         "point_structures",
         "plan_ign",
@@ -44,6 +46,7 @@ def test_draw_order_by_theme_then_vectors_first():
     assert tuple(key for key, _ in catalog.THEMES) == catalog.GROUP_ORDER
     assert catalog.GROUP_ORDER == (
         "regulation",
+        "protected",
         "obstacles",
         "geodesy",
         "cadastre",
@@ -144,12 +147,35 @@ def test_sia_has_no_online_uri():
 
 def test_layers_without_real_legend():
     # Their LegendURL is a generic placeholder (LEGEND.jpg) on the Géoplateforme.
-    assert sorted(s.id for s in catalog.CATALOG if not s.legend) == [
-        "lidar_dsm",
-        "lidar_dtm",
-        "shading",
-        "zicad",
+    protected = [s.id for s in catalog.CATALOG if s.theme == "protected"]
+    assert sorted(s.id for s in catalog.CATALOG if not s.legend) == sorted(
+        ["lidar_dsm", "lidar_dtm", "shading", "zicad", *protected]
+    )
+
+
+def test_protected_areas():
+    # PatriNat layers of the Géoplateforme WMTS, the ones that matter for a
+    # remote pilot, the two most restrictive kinds ticked by default.
+    sources = [s for s in catalog.CATALOG if s.theme == "protected"]
+    assert [s.layer for s in sources] == [
+        "Patrinat_PN",
+        "Patrinat_RNN",
+        "Patrinat_RIPN",
+        "Patrinat_RNR",
+        "Patrinat_RNC",
+        "Patrinat_APB",
+        "Patrinat_RNCFS",
+        "Patrinat_ZPS",
+        "Patrinat_PNR",
     ]
+    for s in sources:
+        assert s.kind == catalog.WMTS and s.url == catalog.GEOPF_WMTS
+        assert s.tile_matrix_set == "PM_6_16"
+        assert s.attribution == catalog.PATRINAT
+        assert s.licence == catalog.LICENCE_INPN
+    assert [s.id for s in sources if s.flight_prep] == ["protected_pn", "protected_rnn"]
+    # Right below the regulation, above the obstacles, in the tree and page.
+    assert catalog.GROUP_ORDER[:3] == ("regulation", "protected", "obstacles")
 
 
 def test_reference_points_have_their_own_style():
@@ -180,6 +206,15 @@ def test_visibility_scales_of_the_other_layers():
         "drone_restrictions_map": 0,
         "drone_restrictions_objects": 250_000,
         "zicad": 5_000_000,
+        "protected_pn": 0,
+        "protected_rnn": 0,
+        "protected_ripn": 0,
+        "protected_rnr": 0,
+        "protected_rnc": 0,
+        "protected_apb": 0,
+        "protected_rncfs": 0,
+        "protected_zps": 0,
+        "protected_pnr": 0,
         "power_lines": 50_000,
         "point_structures": 25_000,
         "linear_structures": 25_000,
