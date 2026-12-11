@@ -7,25 +7,29 @@ QGIS 3 and QGIS 4 Docker images), with real Qt widgets.
 """
 
 import pytest
-from qgis.core import QgsApplication, QgsSettings
+from qgis.core import QgsSettings
 from qgis.gui import QgsMessageBar
 from qgis.PyQt.QtCore import QObject, pyqtSignal
 from qgis.PyQt.QtWidgets import QMainWindow, QMenu
+from qgis.testing import start_app
+from qt_helpers import destroy
 
 from telepilote_fr.plugin_main import KEY_DOCK_PLACED
 from telepilote_fr.toolbelt import preferences
 
-_APP = None
+# One QgsApplication for the whole session, without GUI event loop.
+# start_app (from QGIS itself) also registers the clean shutdown of QGIS
+# (exitQgis) at interpreter exit. An application created by hand is
+# instead destroyed by Python's garbage collector, in no particular order
+# with the widgets still alive, which crashes Qt 6 at the end of the run
+# ("double free or corruption").
+QGIS_APP = start_app()
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def qgis_app():
-    """One QGIS application for the whole session (offscreen in the CI)."""
-    global _APP
-    if QgsApplication.instance() is None:
-        _APP = QgsApplication([], True)
-        _APP.initQgis()
-    yield QgsApplication.instance()
+    """The QGIS application of the session (kept for the tests' signature)."""
+    return QGIS_APP
 
 
 class FakeIface(QObject):
@@ -40,7 +44,10 @@ class FakeIface(QObject):
         self.toolbar_actions = []
         self.options_factories = []
         self.options_opened = []
-        self.message_bar = QgsMessageBar()
+        # Child of the window: destroyed with it, while QGIS still runs. A
+        # parentless widget would be destroyed by Python's garbage collector
+        # at interpreter exit, after the application, which crashes Qt 6.
+        self.message_bar = QgsMessageBar(self.window)
 
     def mainWindow(self):  # noqa: N802
         return self.window
@@ -94,7 +101,7 @@ def iface():
     fake = FakeIface()
     yield fake
     QgsSettings().remove(KEY_DOCK_PLACED)
-    fake.window.deleteLater()
+    destroy(fake.window)
 
 
 #: Settings reset around the tests using a temporary personal library.

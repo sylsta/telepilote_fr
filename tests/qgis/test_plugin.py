@@ -58,7 +58,11 @@ def test_menu_toolbar_and_unload(iface):
     plugin.initGui()
     submenu = next(a for a in iface.plugins_menu.actions() if a.text() == __title__)
     assert not submenu.icon().isNull()
-    assert [a.text() for a in submenu.menu().actions()] == [__title__, "Help"]
+    assert [a.text() for a in submenu.menu().actions()] == [
+        __title__,
+        "Settings…",
+        "Help",
+    ]
     assert plugin.action_show in iface.toolbar_actions
     plugin.unload()
     assert iface.toolbar_actions == []

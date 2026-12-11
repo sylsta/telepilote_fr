@@ -7,6 +7,8 @@ Run inside QGIS (``make test-qgis`` or the GitLab CI QGIS jobs).
 
 from pathlib import Path
 
+from qt_helpers import destroy
+
 from telepilote_fr.core.library import Library
 from telepilote_fr.core.library_info import create_info, find_info
 from telepilote_fr.gui.settings_page import PAGE_OBJECT_NAME, SettingsPage
@@ -55,14 +57,23 @@ def test_settings_page_writes_identity(qgis_app, personal_root, tmp_path):
     [_, lib] = preferences.libraries()
     assert lib.id == info.id
     assert plugin_applied == [True]
+    destroy(page)  # parentless: destroyed now, not at interpreter exit
 
 
 def test_applied_settings_emit_signal(qgis_app, iface, personal_root):
     plugin = TelepiloteFrPlugin(iface)
     plugin.initGui()
     received = []
-    events().librariesChanged.connect(lambda: received.append(True))
-    plugin._settings_applied()
+
+    def listener():
+        received.append(True)
+
+    events().librariesChanged.connect(listener)
+    try:
+        plugin._settings_applied()
+    finally:
+        # The events object lives for the whole session: leave it clean.
+        events().librariesChanged.disconnect(listener)
     assert received == [True]
 
     plugin.action_settings.trigger()
