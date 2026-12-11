@@ -26,8 +26,10 @@ ordre. Un sous-groupe est créé avec sa première
 couche ; vous pouvez le renommer ou le déplacer, il reste utilisé pour les
 couches ajoutées ensuite.
 
-Quand le projet est **vide**, il passe dans la projection française RGF93
-v1 / Lambert-93 (EPSG:2154) et la carte montre la France métropolitaine. Un
+Quand le projet est **vide**, il passe d'abord dans la projection française
+RGF93 v1 / Lambert-93 (EPSG:2154) et la carte est cadrée sur la France
+métropolitaine, puis seulement les couches sont ajoutées : les services
+sont interrogés tout de suite pour la France, pas pour le monde entier. Un
 projet qui contient déjà des couches garde sa projection et sa vue.
 
 Les estompages et les ZICAD sont ajoutés **sans légende** : leur service ne

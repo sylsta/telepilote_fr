@@ -834,7 +834,7 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>LayerLoader</name>
     <message>
-        <location filename="../../gui/layer_loader.py" line="243"/>
+        <location filename="../../gui/layer_loader.py" line="307"/>
         <source>the service did not answer</source>
         <translation>le service n'a pas répondu</translation>
     </message>
@@ -875,142 +875,142 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>LayersPage</name>
     <message>
-        <location filename="../../gui/layers_page.py" line="120"/>
+        <location filename="../../gui/layers_page.py" line="126"/>
         <source>Layers useful to prepare a flight in France. Tick them and click Add to project: they go into a Télépilote FR group. Hover a layer for its source and licence.</source>
         <translation>Couches utiles pour préparer un vol en France. Cochez-les et cliquez sur Ajouter au projet : elles vont dans un groupe Télépilote FR. Survolez une couche pour voir sa source et sa licence.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="128"/>
+        <location filename="../../gui/layers_page.py" line="134"/>
         <source>For geo-awareness only: the official sources (AIP, NOTAM, orders) prevail, and the remote pilot remains responsible.</source>
         <translation>Pour la géovigilance uniquement : les sources officielles (AIP, NOTAM, arrêtés) font foi, et le télépilote reste responsable.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="161"/>
+        <location filename="../../gui/layers_page.py" line="167"/>
         <source>Import the SIA dataset…</source>
         <translation>Importer le jeu du SIA…</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="163"/>
+        <location filename="../../gui/layers_page.py" line="169"/>
         <source>Read the ZIP file of the UAS geographical zones downloaded from the SIA</source>
         <translation>Lire le fichier ZIP des zones géographiques UAS téléchargé auprès du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="168"/>
+        <location filename="../../gui/layers_page.py" line="174"/>
         <source>SIA download page</source>
         <translation>Page de téléchargement du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="170"/>
+        <location filename="../../gui/layers_page.py" line="176"/>
         <source>Open the page of the SIA where the dataset is downloaded (free)</source>
         <translation>Ouvrir la page du SIA où se télécharge le jeu de données (gratuit)</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="178"/>
+        <location filename="../../gui/layers_page.py" line="184"/>
         <source>Select all</source>
         <translation>Tout sélectionner</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="180"/>
+        <location filename="../../gui/layers_page.py" line="186"/>
         <source>Select none</source>
         <translation>Tout désélectionner</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="183"/>
+        <location filename="../../gui/layers_page.py" line="189"/>
         <source>Select the default layers</source>
         <translation>Sélectionner les couches par défaut</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="185"/>
+        <location filename="../../gui/layers_page.py" line="191"/>
         <source>Add to project</source>
         <translation>Ajouter au projet</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="227"/>
+        <location filename="../../gui/layers_page.py" line="233"/>
         <source>Source: {}</source>
         <translation>Source : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="228"/>
+        <location filename="../../gui/layers_page.py" line="234"/>
         <source>Licence: {}</source>
         <translation>Licence : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="235"/>
+        <location filename="../../gui/layers_page.py" line="241"/>
         <source>Drawn from 1:{}</source>
         <translation>Affichée à partir du 1:{}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="298"/>
+        <location filename="../../gui/layers_page.py" line="304"/>
         <source>Tick at least one layer.</source>
         <translation>Cochez au moins une couche.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="315"/>
+        <location filename="../../gui/layers_page.py" line="326"/>
         <source>Layers added: {}.</source>
         <translation>Couches ajoutées : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="321"/>
+        <location filename="../../gui/layers_page.py" line="332"/>
         <source>Already in the project: {}.</source>
         <translation>Déjà dans le projet : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="328"/>
+        <location filename="../../gui/layers_page.py" line="339"/>
         <source>Could not add {}: {}</source>
         <translation>Impossible d'ajouter {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="334"/>
+        <location filename="../../gui/layers_page.py" line="345"/>
         <source>No UAS zones dataset imported yet: download it from the SIA (free), then click Import the SIA dataset…</source>
         <translation>Aucun jeu de zones UAS importé : téléchargez-le auprès du SIA (gratuit), puis cliquez sur Importer le jeu du SIA…</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="345"/>
+        <location filename="../../gui/layers_page.py" line="356"/>
         <source>The imported UAS zones are outdated: download the dataset of the current cycle from the SIA and import it.</source>
         <translation>Les zones UAS importées sont périmées : téléchargez le jeu du cycle en cours auprès du SIA et importez-le.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="359"/>
+        <location filename="../../gui/layers_page.py" line="370"/>
         <source>UAS geographical zones of the SIA</source>
         <translation>Zones géographiques UAS du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="361"/>
+        <location filename="../../gui/layers_page.py" line="372"/>
         <source>SIA dataset (*.zip *.json)</source>
         <translation>Jeu de données du SIA (*.zip *.json)</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="370"/>
+        <location filename="../../gui/layers_page.py" line="381"/>
         <source>Could not import {}: {}</source>
         <translation>Impossible d'importer {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="376"/>
+        <location filename="../../gui/layers_page.py" line="387"/>
         <source>UAS zones of the cycle starting {} imported: {} zones ({} volumes), valid until {}.</source>
         <translation>Zones UAS du cycle commençant le {} importées : {} zones ({} volumes), valables jusqu'au {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="390"/>
+        <location filename="../../gui/layers_page.py" line="401"/>
         <source>{} volumes without a readable geometry were skipped.</source>
         <translation>{} volumes sans géométrie lisible ont été ignorés.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="405"/>
+        <location filename="../../gui/layers_page.py" line="416"/>
         <source>UAS zones of the SIA: none imported yet.</source>
         <translation>Zones UAS du SIA : aucun jeu importé.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="412"/>
+        <location filename="../../gui/layers_page.py" line="423"/>
         <source>UAS zones: cycle of {}, valid until {}.</source>
         <translation>Zones UAS : cycle du {}, valable jusqu'au {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="416"/>
+        <location filename="../../gui/layers_page.py" line="427"/>
         <source>UAS zones: next cycle, in force from {}.</source>
         <translation>Zones UAS : prochain cycle, en vigueur à partir du {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="420"/>
+        <location filename="../../gui/layers_page.py" line="431"/>
         <source>UAS zones: cycle of {} outdated since {}: import the current one.</source>
         <translation>Zones UAS : cycle du {} périmé depuis le {} : importez le cycle en cours.</translation>
     </message>
@@ -1394,62 +1394,62 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>TelepiloteFrPlugin</name>
     <message>
-        <location filename="../../plugin_main.py" line="153"/>
+        <location filename="../../plugin_main.py" line="156"/>
         <source>Layers</source>
         <translation>Couches</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="154"/>
+        <location filename="../../plugin_main.py" line="157"/>
         <source>Layers useful to prepare a flight</source>
         <translation>Couches utiles pour préparer un vol</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="159"/>
+        <location filename="../../plugin_main.py" line="162"/>
         <source>Drones</source>
         <translation>Drones</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="160"/>
+        <location filename="../../plugin_main.py" line="163"/>
         <source>The team's drone inventory</source>
         <translation>L'inventaire des drones de l'équipe</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="163"/>
+        <location filename="../../plugin_main.py" line="166"/>
         <source>About</source>
         <translation>À propos</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="174"/>
+        <location filename="../../plugin_main.py" line="177"/>
         <source>Show or hide the Télépilote FR panel</source>
         <translation>Afficher ou masquer le panneau Télépilote FR</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="178"/>
+        <location filename="../../plugin_main.py" line="181"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="185"/>
+        <location filename="../../plugin_main.py" line="188"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="319"/>
+        <location filename="../../plugin_main.py" line="322"/>
         <source>Team library found in your Nextcloud: {}.</source>
         <translation>Bibliothèque d'équipe trouvée dans votre Nextcloud : {}.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="326"/>
+        <location filename="../../plugin_main.py" line="329"/>
         <source>The folder of library {} moved.</source>
         <translation>Le dossier de la bibliothèque {} a été déplacé.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="331"/>
+        <location filename="../../plugin_main.py" line="334"/>
         <source>Open the settings</source>
         <translation>Ouvrir les réglages</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="368"/>
+        <location filename="../../plugin_main.py" line="371"/>
         <source>The drone information of {} could not be shown: {}</source>
         <translation>Les informations de {} sur les drones n'ont pas pu être affichées : {}</translation>
     </message>

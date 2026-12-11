@@ -7,8 +7,8 @@ QGIS 3 and QGIS 4 Docker images), with real Qt widgets.
 """
 
 import pytest
-from qgis.core import QgsSettings
-from qgis.gui import QgsMapCanvas, QgsMessageBar
+from qgis.core import QgsProject, QgsSettings
+from qgis.gui import QgsLayerTreeMapCanvasBridge, QgsMapCanvas, QgsMessageBar
 from qgis.PyQt.QtCore import QObject, pyqtSignal
 from qgis.PyQt.QtWidgets import QMainWindow, QMenu
 from qgis.testing import start_app
@@ -49,6 +49,10 @@ class FakeIface(QObject):
         # at interpreter exit, after the application, which crashes Qt 6.
         self.message_bar = QgsMessageBar(self.window)
         self.canvas = QgsMapCanvas(self.window)
+        # As in QGIS: the layer tree of the current project drives the canvas.
+        self.bridge = QgsLayerTreeMapCanvasBridge(
+            QgsProject.instance().layerTreeRoot(), self.canvas, self.window
+        )
 
     def mainWindow(self):  # noqa: N802
         return self.window
@@ -93,6 +97,9 @@ class FakeIface(QObject):
 
     def messageBar(self):  # noqa: N802
         return self.message_bar
+
+    def layerTreeCanvasBridge(self):  # noqa: N802
+        return self.bridge
 
     def mapCanvas(self):  # noqa: N802
         return self.canvas

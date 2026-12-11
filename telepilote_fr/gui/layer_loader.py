@@ -25,6 +25,7 @@ factory, so that they never depend on the network.
 
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -76,8 +77,9 @@ class AddReport:
     :ivar sia_status: status of the UAS zones dataset used
         (:data:`telepilote_fr.core.sia.CURRENT`...), "" if not added.
     :ivar sia_missing: the UAS zones were asked for but none is imported.
-    :ivar framed_france: the project was empty: it was set to Lambert-93
-        and the map should show metropolitan France (see frame_france).
+    :ivar framed_france: the project was empty: before any layer was
+        added, it was set to Lambert-93 and the map to metropolitan France
+        (see :func:`frame_france`).
     """
 
     added: list[str] = field(default_factory=list)
@@ -206,23 +208,86 @@ def _position(group, layer_id: str) -> int:
     return position
 
 
-def add_layers(ids, project=None, sia_folder: Path | None = None, factory=None):
+class _FirstLayerSetupPause:
+    """Keep QGIS from setting up the map for the first layers itself.
+
+    When the first layers go into an empty project, the bridge between the
+    layer tree and the map canvas of QGIS (``QgsLayerTreeMapCanvasBridge``,
+    ``iface.layerTreeCanvasBridge()``) gives the project the CRS of the
+    first layer (Web Mercator or WGS 84 here) and zooms on the extent of
+    all the layers (the whole world for the tiled layers). It does so a
+    moment later, once the layer tree has changed (queued call). Télépilote
+    FR frames France in Lambert-93 *before* adding its layers, so that the
+    online services are asked for France straight away: that automatic
+    setup would undo it.
+
+    The automatic setup is switched off while the layers are added and
+    switched on again as soon as the bridge has put them on the canvas
+    (its ``canvasLayersChanged`` signal), so that it still works for the
+    next empty project. If no layer was added, :meth:`resume` switches it
+    on again at once.
+    """
+
+    def __init__(self, bridge):
+        self._bridge = None
+        if bridge is None or not bridge.autoSetupOnFirstLayer():
+            return  # nothing to pause (no bridge in the tests, or already off)
+        self._bridge = bridge
+        bridge.setAutoSetupOnFirstLayer(False)
+        bridge.canvasLayersChanged.connect(self.resume)
+
+    def resume(self, *_args) -> None:
+        """Switch the automatic setup on again (once)."""
+        if self._bridge is None:
+            return
+        bridge, self._bridge = self._bridge, None
+        # Already disconnected (TypeError) or bridge gone with QGIS closing
+        # (RuntimeError): nothing to undo.
+        with contextlib.suppress(TypeError, RuntimeError):
+            bridge.canvasLayersChanged.disconnect(self.resume)
+        bridge.setAutoSetupOnFirstLayer(True)
+
+
+def add_layers(
+    ids,
+    project=None,
+    sia_folder: Path | None = None,
+    factory=None,
+    canvas=None,
+    bridge=None,
+):
     """Add the catalogue layers ``ids`` to ``project``.
+
+    When the project has no layer yet, it is first set to Lambert-93 and
+    ``canvas`` to metropolitan France, *before* the layers are added: the
+    online layers are then asked for France from the start, not for the
+    whole world, and QGIS's own setup for the first layers is paused
+    (:class:`_FirstLayerSetupPause`).
 
     :param ids: catalogue identifiers, in any order.
     :param project: the project (the current one by default).
     :param sia_folder: folder of the imported UAS zones.
     :param factory: ``factory(source, sia_folder) -> (layer, date)``,
         :func:`make_layer` by default (the tests give their own).
+    :param canvas: the map canvas to frame on France (None: not framed).
+    :param bridge: ``iface.layerTreeCanvasBridge()`` (None in the tests
+        without one).
     :return: an :class:`AddReport`.
     """
     project = project or QgsProject.instance()
     factory = factory or make_layer
     report = AddReport()
-    # An empty project gets the French projection once layers are added
-    # (QGIS would otherwise take the CRS of the first layer, Web Mercator).
-    was_empty = not project.mapLayers()
     present = layer_ids_in(project)
+    pause = None
+    if not project.mapLayers():
+        # Empty project: French projection and view first (QGIS would
+        # otherwise take the CRS of the first layer, Web Mercator, and show
+        # the whole world).
+        pause = _FirstLayerSetupPause(bridge)
+        project.setCrs(QgsCoordinateReferenceSystem(FRANCE_CRS))
+        if canvas is not None:
+            frame_france(canvas)
+        report.framed_france = True
     group = None
     for layer_id in catalog.draw_order(ids):
         source = catalog.BY_ID[layer_id]
@@ -259,9 +324,10 @@ def add_layers(ids, project=None, sia_folder: Path | None = None, factory=None):
             # needed. Vector legends (a few categories) stay unfolded.
             node.setExpanded(False)
         report.added.append(title_of(source))
-    if was_empty and report.added:
-        project.setCrs(QgsCoordinateReferenceSystem(FRANCE_CRS))
-        report.framed_france = True
+    if pause is not None and not report.added:
+        # Nothing reached the layer tree: the bridge will not update the
+        # canvas, so its automatic setup is switched on again now.
+        pause.resume()
     return report
 
 
@@ -274,7 +340,8 @@ def frame_france(canvas) -> None:
     """Show metropolitan France, in Lambert-93, on ``canvas``.
 
     The CRS is also set on the canvas: it follows the project, but only
-    once QGIS has processed the change, which may come after this call.
+    once QGIS has processed the change, which may come after this call;
+    the extent must be given in the canvas CRS, hence that order.
     """
     canvas.setDestinationCrs(QgsCoordinateReferenceSystem(FRANCE_CRS))
     canvas.setExtent(france_extent())

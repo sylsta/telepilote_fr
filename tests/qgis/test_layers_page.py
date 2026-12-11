@@ -12,7 +12,8 @@ import zipfile
 
 import pytest
 from qgis.core import QgsProject, QgsSettings, QgsVectorLayer
-from qgis.gui import QgsMapCanvas
+from qgis.gui import QgsLayerTreeMapCanvasBridge, QgsMapCanvas
+from qgis.PyQt.QtCore import QCoreApplication
 from qt_helpers import destroy
 from sia_data import NAME, raw_dataset
 
@@ -215,6 +216,49 @@ def test_empty_project_gets_lambert93_and_france(personal_root, project):
         assert canvas.extent().width() < 100_000
     finally:
         destroy(page)
+        destroy(canvas)
+
+
+def test_empty_project_framed_before_qgis_first_layer_setup(personal_root, project):
+    # With QGIS's bridge, as in QGIS: its own setup for the first layers
+    # (CRS of the first layer, zoom on all layers) would undo the framing.
+    canvas = QgsMapCanvas()
+    bridge = QgsLayerTreeMapCanvasBridge(project.layerTreeRoot(), canvas)
+    page = LayersPage(
+        project=project, factory=fake_factory, canvas=canvas, bridge=bridge
+    )
+    try:
+        assert bridge.autoSetupOnFirstLayer()
+        page.set_checked(["plan_ign", "power_lines"])
+        assert page.add_checked().framed_france
+        # Let the bridge put the layers on the canvas (queued call).
+        for _ in range(5):
+            QCoreApplication.processEvents()
+        assert project.crs().authid() == "EPSG:2154"
+        assert canvas.mapSettings().destinationCrs().authid() == "EPSG:2154"
+        assert canvas.extent().contains(layer_loader.france_extent().center())
+        assert canvas.extent().width() < 3_000_000  # not the whole world
+        # Switched on again for the next empty project.
+        assert bridge.autoSetupOnFirstLayer()
+    finally:
+        destroy(page)
+        destroy(bridge)
+        destroy(canvas)
+
+
+def test_nothing_added_resumes_qgis_first_layer_setup(personal_root, project):
+    canvas = QgsMapCanvas()
+    bridge = QgsLayerTreeMapCanvasBridge(project.layerTreeRoot(), canvas)
+    page = LayersPage(
+        project=project, factory=lambda s, f: (None, None), canvas=canvas, bridge=bridge
+    )
+    try:
+        page.set_checked(["plan_ign"])
+        assert not page.add_checked().added
+        assert bridge.autoSetupOnFirstLayer()
+    finally:
+        destroy(page)
+        destroy(bridge)
         destroy(canvas)
 
 

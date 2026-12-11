@@ -93,14 +93,19 @@ def sia_folder() -> Path:
 class LayersPage(QWidget):
     """Choose layers of the catalogue and add them to the project."""
 
-    def __init__(self, parent=None, project=None, factory=None, canvas=None):
+    def __init__(
+        self, parent=None, project=None, factory=None, canvas=None, bridge=None
+    ):
         """
         :param parent: parent widget.
         :param project: the project to add to (the current one by default).
         :param factory: layer factory passed to layer_loader.add_layers
             (the tests give their own, so that they never use the network).
         :param canvas: the map canvas, framed on metropolitan France (in
-            Lambert-93) when layers are added to an empty project.
+            Lambert-93) before layers are added to an empty project.
+        :param bridge: QGIS's layer tree / canvas bridge
+            (``iface.layerTreeCanvasBridge()``), whose own setup for the
+            first layers is paused meanwhile (see layer_loader.add_layers).
         """
         super().__init__(parent)
         self._project = project
@@ -108,6 +113,7 @@ class LayersPage(QWidget):
         # Map canvas to frame on France when layers go into an empty
         # project (None: no framing, as in the tests without a canvas).
         self._canvas = canvas
+        self._bridge = bridge
         self._build_ui()
         self._load_checks()
         self.refresh_sia_status()
@@ -299,11 +305,16 @@ class LayersPage(QWidget):
             return None
         QApplication.setOverrideCursor(qenum(Qt, "CursorShape.WaitCursor"))
         try:
+            # An empty project is set to Lambert-93 and framed on France
+            # before the layers are added (inside add_layers).
             report = layer_loader.add_layers(
-                ids, self._project, sia_folder(), factory=self._factory
+                ids,
+                self._project,
+                sia_folder(),
+                factory=self._factory,
+                canvas=self._canvas,
+                bridge=self._bridge,
             )
-            if report.framed_france and self._canvas is not None:
-                layer_loader.frame_france(self._canvas)
         finally:
             QApplication.restoreOverrideCursor()
         self._report(report)

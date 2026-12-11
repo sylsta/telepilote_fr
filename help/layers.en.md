@@ -24,9 +24,11 @@ The page lists the themes in the same order.
 A sub-group is created with its first layer; you can rename or move it,
 it is still used for the layers added later.
 
-When the project is **empty**, it is set to the French projection RGF93 v1
-/ Lambert-93 (EPSG:2154) and the map shows metropolitan France. A project
-that already has layers keeps its projection and its view.
+When the project is **empty**, it is first set to the French projection
+RGF93 v1 / Lambert-93 (EPSG:2154) and the map to metropolitan France, and
+only then are the layers added: the services are asked for France straight
+away, not for the whole world. A project that already has layers keeps its
+projection and its view.
 
 The hillshades and the ZICAD are added **without legend**: their service
 only publishes a generic placeholder image, which QGIS would show as an
