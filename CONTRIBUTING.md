@@ -87,6 +87,11 @@ The layout follows the Oslandia QGIS plugin template, as in
   2. Translate them with Qt Linguist.
   3. `make i18n-compile` produces the `.qm` files (not committed; the
      packaging job compiles them).
+- The `.ts` files are committed, and changed by the commits that add texts.
+  `make i18n-update` rewrites them in its own way (line numbers, order):
+  commit the result, or `git am` will refuse the next patch touching them
+  ("does not match index"). `make i18n-reset` puts them back as committed;
+  `make dev` warns when they carry uncommitted changes.
 - Inside a Qt class use `self.tr("...")`; outside a class use
   `QCoreApplication.translate("Context", "...")`.
 - Never pass an f-string to `tr()`: use `"{}".format()` placeholders and keep

@@ -16,7 +16,7 @@ VERSION      := $(shell sed -n 's/^version=//p' $(PLUGIN)/metadata.txt)
 
 PY_SOURCES   := $(shell find $(PLUGIN) -name '*.py' -not -path '*/__pycache__/*')
 
-.PHONY: help install-dev lint format test test-qgis i18n-update i18n-compile \
+.PHONY: help install-dev lint format test test-qgis i18n-update i18n-compile i18n-reset \
         changelog docs docs-serve zip upload deploy dev clean
 
 help:
@@ -27,6 +27,7 @@ help:
 	@echo "test-qgis     QGIS tests (run inside a QGIS Python environment)"
 	@echo "i18n-update   refresh the .ts files from the code ($(PYLUPDATE))"
 	@echo "i18n-compile  compile .ts into .qm ($(LRELEASE))"
+	@echo "i18n-reset    put the .ts files back as committed (before git am)"
 	@echo "changelog     sync metadata.txt and CITATION.cff from CHANGELOG.md"
 	@echo "docs          build the documentation into site/"
 	@echo "docs-serve    preview the documentation with live reload"
@@ -53,9 +54,20 @@ test:
 test-qgis:
 	QT_QPA_PLATFORM=offscreen $(PYTHON) -m pytest tests/qgis
 
+# The .ts files are also changed by the commits (patches) that add or
+# change texts, and pylupdate writes them differently (line numbers,
+# order). After this target, "git am" refuses any patch that touches them
+# ("does not match index"): commit the result, or run "make i18n-reset"
+# before applying patches.
 i18n-update:
 	$(PYLUPDATE) -noobsolete $(PY_SOURCES) \
 		$(foreach l,$(LOCALES),-ts $(PLUGIN)/resources/i18n/$(PLUGIN)_$(l).ts)
+	@echo "Note: the .ts files now differ from the last commit; commit them,"
+	@echo "or run 'make i18n-reset' before applying patches with git am."
+
+# Put the .ts files back as committed (local changes to them are lost).
+i18n-reset:
+	git checkout -- $(PLUGIN)/resources/i18n/
 
 i18n-compile:
 	$(LRELEASE) $(PLUGIN)/resources/i18n/*.ts
@@ -103,6 +115,14 @@ dev: i18n-compile
 		exit 1; \
 	fi
 	ln -sfn "$(CURDIR)/$(PLUGIN)" "$(QGIS_PLUGINS)/$(PLUGIN)"
+	@# Warn (without failing) when the .ts files carry uncommitted changes:
+	@# the next "git am" touching them would be refused.
+	@if command -v git > /dev/null && [ -d .git ] && \
+		! git diff --quiet -- $(PLUGIN)/resources/i18n/; then \
+		echo "Warning: the .ts files differ from the last commit (make"; \
+		echo "i18n-update?): git am will refuse patches touching them."; \
+		echo "Commit them, or run 'make i18n-reset' first."; \
+	fi
 
 clean:
 	rm -rf build dist site .pytest_cache .ruff_cache
