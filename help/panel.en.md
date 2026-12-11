@@ -20,6 +20,7 @@ panel automatically again.
 
 | Tab | Content |
 | --- | --- |
+| Drones | the team's [drone inventory](drones.md) |
 | About | purpose of the plugin, its limits, links to this documentation and to the source code |
 
-The drone inventory and the layers will be added as new tabs.
+The layers will be added as a new tab.

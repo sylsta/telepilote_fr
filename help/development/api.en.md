@@ -1,0 +1,92 @@
+# Interface for other plugins
+
+Other QGIS plugins can use the libraries and the drone inventory of
+Télépilote FR through **`telepilote_fr.api`**, and only through it: the
+other modules may change from one version to the next. `api.API_VERSION`
+grows when something is added.
+
+Declare the dependency in the `metadata.txt` of your plugin, so that the
+plugin manager installs Télépilote FR with it:
+
+```ini
+plugin_dependencies=Télépilote FR
+```
+
+## Libraries
+
+```python
+from telepilote_fr import api
+
+for library in api.libraries():  # personal first, then team ones
+    if library.available():  # a team folder may be missing
+        folder = library.folder("presets")
+api.default_library()  # where new items go by default
+api.user_name()  # to write as "modified by"
+```
+
+A plugin keeping its own items in the libraries uses a sub-folder of its
+own and declares it once, at start-up:
+
+```python
+api.register_item_folder("presets")
+```
+
+The folder is then checked for files not downloaded by Nextcloud (virtual
+files), and never searched for team libraries.
+
+## Drones
+
+```python
+for drone, library in api.drones():  # readable cards of every library
+    print(drone.id, drone.name, drone.full_model, drone.class_mark)
+
+found = api.find_drone(drone_id)  # (drone, library) or None
+api.show_drones(drone_id)  # show the Drones page on it
+```
+
+Refer to a drone by its `id`: names and files change. `api.drones()` reads
+the folders: call it once per refresh. The fields of a drone are described
+in the docstring of `telepilote_fr.core.drone` (`name`, `manufacturer`,
+`model`, `class_mark`, `mass_g`, `serial`, `operator_number`,
+`registration`, `signalling`, `signalling_id`, `notes`...).
+
+## Adding information to the drones
+
+A plugin linking its own data to drones can show it in the Drones page:
+
+```python
+def annotate(drone):
+    presets = my_presets_for(drone.id)  # read once per refresh, not here
+    if not presets:
+        return None
+    return api.DroneAnnotation(
+        badge=f"{len(presets)} presets",  # end of the row
+        lines=["Presets: " + ", ".join(presets)],  # details
+        delete_warning=f"{len(presets)} presets refer to this drone.",
+    )
+
+
+api.register_drone_annotator("my_plugin", annotate)  # in initGui
+api.unregister_drone_annotator("my_plugin")  # in unload
+```
+
+Texts are plain text (never HTML). An annotator is called for each drone on
+every refresh of the page: it must be fast and change nothing. An
+annotator raising an exception is skipped, and reported once in the log.
+
+## Signals
+
+```python
+api.events().librariesChanged.connect(reload)  # settings applied
+api.events().dronesChanged.connect(reload)  # inventory changed here
+```
+
+`dronesChanged` is emitted for changes made in the Drones page. Changes
+made by colleagues arrive through Nextcloud without notification: read
+the libraries again when your own page is shown.
+
+## Settings
+
+`api.open_settings()` opens the settings page (libraries, user name).
+`api.show_drones()` and `api.open_settings()` do nothing when Télépilote
+FR is not loaded.

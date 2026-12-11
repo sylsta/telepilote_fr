@@ -1,0 +1,188 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Public interface of Télépilote FR, for other QGIS plugins.
+
+Other plugins may rely on what this module offers, and only on it: the
+other modules of Télépilote FR can change from one version to the next.
+:data:`API_VERSION` grows when something is added; anything removed or
+changed incompatibly would come with a new major version of the plugin.
+
+What it offers
+--------------
+**Libraries**: :func:`libraries`, :func:`personal_library`,
+:func:`default_library` and :func:`user_name` read the settings of the
+user (*Settings > Options > Télépilote FR*). A plugin can keep its own
+items in the same libraries, in a sub-folder of its own: it declares the
+folder with :func:`register_item_folder` (see
+:mod:`telepilote_fr.core.library`).
+
+**Drones**: :func:`drones` and :func:`find_drone` read the drone inventory
+of every available library (:class:`~telepilote_fr.core.drone.Drone`
+objects; keep a drone's ``id`` to refer to it: names and files change).
+:func:`register_drone_annotator` lets a plugin show its own information
+about each drone in the Drones page (see
+:mod:`telepilote_fr.core.annotators`).
+
+**Signals**: :func:`events` returns the object emitting
+``librariesChanged`` (settings applied) and ``dronesChanged`` (inventory
+changed from the Drones page).
+
+**Panel**: :func:`show_drones` shows the Drones page (optionally on one
+drone), :func:`open_settings` opens the settings page. Both do nothing
+when Télépilote FR is not loaded.
+
+Example::
+
+    from telepilote_fr import api
+
+    if api.API_VERSION >= 1:
+        api.register_item_folder("presets")
+        for library in api.libraries():
+            if library.available():
+                folder = library.folder("presets")
+        api.events().librariesChanged.connect(reload_my_presets)
+
+Use ``plugin_dependencies=Télépilote FR`` in the ``metadata.txt`` of the
+calling plugin, so that the plugin manager installs Télépilote FR with it.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from telepilote_fr.core import annotators as _annotators
+from telepilote_fr.core.annotators import DroneAnnotation
+from telepilote_fr.core.drone import Drone
+from telepilote_fr.core.library import Library, register_item_folder
+from telepilote_fr.toolbelt import preferences as _preferences
+from telepilote_fr.toolbelt.events import events
+
+#: Version of this interface (1: libraries, drones, annotators, signals).
+API_VERSION = 1
+
+__all__ = [
+    "API_VERSION",
+    "Drone",
+    "DroneAnnotation",
+    "Library",
+    "default_library",
+    "drones",
+    "events",
+    "find_drone",
+    "libraries",
+    "open_settings",
+    "personal_library",
+    "register_drone_annotator",
+    "register_item_folder",
+    "show_drones",
+    "unregister_drone_annotator",
+    "user_name",
+]
+
+#: The running plugin (set by its initGui, cleared by its unload).
+_plugin: Any = None
+
+
+def _set_plugin(plugin: Any) -> None:
+    """Called by the plugin itself; not for other plugins."""
+    global _plugin
+    _plugin = plugin
+
+
+# ----------------------------------------------------------------------
+# Libraries
+# ----------------------------------------------------------------------
+def libraries() -> list[Library]:
+    """Every library of the user: the personal one first, then the team ones.
+
+    A team library may be unavailable (disconnected drive, folder moved):
+    check ``library.available()`` before reading or writing in it.
+    """
+    return _preferences.libraries()
+
+
+def personal_library() -> Library:
+    """The personal library, in the QGIS profile (always available)."""
+    return _preferences.personal_library()
+
+
+def default_library() -> Library:
+    """The library where new items are saved by default (always available)."""
+    return _preferences.default_library()
+
+
+def user_name() -> str:
+    """The name to write as "modified by" in the files the user saves."""
+    return _preferences.user_name()
+
+
+# ----------------------------------------------------------------------
+# Drones
+# ----------------------------------------------------------------------
+def drones() -> list[tuple[Drone, Library]]:
+    """Every readable drone of the available libraries, with its library.
+
+    Unreadable files and Nextcloud conflict copies are left out. Each call
+    reads the folders: call it once per refresh, not once per item.
+    """
+    result = []
+    for library in libraries():
+        if not library.available():
+            continue
+        for entry in library.drone_store().list_items():
+            if entry.ok and not entry.is_conflict:
+                result.append((entry.item, library))
+    return result
+
+
+def find_drone(drone_id: str) -> tuple[Drone, Library] | None:
+    """The drone with this identifier, and its library, or ``None``.
+
+    The same drone may have been copied to several libraries (each copy
+    has its own identifier); an identifier always designates one card.
+    """
+    return next(
+        ((drone, library) for drone, library in drones() if drone.id == drone_id),
+        None,
+    )
+
+
+def register_drone_annotator(key: str, annotator) -> None:
+    """Show information of the calling plugin about each drone.
+
+    :param key: usually the plugin folder name; registering again with the
+        same key replaces the previous annotator.
+    :param annotator: ``annotator(drone) -> DroneAnnotation | None``,
+        called for each drone on every refresh of the Drones page (see
+        :mod:`telepilote_fr.core.annotators`).
+    """
+    _annotators.register(key, annotator)
+    _refresh_drones_page()
+
+
+def unregister_drone_annotator(key: str) -> None:
+    """Remove the annotator of ``key`` (call it from the plugin's unload)."""
+    _annotators.unregister(key)
+    _refresh_drones_page()
+
+
+# ----------------------------------------------------------------------
+# Panel
+# ----------------------------------------------------------------------
+def show_drones(drone_id: str | None = None) -> None:
+    """Show the Drones page of the panel, on ``drone_id`` when given."""
+    if _plugin is not None:
+        _plugin.show_drones(drone_id)
+
+
+def open_settings() -> None:
+    """Open the settings page (libraries, user name)."""
+    if _plugin is not None:
+        _plugin.open_settings()
+
+
+def _refresh_drones_page() -> None:
+    """Show the annotations of a plugin registered after the page was built."""
+    page = getattr(_plugin, "drones_page", None)
+    if page is not None:
+        page.refresh_annotations()

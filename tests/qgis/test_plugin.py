@@ -25,7 +25,11 @@ def test_without_flypath_the_panel_goes_right(iface):
     right = qenum(Qt, "DockWidgetArea.RightDockWidgetArea")
     assert iface.window.dockWidgetArea(plugin.dock) == right
     assert not QgsSettings().value(KEY_DOCK_PLACED, False, type=bool)
-    assert plugin.dock.tabs.count() == 1  # "About"
+    assert [plugin.dock.tabs.tabText(i) for i in range(plugin.dock.tabs.count())] == [
+        "Drones",
+        "About",
+    ]
+    assert plugin.dock.tabs.currentWidget() is plugin.drones_page
     plugin.unload()
 
 

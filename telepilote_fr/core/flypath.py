@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""What Télépilote FR reads from the FlyPath mission planner, if present.
+
+Télépilote FR works without FlyPath. When FlyPath is loaded, the drone
+dialog offers FlyPath's list of drone models, so that the model of a card
+is written exactly as FlyPath names it (handy for anything linking a
+FlyPath mission to a drone of the inventory). Nothing else is read, and
+nothing of FlyPath is ever changed.
+
+FlyPath keeps its main panel in the ``panel`` attribute of its plugin
+object, and the list of drone models in that panel's ``droneModelCombo``
+(a ``QComboBox``). Both are FlyPath internals: every access is guarded,
+and anything unexpected simply gives "no FlyPath models".
+
+Pure Python apart from the lazy import of ``qgis.utils``; unit tested with
+a fake ``utils`` module.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+#: Usual folder names of FlyPath in the plugins folder, tried first.
+PREFERRED_KEYS = ("FlyPath", "flypath")
+
+
+def _model_combo(plugins: dict[str, Any]) -> Any | None:
+    """FlyPath's combo box of drone models among loaded plugins, if any."""
+    keys = [k for k in PREFERRED_KEYS if k in plugins]
+    keys += [k for k in plugins if k not in keys]
+    for key in keys:
+        panel = getattr(plugins.get(key), "panel", None)
+        combo = getattr(panel, "droneModelCombo", None)
+        if combo is not None and callable(getattr(combo, "itemText", None)):
+            return combo
+    return None
+
+
+def drone_models(utils: Any = None) -> tuple[list[str], str]:
+    """FlyPath's drone models, and the one currently selected in FlyPath.
+
+    :param utils: the ``qgis.utils`` module (a fake one in the tests).
+    :return: ``([], "")`` when FlyPath is not loaded, or organised in an
+        unexpected way.
+    """
+    if utils is None:
+        from qgis import utils  # lazy: keeps the module importable in tests
+    plugins = getattr(utils, "plugins", None) or {}
+    try:
+        combo = _model_combo(dict(plugins))
+        if combo is None:
+            return [], ""
+        models = [str(combo.itemText(i)) for i in range(combo.count())]
+        return [m for m in models if m.strip()], str(combo.currentText())
+    except (AttributeError, RuntimeError, TypeError):
+        # RuntimeError: FlyPath was unloaded and its widgets destroyed.
+        return [], ""

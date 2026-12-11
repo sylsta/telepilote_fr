@@ -64,6 +64,7 @@ plugins:
             Home: Accueil
             Installation: Installation
             The panel: Le panneau
+            Drone inventory: Inventaire des drones
             Settings and libraries: Réglages et bibliothèques
             Troubleshooting: En cas de problème
             Changelog: Historique des versions
@@ -71,11 +72,13 @@ plugins:
             Architecture: Architecture
             Contributing: Contribuer
             Publishing: Publication
+            Interface for other plugins: Interface pour les autres extensions
 
 nav:
   - Home: index.md
   - Installation: installation.md
   - The panel: panel.md
+  - Drone inventory: drones.md
   - Settings and libraries: settings.md
   - Troubleshooting: troubleshooting.md
   - Changelog: changelog.md
@@ -83,6 +86,7 @@ nav:
       - Architecture: development/architecture.md
       - Contributing: development/contributing.md
       - Publishing: development/publishing.md
+      - Interface for other plugins: development/api.md
 
 markdown_extensions:
   - admonition

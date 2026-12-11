@@ -11,7 +11,10 @@ first use, and each listener connects to it.
 Signals:
 
 * ``librariesChanged()``: the list of libraries, the default library or
-  the user name changed (the settings page was applied).
+  the user name changed (the settings page was applied);
+* ``dronesChanged()``: a drone was added, changed, copied or deleted from
+  the Drones page (changes arriving through Nextcloud are only seen when
+  the page reads the folders again: they emit nothing).
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ class Events(QObject):
     """Holder of the signals (a QObject is required to define signals)."""
 
     librariesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
+    dronesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
 
 
 _events: Events | None = None

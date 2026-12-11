@@ -47,21 +47,24 @@ from qgis.PyQt.QtCore import (
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
 from qgis.PyQt.QtWidgets import QDockWidget, QPushButton
 
+from telepilote_fr import api
 from telepilote_fr.__about__ import (
     DIR_PLUGIN_ROOT,
     __slug__,
     __title__,
     __uri_documentation__,
 )
+from telepilote_fr.core import annotators
 from telepilote_fr.core.library_info import discover_libraries, find_moved
 from telepilote_fr.core.nextcloud import read_sync_folders
 from telepilote_fr.gui.about_page import AboutPage
 from telepilote_fr.gui.dock import TelepiloteDock
+from telepilote_fr.gui.drones_page import DronesPage
 from telepilote_fr.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.compat import QAction, qenum
 from telepilote_fr.toolbelt.events import events
-from telepilote_fr.toolbelt.log_handler import INFO, PlgLogger
+from telepilote_fr.toolbelt.log_handler import INFO, WARNING, PlgLogger
 
 #: Icon of the toolbar button, the menu and the panel (16-24 px drawing);
 #: the plugin manager shows the larger icon.svg (metadata.txt).
@@ -86,6 +89,9 @@ class TelepiloteFrPlugin:
         """:param iface: the ``QgisInterface`` given by QGIS."""
         self.iface = iface
         self.dock: TelepiloteDock | None = None
+        self.drones_page: DronesPage | None = None
+        # Annotators already reported as failing (reported once each).
+        self._failed_annotators: set[str] = set()
         self._actions: list = []
         self._translator = None
         self.settings_factory = None
@@ -139,8 +145,19 @@ class TelepiloteFrPlugin:
 
         self.dock = TelepiloteDock(main_window)
         self.dock.setWindowIcon(icon)
+        self.drones_page = DronesPage(settings_opener=self.open_settings)
+        self.dock.add_page(
+            self.drones_page,
+            self.tr("Drones"),
+            self.tr("The team's drone inventory"),
+        )
         self.about_page = AboutPage(self.documentation_url())
         self.dock.add_page(self.about_page, self.tr("About"))
+        # The pages follow the settings page; other plugins connect to the
+        # same signal through telepilote_fr.api.
+        events().librariesChanged.connect(self.drones_page.reload_libraries)
+        annotators.set_error_handler(self._annotator_failed)
+        api._set_plugin(self)
 
         # The panel's own show/hide action, checked while it is visible.
         self.action_show = self.dock.toggleViewAction()
@@ -178,6 +195,13 @@ class TelepiloteFrPlugin:
     def unload(self):
         """Remove everything ``initGui`` added (called on disable/reload)."""
         self._unloaded = True
+        api._set_plugin(None)
+        annotators.set_error_handler(None)
+        if self.drones_page is not None:
+            # TypeError/RuntimeError: already disconnected, or page destroyed.
+            with contextlib.suppress(TypeError, RuntimeError):
+                events().librariesChanged.disconnect(self.drones_page.reload_libraries)
+            self.drones_page = None
         if self.settings_factory is not None:
             self.iface.unregisterOptionsWidgetFactory(self.settings_factory)
             self.settings_factory = None
@@ -317,6 +341,27 @@ class TelepiloteFrPlugin:
         through ``telepilote_fr.api``, reload them on this signal.
         """
         events().librariesChanged.emit()
+
+    def show_drones(self, drone_id: str | None = None) -> None:
+        """Show the Drones page, selecting ``drone_id`` when given."""
+        if self.dock is None or self.drones_page is None:
+            return
+        self.dock.show_page(self.drones_page)
+        if drone_id:
+            self.drones_page.refresh()
+            self.drones_page.show_drone(drone_id)
+
+    def _annotator_failed(self, key: str, error: Exception) -> None:
+        """Report, once per plugin, an annotator raising an exception."""
+        if key in self._failed_annotators:
+            return
+        self._failed_annotators.add(key)
+        PlgLogger.log(
+            self.tr("The drone information of {} could not be shown: {}").format(
+                key, str(error)
+            ),
+            WARNING,
+        )
 
     def open_documentation(self):
         """Open the documentation in the web browser."""

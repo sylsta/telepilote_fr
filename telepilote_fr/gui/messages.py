@@ -1,0 +1,188 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""User-facing texts shared by the pages and dialogs.
+
+The core modules report with codes (reminder codes, signalling values,
+relative date forms) so that they stay free of Qt and unit testable; this
+module turns those codes into translated sentences, in one place, so that
+the list, the details and the dialogs always say the same thing.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+from qgis.PyQt.QtCore import QCoreApplication, QLocale
+
+from telepilote_fr.core import dates
+from telepilote_fr.core import drone as drone_rules
+
+
+def _translate(context: str, text: str) -> str:
+    """``QCoreApplication.translate``, under a shorter name.
+
+    The context is always the literal ``"Messages"``, written at each call:
+    the translation tools (pylupdate) only collect literal strings.
+    """
+    return QCoreApplication.translate(context, text)
+
+
+# ----------------------------------------------------------------------
+# Libraries
+# ----------------------------------------------------------------------
+def pending_message(library_label: str, count: int) -> str:
+    """Files of a library left in the cloud by Nextcloud's virtual files."""
+    return _translate(
+        "Messages",
+        "{} file(s) of library {} are not downloaded by Nextcloud (virtual "
+        "files) and are not listed. In the Nextcloud client, make this folder "
+        "always available offline.",
+    ).format(count, library_label)
+
+
+def pending_label(library_label: str, count: int) -> str:
+    """Library name followed by its number of files not downloaded."""
+    return _translate("Messages", "{} ({} not downloaded)").format(library_label, count)
+
+
+# ----------------------------------------------------------------------
+# Dates and numbers
+# ----------------------------------------------------------------------
+def local_time(iso: str) -> str:
+    """Format an ISO 8601 timestamp (stored in UTC) in local time.
+
+    Unparsable values (hand-edited files) are shown as they are rather than
+    hidden: the user can still see something is odd.
+    """
+    try:
+        return datetime.fromisoformat(iso).astimezone().strftime("%Y-%m-%d %H:%M")
+    except (TypeError, ValueError):
+        return iso or ""
+
+
+def relative_time(iso: str) -> str:
+    """How long ago ``iso`` was, in words ("2 h ago", "yesterday").
+
+    Short forms on purpose: this text goes into the second line of the list
+    rows, in a narrow panel. Beyond a month, or for an invalid time stamp,
+    the date itself is shown (see :func:`telepilote_fr.core.dates.age`).
+    """
+    form, number = dates.age(iso)
+    if form == dates.AGE_NOW:
+        return _translate("Messages", "just now")
+    if form == dates.AGE_MINUTES:
+        return _translate("Messages", "{} min ago").format(number)
+    if form == dates.AGE_HOURS:
+        return _translate("Messages", "{} h ago").format(number)
+    if form == dates.AGE_YESTERDAY:
+        return _translate("Messages", "yesterday")
+    if form == dates.AGE_DAYS:
+        return _translate("Messages", "{} days ago").format(number)
+    return local_time(iso)[:10]
+
+
+def mass_text(mass_g: int | None) -> str:
+    """A mass for display: "915 g", "1,05 kg" (locale decimal point), "".
+
+    Grams below one kilogram, kilograms above, so that the 250 g, 800 g and
+    900 g thresholds read naturally and heavy drones stay short.
+    """
+    if mass_g is None:
+        return ""
+    if mass_g < 1000:
+        return f"{mass_g} g"
+    text = f"{mass_g / 1000:.3f}".rstrip("0").rstrip(".")
+    point = str(QLocale().decimalPoint())
+    if point and point != ".":
+        text = text.replace(".", point)
+    return f"{text} kg"
+
+
+# ----------------------------------------------------------------------
+# Drones
+# ----------------------------------------------------------------------
+def class_label(class_mark: str) -> str:
+    """Text of a class marking: "C2", "no class", "" when not filled in."""
+    if class_mark == drone_rules.NO_CLASS:
+        return _translate("Messages", "no class")
+    return class_mark
+
+
+def class_choices() -> list[tuple[str, str]]:
+    """``[(value, label), ...]`` offered by the drone dialog."""
+    return [
+        ("", _translate("Messages", "Not specified")),
+        *((mark, mark) for mark in drone_rules.CLASS_MARKS),
+        (
+            drone_rules.NO_CLASS,
+            _translate("Messages", "No class (bought before 2024, or privately built)"),
+        ),
+    ]
+
+
+def signalling_label(value: str) -> str:
+    """Text of the electronic signalling device of a drone."""
+    return {
+        drone_rules.SIGNALLING_BUILTIN: _translate("Messages", "built into the drone"),
+        drone_rules.SIGNALLING_MODULE: _translate("Messages", "added beacon"),
+        drone_rules.SIGNALLING_NONE: _translate("Messages", "none"),
+    }.get(value, "")
+
+
+def signalling_choices() -> list[tuple[str, str]]:
+    """``[(value, label), ...]`` offered by the drone dialog."""
+    return [
+        ("", _translate("Messages", "Not specified")),
+        (
+            drone_rules.SIGNALLING_BUILTIN,
+            _translate("Messages", "Built into the drone"),
+        ),
+        (drone_rules.SIGNALLING_MODULE, _translate("Messages", "Added beacon")),
+        (drone_rules.SIGNALLING_NONE, _translate("Messages", "None")),
+    ]
+
+
+def reminder_text(code: str) -> str:
+    """Sentence of a reminder code of :func:`telepilote_fr.core.drone.reminders`."""
+    texts = {
+        drone_rules.REMIND_OPERATOR: _translate(
+            "Messages",
+            "No operator registration number: it is required from 250 g "
+            "(and below, for a drone with a camera that is not a toy).",
+        ),
+        drone_rules.REMIND_OPERATOR_FORMAT: _translate(
+            "Messages",
+            "The operator registration number usually reads FRA followed by "
+            "13 characters.",
+        ),
+        drone_rules.REMIND_REGISTRATION: _translate(
+            "Messages",
+            "No AlphaTango registration (UAS-FR-…): it is required from 800 g, "
+            "or for a drone fitted with an electronic signalling device.",
+        ),
+        drone_rules.REMIND_REGISTRATION_FORMAT: _translate(
+            "Messages",
+            "The AlphaTango registration usually reads UAS-FR- followed by digits.",
+        ),
+        drone_rules.REMIND_SIGNALLING: _translate(
+            "Messages", "From 800 g, France requires an electronic signalling device."
+        ),
+        drone_rules.REMIND_SIGNALLING_ID: _translate(
+            "Messages",
+            "The identifier of the added beacon is missing (it is declared on "
+            "AlphaTango).",
+        ),
+        drone_rules.REMIND_CLASS_MASS: _translate(
+            "Messages", "The mass does not fit the class marking: check both."
+        ),
+    }
+    return texts.get(code, code)
+
+
+def reminders_notice() -> str:
+    """What the reminders are, and are not."""
+    return _translate(
+        "Messages",
+        "Indicative reminders, based on the French rules known to this "
+        "version: only the official texts count.",
+    )

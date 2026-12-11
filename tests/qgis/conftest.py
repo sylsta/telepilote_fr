@@ -95,8 +95,13 @@ class FakeIface(QObject):
 
 
 @pytest.fixture
-def iface():
-    """A fresh fake iface, with the "panel placed" setting cleared."""
+def iface(personal_root):
+    """A fresh fake iface, with the "panel placed" setting cleared.
+
+    It also uses a temporary personal library (``personal_root``): the
+    Drones page reads the libraries as soon as the plugin starts, and must
+    never read the profile of the person running the tests.
+    """
     QgsSettings().remove(KEY_DOCK_PLACED)
     fake = FakeIface()
     yield fake

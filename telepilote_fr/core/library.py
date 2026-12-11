@@ -98,6 +98,17 @@ class Library:
         """Folder of the drone files."""
         return self.folder(DRONES)
 
+    def drone_store(self):
+        """The :class:`~telepilote_fr.core.drone_store.DroneStore` of the
+        library (created on demand: a store holds no state but its folder).
+        """
+        # Imported here: the store modules import nothing from this one,
+        # but keeping the import local leaves this module free of them for
+        # the tools that only need the Library type.
+        from telepilote_fr.core.drone_store import DroneStore
+
+        return DroneStore(self.drones_dir)
+
     def available(self) -> bool:
         """True if the library folder exists (or can be created).
 

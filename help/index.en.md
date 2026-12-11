@@ -8,6 +8,10 @@ It adds a **Télépilote FR panel** to QGIS. When the
 installed, the panel opens as a tab next to FlyPath's; Télépilote FR also
 works without FlyPath.
 
+Its **Drones** page holds the team's [drone inventory](drones.md): model,
+class, mass, serial number, operator number, AlphaTango registration and
+electronic signalling device, with reminders of the French rules.
+
 Its data is kept in **libraries**: a personal library in your QGIS profile,
 and team libraries, folders shared by your team (typically with
 Nextcloud), which Télépilote FR finds in your Nextcloud folders. See
@@ -15,14 +19,10 @@ Nextcloud), which Télépilote FR finds in your Nextcloud folders. See
 
 ## What is coming
 
-Version 0.1.0 lays the foundations. The next versions add:
-
-- the team's **drone inventory**: model, class, serial number,
-  registration, operator and AlphaTango numbers, kept in these libraries;
-- the **layers** useful to prepare a flight, added to the project in one
-  click: UAS geographical zones and restrictions, IGN base maps and
-  elevation, geodetic marks and levelling benchmarks, Centipède RTK bases,
-  cadastre.
+The next versions add the **layers** useful to prepare a flight, added to
+the project in one click: UAS geographical zones and restrictions, IGN base
+maps and elevation, geodetic marks and levelling benchmarks, Centipède RTK
+bases, cadastre.
 
 !!! warning "Unofficial tool"
     Télépilote FR shows official open data but grants no authorisation.
@@ -33,5 +33,6 @@ Version 0.1.0 lays the foundations. The next versions add:
 
 - [Installation](installation.md)
 - [The panel](panel.md)
+- [Drone inventory](drones.md)
 - [Settings and libraries](settings.md)
 - [Troubleshooting](troubleshooting.md)

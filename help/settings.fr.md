@@ -8,8 +8,8 @@ sur *OK*.
 
 ## Bibliothèques
 
-Télépilote FR range ses données (l'inventaire des drones, prévu dans une
-prochaine version) dans des **bibliothèques** : des dossiers avec un
+Télépilote FR range ses données (l'[inventaire des drones](drones.md)) dans
+des **bibliothèques** : des dossiers avec un
 sous-dossier par type de données (`drones`…).
 
 - La **bibliothèque personnelle** est dans votre profil QGIS

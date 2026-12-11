@@ -7,8 +7,8 @@ directly. Changes are applied when you click *OK*.
 
 ## Libraries
 
-Télépilote FR keeps its data (the drone inventory, coming in a later
-version) in **libraries**: folders with one sub-folder per kind of data
+Télépilote FR keeps its data (the [drone inventory](drones.md)) in
+**libraries**: folders with one sub-folder per kind of data
 (`drones`...).
 
 - The **personal library** is in your QGIS profile

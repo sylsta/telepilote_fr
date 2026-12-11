@@ -9,9 +9,12 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   folders shared with Nextcloud (found automatically in the Nextcloud
   folders, same name for the whole team), set up in a page of the QGIS
   options.
-- Coming in the next versions: the team's **drone inventory** (model, class,
-  serial number, registration, operator and AlphaTango numbers), kept in
-  these libraries; then the
+- The team's **drone inventory**: model, class, mass, serial number,
+  operator number, AlphaTango registration and electronic signalling
+  device, with reminders of the French rules, kept in these libraries.
+- A **public interface** (`telepilote_fr.api`) for other plugins: libraries,
+  drones, signals, and their own information shown on each drone.
+- Coming in the next versions: the
   **layers** useful to prepare a flight: UAS geographical zones and
   restrictions, IGN base maps and elevation, geodetic marks, Centipède RTK
   bases, cadastre.

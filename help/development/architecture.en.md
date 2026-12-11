@@ -6,7 +6,13 @@ telepilote_fr/
 ├── __about__.py          metadata read from metadata.txt
 ├── metadata.txt          name, version, QGIS range, changelog
 ├── plugin_main.py        menus, toolbar button, the panel and its placement
+├── api.py                public interface for other plugins (stable)
 ├── core/                 logic without Qt widgets (unit tested without QGIS)
+│   ├── annotators.py     information added by other plugins to the drones
+│   ├── dates.py          relative dates ("2 h ago")
+│   ├── drone.py          the drone card, its JSON format, the reminders
+│   ├── drone_store.py    the drone files of a library
+│   ├── flypath.py        FlyPath's drone models, when FlyPath is loaded
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
@@ -17,6 +23,10 @@ telepilote_fr/
 │   └── nextcloud.py      what the Nextcloud desktop client leaves on disk
 ├── gui/
 │   ├── dock.py           the panel: one tab per feature (add_page)
+│   ├── drones_page.py    the drone inventory (list, details, actions)
+│   ├── drone_dialog.py   creating or editing a drone card
+│   ├── list_view.py      two-line lists for the narrow panel
+│   ├── messages.py       translated texts of the codes of core/
 │   ├── about_page.py     purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels
@@ -71,3 +81,23 @@ The search of the Nextcloud folders for new or moved team libraries runs
 five seconds after QGIS has started (`initializationCompleted` then a
 timer), never during the start-up itself, and only announces what it found
 in the message bar: nothing is added without the user.
+
+## Drones
+
+A drone card is a JSON file of the `drones` sub-folder of a library
+(`core/drone.py` documents the format, `telepilote-drone` version 1). The
+reminders (`core/drone.reminders`) return codes, turned into sentences by
+`gui/messages.py`; they only use what the card holds and assume nothing
+about empty fields.
+
+When FlyPath is loaded, the drone dialog offers its list of drone models,
+read from FlyPath's panel (`core/flypath.py`, every access guarded):
+nothing else is read from FlyPath, and nothing of FlyPath is changed.
+
+## Interface for other plugins
+
+`api.py` is the only module other plugins should use; it gathers the
+libraries, the drones, the signals (`toolbelt/events.py`) and the
+annotators (`core/annotators.py`). The plugin registers itself in `api`
+at `initGui` (for `show_drones` and `open_settings`) and unregisters at
+`unload`. See [Interface for other plugins](api.md).

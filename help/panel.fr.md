@@ -22,6 +22,7 @@ replace plus jamais son panneau automatiquement.
 
 | Onglet | Contenu |
 | --- | --- |
+| Drones | l'[inventaire des drones](drones.md) de l'équipe |
 | À propos | objet de l'extension, ses limites, liens vers cette documentation et vers le code source |
 
-L'inventaire des drones et les couches s'ajouteront en nouveaux onglets.
+Les couches s'ajouteront dans un nouvel onglet.
