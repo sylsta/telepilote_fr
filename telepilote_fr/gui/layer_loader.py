@@ -2,10 +2,14 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """Adding the layers of the catalogue to the QGIS project.
 
-The layers go into one group, *Télépilote FR*, at the top of the layer
-tree, in a fixed order (:func:`telepilote_fr.core.layer_catalog.draw_order`:
-regulation and obstacles above the images, base maps at the bottom).
-Each layer carries:
+The layers go into the group *Télépilote FR*, at the top of the layer
+tree, in one sub-group per theme (*Regulation*, *Obstacles and
+buildings*, *Geodesy and RTK*, *Cadastre*, *Relief*, *Base maps*, in that
+order from the top: :data:`telepilote_fr.core.layer_catalog.GROUP_ORDER`),
+and inside a sub-group in a fixed order (vectors above images). Sub-groups
+are created when their first layer is added. Each sub-group carries a
+custom property ``telepilote_fr/theme``, so that it is found again even if
+the user renamed it. Each layer carries:
 
 * a custom property ``telepilote_fr/layer_id`` with its catalogue
   identifier, so that a layer already in the project is recognised (and
@@ -37,6 +41,9 @@ GROUP_NAME = "Télépilote FR"
 
 #: Custom property holding the catalogue identifier of a layer.
 LAYER_ID_PROPERTY = "telepilote_fr/layer_id"
+
+#: Custom property holding the theme key of a sub-group.
+THEME_PROPERTY = "telepilote_fr/theme"
 
 
 def title_of(source: catalog.LayerSource) -> str:
@@ -130,11 +137,38 @@ def _group(project):
     return group
 
 
-def _position(group, layer_id: str) -> int:
-    """Where to insert ``layer_id`` in ``group`` to respect the draw order.
+def _theme_title(theme: str) -> str:
+    """Translated title of a theme key."""
+    title = dict(catalog.THEMES)[theme]
+    return QCoreApplication.translate(catalog.CONTEXT, title)
 
-    Layers of the group that are not from the catalogue (added there by the
-    user) count as "above everything": they keep their place on top.
+
+def _theme_group(group, theme: str):
+    """The sub-group of ``theme`` in ``group``, created in its place.
+
+    Sub-groups are ordered by :data:`GROUP_ORDER`; anything else the user
+    put in the group (layers, groups of their own) keeps its place on top.
+    """
+    for child in group.children():
+        if child.customProperty(THEME_PROPERTY) == theme:
+            return child
+    rank = catalog.GROUP_ORDER.index(theme)
+    position = 0
+    for index, child in enumerate(group.children()):
+        other = child.customProperty(THEME_PROPERTY)
+        if other in catalog.GROUP_ORDER and catalog.GROUP_ORDER.index(other) > rank:
+            break
+        position = index + 1
+    subgroup = group.insertGroup(position, _theme_title(theme))
+    subgroup.setCustomProperty(THEME_PROPERTY, theme)
+    return subgroup
+
+
+def _position(group, layer_id: str) -> int:
+    """Where to insert ``layer_id`` in its sub-group, in the draw order.
+
+    Layers of the sub-group that are not from the catalogue (added there by
+    the user) count as "above everything": they keep their place on top.
     """
     order = catalog.draw_order(list(catalog.BY_ID))
     rank = order.index(layer_id)
@@ -190,7 +224,8 @@ def add_layers(ids, project=None, sia_folder: Path | None = None, factory=None):
             report.sia_status = sia.status(effective, date.today())
         project.addMapLayer(layer, False)
         group = group or _group(project)
-        group.insertLayer(_position(group, layer_id), layer)
+        subgroup = _theme_group(group, source.theme)
+        subgroup.insertLayer(_position(subgroup, layer_id), layer)
         report.added.append(title_of(source))
     return report
 

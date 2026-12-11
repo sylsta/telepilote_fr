@@ -17,9 +17,13 @@ obstacles, géodésie et RTK, cadastre.
    cochées sont mémorisées.
 2. Cliquez sur **Ajouter au projet**.
 
-Les couches vont dans un groupe **Télépilote FR** en haut de l'arbre des
-couches, dans un ordre fixe : réglementation et obstacles au-dessus, fonds
-en dessous. Une couche déjà présente dans le projet n'est pas ajoutée deux
+Les couches vont dans le groupe **Télépilote FR** en haut de l'arbre des
+couches, dans un sous-groupe par thème : *Réglementation*, *Obstacles et
+bâtiments*, *Géodésie et RTK*, *Cadastre*, *Relief* et *Fonds de carte*,
+de haut en bas, pour que la réglementation et les obstacles restent
+visibles au-dessus des fonds. Un sous-groupe est créé avec sa première
+couche ; vous pouvez le renommer ou le déplacer, il reste utilisé pour les
+couches ajoutées ensuite. Une couche déjà présente dans le projet n'est pas ajoutée deux
 fois (elle est reconnue même si vous l'avez renommée). Chaque couche garde
 sa source, sa licence et sa description dans *Propriétés de la couche >
 Métadonnées*.

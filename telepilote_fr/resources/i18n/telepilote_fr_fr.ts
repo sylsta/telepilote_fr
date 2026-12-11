@@ -34,227 +34,227 @@
         <translation>Cadastre</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="135"/>
+        <location filename="../../core/layer_catalog.py" line="147"/>
         <source>UAS geographical zones (SIA)</source>
         <translation>Zones géographiques UAS (SIA)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="136"/>
+        <location filename="../../core/layer_catalog.py" line="148"/>
         <source>Official UAS geographical zones of the SIA (ED-269), with their restriction, reasons and vertical limits. Imported from the ZIP file published every 28 days by the SIA.</source>
         <translation>Zones géographiques UAS officielles du SIA (ED-269), avec leur restriction, leurs motifs et leurs limites verticales. Importées du fichier ZIP publié tous les 28 jours par le SIA.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="145"/>
+        <location filename="../../core/layer_catalog.py" line="157"/>
         <source>Free download from the SIA</source>
         <translation>Téléchargement gratuit auprès du SIA</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="152"/>
+        <location filename="../../core/layer_catalog.py" line="164"/>
         <source>Drone restrictions (map)</source>
         <translation>Restrictions drones (carte)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="153"/>
+        <location filename="../../core/layer_catalog.py" line="165"/>
         <source>Restrictions for the open category and model aircraft (DGAC), as shown on the Géoportail.</source>
         <translation>Restrictions pour la catégorie Ouverte et l'aéromodélisme (DGAC), telles qu'affichées sur le Géoportail.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="169"/>
+        <location filename="../../core/layer_catalog.py" line="181"/>
         <source>Drone restrictions (objects)</source>
         <translation>Restrictions drones (objets)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="170"/>
+        <location filename="../../core/layer_catalog.py" line="182"/>
         <source>The same restrictions as objects, with the maximum height as text ("limite") and remarks; drawn from 1:250,000.</source>
         <translation>Les mêmes restrictions en objets, avec la hauteur maximale en texte (« limite ») et des remarques ; affichées à partir du 1:250 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="187"/>
+        <location filename="../../core/layer_catalog.py" line="199"/>
         <source>No aerial data capture zones (ZICAD)</source>
         <translation>Zones interdites à la captation aérienne de données (ZICAD)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="188"/>
+        <location filename="../../core/layer_catalog.py" line="200"/>
         <source>Zones where capturing data from an aircraft (photos, video, sensors) is forbidden without a derogation, even where flying is allowed.</source>
         <translation>Zones où la captation de données depuis un aéronef (photos, vidéo, capteurs) est interdite sans dérogation, même là où le vol est permis.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="205"/>
+        <location filename="../../core/layer_catalog.py" line="217"/>
         <source>Plan IGN</source>
         <translation>Plan IGN</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="206"/>
+        <location filename="../../core/layer_catalog.py" line="218"/>
         <source>The IGN's general base map.</source>
         <translation>Le fond de carte général de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="216"/>
+        <location filename="../../core/layer_catalog.py" line="228"/>
         <source>Aerial photographs</source>
         <translation>Photographies aériennes</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="217"/>
+        <location filename="../../core/layer_catalog.py" line="229"/>
         <source>The latest orthophotos of the IGN (BD ORTHO).</source>
         <translation>Les dernières orthophotos de l'IGN (BD ORTHO).</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="230"/>
+        <location filename="../../core/layer_catalog.py" line="242"/>
         <source>Hillshade</source>
         <translation>Estompage</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="231"/>
+        <location filename="../../core/layer_catalog.py" line="243"/>
         <source>High-resolution hillshade computed from the IGN's DTM.</source>
         <translation>Estompage haute résolution calculé à partir du MNT de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="243"/>
+        <location filename="../../core/layer_catalog.py" line="255"/>
         <source>Contour lines</source>
         <translation>Courbes de niveau</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="244"/>
+        <location filename="../../core/layer_catalog.py" line="256"/>
         <source>Contour lines of the IGN.</source>
         <translation>Courbes de niveau de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="253"/>
+        <location filename="../../core/layer_catalog.py" line="265"/>
         <source>Terrain relief HD (LiDAR HD DTM)</source>
         <translation>Relief du terrain HD (MNT LiDAR HD)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="254"/>
+        <location filename="../../core/layer_catalog.py" line="266"/>
         <source>Hillshade of the LiDAR HD terrain model, where available.</source>
         <translation>Estompage du modèle de terrain LiDAR HD, là où il est disponible.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="266"/>
+        <location filename="../../core/layer_catalog.py" line="278"/>
         <source>Above-ground relief HD (LiDAR HD DSM)</source>
         <translation>Relief du sursol HD (MNS LiDAR HD)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="267"/>
+        <location filename="../../core/layer_catalog.py" line="279"/>
         <source>Hillshade of the LiDAR HD surface model: buildings, trees and other things above the ground, where available.</source>
         <translation>Estompage du modèle de surface LiDAR HD : bâtiments, arbres et autres éléments au-dessus du sol, là où il est disponible.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="282"/>
+        <location filename="../../core/layer_catalog.py" line="294"/>
         <source>Power lines</source>
         <translation>Lignes électriques</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="283"/>
+        <location filename="../../core/layer_catalog.py" line="295"/>
         <source>Power lines of the BD TOPO; drawn from 1:50,000.</source>
         <translation>Lignes électriques de la BD TOPO ; affichées à partir du 1:50 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="297"/>
+        <location filename="../../core/layer_catalog.py" line="309"/>
         <source>Point structures (antennas, pylons, wind turbines…)</source>
         <translation>Constructions ponctuelles (antennes, pylônes, éoliennes…)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="300"/>
+        <location filename="../../core/layer_catalog.py" line="312"/>
         <source>Point structures of the BD TOPO; drawn from 1:50,000.</source>
         <translation>Constructions ponctuelles de la BD TOPO ; affichées à partir du 1:50 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="314"/>
+        <location filename="../../core/layer_catalog.py" line="326"/>
         <source>Linear structures</source>
         <translation>Constructions linéaires</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="315"/>
+        <location filename="../../core/layer_catalog.py" line="327"/>
         <source>Linear structures of the BD TOPO (walls, dams, ski lifts…); drawn from 1:25,000.</source>
         <translation>Constructions linéaires de la BD TOPO (murs, barrages, remontées mécaniques…) ; affichées à partir du 1:25 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="330"/>
+        <location filename="../../core/layer_catalog.py" line="342"/>
         <source>Buildings</source>
         <translation>Bâtiments</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="331"/>
+        <location filename="../../core/layer_catalog.py" line="343"/>
         <source>Buildings of the BD TOPO, with their height; drawn from 1:10,000.</source>
         <translation>Bâtiments de la BD TOPO, avec leur hauteur ; affichés à partir du 1:10 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="345"/>
+        <location filename="../../core/layer_catalog.py" line="357"/>
         <source>Aerodromes</source>
         <translation>Aérodromes</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="346"/>
+        <location filename="../../core/layer_catalog.py" line="358"/>
         <source>Aerodromes of the BD TOPO; drawn from 1:250,000.</source>
         <translation>Aérodromes de la BD TOPO ; affichés à partir du 1:250 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="360"/>
+        <location filename="../../core/layer_catalog.py" line="372"/>
         <source>Geodetic marks (detail network)</source>
         <translation>Repères géodésiques (réseau de détail)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="361"/>
+        <location filename="../../core/layer_catalog.py" line="373"/>
         <source>Marks of the French geodetic detail network (RDF) of the IGN; drawn from 1:100,000.</source>
         <translation>Repères du réseau de détail français (RDF) de l'IGN ; affichés à partir du 1:100 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="376"/>
+        <location filename="../../core/layer_catalog.py" line="388"/>
         <source>Geodetic marks (base network)</source>
         <translation>Repères géodésiques (réseau de base)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="377"/>
+        <location filename="../../core/layer_catalog.py" line="389"/>
         <source>Marks of the French geodetic base network (RBF) of the IGN.</source>
         <translation>Repères du réseau de base français (RBF) de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="389"/>
+        <location filename="../../core/layer_catalog.py" line="401"/>
         <source>Levelling benchmarks (NGF)</source>
         <translation>Repères de nivellement (NGF)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="390"/>
+        <location filename="../../core/layer_catalog.py" line="402"/>
         <source>Levelling benchmarks of the IGN, with a precisely known altitude; drawn from 1:50,000.</source>
         <translation>Repères de nivellement de l'IGN, à l'altitude connue précisément ; affichés à partir du 1:50 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="405"/>
+        <location filename="../../core/layer_catalog.py" line="417"/>
         <source>Permanent GNSS stations (RGP)</source>
         <translation>Stations GNSS permanentes (RGP)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="406"/>
+        <location filename="../../core/layer_catalog.py" line="418"/>
         <source>Permanent GNSS stations of the IGN's RGP network.</source>
         <translation>Stations GNSS permanentes du réseau RGP de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="418"/>
+        <location filename="../../core/layer_catalog.py" line="430"/>
         <source>Centipède RTK bases</source>
         <translation>Bases RTK Centipède</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="419"/>
+        <location filename="../../core/layer_catalog.py" line="431"/>
         <source>GNSS base stations of the collaborative Centipède RTK network, with their mount point (caster.centipede.fr:2101).</source>
         <translation>Bases GNSS du réseau collaboratif Centipède RTK, avec leur point de montage (caster.centipede.fr:2101).</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="437"/>
+        <location filename="../../core/layer_catalog.py" line="449"/>
         <source>Cadastral parcels (map)</source>
         <translation>Parcelles cadastrales (carte)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="438"/>
+        <location filename="../../core/layer_catalog.py" line="450"/>
         <source>Cadastral parcels of the Parcellaire Express (PCI), as tiles.</source>
         <translation>Parcelles cadastrales du Parcellaire Express (PCI), en tuiles.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="449"/>
+        <location filename="../../core/layer_catalog.py" line="461"/>
         <source>Cadastral parcels (objects)</source>
         <translation>Parcelles cadastrales (objets)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="450"/>
+        <location filename="../../core/layer_catalog.py" line="462"/>
         <source>The parcels as objects, with their section and number; drawn from 1:5,000.</source>
         <translation>Les parcelles en objets, avec leur section et leur numéro ; affichées à partir du 1:5 000.</translation>
     </message>
@@ -834,7 +834,7 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>LayerLoader</name>
     <message>
-        <location filename="../../gui/layer_loader.py" line="182"/>
+        <location filename="../../gui/layer_loader.py" line="216"/>
         <source>the service did not answer</source>
         <translation>le service n'a pas répondu</translation>
     </message>
@@ -1389,62 +1389,62 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>TelepiloteFrPlugin</name>
     <message>
-        <location filename="../../plugin_main.py" line="152"/>
-        <source>Drones</source>
-        <translation>Drones</translation>
-    </message>
-    <message>
         <location filename="../../plugin_main.py" line="153"/>
-        <source>The team's drone inventory</source>
-        <translation>L'inventaire des drones de l'équipe</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="158"/>
         <source>Layers</source>
         <translation>Couches</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="159"/>
+        <location filename="../../plugin_main.py" line="154"/>
         <source>Layers useful to prepare a flight</source>
         <translation>Couches utiles pour préparer un vol</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="162"/>
+        <location filename="../../plugin_main.py" line="159"/>
+        <source>Drones</source>
+        <translation>Drones</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="160"/>
+        <source>The team's drone inventory</source>
+        <translation>L'inventaire des drones de l'équipe</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="163"/>
         <source>About</source>
         <translation>À propos</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="173"/>
+        <location filename="../../plugin_main.py" line="174"/>
         <source>Show or hide the Télépilote FR panel</source>
         <translation>Afficher ou masquer le panneau Télépilote FR</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="177"/>
+        <location filename="../../plugin_main.py" line="178"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="184"/>
+        <location filename="../../plugin_main.py" line="185"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="318"/>
+        <location filename="../../plugin_main.py" line="319"/>
         <source>Team library found in your Nextcloud: {}.</source>
         <translation>Bibliothèque d'équipe trouvée dans votre Nextcloud : {}.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="325"/>
+        <location filename="../../plugin_main.py" line="326"/>
         <source>The folder of library {} moved.</source>
         <translation>Le dossier de la bibliothèque {} a été déplacé.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="330"/>
+        <location filename="../../plugin_main.py" line="331"/>
         <source>Open the settings</source>
         <translation>Ouvrir les réglages</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="367"/>
+        <location filename="../../plugin_main.py" line="368"/>
         <source>The drone information of {} could not be shown: {}</source>
         <translation>Les informations de {} sur les drones n'ont pas pu être affichées : {}</translation>
     </message>

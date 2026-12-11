@@ -20,7 +20,7 @@ panel automatically again.
 
 | Tab | Content |
 | --- | --- |
-| Drones | the team's [drone inventory](drones.md) |
 | Layers | the [layers](layers.md) useful to prepare a flight, added to the project in one click |
+| Drones | the team's [drone inventory](drones.md) |
 | About | purpose of the plugin, its limits, links to this documentation and to the source code |
 

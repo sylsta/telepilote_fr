@@ -146,17 +146,18 @@ class TelepiloteFrPlugin:
 
         self.dock = TelepiloteDock(main_window)
         self.dock.setWindowIcon(icon)
-        self.drones_page = DronesPage(settings_opener=self.open_settings)
-        self.dock.add_page(
-            self.drones_page,
-            self.tr("Drones"),
-            self.tr("The team's drone inventory"),
-        )
+        # Layers first: the page used at each flight preparation.
         self.layers_page = LayersPage()
         self.dock.add_page(
             self.layers_page,
             self.tr("Layers"),
             self.tr("Layers useful to prepare a flight"),
+        )
+        self.drones_page = DronesPage(settings_opener=self.open_settings)
+        self.dock.add_page(
+            self.drones_page,
+            self.tr("Drones"),
+            self.tr("The team's drone inventory"),
         )
         self.about_page = AboutPage(self.documentation_url())
         self.dock.add_page(self.about_page, self.tr("About"))

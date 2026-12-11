@@ -37,9 +37,10 @@ def test_flight_preparation_set():
     ]
 
 
-def test_draw_order_puts_vectors_on_top_and_base_maps_last():
+def test_draw_order_by_theme_then_vectors_first():
     order = catalog.draw_order(["plan_ign", "zicad", "power_lines", "sia_uas_zones"])
-    assert order == ["sia_uas_zones", "power_lines", "zicad", "plan_ign"]
+    assert order == ["sia_uas_zones", "zicad", "power_lines", "plan_ign"]
+    assert sorted(catalog.GROUP_ORDER) == sorted(key for key, _ in catalog.THEMES)
     assert catalog.draw_order(["unknown", "plan_ign"]) == ["plan_ign"]
 
 

@@ -71,6 +71,18 @@ THEMES: tuple[tuple[str, str], ...] = (
     ("cadastre", QT_TRANSLATE_NOOP("Layers", "Cadastre")),
 )
 
+#: Order of the theme sub-groups in the project, from the top of the layer
+#: tree to the bottom: what must stay visible (regulation, obstacles) above,
+#: the base maps at the bottom. The page lists the themes in THEMES order.
+GROUP_ORDER: tuple[str, ...] = (
+    "regulation",
+    "obstacles",
+    "geodesy",
+    "cadastre",
+    "relief",
+    "base",
+)
+
 #: Vector styles applied by the GUI (see gui/layer_styles.py).
 STYLE_DRONE_RESTRICTIONS = "drone_restrictions"
 STYLE_UAS_ZONES = "uas_zones"
@@ -480,16 +492,15 @@ def flight_prep_ids() -> list[str]:
 def draw_order(ids) -> list[str]:
     """``ids`` sorted from the top of the layer tree to the bottom.
 
-    Vectors on top of images, then regulation above the rest, then the
-    catalogue order: the base maps end up at the bottom.
+    By theme sub-group first (:data:`GROUP_ORDER`), then, inside a theme,
+    vectors above images, then the catalogue order.
     """
     rank = {source.id: index for index, source in enumerate(CATALOG)}
 
     def key(layer_id):
         source = BY_ID[layer_id]
         image = source.kind in (WMTS, WMS)
-        base = source.theme in ("base", "relief")
-        return (image, base, rank[layer_id])
+        return (GROUP_ORDER.index(source.theme), image, rank[layer_id])
 
     return sorted((i for i in ids if i in BY_ID), key=key)
 

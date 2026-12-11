@@ -22,7 +22,7 @@ replace plus jamais son panneau automatiquement.
 
 | Onglet | Contenu |
 | --- | --- |
-| Drones | l'[inventaire des drones](drones.md) de l'équipe |
 | Couches | les [couches](layers.md) utiles pour préparer un vol, ajoutées au projet en un clic |
+| Drones | l'[inventaire des drones](drones.md) de l'équipe |
 | À propos | objet de l'extension, ses limites, liens vers cette documentation et vers le code source |
 

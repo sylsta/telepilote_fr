@@ -16,8 +16,12 @@ obstacles, geodesy and RTK, cadastre.
    the scale from which it is drawn). The ticks are remembered.
 2. Click **Add to project**.
 
-The layers go into a **Télépilote FR** group at the top of the layer tree,
-in a fixed order: regulation and obstacles above, base maps at the bottom.
+The layers go into the **Télépilote FR** group at the top of the layer
+tree, in one sub-group per theme: *Regulation*, *Obstacles and buildings*,
+*Geodesy and RTK*, *Cadastre*, *Relief* and *Base maps*, from the top down,
+so that the regulation and the obstacles stay visible above the base maps.
+A sub-group is created with its first layer; you can rename or move it,
+it is still used for the layers added later.
 A layer already in the project is not added twice (it is recognised even if
 you renamed it). Each layer keeps its source, licence and description in
 *Layer Properties > Metadata*.

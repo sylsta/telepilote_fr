@@ -51,11 +51,18 @@ def _zip(tmp_path):
     return path
 
 
-def _group_ids(project):
+def _tree(project):
+    """``[(theme, [layer ids]), ...]`` of the Télépilote FR group, top first."""
     group = project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME)
     return [
-        child.layer().customProperty(layer_loader.LAYER_ID_PROPERTY)
-        for child in group.children()
+        (
+            subgroup.customProperty(layer_loader.THEME_PROPERTY),
+            [
+                child.layer().customProperty(layer_loader.LAYER_ID_PROPERTY)
+                for child in subgroup.children()
+            ],
+        )
+        for subgroup in group.children()
     ]
 
 
@@ -67,21 +74,35 @@ def test_first_use_ticks_the_flight_preparation_set(page):
     destroy(again)
 
 
-def test_add_layers_in_draw_order(page, project):
+def test_add_layers_in_theme_subgroups(page, project):
     page.set_checked(["plan_ign", "power_lines", "buildings"])
     report = page.add_checked()
     assert len(report.added) == 3
-    assert _group_ids(project) == ["power_lines", "buildings", "plan_ign"]
+    assert _tree(project) == [
+        ("obstacles", ["power_lines", "buildings"]),
+        ("base", ["plan_ign"]),
+    ]
+    group = project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME)
+    assert [g.name() for g in group.children()] == [
+        "Obstacles and buildings",
+        "Base maps",
+    ]
     buildings = layer_loader.layer_ids_in(project)["buildings"]
     assert buildings.hasScaleBasedVisibility()
     assert buildings.minimumScale() == 10_000
     assert buildings.metadata().licenses() == [catalog.LICENCE_OUVERTE]
 
     # Added again: recognised, not duplicated; a new one goes in its place.
-    page.set_checked(["plan_ign", "zicad"])
+    # The sub-group is found by its property, even renamed by the user.
+    group.children()[0].setName("My obstacles")
+    page.set_checked(["plan_ign", "zicad", "point_structures"])
     report = page.add_checked()
-    assert report.present and len(report.added) == 1
-    assert _group_ids(project) == ["power_lines", "buildings", "zicad", "plan_ign"]
+    assert report.present and len(report.added) == 2
+    assert _tree(project) == [
+        ("regulation", ["zicad"]),
+        ("obstacles", ["power_lines", "point_structures", "buildings"]),
+        ("base", ["plan_ign"]),
+    ]
 
 
 def test_sia_missing_then_imported(page, project, tmp_path):
@@ -139,4 +160,7 @@ def test_flight_preparation_button(page, project, tmp_path):
     report = page.add_flight_preparation()
     assert page.checked_ids() == catalog.flight_prep_ids()
     assert len(report.added) == len(catalog.flight_prep_ids())
-    assert _group_ids(project)[0] == "sia_uas_zones"
+    assert _tree(project)[0] == (
+        "regulation",
+        ["sia_uas_zones", "drone_restrictions_map", "zicad"],
+    )
