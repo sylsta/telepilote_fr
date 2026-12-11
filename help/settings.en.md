@@ -1,0 +1,119 @@
+# Settings and libraries
+
+The settings of Télépilote FR are in the QGIS options:
+*Settings > Options… > Télépilote FR* (*QGIS > Preferences… > Télépilote
+FR* on macOS). *Plugins > Télépilote FR > Settings…* opens that page
+directly. Changes are applied when you click *OK*.
+
+## Libraries
+
+Télépilote FR keeps its data (the drone inventory, coming in a later
+version) in **libraries**: folders with one sub-folder per kind of data
+(`drones`...).
+
+- The **personal library** is in your QGIS profile
+  (`<profile>/telepilote_fr`). It is always there, cannot be removed, and
+  only you see it. It is *not* inside the plugin folder, which QGIS
+  replaces at every update.
+- A **team library** is a folder shared by your team, typically a folder
+  synchronised by the [Nextcloud](https://nextcloud.com/) desktop client
+  (any shared folder works: network drive, other synchronisation tool).
+  Everyone who adds the same folder sees and edits the same data.
+
+Other plugins may keep their own data in the same libraries, each in its
+own sub-folder: one list of libraries for all of them.
+
+The table of the settings page lists the libraries:
+
+| Column | |
+| --- | --- |
+| Name | double-click to rename a team library. **The name of a team library is shared**: renaming it renames it for the whole team |
+| Description | free text, shared with the team in the same way (the column appears once you have a team library) |
+| Folder | the library folder. A long path is shortened in the middle; hover it to see it whole |
+| Status | how the library is shared on this computer (see below); a warning icon marks the statuses that need your attention; hover it for an explanation |
+
+- **Add from Nextcloud…** lists the folders synchronised by the Nextcloud
+  desktop client on this computer (read from the client's configuration,
+  without connecting to the server), then lets you choose or create the
+  team folder inside it, and asks for a name. This is the easiest way to
+  add a team library.
+- **Add a team library…** asks for the folder. If the folder is already a
+  team library, its shared name is used; otherwise you are asked for a
+  name, and Télépilote FR writes the library's identity (see
+  [Shared identity](#shared-identity-of-a-team-library)) when you click
+  *OK*. An empty folder is fine.
+- **Found in your Nextcloud folders** lists the team libraries that exist in
+  your Nextcloud folders but are not in your list yet, typically created
+  by a colleague, with their name and creator. Select one and click **Add
+  the selected library** (or double-click it). This list is only shown
+  when there is something to add. A few seconds after QGIS starts, a
+  message also tells you once about each new library found, with a button
+  opening this page.
+- **Use the new folder**: when the folder of a team library moved (your
+  Nextcloud folder was moved or renamed, for instance), its status reads
+  *moved: found in …*; select it and click this button to use the new
+  folder. A message at QGIS start-up reminds you of it until it is done.
+- **Remove** takes the selected team library out of the list. **No file is
+  deleted**: the folder stays where it is, and you can add it again later.
+  The personal library cannot be removed.
+- **Save new items in** chooses the library proposed by default when you
+  add something (a drone, for instance).
+
+### Status of a library
+
+| Status | Meaning |
+| --- | --- |
+| *QGIS profile* | the personal library |
+| *Nextcloud (user@server)* | the folder is synchronised by the Nextcloud desktop client: your colleagues see the same data |
+| *Nextcloud (macOS)* | the folder is managed by the macOS virtual-files client |
+| ⚠ *… virtual files* | the client only downloads files when they are opened: in the field, without network, files may be missing. In the Nextcloud client, make this folder **always available offline** |
+| ⚠ *… N file(s) not downloaded* | these files are on the server but not on this computer yet; they are ignored until downloaded (same remedy) |
+| ⚠ *… identity conflict* | Nextcloud kept two versions of the library identity file; the main one is used, and the copy named in the tooltip can be deleted |
+| ⚠ *… synchronisation paused* | resume the synchronisation in the Nextcloud client |
+| ⚠ *local folder, not shared* | the folder is not synchronised by Nextcloud: your colleagues will not see it (fine if it is shared another way, e.g. a network drive) |
+| ⚠ *moved: found in …* | the folder is no longer where it was, but the same library was found elsewhere in your Nextcloud: use *Use the new folder* |
+| ⚠ *not found* | the folder does not exist on this computer |
+
+Télépilote FR never connects to the Nextcloud server and never asks for a
+password: it only reads what the desktop client leaves on this computer.
+
+### Shared identity of a team library
+
+Each team library folder holds a small file, `telepilote-library.json`,
+with the library's identifier, name, description, creator and last
+modifier:
+
+```json
+{
+  "format": "telepilote-library",
+  "format_version": 1,
+  "id": "9f8e7d6c5b4a39281706f5e4d3c2b1a0",
+  "name": "Drones lab",
+  "description": "Drones of the UMR ART-Dev drone team",
+  "created": "2026-12-10T19:00:00+00:00",
+  "created_by": "Sylvain",
+  "modified": "2026-12-10T19:00:00+00:00",
+  "modified_by": "Sylvain"
+}
+```
+
+It is what makes the library the same for everyone:
+
+- everyone sees the same name and description, and renaming the library
+  renames it for the whole team. If a colleague renamed it meanwhile, you
+  are asked before overwriting their change;
+- Télépilote FR finds the libraries of your Nextcloud folders and proposes
+  them, so a new colleague only needs the Nextcloud share;
+- a library whose folder moved is recognised at its new place, because
+  the identifier does not depend on the folder.
+
+What stays personal (in your QGIS settings): the path of the folder on your
+computer, whether you use the library, and the default library. Unknown
+keys of the file are kept when Télépilote FR rewrites it, and a file of a
+newer format version is reported rather than half read.
+
+## User
+
+**Your name** is written as *modified by* in the files you save, so that
+your colleagues know who changed what. Leave it empty to use your login
+name (shown in grey).

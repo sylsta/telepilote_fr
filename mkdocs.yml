@@ -64,6 +64,7 @@ plugins:
             Home: Accueil
             Installation: Installation
             The panel: Le panneau
+            Settings and libraries: Réglages et bibliothèques
             Troubleshooting: En cas de problème
             Changelog: Historique des versions
             Development: Développement
@@ -75,6 +76,7 @@ nav:
   - Home: index.md
   - Installation: installation.md
   - The panel: panel.md
+  - Settings and libraries: settings.md
   - Troubleshooting: troubleshooting.md
   - Changelog: changelog.md
   - Development:

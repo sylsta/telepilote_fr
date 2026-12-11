@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Tests of the settings page, the preferences and the library announcements.
+
+Run inside QGIS (``make test-qgis`` or the GitLab CI QGIS jobs).
+"""
+
+from pathlib import Path
+
+from telepilote_fr.core.library import Library
+from telepilote_fr.core.library_info import create_info, find_info
+from telepilote_fr.gui.settings_page import PAGE_OBJECT_NAME, SettingsPage
+from telepilote_fr.plugin_main import TelepiloteFrPlugin
+from telepilote_fr.toolbelt import preferences
+from telepilote_fr.toolbelt.events import events
+
+
+def test_preferences_roundtrip(qgis_app, personal_root, tmp_path):
+    assert [lib.personal for lib in preferences.libraries()] == [True]
+    assert preferences.personal_library().drones_dir == personal_root / "drones"
+
+    team = tmp_path / "Team"
+    team.mkdir()
+    preferences.set_team_libraries([Library(name="Team", root=team)])
+    [personal, lib] = preferences.libraries()
+    assert (lib.name, lib.root) == ("Team", team)
+
+    preferences.set_default_library(lib)
+    assert preferences.default_library().key == lib.key
+    # A missing default folder falls back to the personal library.
+    team.rmdir()
+    assert preferences.default_library().personal
+
+    preferences.set_user_name("Marie Curie")
+    assert preferences.user_name() == "Marie Curie"
+    preferences.set_user_name("")
+    assert preferences.user_name() == preferences.system_user_name()
+
+
+def test_settings_page_writes_identity(qgis_app, personal_root, tmp_path):
+    team = tmp_path / "Team"
+    team.mkdir()
+    page = SettingsPage()
+    assert page.objectName() == PAGE_OBJECT_NAME
+    page.add_library(str(team), "Drone team")
+    page.user_edit.setText("Sylvain")
+
+    plugin_applied = []
+    page._on_apply = lambda: plugin_applied.append(True)
+    page.apply()
+
+    info = find_info(team)
+    assert info is not None and info.name == "Drone team"
+    assert info.created_by == "Sylvain"
+    [_, lib] = preferences.libraries()
+    assert lib.id == info.id
+    assert plugin_applied == [True]
+
+
+def test_applied_settings_emit_signal(qgis_app, iface, personal_root):
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    received = []
+    events().librariesChanged.connect(lambda: received.append(True))
+    plugin._settings_applied()
+    assert received == [True]
+
+    plugin.action_settings.trigger()
+    assert iface.options_opened == [PAGE_OBJECT_NAME]
+    assert len(iface.options_factories) == 1
+    plugin.unload()
+    assert iface.options_factories == []
+
+
+def test_announce_new_team_library(
+    qgis_app, iface, personal_root, tmp_path, monkeypatch
+):
+    shared = tmp_path / "Nextcloud" / "Drones lab"
+    shared.mkdir(parents=True)
+    info = create_info(shared, "Drones lab", "", "Marie")
+
+    from telepilote_fr import plugin_main
+    from telepilote_fr.core.nextcloud import SyncFolder
+
+    monkeypatch.setattr(
+        plugin_main,
+        "read_sync_folders",
+        lambda: [SyncFolder(Path(tmp_path / "Nextcloud"))],
+    )
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    plugin._announce_libraries()
+    assert info.id in preferences.announced_libraries()
+    # Announced once only.
+    before = len(iface.message_bar.items())
+    plugin._announce_libraries()
+    assert len(iface.message_bar.items()) == before
+    plugin.unload()
+    # A timer firing after unload does nothing.
+    plugin._announce_libraries()

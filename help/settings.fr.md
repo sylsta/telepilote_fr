@@ -1,0 +1,128 @@
+# Réglages et bibliothèques
+
+Les réglages de Télépilote FR se trouvent dans les options de QGIS :
+*Préférences > Options… > Télépilote FR* (*QGIS > Préférences… >
+Télépilote FR* sous macOS). *Extensions > Télépilote FR > Réglages…* ouvre
+directement cette page. Les modifications s'appliquent quand vous cliquez
+sur *OK*.
+
+## Bibliothèques
+
+Télépilote FR range ses données (l'inventaire des drones, prévu dans une
+prochaine version) dans des **bibliothèques** : des dossiers avec un
+sous-dossier par type de données (`drones`…).
+
+- La **bibliothèque personnelle** est dans votre profil QGIS
+  (`<profil>/telepilote_fr`). Elle existe toujours, ne peut pas être
+  retirée, et vous seul la voyez. Elle n'est *pas* dans le dossier de
+  l'extension, que QGIS remplace à chaque mise à jour.
+- Une **bibliothèque d'équipe** est un dossier partagé par votre équipe,
+  typiquement un dossier synchronisé par le client de bureau
+  [Nextcloud](https://nextcloud.com/) (tout dossier partagé convient :
+  lecteur réseau, autre outil de synchronisation). Toutes les personnes qui
+  ajoutent le même dossier voient et modifient les mêmes données.
+
+D'autres extensions peuvent ranger leurs propres données dans les mêmes
+bibliothèques, chacune dans son sous-dossier : une seule liste de
+bibliothèques pour toutes.
+
+Le tableau de la page des réglages liste les bibliothèques :
+
+| Colonne | |
+| --- | --- |
+| Nom | double-cliquez pour renommer une bibliothèque d'équipe. **Le nom d'une bibliothèque d'équipe est partagé** : la renommer la renomme pour toute l'équipe |
+| Description | texte libre, partagé avec l'équipe de la même façon (la colonne apparaît dès que vous avez une bibliothèque d'équipe) |
+| Dossier | le dossier de la bibliothèque. Un long chemin est raccourci au milieu ; survolez-le pour le voir en entier |
+| État | la façon dont la bibliothèque est partagée sur cet ordinateur (voir ci-dessous) ; une icône d'avertissement signale les états qui demandent votre attention ; survolez-le pour une explication |
+
+- **Ajouter depuis Nextcloud…** liste les dossiers synchronisés par le client
+  de bureau Nextcloud sur cet ordinateur (lus dans la configuration du
+  client, sans connexion au serveur), puis permet de choisir ou de créer le
+  dossier d'équipe à l'intérieur, et demande un nom. C'est la façon la plus
+  simple d'ajouter une bibliothèque d'équipe.
+- **Ajouter une bibliothèque d'équipe…** demande le dossier. Si le dossier
+  est déjà une bibliothèque d'équipe, son nom partagé est utilisé ; sinon un
+  nom est demandé, et Télépilote FR écrit l'identité de la bibliothèque
+  (voir [Identité partagée](#identite-partagee-dune-bibliotheque-dequipe))
+  quand vous cliquez sur *OK*. Un dossier vide convient.
+- **Trouvées dans vos dossiers Nextcloud** liste les bibliothèques d'équipe
+  présentes dans vos dossiers Nextcloud mais pas encore dans votre liste,
+  typiquement créées par un collègue, avec leur nom et leur créateur.
+  Sélectionnez-en une et cliquez sur **Ajouter la bibliothèque
+  sélectionnée** (ou double-cliquez). Cette liste n'apparaît que s'il y a
+  quelque chose à ajouter. Quelques secondes après le démarrage de QGIS, un
+  message signale aussi une fois chaque nouvelle bibliothèque trouvée, avec
+  un bouton qui ouvre cette page.
+- **Utiliser le nouveau dossier** : quand le dossier d'une bibliothèque
+  d'équipe a été déplacé (votre dossier Nextcloud a été déplacé ou renommé,
+  par exemple), son état indique *déplacée : trouvée dans …* ;
+  sélectionnez-la et cliquez sur ce bouton pour utiliser le nouveau dossier.
+  Un message au démarrage de QGIS le rappelle tant que ce n'est pas fait.
+- **Retirer** enlève la bibliothèque d'équipe sélectionnée de la liste.
+  **Aucun fichier n'est supprimé** : le dossier reste en place, et vous
+  pouvez l'ajouter de nouveau plus tard. La bibliothèque personnelle ne peut
+  pas être retirée.
+- **Enregistrer les nouveaux éléments dans** choisit la bibliothèque
+  proposée par défaut quand vous ajoutez quelque chose (un drone, par
+  exemple).
+
+### État d'une bibliothèque
+
+| État | Signification |
+| --- | --- |
+| *profil QGIS* | la bibliothèque personnelle |
+| *Nextcloud (utilisateur@serveur)* | le dossier est synchronisé par le client de bureau Nextcloud : vos collègues voient les mêmes données |
+| *Nextcloud (macOS)* | le dossier est géré par le client macOS à fichiers virtuels |
+| ⚠ *… fichiers virtuels* | le client ne télécharge les fichiers qu'à leur ouverture : sur le terrain, sans réseau, des fichiers peuvent manquer. Dans le client Nextcloud, rendez ce dossier **toujours disponible hors ligne** |
+| ⚠ *… N fichier(s) non téléchargé(s)* | ces fichiers sont sur le serveur mais pas encore sur cet ordinateur ; ils sont ignorés avant d'être téléchargés (même remède) |
+| ⚠ *… conflit d'identité* | Nextcloud a conservé deux versions du fichier d'identité de la bibliothèque ; le fichier principal est utilisé, et la copie indiquée au survol peut être supprimée |
+| ⚠ *… synchronisation en pause* | reprenez la synchronisation dans le client Nextcloud |
+| ⚠ *dossier local, non partagé* | le dossier n'est pas synchronisé par Nextcloud : vos collègues ne le verront pas (sauf s'il est partagé autrement, par un lecteur réseau par exemple) |
+| ⚠ *déplacée : trouvée dans …* | le dossier n'est plus à son emplacement, mais la même bibliothèque a été trouvée ailleurs dans votre Nextcloud : utilisez *Utiliser le nouveau dossier* |
+| ⚠ *introuvable* | le dossier n'existe pas sur cet ordinateur |
+
+Télépilote FR ne se connecte jamais au serveur Nextcloud et ne demande aucun
+mot de passe : il lit seulement ce que le client de bureau laisse sur cet
+ordinateur.
+
+### Identité partagée d'une bibliothèque d'équipe
+
+Chaque dossier de bibliothèque d'équipe contient un petit fichier,
+`telepilote-library.json`, avec l'identifiant, le nom, la description, le
+créateur et le dernier auteur de la bibliothèque :
+
+```json
+{
+  "format": "telepilote-library",
+  "format_version": 1,
+  "id": "9f8e7d6c5b4a39281706f5e4d3c2b1a0",
+  "name": "Drones lab",
+  "description": "Drones de l'équipe drone de l'UMR ART-Dev",
+  "created": "2026-12-10T19:00:00+00:00",
+  "created_by": "Sylvain",
+  "modified": "2026-12-10T19:00:00+00:00",
+  "modified_by": "Sylvain"
+}
+```
+
+C'est ce qui rend la bibliothèque identique pour tout le monde :
+
+- tout le monde voit le même nom et la même description, et renommer la
+  bibliothèque la renomme pour toute l'équipe. Si un collègue l'a renommée
+  entre-temps, l'extension demande avant d'écraser sa modification ;
+- Télépilote FR trouve les bibliothèques de vos dossiers Nextcloud et les
+  propose : un nouveau collègue n'a besoin que du partage Nextcloud ;
+- une bibliothèque dont le dossier a été déplacé est reconnue à son nouvel
+  emplacement, car l'identifiant ne dépend pas du dossier.
+
+Ce qui reste personnel (dans vos réglages QGIS) : le chemin du dossier sur
+votre ordinateur, le fait d'utiliser la bibliothèque, et la bibliothèque par
+défaut. Les clés inconnues du fichier sont conservées quand Télépilote FR le
+réécrit, et un fichier d'une version de format plus récente est signalé
+plutôt que lu à moitié.
+
+## Utilisateur
+
+**Votre nom** est inscrit comme *modifié par* dans les fichiers que vous
+enregistrez, pour que vos collègues sachent qui a modifié quoi. Laissez vide
+pour utiliser votre identifiant de connexion (affiché en gris).

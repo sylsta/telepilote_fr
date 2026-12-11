@@ -8,14 +8,19 @@ missions [FlyPath](https://plugins.qgis.org/plugins/FlyPath/) est installé,
 le panneau s'ouvre en onglet à côté de celui de FlyPath ; Télépilote FR
 fonctionne aussi sans FlyPath.
 
+Ses données sont rangées dans des **bibliothèques** : une bibliothèque
+personnelle dans votre profil QGIS, et des bibliothèques d'équipe, dossiers
+partagés par votre équipe (typiquement avec Nextcloud), que Télépilote FR
+trouve dans vos dossiers Nextcloud. Voir
+[Réglages et bibliothèques](settings.md).
+
 ## Ce qui arrive
 
 La version 0.1.0 pose les fondations. Les prochaines versions ajoutent :
 
 - l'**inventaire des drones** de l'équipe : modèle, classe, numéro de série,
-  immatriculation, numéros d'exploitant et AlphaTango, conservés dans une
-  bibliothèque personnelle ou dans des dossiers d'équipe partagés avec
-  Nextcloud ;
+  immatriculation, numéros d'exploitant et AlphaTango, conservés dans ces
+  bibliothèques ;
 - les **couches** utiles pour préparer un vol, ajoutées au projet en un
   clic : zones géographiques UAS et restrictions, fonds et relief IGN,
   repères géodésiques et de nivellement, bases RTK Centipède, cadastre.
@@ -29,4 +34,5 @@ La version 0.1.0 pose les fondations. Les prochaines versions ajoutent :
 
 - [Installation](installation.md)
 - [Le panneau](panel.md)
+- [Réglages et bibliothèques](settings.md)
 - [En cas de problème](troubleshooting.md)

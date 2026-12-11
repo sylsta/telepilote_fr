@@ -3,6 +3,8 @@
 Le panneau **Télépilote FR** regroupe les fonctions de l'extension, un
 onglet par fonction. Affichez-le ou masquez-le avec le bouton de la barre
 d'outils, *Extensions > Télépilote FR > Télépilote FR*, ou *Vue > Panneaux*.
+Les réglages se trouvent dans les options de QGIS : voir
+[Réglages et bibliothèques](settings.md).
 
 ## Emplacement
 

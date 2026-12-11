@@ -1,0 +1,243 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Colours, icons and small widgets shared by the pages and dialogs.
+
+Look and feel rules of Télépilote FR
+------------------------------------
+
+* **No style sheet of our own.** The panel is often tabified next to
+  FlyPath's dock, whose style sheet is dark, and QGIS itself may use the
+  "Night Mapping" theme: a style sheet of ours would clash with one or the
+  other. Colours are therefore derived from the widget's **palette** at
+  paint time, so they follow the dark and the light themes alike.
+* **Colour is never the only signal.** Every coloured state (conflict,
+  unreadable file, missing folder) also has an icon, a dot or a
+  word, which matters to colour-blind users and on poor screens in the
+  field.
+* **QGIS icons** are used for the actions, so that they look familiar.
+  QGIS renames an icon now and then: :func:`theme_icon` checks the file
+  exists and the buttons fall back to a short text, so a missing icon
+  never leaves an empty button.
+"""
+
+from __future__ import annotations
+
+from qgis.core import QgsApplication
+from qgis.PyQt.QtCore import QFile, QSize, Qt
+from qgis.PyQt.QtGui import QColor, QIcon, QPalette
+from qgis.PyQt.QtWidgets import QLabel, QSizePolicy, QToolButton
+
+from telepilote_fr.__about__ import DIR_PLUGIN_ROOT
+from telepilote_fr.toolbelt.compat import qenum
+
+# ----------------------------------------------------------------------
+# Colours
+# ----------------------------------------------------------------------
+
+
+def palette_role(name: str):
+    """A QPalette colour role, Qt5 and Qt6 alike."""
+    return qenum(QPalette, f"ColorRole.{name}")
+
+
+def is_dark(widget) -> bool:
+    """True when ``widget`` is drawn with a dark background.
+
+    The *Base* role (background of lists and text fields) is what our
+    coloured texts are drawn on.
+    """
+    return widget.palette().color(palette_role("Base")).lightness() < 128
+
+
+def warning_color(widget) -> QColor:
+    """Orange used for conflicts and differences, readable on the palette.
+
+    A light orange on dark backgrounds, a dark (brownish) orange on light
+    ones: both have a contrast ratio above 4.5:1 with the usual backgrounds.
+    """
+    return QColor("#f0a43a") if is_dark(widget) else QColor("#9a5200")
+
+
+def error_color(widget) -> QColor:
+    """Red used for unreadable files and name clashes."""
+    return QColor("#ff8a80") if is_dark(widget) else QColor("#b3261e")
+
+
+def accent_color(widget) -> QColor:
+    """Colour of section titles: the palette's selection colour.
+
+    It follows the theme (blue in the default QGIS theme). On dark
+    backgrounds it is lightened a little, because the highlight colour is
+    designed as a *background* behind white text, not as a text colour.
+    """
+    color = widget.palette().color(palette_role("Highlight"))
+    return color.lighter(140) if is_dark(widget) else color
+
+
+def muted_color(widget, selected: bool = False) -> QColor:
+    """Grey of secondary texts (second line of a list row, metadata).
+
+    Computed as a mix of the text and background colours rather than taken
+    from ``PlaceholderText``, which some styles leave unset (black on dark
+    backgrounds).
+
+    :param selected: True for text drawn on the selection highlight.
+    """
+    palette = widget.palette()
+    if selected:
+        text = palette.color(palette_role("HighlightedText"))
+        back = palette.color(palette_role("Highlight"))
+    else:
+        text = palette.color(palette_role("Text"))
+        back = palette.color(palette_role("Base"))
+    return mix(text, back, 0.62)
+
+
+def mix(first: QColor, second: QColor, ratio: float) -> QColor:
+    """``ratio`` of ``first`` plus ``1 - ratio`` of ``second``."""
+    return QColor(
+        round(first.red() * ratio + second.red() * (1 - ratio)),
+        round(first.green() * ratio + second.green() * (1 - ratio)),
+        round(first.blue() * ratio + second.blue() * (1 - ratio)),
+    )
+
+
+def css(color: QColor) -> str:
+    """``#rrggbb`` for the HTML of the details panes."""
+    return color.name()
+
+
+# ----------------------------------------------------------------------
+# Icons
+# ----------------------------------------------------------------------
+
+#: Folder of the plugin's own icons.
+IMAGES_DIR = DIR_PLUGIN_ROOT / "resources" / "images"
+
+#: The plugin's own icons, by role:
+#:
+#: * ``plugin``: the plugin itself (Plugins submenu, toolbar button,
+#:   settings page), the quadcopter on the navy square.
+#:
+#: Settings and Help keep the standard QGIS icons, known to every user.
+PLUGIN_ICONS: dict[str, str] = {
+    "plugin": "icon-small.svg",
+}
+
+
+def plugin_icon(role: str) -> QIcon:
+    """One of the plugin's own icons (see :data:`PLUGIN_ICONS`)."""
+    return QIcon(str(IMAGES_DIR / PLUGIN_ICONS[role]))
+
+
+#: Icons of the actions, as candidate QGIS theme file names (the first
+#: one found is used) and a short text used when none exists.
+ICONS: dict[str, tuple[tuple[str, ...], str]] = {
+    "save": (("/mActionFileSave.svg",), "↓"),
+    "compare": (("/mActionShowSelectedLayers.svg", "/mActionIdentify.svg"), "≠"),
+    "update": (("/mActionRefresh.svg", "/mActionReload.svg"), "⟳"),
+    "resolve": (("/mIconWarning.svg",), "⚠"),
+    "more": ((), "⋯"),
+    "sort": (("/mActionSort.svg", "/sort.svg"), "⇅"),
+    "folder": (("/mActionFileOpen.svg", "/mIconFolderOpen.svg"), "▤"),
+    "settings": (("/mActionOptions.svg",), "⚙"),
+    "new": (("/symbologyAdd.svg", "/mActionAdd.svg"), "+"),
+    "edit": (("/mActionToggleEditing.svg",), "✎"),
+    "delete": (("/mActionDeleteSelected.svg",), "✕"),
+    "duplicate": (("/mActionEditCopy.svg",), "⧉"),
+    "import": (("/mActionAddLayer.svg", "/mActionFileOpen.svg"), "⤓"),
+    "export": (("/mActionFileSaveAs.svg",), "⤒"),
+    # States shown in the lists.
+    "team": (("/mIconCloud.svg", "/user.svg"), "⇄"),
+    "warning": (("/mIconWarning.svg",), "⚠"),
+    "error": (("/mIconWarning.svg",), "⚠"),
+    "drone": (("/mIconFile.svg",), ""),
+}
+
+_cache: dict[str, QIcon | None] = {}
+
+
+def theme_icon(key: str) -> QIcon | None:
+    """The QGIS icon of an action or state, ``None`` if QGIS has none.
+
+    :func:`QgsApplication.iconPath` returns the path in the active theme,
+    or in the default theme when the active one lacks the icon; the file is
+    then checked, because a missing file would give an empty, invisible
+    icon rather than an error.
+    """
+    if key not in _cache:
+        icon = None
+        for name in ICONS.get(key, ((), ""))[0]:
+            path = QgsApplication.iconPath(name.lstrip("/"))
+            if QFile.exists(path):
+                icon = QIcon(path)
+                break
+        _cache[key] = icon
+    return _cache[key]
+
+
+def icon_text(key: str) -> str:
+    """Short text replacing the icon ``key`` when QGIS has none."""
+    return ICONS.get(key, ((), ""))[1]
+
+
+def tool_button(key: str, tooltip: str, parent=None, text: str = "") -> QToolButton:
+    """Square tool button showing the QGIS icon ``key`` (text as fallback).
+
+    :param key: key of :data:`ICONS`.
+    :param tooltip: what the button does (always set: icon-only buttons
+        must explain themselves).
+    :param text: optional text shown beside the icon.
+    """
+    button = QToolButton(parent)
+    button.setToolTip(tooltip)
+    button.setAutoRaise(False)
+    icon = theme_icon(key)
+    if icon is not None:
+        button.setIcon(icon)
+        button.setIconSize(QSize(18, 18))
+    if text:
+        button.setText(text)
+        style = "ToolButtonTextBesideIcon" if icon is not None else "ToolButtonTextOnly"
+    elif icon is not None:
+        style = "ToolButtonIconOnly"
+    else:
+        button.setText(icon_text(key))
+        style = "ToolButtonTextOnly"
+    button.setToolButtonStyle(qenum(Qt, f"ToolButtonStyle.{style}"))
+    return button
+
+
+class HelpLabel(QLabel):
+    """Wrapped, left-aligned explanatory text in the secondary colour.
+
+    Used below fields of the settings page, in the footers and in the
+    empty states of the pages. The colour is set through the palette, not
+    a style sheet, so that the style sheets of QGIS (and of the docks
+    around) keep control of everything else; and it is computed when the
+    label is **shown**, because only then does the palette reflect the
+    style sheet of the widget it was placed in.
+    """
+
+    def __init__(self, text: str = "", parent=None):
+        super().__init__(text, parent)
+        self.setWordWrap(True)
+        self.setSizePolicy(
+            qenum(QSizePolicy, "Policy.Preferred"),
+            qenum(QSizePolicy, "Policy.Minimum"),
+        )
+
+    def showEvent(self, event):  # noqa: N802 - Qt override
+        """Take the muted colour from the surroundings' current palette."""
+        super().showEvent(event)
+        source = self.parentWidget() or self
+        palette = self.palette()
+        text = source.palette().color(palette_role("WindowText"))
+        back = source.palette().color(palette_role("Window"))
+        palette.setColor(palette_role("WindowText"), mix(text, back, 0.62))
+        self.setPalette(palette)
+
+
+def help_label(text: str, parent=None) -> QLabel:
+    """A :class:`HelpLabel` (kept as a function for readability at call sites)."""
+    return HelpLabel(text, parent)

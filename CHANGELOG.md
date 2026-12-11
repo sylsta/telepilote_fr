@@ -18,5 +18,9 @@ Added: Plugins menu entries and toolbar button showing the panel, help link to t
 Added: French translation, following the language of QGIS
 Added: GitLab CI (lint, unit tests, QGIS 3.44 and QGIS 4.2 tests, documentation, zip, GitLab release, GitHub mirror) and GitHub workflow publishing to plugins.qgis.org
 Added: documentation in English and French for Read the Docs
+Added: personal library in the QGIS profile and team libraries (shared folders, typically synchronised by Nextcloud), with a shared identity file `telepilote-library.json` (same name for the whole team, discovery, moved folders recognised)
+Added: settings page in the QGIS options (Settings > Options > Télépilote FR, also in the plugin menu): libraries with their sharing status, folders of the Nextcloud desktop client, default library, user name
+Added: message at QGIS start-up for team libraries found in the Nextcloud folders or whose folder moved
+Added: other plugins can keep their own items in the same libraries (registered item folders, signal emitted when the libraries change)
 
 <!-- --8<-- [end:changes] -->

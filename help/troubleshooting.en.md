@@ -22,3 +22,17 @@ An installation from the plugin manager or from a release zip has them. A
 copy of the source code (a `git clone`, a symbolic link) has not: run
 `make dev`, or `make i18n-compile`, then restart QGIS or reload the plugin.
 See [Contributing](development/contributing.md).
+
+## A team library is missing, or shows "not found"
+
+Open the settings (*Plugins > Télépilote FR > Settings…*) and look at the
+**Status** column: hover it for an explanation. A library whose folder
+moved is recognised in your Nextcloud folders (*moved: found in …*): select
+it and click **Use the new folder**. See
+[Settings and libraries](settings.md#status-of-a-library).
+
+## Files of a team library are missing in the field
+
+The Nextcloud client uses *virtual files* for that folder: files are only
+downloaded when opened. In the Nextcloud client, make the library folder
+**always available offline** before leaving.

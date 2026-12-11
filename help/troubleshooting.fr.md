@@ -25,3 +25,19 @@ ou depuis un zip publié les contient. Une copie du code source (un
 `git clone`, un lien symbolique) ne les contient pas : lancez `make dev`,
 ou `make i18n-compile`, puis redémarrez QGIS ou rechargez l'extension. Voir
 [Contribuer](development/contributing.md).
+
+## Une bibliothèque d'équipe manque, ou est « introuvable »
+
+Ouvrez les réglages (*Extensions > Télépilote FR > Réglages…*) et regardez
+la colonne **État** : survolez-la pour une explication. Une bibliothèque
+dont le dossier a été déplacé est reconnue dans vos dossiers Nextcloud
+(*déplacée : trouvée dans …*) : sélectionnez-la et cliquez sur **Utiliser le
+nouveau dossier**. Voir
+[Réglages et bibliothèques](settings.md#etat-dune-bibliotheque).
+
+## Des fichiers d'une bibliothèque d'équipe manquent sur le terrain
+
+Le client Nextcloud utilise des *fichiers virtuels* pour ce dossier : les
+fichiers ne sont téléchargés qu'à leur ouverture. Dans le client Nextcloud,
+rendez le dossier de la bibliothèque **toujours disponible hors ligne**
+avant de partir.

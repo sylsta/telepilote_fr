@@ -1,0 +1,193 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Persistent plugin preferences, stored with ``QgsSettings``.
+
+``QgsSettings`` writes into the active QGIS profile (``QGIS/QGIS3.ini``), so
+preferences follow the profile, like the personal library itself. They are
+edited in the plugin settings page (*Settings > Options > Télépilote FR*,
+see :mod:`telepilote_fr.gui.settings_page`).
+
+Why the personal library is *not* inside the plugin folder
+----------------------------------------------------------
+The QGIS plugin manager deletes and recreates the plugin folder on every
+update. Anything stored there would be lost each time the user upgrades
+Télépilote FR. The personal library is therefore inside the QGIS *profile*::
+
+    <profile>/telepilote_fr/            personal library
+    <profile>/telepilote_fr/drones/     its drones
+
+Team libraries are folders chosen by the user, typically synchronised by
+Nextcloud; their list is stored here as JSON.
+"""
+
+from __future__ import annotations
+
+import getpass
+import json
+from pathlib import Path
+
+from qgis.core import QgsApplication, QgsSettings
+
+from telepilote_fr.__about__ import __slug__
+from telepilote_fr.core.library import Library
+from telepilote_fr.core.library_info import find_info
+
+# QgsSettings keys (all under the "telepilote_fr/" group).
+KEY_TEAM_LIBRARIES = f"{__slug__}/team_libraries"
+KEY_DEFAULT_LIBRARY = f"{__slug__}/default_library"
+KEY_USER_NAME = f"{__slug__}/user_name"
+KEY_ANNOUNCED = f"{__slug__}/announced_libraries"
+KEY_SORT = f"{__slug__}/sort"
+
+
+# ----------------------------------------------------------------------
+# Libraries
+# ----------------------------------------------------------------------
+def personal_root() -> Path:
+    """Return ``<QGIS profile>/telepilote_fr``.
+
+    ``qgisSettingsDirPath()`` is the root of the active profile, so each
+    profile gets its own personal library, like every other QGIS setting.
+    """
+    return Path(QgsApplication.qgisSettingsDirPath()) / __slug__
+
+
+def personal_library() -> Library:
+    """The personal library (always present, cannot be removed)."""
+    return Library(name="", root=personal_root(), personal=True)
+
+
+def team_libraries() -> list[Library]:
+    """Team libraries declared in the settings, in the user's order.
+
+    Stored as a JSON list of ``{"name": ..., "path": ...}``; a damaged value
+    (edited by hand in the .ini file) gives an empty list rather than an
+    error at QGIS start-up.
+    """
+    raw = QgsSettings().value(KEY_TEAM_LIBRARIES, "", type=str)
+    try:
+        items = json.loads(raw) if raw else []
+    except ValueError:
+        return []
+    libraries = []
+    for item in items if isinstance(items, list) else []:
+        if isinstance(item, dict) and item.get("path"):
+            root = Path(item["path"])
+            name = str(item.get("name") or root.name)
+            library_id = str(item.get("id") or "")
+            description = ""
+            # The shared identity file wins: the whole team sees the same
+            # name. The name stored here is only a fallback, used while the
+            # folder is unavailable.
+            info = find_info(root)
+            if info is not None:
+                name, library_id, description = info.name, info.id, info.description
+            libraries.append(
+                Library(name=name, root=root, id=library_id, description=description)
+            )
+    return libraries
+
+
+def set_team_libraries(libraries: list[Library]) -> None:
+    """Store the list of team libraries."""
+    data = [
+        {"name": lib.name, "path": str(lib.root), "id": lib.id} for lib in libraries
+    ]
+    QgsSettings().setValue(KEY_TEAM_LIBRARIES, json.dumps(data, ensure_ascii=False))
+
+
+def libraries() -> list[Library]:
+    """Every library: the personal one first, then the team libraries."""
+    return [personal_library(), *team_libraries()]
+
+
+def default_library() -> Library:
+    """Library where new items (drones...) are saved by default.
+
+    Falls back to the personal library when the remembered one no longer
+    exists in the list or is unavailable (disconnected drive...).
+    """
+    key = QgsSettings().value(KEY_DEFAULT_LIBRARY, "", type=str)
+    for library in libraries():
+        if library.key == key and library.available():
+            return library
+    return personal_library()
+
+
+def set_default_library(library: Library | None) -> None:
+    """Remember the default library (``None``: the personal one)."""
+    settings = QgsSettings()
+    if library is None or library.personal:
+        settings.remove(KEY_DEFAULT_LIBRARY)
+    else:
+        settings.setValue(KEY_DEFAULT_LIBRARY, library.key)
+
+
+# ----------------------------------------------------------------------
+# User
+# ----------------------------------------------------------------------
+def system_user_name() -> str:
+    """The login name of the operating system ("" if unknown)."""
+    try:
+        return getpass.getuser()
+    except Exception:  # noqa: BLE001 - getpass may raise various errors
+        return ""
+
+
+def user_name() -> str:
+    """Name written as "modified by" in the files saved by this user.
+
+    Defaults to the operating system login name; the user can choose
+    another one (a full name is more readable for colleagues).
+    """
+    custom = QgsSettings().value(KEY_USER_NAME, "", type=str).strip()
+    return custom or system_user_name()
+
+
+def set_user_name(name: str) -> None:
+    """Remember the user name ("" goes back to the system login)."""
+    settings = QgsSettings()
+    name = name.strip()
+    if not name or name == system_user_name():
+        settings.remove(KEY_USER_NAME)
+    else:
+        settings.setValue(KEY_USER_NAME, name)
+
+
+# ----------------------------------------------------------------------
+# Discovery announcements
+# ----------------------------------------------------------------------
+def announced_libraries() -> set[str]:
+    """Identifiers of the discovered libraries already announced at start-up.
+
+    A library found in the Nextcloud folders is announced once; after that
+    it stays listed in the settings page, without nagging the user.
+    """
+    raw = QgsSettings().value(KEY_ANNOUNCED, "", type=str)
+    return {item for item in raw.split(",") if item}
+
+
+def mark_announced(ids) -> None:
+    """Remember that these discovered libraries were announced."""
+    QgsSettings().setValue(
+        KEY_ANNOUNCED, ",".join(sorted(announced_libraries() | set(ids)))
+    )
+
+
+#: Sort orders offered by the lists of the pages.
+SORT_ORDERS = ("name", "last_used", "modified", "type")
+
+
+def sort_order(tab: str) -> str:
+    """Sort order chosen in a list ("name" by default).
+
+    :param tab: name of the list (``"drones"``...); each remembers its own.
+    """
+    value = QgsSettings().value(f"{KEY_SORT}/{tab}", "name", type=str)
+    return value if value in SORT_ORDERS else "name"
+
+
+def set_sort_order(tab: str, value: str) -> None:
+    """Remember the sort order of a tab's list (unknown values ignored)."""
+    if value in SORT_ORDERS:
+        QgsSettings().setValue(f"{KEY_SORT}/{tab}", value)

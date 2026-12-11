@@ -19,6 +19,16 @@ QGIS loads plugins in an unspecified order: FlyPath's panel may not exist
 yet when our ``initGui`` runs. The placement is therefore attempted at
 ``initGui`` and again when QGIS emits ``initializationCompleted`` (every
 plugin loaded).
+
+Settings and team libraries
+---------------------------
+The plugin settings (libraries, user name) are a page of the QGIS options
+dialog (*Settings > Options > Télépilote FR*), also opened from the
+plugin menu. A few seconds after QGIS has started, the folders
+synchronised by the Nextcloud desktop client are searched for team
+libraries the user does not use yet (shared by a colleague) or whose
+folder moved; a message in the message bar then offers to open the
+settings. Nothing is changed without the user.
 """
 
 from __future__ import annotations
@@ -26,9 +36,16 @@ from __future__ import annotations
 import contextlib
 
 from qgis.core import QgsApplication, QgsSettings
-from qgis.PyQt.QtCore import QCoreApplication, QLocale, Qt, QTranslator, QUrl
+from qgis.PyQt.QtCore import (
+    QCoreApplication,
+    QLocale,
+    Qt,
+    QTimer,
+    QTranslator,
+    QUrl,
+)
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
-from qgis.PyQt.QtWidgets import QDockWidget
+from qgis.PyQt.QtWidgets import QDockWidget, QPushButton
 
 from telepilote_fr.__about__ import (
     DIR_PLUGIN_ROOT,
@@ -36,9 +53,15 @@ from telepilote_fr.__about__ import (
     __title__,
     __uri_documentation__,
 )
+from telepilote_fr.core.library_info import discover_libraries, find_moved
+from telepilote_fr.core.nextcloud import read_sync_folders
 from telepilote_fr.gui.about_page import AboutPage
 from telepilote_fr.gui.dock import TelepiloteDock
+from telepilote_fr.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
+from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.compat import QAction, qenum
+from telepilote_fr.toolbelt.events import events
+from telepilote_fr.toolbelt.log_handler import INFO, PlgLogger
 
 #: Icon of the toolbar button, the menu and the panel (16-24 px drawing);
 #: the plugin manager shows the larger icon.svg (metadata.txt).
@@ -50,6 +73,11 @@ FLYPATH_DOCK = "FlyPathDock"
 #: Setting remembering that the panel was placed once (see module docstring).
 KEY_DOCK_PLACED = f"{__slug__}/dock_placed"
 
+#: Delay before looking for team libraries in the Nextcloud folders, after
+#: QGIS has started (milliseconds): reading folders must never slow down
+#: the start of QGIS.
+ANNOUNCE_DELAY_MS = 5000
+
 
 class TelepiloteFrPlugin:
     """The object QGIS creates through ``classFactory``."""
@@ -60,6 +88,9 @@ class TelepiloteFrPlugin:
         self.dock: TelepiloteDock | None = None
         self._actions: list = []
         self._translator = None
+        self.settings_factory = None
+        # Set by unload(): a delayed call (QTimer) must then do nothing.
+        self._unloaded = False
         self._install_translator()
 
     @staticmethod
@@ -117,6 +148,13 @@ class TelepiloteFrPlugin:
         self.action_show.setText(__title__)
         self.action_show.setToolTip(self.tr("Show or hide the Télépilote FR panel"))
 
+        self.action_settings = QAction(
+            QgsApplication.getThemeIcon("console/iconSettingsConsole.svg"),
+            self.tr("Settings…"),
+            main_window,
+        )
+        self.action_settings.triggered.connect(self.open_settings)
+
         self.action_help = QAction(
             QgsApplication.getThemeIcon("mActionHelpContents.svg"),
             self.tr("Help"),
@@ -124,17 +162,25 @@ class TelepiloteFrPlugin:
         )
         self.action_help.triggered.connect(self.open_documentation)
 
-        self._actions = [self.action_show, self.action_help]
+        self._actions = [self.action_show, self.action_settings, self.action_help]
         for action in self._actions:
             self.iface.addPluginToMenu(__title__, action)
         self._set_plugin_menu_icon(icon)
         self.iface.addToolBarIcon(self.action_show)
+
+        # Settings page in Settings > Options > Télépilote FR.
+        self.settings_factory = SettingsPageFactory(on_apply=self._settings_applied)
+        self.iface.registerOptionsWidgetFactory(self.settings_factory)
 
         self._place_dock()
         self.iface.initializationCompleted.connect(self._on_initialization_completed)
 
     def unload(self):
         """Remove everything ``initGui`` added (called on disable/reload)."""
+        self._unloaded = True
+        if self.settings_factory is not None:
+            self.iface.unregisterOptionsWidgetFactory(self.settings_factory)
+            self.settings_factory = None
         # TypeError/RuntimeError: the slot was already disconnected.
         with contextlib.suppress(TypeError, RuntimeError):
             self.iface.initializationCompleted.disconnect(
@@ -158,6 +204,9 @@ class TelepiloteFrPlugin:
     def _on_initialization_completed(self):
         """Every plugin is loaded: FlyPath's panel exists if it ever will."""
         self._place_dock()
+        # The search for team libraries reads folders: it is delayed a few
+        # seconds so that it never slows down the start of QGIS.
+        QTimer.singleShot(ANNOUNCE_DELAY_MS, self._announce_libraries)
 
     def _flypath_dock(self) -> QDockWidget | None:
         """FlyPath's panel, if FlyPath is loaded."""
@@ -188,8 +237,87 @@ class TelepiloteFrPlugin:
         settings.setValue(KEY_DOCK_PLACED, True)
 
     # ------------------------------------------------------------------
+    # Team libraries
+    # ------------------------------------------------------------------
+    def _announce_libraries(self):
+        """Tell the user about team libraries found in the Nextcloud folders.
+
+        Two cases deserve a message at start-up:
+
+        * a team library (folder with a shared identity file) that is not in
+          the settings yet: typically a colleague shared it. Announced once
+          per library; it then stays listed in the settings page;
+        * a team library whose folder is missing but was found elsewhere
+          (moved Nextcloud folder): announced at each start-up until fixed.
+
+        Nothing is added or changed automatically: the message offers to
+        open the settings page, where the user decides.
+        """
+        if self._unloaded:
+            return  # the plugin was disabled before the timer fired
+        try:
+            folders = read_sync_folders()
+            found = discover_libraries([f.local_path for f in folders])
+        except OSError:
+            return
+        if not found:
+            return
+        team = preferences.team_libraries()
+        known_ids = {lib.id for lib in team if lib.id}
+        known_keys = {lib.key for lib in team}
+        announced = preferences.announced_libraries()
+        new = [
+            f
+            for f in found
+            if f.info.id not in known_ids
+            and str(f.root.expanduser().resolve()) not in known_keys
+            and f.info.id not in announced
+        ]
+        moved = [
+            lib
+            for lib in team
+            if not lib.available() and find_moved(lib.id, found) is not None
+        ]
+        if not new and not moved:
+            return
+
+        parts = []
+        if new:
+            parts.append(
+                self.tr("Team library found in your Nextcloud: {}.").format(
+                    ", ".join(f.info.name for f in new)
+                )
+            )
+            preferences.mark_announced(f.info.id for f in new)
+        if moved:
+            parts.append(
+                self.tr("The folder of library {} moved.").format(
+                    ", ".join(lib.name for lib in moved)
+                )
+            )
+        message = self.iface.messageBar().createMessage(__title__, " ".join(parts))
+        button = QPushButton(self.tr("Open the settings"))
+        button.clicked.connect(self.open_settings)
+        message.layout().addWidget(button)
+        self.iface.messageBar().pushWidget(message, PlgLogger.qgis_level(INFO), 0)
+
+    # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
+    def open_settings(self):
+        """Open the QGIS options dialog on the Télépilote FR page."""
+        self.iface.showOptionsDialog(
+            self.iface.mainWindow(), currentPage=PAGE_OBJECT_NAME
+        )
+
+    def _settings_applied(self):
+        """The settings page was applied: tell every listener.
+
+        The pages of the panel, and other plugins using the libraries
+        through ``telepilote_fr.api``, reload them on this signal.
+        """
+        events().librariesChanged.emit()
+
     def open_documentation(self):
         """Open the documentation in the web browser."""
         QDesktopServices.openUrl(QUrl(self.documentation_url()))

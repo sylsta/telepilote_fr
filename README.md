@@ -5,9 +5,13 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
 - A **Télépilote FR panel**, placed next to the
   [FlyPath](https://plugins.qgis.org/plugins/FlyPath/) mission planner when
   it is installed (Télépilote FR also works without it).
+- **Libraries**: a personal library in the QGIS profile and team libraries,
+  folders shared with Nextcloud (found automatically in the Nextcloud
+  folders, same name for the whole team), set up in a page of the QGIS
+  options.
 - Coming in the next versions: the team's **drone inventory** (model, class,
-  serial number, registration, operator and AlphaTango numbers), kept in a
-  personal library or in team folders shared with Nextcloud; then the
+  serial number, registration, operator and AlphaTango numbers), kept in
+  these libraries; then the
   **layers** useful to prepare a flight: UAS geographical zones and
   restrictions, IGN base maps and elevation, geodetic marks, Centipède RTK
   bases, cadastre.

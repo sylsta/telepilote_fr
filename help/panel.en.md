@@ -2,7 +2,8 @@
 
 The **Télépilote FR** panel gathers the features of the plugin, one tab
 per feature. Show or hide it with the toolbar button, *Plugins >
-Télépilote FR > Télépilote FR*, or *View > Panels*.
+Télépilote FR > Télépilote FR*, or *View > Panels*. The settings are in
+the QGIS options: see [Settings and libraries](settings.md).
 
 ## Placement
 

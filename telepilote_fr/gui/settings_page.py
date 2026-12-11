@@ -1,0 +1,702 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""The Télépilote FR page of the QGIS options dialog.
+
+QGIS lets plugins add pages to *Settings > Options*: the plugin registers a
+``QgsOptionsWidgetFactory`` (:class:`SettingsPageFactory`), and QGIS calls
+its ``createWidget`` each time the options dialog opens. The page itself
+(:class:`SettingsPage`) shows the current preferences and writes them back
+in :meth:`SettingsPage.apply`, which QGIS calls when the user clicks *OK*.
+
+Sections:
+
+* **Libraries**: the personal library (fixed) and the team libraries
+  (folders shared by the team, typically through Nextcloud), with the
+  library where new items are saved by default. Team libraries can be
+  added from the folders of the Nextcloud desktop client, and the status
+  column tells how each one is shared (synchronised by Nextcloud, local
+  only, virtual files, files not downloaded...), without any network
+  access (see core/nextcloud.py);
+* **User**: the name written as "modified by" in the files you save
+  (the operating system login by default);
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from qgis.gui import QgsOptionsPageWidget, QgsOptionsWidgetFactory
+from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtGui import QBrush
+from qgis.PyQt.QtWidgets import (
+    QAbstractItemView,
+    QComboBox,
+    QFileDialog,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+)
+
+from telepilote_fr.__about__ import __title__, __uri_documentation__
+from telepilote_fr.core.item import ItemFormatError
+from telepilote_fr.core.item_store import ItemChangedError
+from telepilote_fr.core.library import Library
+from telepilote_fr.core.library_info import (
+    create_info,
+    discover_libraries,
+    find_info,
+    find_moved,
+    identity_conflicts,
+    info_path,
+    load_info,
+    save_info,
+)
+from telepilote_fr.core.nextcloud import library_status, read_sync_folders
+from telepilote_fr.gui import style
+from telepilote_fr.gui.dialogs import ask_yes_no, inform
+from telepilote_fr.toolbelt import preferences
+from telepilote_fr.toolbelt.compat import qenum
+from telepilote_fr.toolbelt.log_handler import WARNING, PlgLogger
+
+#: Object name of the page; ``iface.showOptionsDialog(currentPage=...)``
+#: uses it to open the options dialog directly on this page.
+PAGE_OBJECT_NAME = f"mOptionsPage{__title__}"
+
+#: Item data role holding the Library of a table row.
+LIBRARY_ROLE = qenum(Qt, "ItemDataRole.UserRole")
+#: Item data role of the status cell: True when it needs the user's
+#: attention (shown with the warning icon and the palette's orange).
+WARNING_ROLE = int(getattr(LIBRARY_ROLE, "value", LIBRARY_ROLE)) + 1
+
+COL_NAME, COL_DESCRIPTION, COL_FOLDER, COL_STATUS = range(4)
+
+
+class SettingsPage(QgsOptionsPageWidget):
+    """Télépilote FR settings, inside the QGIS options dialog."""
+
+    def __init__(self, parent=None, on_apply=None):
+        """
+        :param parent: parent widget (given by QGIS).
+        :param on_apply: callable run after the settings are saved, so that
+            the panel uses them at once.
+        """
+        super().__init__(parent)
+        self.setObjectName(PAGE_OBJECT_NAME)
+        self._on_apply = on_apply
+        # Folders of the Nextcloud desktop client (read once, locally), and
+        # the team libraries found in them (identity file present).
+        self._sync_folders = read_sync_folders()
+        self._found = discover_libraries([f.local_path for f in self._sync_folders])
+        self._build_ui()
+        self._load()
+
+    # ------------------------------------------------------------------
+    # User interface
+    # ------------------------------------------------------------------
+    def _build_ui(self):
+        """Create the three groups of settings."""
+        # --- Libraries -------------------------------------------------
+        libraries_box = QGroupBox(self.tr("Libraries"))
+        intro = style.help_label(
+            self.tr(
+                "Drones are stored in libraries. The personal library is in "
+                "your QGIS profile. A team library is a folder shared by your "
+                "team, for instance a Nextcloud folder: everyone who adds it "
+                "here sees and edits the same drones."
+            )
+        )
+
+        self.table = QTableWidget(0, 4)
+        self.table.setHorizontalHeaderLabels(
+            [
+                self.tr("Name"),
+                self.tr("Description"),
+                self.tr("Folder"),
+                self.tr("Status"),
+            ]
+        )
+        self.table.verticalHeader().setVisible(False)
+        # Long folder paths keep their beginning and their end (the part
+        # that tells which folder it is); the full path is in the tooltip.
+        self.table.setTextElideMode(qenum(Qt, "TextElideMode.ElideMiddle"))
+        self.table.setWordWrap(False)
+        self.table.setSelectionBehavior(
+            qenum(QAbstractItemView, "SelectionBehavior.SelectRows")
+        )
+        self.table.setSelectionMode(
+            qenum(QAbstractItemView, "SelectionMode.SingleSelection")
+        )
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(
+            COL_NAME, qenum(QHeaderView, "ResizeMode.ResizeToContents")
+        )
+        header.setSectionResizeMode(
+            COL_DESCRIPTION, qenum(QHeaderView, "ResizeMode.Interactive")
+        )
+        header.setSectionResizeMode(
+            COL_FOLDER, qenum(QHeaderView, "ResizeMode.Stretch")
+        )
+        header.setSectionResizeMode(
+            COL_STATUS, qenum(QHeaderView, "ResizeMode.ResizeToContents")
+        )
+
+        self.add_button = QPushButton(self.tr("Add a team library…"))
+        self.add_nextcloud_button = QPushButton(self.tr("Add from Nextcloud…"))
+        self.add_nextcloud_button.setToolTip(
+            self.tr(
+                "Choose the team folder among the folders synchronised by the "
+                "Nextcloud desktop client"
+            )
+        )
+        self.remove_button = QPushButton(self.tr("Remove"))
+        self.remove_button.setToolTip(
+            self.tr("Removes the library from the list; no file is deleted")
+        )
+        self.relocate_button = QPushButton(self.tr("Use the new folder"))
+        self.relocate_button.setToolTip(
+            self.tr(
+                "The folder of this library moved: use the folder where it was "
+                "found in your Nextcloud"
+            )
+        )
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.add_nextcloud_button)
+        buttons.addWidget(self.add_button)
+        buttons.addWidget(self.remove_button)
+        buttons.addWidget(self.relocate_button)
+        buttons.addStretch()
+
+        # Team libraries found in the Nextcloud folders but not added yet.
+        self.found_label = QLabel(self.tr("Found in your Nextcloud folders:"))
+        self.found_list = QListWidget()
+        self.found_list.setMaximumHeight(90)
+        self.add_found_button = QPushButton(self.tr("Add the selected library"))
+        found_row = QHBoxLayout()
+        found_row.addWidget(self.found_list, 1)
+        found_row.addWidget(self.add_found_button)
+
+        self.default_combo = QComboBox()
+        default_form = QFormLayout()
+        default_form.addRow(self.tr("Save new items in"), self.default_combo)
+
+        libraries_layout = QVBoxLayout(libraries_box)
+        libraries_layout.addWidget(intro)
+        libraries_layout.addWidget(self.table)
+        libraries_layout.addLayout(buttons)
+        libraries_layout.addWidget(self.found_label)
+        libraries_layout.addLayout(found_row)
+        libraries_layout.addLayout(default_form)
+
+        # --- User ------------------------------------------------------
+        user_box = QGroupBox(self.tr("User"))
+        self.user_edit = QLineEdit()
+        self.user_edit.setPlaceholderText(preferences.system_user_name())
+        # The explanation goes below the field, left-aligned and grey: in
+        # a form row of its own it was indented and centred oddly.
+        user_help = style.help_label(
+            self.tr(
+                'Written as "modified by" in the files you save, so that '
+                "your colleagues know who changed what. Leave empty to use "
+                "your login name."
+            )
+        )
+        user_form = QFormLayout()
+        user_form.addRow(self.tr("Your name"), self.user_edit)
+        user_layout = QVBoxLayout(user_box)
+        user_layout.addLayout(user_form)
+        user_layout.addWidget(user_help)
+
+        layout = QVBoxLayout(self)
+        layout.addWidget(libraries_box, 1)
+        layout.addWidget(user_box)
+        layout.addStretch()
+
+        self.add_button.clicked.connect(lambda: self.add_library())
+        self.add_nextcloud_button.clicked.connect(self.add_from_nextcloud)
+        self.remove_button.clicked.connect(self.remove_library)
+        self.relocate_button.clicked.connect(self.relocate_library)
+        self.add_found_button.clicked.connect(self.add_found_library)
+        self.found_list.itemDoubleClicked.connect(lambda *_: self.add_found_library())
+        self.table.itemSelectionChanged.connect(self._update_buttons)
+        self.table.itemChanged.connect(lambda *_: self._refresh_default_combo())
+
+    # ------------------------------------------------------------------
+    # Libraries table
+    # ------------------------------------------------------------------
+    def _add_row(self, library: Library):
+        """Append one library to the table.
+
+        The table's signals are blocked while the row is filled: each
+        setItem() emits itemChanged, whose slot reads the whole row, which
+        is incomplete until the last cell is set.
+        """
+        blocked = self.table.blockSignals(True)
+        try:
+            self._fill_row(library)
+        finally:
+            self.table.blockSignals(blocked)
+        self._update_columns()
+
+    def _update_columns(self):
+        """Show the Description column only when it can hold something.
+
+        Only team libraries have a description; with the personal library
+        alone, an empty column took a quarter of the table.
+        """
+        has_team = any(not library.personal for library in self._rows())
+        self.table.setColumnHidden(COL_DESCRIPTION, not has_team)
+
+    def _fill_row(self, library: Library):
+        """Create the cells of a new row (signals blocked by the caller)."""
+        row = self.table.rowCount()
+        self.table.insertRow(row)
+        name = QTableWidgetItem(
+            self.tr("Personal") if library.personal else library.name
+        )
+        name.setData(LIBRARY_ROLE, library)
+        description = QTableWidgetItem(library.description)
+        if not library.personal:
+            shared = self.tr(
+                "Shared with the whole team: changing it here changes it for "
+                "everyone using this library"
+            )
+            name.setToolTip(shared)
+            description.setToolTip(shared)
+        folder = QTableWidgetItem(str(library.root))
+        folder.setToolTip(str(library.root))
+        text, tooltip, warning = self._status(library)
+        status = QTableWidgetItem(text)
+        status.setToolTip(tooltip)
+        status.setData(WARNING_ROLE, bool(warning))
+        if warning:
+            # Icon and colour: the state is visible without the colour.
+            icon = style.theme_icon("warning")
+            if icon is not None:
+                status.setIcon(icon)
+            else:
+                status.setText("⚠ " + text)
+            status.setForeground(QBrush(style.warning_color(self.table)))
+        flags = name.flags()
+        read_only = flags & ~qenum(Qt, "ItemFlag.ItemIsEditable")
+        # Only the name of a team library can be edited in place.
+        if library.personal:
+            name.setFlags(read_only)
+            description.setFlags(read_only)
+        folder.setFlags(read_only)
+        status.setFlags(read_only)
+        self.table.setItem(row, COL_NAME, name)
+        self.table.setItem(row, COL_DESCRIPTION, description)
+        self.table.setItem(row, COL_FOLDER, folder)
+        self.table.setItem(row, COL_STATUS, status)
+
+    def _status(self, library: Library) -> tuple[str, str, bool]:
+        """Describe how a library is shared: (text, tooltip, is a warning).
+
+        Uses the folders of the Nextcloud desktop client read when the page
+        opened (see core/nextcloud.py); nothing is sent over the network.
+        """
+        if library.personal:
+            return (
+                self.tr("QGIS profile"),
+                self.tr("Personal library, on this computer only"),
+                False,
+            )
+        status = library_status(library.root, self._sync_folders)
+        moved_to = self._moved_to(library)
+        if moved_to is not None:
+            return (
+                self.tr("moved: found in {}").format(moved_to),
+                self.tr(
+                    "The folder of this library moved. Select it and click "
+                    "Use the new folder."
+                ),
+                True,
+            )
+        if status.kind == "missing":
+            return (
+                self.tr("not found"),
+                self.tr("The folder does not exist on this computer."),
+                True,
+            )
+        if status.kind == "local":
+            return (
+                self.tr("local folder, not shared"),
+                self.tr(
+                    "This folder is not synchronised by the Nextcloud desktop "
+                    "client: your colleagues will not see its content. "
+                    "Choose a folder inside your Nextcloud folder "
+                    "(Add from Nextcloud…), unless it is shared another way "
+                    "(network drive...)."
+                ),
+                True,
+            )
+        if status.kind == "file_provider":
+            text = self.tr("Nextcloud (macOS)")
+        else:
+            text = self.tr("Nextcloud ({})").format(
+                status.folder.account or status.folder.local_path
+            )
+        problems = []
+        if status.folder is not None and status.folder.paused:
+            problems.append(self.tr("synchronisation paused"))
+        if status.pending:
+            problems.append(self.tr("{} file(s) not downloaded").format(status.pending))
+        elif status.needs_offline:
+            problems.append(self.tr("virtual files"))
+        conflicts = identity_conflicts(library.root)
+        if conflicts:
+            problems.append(self.tr("identity conflict"))
+        if not problems:
+            return text, self.tr("Synchronised by the Nextcloud desktop client."), False
+        if conflicts and len(problems) == 1:
+            return (
+                "{} — {}".format(text, ", ".join(problems)),
+                self.tr(
+                    "Two versions of the library identity were saved at the "
+                    "same time (Nextcloud conflict copy). The main file is "
+                    "used; you can delete {} in the library folder."
+                ).format(", ".join(p.name for p in conflicts)),
+                True,
+            )
+        return (
+            "{} — {}".format(text, ", ".join(problems)),
+            self.tr(
+                "Files of this library may be missing on this computer, for "
+                "instance in the field without network. In the Nextcloud "
+                "client, make this folder always available offline, and "
+                "resume the synchronisation if it is paused."
+            ),
+            True,
+        )
+
+    def _rows(self) -> list[Library]:
+        """Libraries of the table, with the names as edited."""
+        libraries = []
+        for row in range(self.table.rowCount()):
+            item = self.table.item(row, COL_NAME)
+            if item is None:
+                continue  # row being created
+            library = item.data(LIBRARY_ROLE)
+            if not library.personal:
+                name = item.text().strip() or Path(library.root).name
+                cell = self.table.item(row, COL_DESCRIPTION)
+                description = cell.text().strip() if cell is not None else ""
+                library = Library(
+                    name=name,
+                    root=library.root,
+                    id=library.id,
+                    description=description,
+                )
+            libraries.append(library)
+        return libraries
+
+    def _refresh_default_combo(self, select_key=None):
+        """Fill the default library combo from the table."""
+        current = select_key or self.default_combo.currentData()
+        self.default_combo.blockSignals(True)
+        self.default_combo.clear()
+        for library in self._rows():
+            label = self.tr("Personal") if library.personal else library.name
+            self.default_combo.addItem(label, library.key)
+        index = self.default_combo.findData(current)
+        self.default_combo.setCurrentIndex(max(index, 0))
+        self.default_combo.blockSignals(False)
+
+    def _update_buttons(self):
+        """The personal library cannot be removed."""
+        rows = self.table.selectionModel().selectedRows()
+        library = (
+            self.table.item(rows[0].row(), COL_NAME).data(LIBRARY_ROLE)
+            if rows
+            else None
+        )
+        self.remove_button.setEnabled(library is not None and not library.personal)
+        self.relocate_button.setEnabled(
+            library is not None and self._moved_to(library) is not None
+        )
+
+    def add_from_nextcloud(self):
+        """Add a team library inside a folder synchronised by Nextcloud.
+
+        The folders of the Nextcloud desktop client are read from its
+        configuration file; the user picks one (if there are several), then
+        chooses or creates the team folder inside it.
+        """
+        self._sync_folders = read_sync_folders()
+        if not self._sync_folders:
+            inform(
+                self,
+                self.tr("Team library"),
+                self.tr(
+                    "No folder synchronised by the Nextcloud desktop client was "
+                    "found on this computer. Install and configure the client, "
+                    "or use Add a team library… to choose the folder by hand."
+                ),
+            )
+            return
+        folder = self._sync_folders[0]
+        if len(self._sync_folders) > 1:
+            labels = [
+                f"{f.local_path}  ({f.account})" if f.account else str(f.local_path)
+                for f in self._sync_folders
+            ]
+            label, ok = QInputDialog.getItem(
+                self,
+                self.tr("Team library"),
+                self.tr("Nextcloud folder:"),
+                labels,
+                0,
+                False,
+            )
+            if not ok:
+                return
+            folder = self._sync_folders[labels.index(label)]
+        chosen = QFileDialog.getExistingDirectory(
+            self,
+            self.tr("Choose or create the team folder inside your Nextcloud folder"),
+            str(folder.local_path),
+        )
+        if chosen:
+            self.add_library(folder=chosen)
+
+    def add_library(self, folder: str | None = None, name: str | None = None):
+        """Add a team library (asks for the folder and the name).
+
+        :param folder: folder to add without asking (tests).
+        :param name: name to give without asking (tests).
+        """
+        if folder is None:
+            folder = QFileDialog.getExistingDirectory(
+                self, self.tr("Folder of the team library"), str(Path.home())
+            )
+            if not folder:
+                return
+        library = Library(name="", root=Path(folder))
+        if any(existing.key == library.key for existing in self._rows()):
+            inform(
+                self,
+                self.tr("Team library"),
+                self.tr("This folder is already in the list."),
+            )
+            return
+        info = find_info(Path(folder))
+        if info is not None:
+            # An existing team library: its shared name and description are
+            # used, so that everyone sees the same.
+            self._add_row(
+                Library(
+                    name=info.name,
+                    root=Path(folder),
+                    id=info.id,
+                    description=info.description,
+                )
+            )
+            self._refresh_default_combo()
+            self._refresh_found()
+            return
+        if name is None:
+            name, ok = QInputDialog.getText(
+                self,
+                self.tr("Team library"),
+                self.tr("Name of the library:"),
+                qenum(QLineEdit, "EchoMode.Normal"),
+                Path(folder).name,
+            )
+            if not ok:
+                return
+        # A new team library: its identity file is created when the settings
+        # are applied (nothing is written if the dialog is cancelled).
+        self._add_row(
+            Library(name=name.strip() or Path(folder).name, root=Path(folder))
+        )
+        self._refresh_default_combo()
+        self._refresh_found()
+
+    def _moved_to(self, library: Library):
+        """New folder of a team library whose folder is missing, if found."""
+        if library.personal or Path(library.root).is_dir():
+            return None
+        moved = find_moved(library.id, getattr(self, "_found", []))
+        return (
+            moved if moved is not None and Path(moved) != Path(library.root) else None
+        )
+
+    def relocate_library(self):
+        """Point the selected library at the folder where it was found."""
+        rows = self.table.selectionModel().selectedRows()
+        if not rows:
+            return
+        row = rows[0].row()
+        library = self.table.item(row, COL_NAME).data(LIBRARY_ROLE)
+        new_root = self._moved_to(library)
+        if new_root is None:
+            return
+        self.table.removeRow(row)
+        info = find_info(new_root)
+        self._add_row(
+            Library(
+                name=info.name if info else library.name,
+                root=Path(new_root),
+                id=library.id,
+                description=info.description if info else library.description,
+            )
+        )
+        self._refresh_default_combo()
+        self._update_buttons()
+
+    def _refresh_found(self):
+        """List the discovered libraries that are not in the table yet."""
+        rows = self._rows()
+        known_ids = {lib.id for lib in rows if lib.id}
+        known_keys = {lib.key for lib in rows}
+        self.found_list.clear()
+        for found in self._found:
+            library = Library(name=found.info.name, root=found.root)
+            if found.info.id in known_ids or library.key in known_keys:
+                continue
+            text = self.tr("{} — created by {} — {}").format(
+                found.info.name, found.info.created_by or "?", found.root
+            )
+            item = QListWidgetItem(text)
+            item.setData(LIBRARY_ROLE, str(found.root))
+            item.setToolTip(found.info.description or found.info.name)
+            self.found_list.addItem(item)
+        visible = self.found_list.count() > 0
+        self.found_label.setVisible(visible)
+        self.found_list.setVisible(visible)
+        self.add_found_button.setVisible(visible)
+
+    def add_found_library(self):
+        """Add the discovered library selected in the list."""
+        item = self.found_list.currentItem()
+        if item is not None:
+            self.add_library(folder=item.data(LIBRARY_ROLE))
+
+    def remove_library(self):
+        """Remove the selected team library from the list (no file deleted)."""
+        rows = self.table.selectionModel().selectedRows()
+        if not rows:
+            return
+        row = rows[0].row()
+        if self.table.item(row, COL_NAME).data(LIBRARY_ROLE).personal:
+            return
+        self.table.removeRow(row)
+        self._update_columns()
+        self._refresh_default_combo()
+        self._refresh_found()
+
+    def _write_identity(self, library: Library) -> Library:
+        """Create or update the shared identity file of a team library.
+
+        :return: the library with its identifier (and, if the user kept a
+            colleague's version, that version's name and description).
+        """
+        root = Path(library.root)
+        if not root.is_dir():
+            return library  # unavailable: nothing to write now
+        user = preferences.user_name()
+        try:
+            info = load_info(root) if info_path(root).exists() else None
+            if info is None:
+                info = create_info(root, library.name, library.description, user)
+            elif (info.name, info.description) != (library.name, library.description):
+                info.name, info.description = library.name, library.description
+                info.touch(user)
+                try:
+                    save_info(root, info)
+                except ItemChangedError as exc:
+                    if self._ask_overwrite(library, exc):
+                        save_info(root, info, force=True)
+                    elif exc.current is not None:
+                        info = exc.current
+        except (OSError, ItemFormatError) as exc:
+            PlgLogger.log(
+                self.tr("Could not write the identity of library '{}': {}").format(
+                    library.name, str(exc)
+                ),
+                WARNING,
+                push=True,
+            )
+            return library
+        return Library(
+            name=info.name, root=root, id=info.id, description=info.description
+        )
+
+    def _ask_overwrite(self, library: Library, error: ItemChangedError) -> bool:
+        """Ask before overwriting a colleague's change of the library."""
+        who = error.current.modified_by if error.current else ""
+        return ask_yes_no(
+            self,
+            self.tr("Library changed"),
+            self.tr(
+                "The library '{}' was renamed or described by {} since this "
+                "page was opened. Replace their change with yours?"
+            ).format(library.name, who or self.tr("someone else")),
+        )
+
+    # ------------------------------------------------------------------
+    # Load / apply
+    # ------------------------------------------------------------------
+    def _load(self):
+        """Show the current preferences."""
+        self.table.setRowCount(0)
+        for library in preferences.libraries():
+            self._add_row(library)
+        self._refresh_default_combo(preferences.default_library().key)
+        custom = preferences.user_name()
+        self.user_edit.setText(
+            "" if custom == preferences.system_user_name() else custom
+        )
+        self._refresh_found()
+        self._update_buttons()
+
+    def apply(self):
+        """Save the settings (called by QGIS when the user clicks OK).
+
+        For each available team library, the shared identity file is
+        created (new library) or updated (name or description changed),
+        never overwriting a colleague's change without asking.
+        """
+        preferences.set_user_name(self.user_edit.text())
+        libraries = [
+            lib if lib.personal else self._write_identity(lib) for lib in self._rows()
+        ]
+        preferences.set_team_libraries([lib for lib in libraries if not lib.personal])
+        key = self.default_combo.currentData()
+        default = next((lib for lib in libraries if lib.key == key), None)
+        preferences.set_default_library(default)
+        if self._on_apply is not None:
+            self._on_apply()
+
+
+class SettingsPageFactory(QgsOptionsWidgetFactory):
+    """Registers the Télépilote FR page in the QGIS options dialog."""
+
+    def __init__(self, on_apply=None):
+        """:param on_apply: passed to every page created (see SettingsPage)."""
+        super().__init__()
+        self._on_apply = on_apply
+        self.setTitle(__title__)
+
+    def icon(self):
+        # Shown at list-item size in the options dialog: the small icon.
+        return style.plugin_icon("plugin")
+
+    def createWidget(self, parent):  # noqa: N802 - QGIS API
+        return SettingsPage(parent, on_apply=self._on_apply)
+
+    def title(self):
+        return __title__
+
+    def helpId(self):  # noqa: N802 - QGIS API
+        return f"{__uri_documentation__.rstrip('/')}/settings/"

@@ -8,10 +8,12 @@ QGIS 3 and QGIS 4 Docker images), with real Qt widgets.
 
 import pytest
 from qgis.core import QgsApplication, QgsSettings
+from qgis.gui import QgsMessageBar
 from qgis.PyQt.QtCore import QObject, pyqtSignal
 from qgis.PyQt.QtWidgets import QMainWindow, QMenu
 
 from telepilote_fr.plugin_main import KEY_DOCK_PLACED
+from telepilote_fr.toolbelt import preferences
 
 _APP = None
 
@@ -36,6 +38,9 @@ class FakeIface(QObject):
         self.window = QMainWindow()
         self.plugins_menu = QMenu("Plugins")
         self.toolbar_actions = []
+        self.options_factories = []
+        self.options_opened = []
+        self.message_bar = QgsMessageBar()
 
     def mainWindow(self):  # noqa: N802
         return self.window
@@ -69,6 +74,18 @@ class FakeIface(QObject):
     def removeDockWidget(self, dock):  # noqa: N802
         self.window.removeDockWidget(dock)
 
+    def registerOptionsWidgetFactory(self, factory):  # noqa: N802
+        self.options_factories.append(factory)
+
+    def unregisterOptionsWidgetFactory(self, factory):  # noqa: N802
+        self.options_factories.remove(factory)
+
+    def showOptionsDialog(self, parent=None, currentPage=""):  # noqa: N802, N803
+        self.options_opened.append(currentPage)
+
+    def messageBar(self):  # noqa: N802
+        return self.message_bar
+
 
 @pytest.fixture
 def iface():
@@ -78,3 +95,27 @@ def iface():
     yield fake
     QgsSettings().remove(KEY_DOCK_PLACED)
     fake.window.deleteLater()
+
+
+#: Settings reset around the tests using a temporary personal library.
+_KEYS = (
+    preferences.KEY_TEAM_LIBRARIES,
+    preferences.KEY_DEFAULT_LIBRARY,
+    preferences.KEY_USER_NAME,
+    preferences.KEY_ANNOUNCED,
+)
+
+
+@pytest.fixture
+def personal_root(tmp_path, monkeypatch):
+    """Use a temporary personal library (and default settings) for one test.
+
+    :return: the root of that personal library.
+    """
+    root = tmp_path / "personal"
+    monkeypatch.setattr(preferences, "personal_root", lambda: root)
+    for key in _KEYS:
+        QgsSettings().remove(key)
+    yield root
+    for key in _KEYS:
+        QgsSettings().remove(key)
