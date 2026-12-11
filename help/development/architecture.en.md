@@ -15,6 +15,7 @@ telepilote_fr/
 │   ├── flypath.py        FlyPath's drone models, when FlyPath is loaded
 │   ├── layer_catalog.py  the layers of the Layers page, QGIS data sources
 │   ├── sia.py            UAS geographical zones of the SIA (ED-269 → GeoJSON)
+│   ├── offline.py        offline areas: tiles, estimates, MBTiles, offline.json
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
@@ -139,3 +140,23 @@ as 72-sided polygons computed on the sphere. The effective date comes
 from the file name (`UASZones_<date>_…`) or the title; a dataset is in
 force for 28 days (AIRAC cycle), and the page uses the most recent one in
 force.
+
+## Offline areas
+
+`core/offline.py` plans the download of the online layers of an area for
+use without network (the GUI part comes on top of it). The area is a
+`Box` in Web Mercator metres, grown by a ground margin. The image layers
+are downloaded as WMTS tiles of the PM pyramid (XYZ numbering:
+`tile_range`, `tiles`, `tile_url`), from zoom 8 (`MIN_ZOOM`) to a maximum
+per layer (`MAX_ZOOM`, 16 by default; aerial photographs up to zoom 18 for
+an area of at most 10 km a side, 17 beyond, see `photo_max_zoom`), within
+the tile matrix set of the layer and without the zoom levels hidden by its
+visibility scale (`zoom_levels`). `plan()` estimates tiles, bytes (average
+tile weights, `TILE_BYTES`) and duration (10 requests per second); above
+`WARN_BYTES` (250 MiB) the user confirms, above `MAX_BYTES` (1 GiB) the
+download is refused. The tiles of a layer go into an MBTiles file
+(`MBTilesWriter`, TMS rows), read by GDAL without network; the object
+layers into a GeoPackage. Each area is a folder of
+`<personal library>/offline` described by `offline.json`
+(`Area`, `write_area`, `read_area`, `areas`); an area is reported as old
+after 28 days (`STALE_DAYS`, one AIRAC cycle).
