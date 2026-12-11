@@ -107,8 +107,8 @@ de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
 
 | Couche | Source | Remarques |
 | --- | --- | --- |
-| Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 ; le réseau de base (environ 3 000 repères) est téléchargé en une fois, comme les stations RGP |
-| Repères de nivellement (NGF) | IGN, Géoplateforme (WFS) | repères à l'altitude connue précisément ; affichés à partir du 1:50 000 |
+| Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 ; le réseau de base (environ 3 000 repères) est téléchargé en une fois, comme les stations RGP ; le réseau de détail est lu par le lecteur WFS de GDAL (le service déclare une géométrie générique, que le lecteur WFS de QGIS prenait parfois pour une table) |
+| Repères de nivellement (NGF) | IGN, Géoplateforme (WFS) | repères à l'altitude connue précisément ; affichés à partir du 1:50 000 ; lus par le lecteur WFS de GDAL, comme le réseau de détail |
 | Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | les 512 stations (métropole et outre-mer) sont téléchargées en une fois, quelle que soit l'emprise de la carte : le service déclare leur géométrie comme générique, ce que le lecteur WFS de QGIS peut prendre pour une table sans géométrie |
 | Bases RTK Centipède | Centipède RTK (WFS) | bases du réseau collaboratif Centipède, avec leur point de montage sur le caster `caster.centipede.fr:2101` ; licence ODbL |
 

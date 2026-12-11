@@ -103,8 +103,8 @@ INPN's own map service is not used: it was out of service in December
 
 | Layer | Source | Notes |
 | --- | --- | --- |
-| Geodetic marks (detail network, base network) | IGN, Géoplateforme (WFS) | marks of known coordinates; detail network drawn from 1:100,000; the base network (about 3,000 marks) is downloaded at once, like the RGP stations |
-| Levelling benchmarks (NGF) | IGN, Géoplateforme (WFS) | marks of precisely known altitude; drawn from 1:50,000 |
+| Geodetic marks (detail network, base network) | IGN, Géoplateforme (WFS) | marks of known coordinates; detail network drawn from 1:100,000; the base network (about 3,000 marks) is downloaded at once, like the RGP stations; the detail network is read by the WFS reader of GDAL (the service declares a generic geometry, which QGIS's own WFS reader sometimes took for a table) |
+| Levelling benchmarks (NGF) | IGN, Géoplateforme (WFS) | marks of precisely known altitude; drawn from 1:50,000; read by the WFS reader of GDAL, as the detail network |
 | Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | the 512 stations (metropolitan France and overseas) are downloaded at once, whatever the extent of the map: the service declares their geometry as generic, which QGIS's WFS reader may take for a table without geometry |
 | Centipède RTK bases | Centipède RTK (WFS) | base stations of the collaborative Centipède network, with their mount point on the caster `caster.centipede.fr:2101`; licence ODbL |
 

@@ -147,6 +147,16 @@ class LayerSource:
         The Géoplateforme does not offer the ``IsPoint`` filter functions
         that would let QGIS ask for one geometry type only, hence the
         GeoJSON route. Keep it for layers of a few thousand objects at most.
+    :ivar download_whole: with ``geometry_type``: False for large feature
+        types (more than a few thousand objects), which cannot be
+        downloaded whole. They are read by the WFS driver of GDAL through
+        the OGR provider instead: the objects are still requested for the
+        extent of the map only (GDAL turns the spatial filter of QGIS into
+        a BBOX, in pages), and the geometry type is forced by the OGR
+        provider (``geometrytype``), so it no longer depends on a sample
+        object. ``uniqueGeometryType=yes`` tells the OGR provider that every
+        object has that type, so that it does not read the whole feature
+        type to count the objects.
     """
 
     id: str
@@ -169,6 +179,7 @@ class LayerSource:
     flight_prep: bool = False
     legend: bool = True
     geometry_type: str = ""
+    download_whole: bool = True
 
 
 #: The entries are grouped by theme, in THEMES order, and inside each theme
@@ -510,6 +521,12 @@ CATALOG: tuple[LayerSource, ...] = (
         crs="EPSG:4326",
         min_scale=100_000,
         vector_style=STYLE_GEODESY_RDF,
+        # About 130,000 marks, all points, with a generic geometry: the
+        # WFS provider sometimes failed to guess the type (a table, no
+        # check box). Too many to download whole: GDAL's WFS reader, type
+        # forced to points, extent of the map only.
+        geometry_type="Point",
+        download_whole=False,
     ),
     LayerSource(
         id="geodesy_rbf",
@@ -543,6 +560,10 @@ CATALOG: tuple[LayerSource, ...] = (
         crs="EPSG:4326",
         min_scale=50_000,
         vector_style=STYLE_LEVELLING,
+        # About 390,000 benchmarks, same generic geometry as the detail
+        # network: same reading.
+        geometry_type="Point",
+        download_whole=False,
     ),
     LayerSource(
         id="rgp",
@@ -750,7 +771,11 @@ def qgis_uri(source: LayerSource) -> tuple[str, str]:
       provider: one GetFeature request for the whole feature type in
       GeoJSON (GDAL reads an ``http(s)`` address whose response is JSON),
       followed by the ``|geometrytype=`` option of the OGR provider so
-      that the layer has that geometry type whatever GDAL detects.
+      that the layer has that geometry type whatever GDAL detects;
+    * WFS with a ``geometry_type`` but not ``download_whole`` goes to the
+      ``ogr`` provider through GDAL's WFS driver (``WFS:`` address,
+      restricted to the feature type), with the ``geometrytype`` and
+      ``uniqueGeometryType`` options: objects of the map extent only.
 
     :raises ValueError: for the SIA entry (a local file, see core/sia.py).
     """
@@ -775,6 +800,15 @@ def qgis_uri(source: LayerSource) -> tuple[str, str]:
             ("url", source.url),
         ]
         return "&".join(f"{k}={v}" for k, v in pairs), "wms"
+    if source.kind == WFS and source.geometry_type and not source.download_whole:
+        params = [
+            ("SERVICE", "WFS"),
+            ("VERSION", source.wfs_version),
+            ("TYPENAME", source.layer),
+        ]
+        query = "&".join(f"{k}={v}" for k, v in params)
+        options = f"|geometrytype={source.geometry_type}|uniqueGeometryType=yes"
+        return f"WFS:{source.url}?{query}{options}", "ogr"
     if source.kind == WFS and source.geometry_type:
         params = [
             ("SERVICE", "WFS"),

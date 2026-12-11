@@ -121,9 +121,28 @@ def test_wfs_downloaded_whole_as_geojson():
 
 def test_layers_downloaded_whole():
     # Only small feature types: everything is downloaded, whatever the extent.
-    whole = sorted(s.id for s in catalog.CATALOG if s.geometry_type)
+    whole = sorted(
+        s.id for s in catalog.CATALOG if s.geometry_type and s.download_whole
+    )
     assert whole == ["geodesy_rbf", "rgp"]
     assert all(catalog.BY_ID[i].kind == catalog.WFS for i in whole)
+
+
+def test_large_generic_layers_read_by_gdal_wfs():
+    # Too large to download whole: GDAL's WFS driver, type forced, extent
+    # of the map only (spatial filter turned into a BBOX by GDAL).
+    large = sorted(
+        s.id for s in catalog.CATALOG if s.geometry_type and not s.download_whole
+    )
+    assert large == ["geodesy_rdf", "levelling"]
+    uri, provider = catalog.qgis_uri(catalog.BY_ID["geodesy_rdf"])
+    assert provider == "ogr"
+    address, *options = uri.split("|")
+    assert address == (
+        "WFS:https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0"
+        "&TYPENAME=IGNF_GEODESIE:point-rdf"
+    )
+    assert options == ["geometrytype=Point", "uniqueGeometryType=yes"]
 
 
 def test_wms_uri():
