@@ -24,8 +24,8 @@ changelog=0.1.0 (2026-12-11):
 
 tags=drone,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning
 homepage=https://telepilote-fr.readthedocs.io/
-repository=https://gitlab.huma-num.fr/sthery/telepilote_fr
-tracker=https://gitlab.huma-num.fr/sthery/telepilote_fr/-/issues
+repository=https://github.com/sylsta/telepilote_fr
+tracker=https://github.com/sylsta/telepilote_fr/issues
 category=Plugins
 icon=resources/images/icon.svg
 experimental=True
