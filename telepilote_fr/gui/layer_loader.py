@@ -230,22 +230,32 @@ class _FirstLayerSetupPause:
 
     def __init__(self, bridge):
         self._bridge = None
+        self._slot = None
         if bridge is None or not bridge.autoSetupOnFirstLayer():
             return  # nothing to pause (no bridge in the tests, or already off)
         self._bridge = bridge
         bridge.setAutoSetupOnFirstLayer(False)
-        bridge.canvasLayersChanged.connect(self.resume)
+        # A plain function, not the bound method self.resume: PyQt only
+        # keeps a weak reference to the object of a bound method that is
+        # not a QObject, so the connection would vanish with this object
+        # (a local variable of add_layers) before the bridge's queued
+        # update, and the setup would stay off for good. The function is
+        # kept by the connection itself, and keeps this object alive.
+        self._slot = lambda *_args: self.resume()
+        bridge.canvasLayersChanged.connect(self._slot)
 
-    def resume(self, *_args) -> None:
+    def resume(self) -> None:
         """Switch the automatic setup on again (once)."""
         if self._bridge is None:
             return
         bridge, self._bridge = self._bridge, None
+        slot, self._slot = self._slot, None
         # Already disconnected (TypeError) or bridge gone with QGIS closing
         # (RuntimeError): nothing to undo.
         with contextlib.suppress(TypeError, RuntimeError):
-            bridge.canvasLayersChanged.disconnect(self.resume)
-        bridge.setAutoSetupOnFirstLayer(True)
+            bridge.canvasLayersChanged.disconnect(slot)
+        with contextlib.suppress(RuntimeError):
+            bridge.setAutoSetupOnFirstLayer(True)
 
 
 def add_layers(

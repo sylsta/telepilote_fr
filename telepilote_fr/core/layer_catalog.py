@@ -159,9 +159,10 @@ class LayerSource:
     geometry_type: str = ""
 
 
-#: Inside each theme, the layers of the "flight preparation" set (ticked by
-#: default) come first, so that they head their section of the page; the
-#: order of the entries is the order of the page.
+#: The entries are grouped by theme, in THEMES order, and inside each theme
+#: the layers of the "flight preparation" set (ticked by default) come
+#: first, so that they head their section of the page: the order of the
+#: entries is the order of the page (and of flight_prep_ids()).
 CATALOG: tuple[LayerSource, ...] = (
     # --- Regulation ------------------------------------------------------
     LayerSource(
@@ -234,90 +235,6 @@ CATALOG: tuple[LayerSource, ...] = (
         opacity=0.5,
         vector_style=STYLE_DRONE_RESTRICTIONS,
         attribution="DGAC – IGN",
-    ),
-    # --- Base maps -------------------------------------------------------
-    LayerSource(
-        id="plan_ign",
-        theme="base",
-        title=QT_TRANSLATE_NOOP("Layers", "Plan IGN"),
-        description=QT_TRANSLATE_NOOP("Layers", "The IGN's general base map."),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2",
-        tile_matrix_set="PM_0_19",
-        flight_prep=True,
-    ),
-    LayerSource(
-        id="orthophotos",
-        theme="base",
-        title=QT_TRANSLATE_NOOP("Layers", "Aerial photographs"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers", "The latest orthophotos of the IGN (BD ORTHO)."
-        ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="ORTHOIMAGERY.ORTHOPHOTOS",
-        fmt="image/jpeg",
-        tile_matrix_set="PM_0_19",
-    ),
-    # --- Relief ----------------------------------------------------------
-    LayerSource(
-        id="shading",
-        theme="relief",
-        title=QT_TRANSLATE_NOOP("Layers", "Hillshade"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers", "High-resolution hillshade computed from the IGN's DTM."
-        ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="IGNF_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
-        tile_matrix_set="PM_6_17",
-        opacity=0.5,
-        legend=False,
-        min_scale=5_000_000,
-    ),
-    LayerSource(
-        id="contours",
-        theme="relief",
-        title=QT_TRANSLATE_NOOP("Layers", "Contour lines"),
-        description=QT_TRANSLATE_NOOP("Layers", "Contour lines of the IGN."),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="ELEVATION.CONTOUR.LINE",
-        tile_matrix_set="PM_6_18",
-        min_scale=100_000,
-    ),
-    LayerSource(
-        id="lidar_dtm",
-        theme="relief",
-        title=QT_TRANSLATE_NOOP("Layers", "Terrain relief HD (LiDAR HD DTM)"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers", "Hillshade of the LiDAR HD terrain model, where available."
-        ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
-        tile_matrix_set="PM_0_18",
-        opacity=0.6,
-        legend=False,
-        min_scale=50_000,
-    ),
-    LayerSource(
-        id="lidar_dsm",
-        theme="relief",
-        title=QT_TRANSLATE_NOOP("Layers", "Above-ground relief HD (LiDAR HD DSM)"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers",
-            "Hillshade of the LiDAR HD surface model: buildings, trees and "
-            "other things above the ground, where available.",
-        ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
-        tile_matrix_set="PM_0_18",
-        opacity=0.6,
-        legend=False,
-        min_scale=25_000,
     ),
     # --- Obstacles and buildings (BD TOPO) ------------------------------
     LayerSource(
@@ -507,6 +424,90 @@ CATALOG: tuple[LayerSource, ...] = (
         crs="EPSG:4326",
         min_scale=5_000,
         vector_style=STYLE_OUTLINE,
+    ),
+    # --- Relief ----------------------------------------------------------
+    LayerSource(
+        id="shading",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Hillshade"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "High-resolution hillshade computed from the IGN's DTM."
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="IGNF_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
+        tile_matrix_set="PM_6_17",
+        opacity=0.5,
+        legend=False,
+        min_scale=5_000_000,
+    ),
+    LayerSource(
+        id="contours",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Contour lines"),
+        description=QT_TRANSLATE_NOOP("Layers", "Contour lines of the IGN."),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="ELEVATION.CONTOUR.LINE",
+        tile_matrix_set="PM_6_18",
+        min_scale=100_000,
+    ),
+    LayerSource(
+        id="lidar_dtm",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Terrain relief HD (LiDAR HD DTM)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Hillshade of the LiDAR HD terrain model, where available."
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
+        tile_matrix_set="PM_0_18",
+        opacity=0.6,
+        legend=False,
+        min_scale=50_000,
+    ),
+    LayerSource(
+        id="lidar_dsm",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Above-ground relief HD (LiDAR HD DSM)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Hillshade of the LiDAR HD surface model: buildings, trees and "
+            "other things above the ground, where available.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
+        tile_matrix_set="PM_0_18",
+        opacity=0.6,
+        legend=False,
+        min_scale=25_000,
+    ),
+    # --- Base maps -------------------------------------------------------
+    LayerSource(
+        id="plan_ign",
+        theme="base",
+        title=QT_TRANSLATE_NOOP("Layers", "Plan IGN"),
+        description=QT_TRANSLATE_NOOP("Layers", "The IGN's general base map."),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2",
+        tile_matrix_set="PM_0_19",
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="orthophotos",
+        theme="base",
+        title=QT_TRANSLATE_NOOP("Layers", "Aerial photographs"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "The latest orthophotos of the IGN (BD ORTHO)."
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="ORTHOIMAGERY.ORTHOPHOTOS",
+        fmt="image/jpeg",
+        tile_matrix_set="PM_0_19",
     ),
 )
 

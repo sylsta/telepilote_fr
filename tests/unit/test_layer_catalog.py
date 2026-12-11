@@ -31,9 +31,9 @@ def test_flight_preparation_set():
         "sia_uas_zones",
         "drone_restrictions_map",
         "zicad",
-        "plan_ign",
         "power_lines",
         "point_structures",
+        "plan_ign",
     ]
 
 
@@ -52,6 +52,12 @@ def test_draw_order_by_theme_then_vectors_first():
     )
     assert [key for key, _, _ in catalog.by_theme()][:1] == ["regulation"]
     assert catalog.draw_order(["unknown", "plan_ign"]) == ["plan_ign"]
+
+
+def test_catalogue_in_page_order():
+    # Grouped by theme in THEMES order: CATALOG order is the page order.
+    page = [s.id for _key, _title, sources in catalog.by_theme() for s in sources]
+    assert page == [s.id for s in catalog.CATALOG]
 
 
 def test_default_layers_head_their_theme():

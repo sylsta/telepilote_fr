@@ -286,7 +286,11 @@ def test_reference_point_symbols_differ():
     for source in catalog.CATALOG:
         if source.theme != "geodesy":
             continue
-        layer = renderer_for(source.vector_style).symbol().symbolLayer(0)
+        # Keep the renderer in a variable: it owns the symbol, and a
+        # temporary renderer would be deleted (with its symbol) before
+        # symbolLayer() is called, which crashes QGIS.
+        renderer = renderer_for(source.vector_style)
+        layer = renderer.symbol().symbolLayer(0)
         seen.add((layer.shape(), layer.color().name()))
     assert len(seen) == 5
 
