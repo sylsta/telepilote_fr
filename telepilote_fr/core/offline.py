@@ -184,10 +184,12 @@ def tiles(box: Box, zooms: Iterable[int]) -> Iterator[tuple[int, int, int]]:
 #: region on screen, enough to find one's way to the area.
 MIN_ZOOM = 8
 
-#: Highest zoom level downloaded, by catalogue id; :data:`DEFAULT_MAX_ZOOM`
-#: for the others (regulation, protected areas: their tiles bring nothing
-#: more beyond, and their tile matrix sets often stop at 16 anyway). The
-#: aerial photographs are decided by :func:`photo_max_zoom`.
+#: Highest zoom level downloaded, by catalogue id, for an area of at most
+#: :data:`LARGE_AREA_SIDE_M` a side; :data:`DEFAULT_MAX_ZOOM` for the
+#: others (regulation, protected areas: their tiles bring nothing more
+#: beyond, and their tile matrix sets often stop at 16 anyway). For a
+#: larger area, one zoom level less (:func:`max_zoom`). The aerial
+#: photographs are decided by :func:`photo_max_zoom`.
 MAX_ZOOM: dict[str, int] = {
     "plan_ign": 17,
     "cadastre_map": 17,
@@ -198,6 +200,13 @@ DEFAULT_MAX_ZOOM = 16
 #: Largest side of an area (on the ground) for which the aerial photographs
 #: go up to zoom 18; zoom 17 beyond, unless forced.
 PHOTO_Z18_MAX_SIDE_M = 10_000
+
+#: Largest side of an area (on the ground) for which the layers of
+#: MAX_ZOOM go to their highest zoom; one level less beyond (a quarter of
+#: the tiles of the highest level). The tiles of the highest level are
+#: three quarters of the tiles of a layer: a large area at full detail
+#: weighs as much as the aerial photographs.
+LARGE_AREA_SIDE_M = 10_000
 
 #: Average weight of a tile, in bytes, by catalogue id, used for the
 #: estimates only. Measured orders of magnitude: aerial photographs in
@@ -255,19 +264,33 @@ def photo_max_zoom(box: Box, force_z18: bool = False) -> int:
     return 18 if max(box.ground_size()) <= PHOTO_Z18_MAX_SIDE_M else 17
 
 
+def max_zoom(source: catalog.LayerSource, box: Box, force_z18: bool = False) -> int:
+    """Highest zoom downloaded for an image layer and an area.
+
+    Aerial photographs: :func:`photo_max_zoom`. The layers of
+    :data:`MAX_ZOOM` (Plan IGN, cadastral map, contour lines): their
+    maximum for an area of at most :data:`LARGE_AREA_SIDE_M` a side, one
+    level less beyond (never below :data:`DEFAULT_MAX_ZOOM`). The others:
+    :data:`DEFAULT_MAX_ZOOM`.
+    """
+    if source.id == "orthophotos":
+        return photo_max_zoom(box, force_z18)
+    top = MAX_ZOOM.get(source.id, DEFAULT_MAX_ZOOM)
+    if max(box.ground_size()) > LARGE_AREA_SIDE_M:
+        top = max(DEFAULT_MAX_ZOOM, top - 1)
+    return top
+
+
 def zoom_levels(source: catalog.LayerSource, box: Box, force_z18: bool = False):
     """Zoom levels downloaded for an image layer, lowest first.
 
-    From :data:`MIN_ZOOM` to the layer's maximum (:data:`MAX_ZOOM`, or
-    :func:`photo_max_zoom`), within its tile matrix set, and without the
-    zoom levels at which QGIS would not draw it anyway (its visibility
-    scale: zoom levels whose scale is more than twice its ``min_scale``).
+    From :data:`MIN_ZOOM` to the layer's maximum (:func:`max_zoom`),
+    within its tile matrix set, and without the zoom levels at which QGIS
+    would not draw it anyway (its visibility scale: zoom levels whose scale
+    is more than twice its ``min_scale``).
     """
     lowest, highest = matrix_zooms(source.tile_matrix_set)
-    if source.id == "orthophotos":
-        top = photo_max_zoom(box, force_z18)
-    else:
-        top = MAX_ZOOM.get(source.id, DEFAULT_MAX_ZOOM)
+    top = max_zoom(source, box, force_z18)
     zooms = range(max(MIN_ZOOM, lowest), min(top, highest) + 1)
     if source.min_scale:
         zooms = [z for z in zooms if scale_of_zoom(z) <= 2 * source.min_scale]

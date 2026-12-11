@@ -3,9 +3,10 @@
 In the field there is often no network. Before leaving, prepare an
 **offline area**: the online layers of the project are downloaded for it,
 and the project can then use these copies without network. Add the layers
-you need to the project first, from the **Layers** tab (its ticks do not
-count: the layers of the project are taken), then open the **Offline**
-tab.
+you need to the project first, from the **Layers** tab, then open the
+**Offline** tab. The **visible** layers of the project are taken (those
+ticked in the layer tree; the ticks of the Layers tab do not count):
+untick the ones you do not need in the field, the estimate follows.
 
 The top of the tab tells whether the project uses the online services or
 an offline area (with a warning if the area is old), with **Back online**.
@@ -14,11 +15,15 @@ an offline area (with a warning if the area is old), with **Back online**.
 
 In **Prepare an area**:
 
-1. **Area**: the *Map view* (what the map shows), or the *FlyPath mission*
-   shown in the project. A margin of 1 km is added around it.
+1. **Area**: a *Drawn rectangle* (the default: click **Draw** and drag
+   it on the map around the flight area), the *Map view* (the whole map
+   window, often much larger than the flight area), or the *FlyPath
+   mission* shown in the project. A margin of 1 km is added around it.
+   While the tab is shown, the area, margin included, is **outlined in
+   orange on the map**: what is outlined is what is downloaded.
 2. **Name** the area (by default *Area* and the date).
 3. Read the estimate (size of the area, number of layers, tiles, volume,
-   duration) and click **Prepare the area**. The download runs in the
+   duration; hover it for the detail per layer, heaviest first) and click **Prepare the area**. The download runs in the
    background: a progress bar and **Cancel the download** replace the
    button (it can also be cancelled from the QGIS task bar; a cancelled
    download leaves no file behind);
@@ -43,7 +48,7 @@ old they are when they are older than 28 days (in the warning colour).
 
 | Layers | Kept for offline use |
 | --- | --- |
-| Image layers (maps, photographs, relief, regulation, protected areas, cadastral map) | their tiles from zoom 8 (a whole region) to zoom 16, zoom 17 for the Plan IGN and the cadastral map; aerial photographs up to zoom 18 (about 0.6 m per pixel) for an area of up to 10 km a side, zoom 17 beyond unless *Aerial photographs up to zoom 18* is ticked; only the zoom levels at which the layer is drawn |
+| Image layers (maps, photographs, relief, regulation, protected areas, cadastral map) | their tiles from zoom 8 (a whole region) to zoom 16, zoom 17 for the Plan IGN and the cadastral map (16 for an area of more than 10 km a side); aerial photographs up to zoom 18 (about 0.6 m per pixel) for an area of up to 10 km a side, zoom 17 beyond unless *Aerial photographs up to zoom 18* is ticked; only the zoom levels at which the layer is drawn |
 | Objects (WFS) | the objects of the area |
 | UAS zones of the SIA | already a local file: nothing to download |
 

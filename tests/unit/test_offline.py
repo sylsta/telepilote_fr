@@ -105,6 +105,18 @@ def test_zoom_levels():
     assert offline.zoom_levels(by_id["lidar_dsm"], MISSION) == [14, 15, 16]
 
 
+def test_large_areas_lose_one_zoom_level():
+    large = _square(3.88, 43.61, 15_000)
+    by_id = catalog.BY_ID
+    assert offline.max_zoom(by_id["plan_ign"], MISSION) == 17
+    assert offline.max_zoom(by_id["plan_ign"], large) == 16
+    assert offline.max_zoom(by_id["cadastre_map"], large) == 16
+    # Never below the default maximum.
+    assert offline.max_zoom(by_id["contours"], large) == 16
+    assert offline.max_zoom(by_id["protected_pn"], large) == 16
+    assert offline.zoom_levels(by_id["plan_ign"], large)[-1] == 16
+
+
 def test_plan_of_a_mission():
     ids = ["sia_uas_zones", "orthophotos", "plan_ign", "power_lines", "not_a_layer"]
     result = offline.plan(ids, MISSION)

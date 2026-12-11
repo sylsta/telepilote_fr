@@ -178,7 +178,10 @@ tree; the online source is kept in the custom property
 new data (RGBA bands for MBTiles, one ARGB band for WMTS).
 `flypath_box` reads, without changing anything, the group of FlyPath's
 layers (custom property `flypath_group`). `gui/offline_page.py` is the
-Offline tab of the panel: state of the project, estimate, thresholds of
+Offline tab of the panel: extent (rectangle drawn with `QgsMapToolExtent`,
+map view or FlyPath mission) outlined on the map by a `QgsRubberBand`
+while the tab is shown, visible catalogue layers only, estimate detailed
+per layer in its tooltip, state of the project, estimate, thresholds of
 the settings (`preferences.offline_thresholds`), list of the prepared
 areas (`area_size`), switch, deletion (`core.offline.delete_area`, which
 only ever removes a folder of the offline root holding an

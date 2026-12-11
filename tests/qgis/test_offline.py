@@ -245,6 +245,7 @@ def test_canvas_box(qgis_app, project):
 def test_offline_page(qgis_app, personal_root, project):
     canvas = QgsMapCanvas()
     page = OfflinePage(project=project, canvas=canvas, task_manager=False)
+    page.extent_combo.setCurrentIndex(page.extent_combo.findData("map"))
     try:
         canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
         b = _box()
@@ -294,6 +295,7 @@ def test_offline_page(qgis_app, personal_root, project):
 def test_too_large_area_is_refused(qgis_app, personal_root, project, monkeypatch):
     canvas = QgsMapCanvas()
     page = OfflinePage(project=project, canvas=canvas, task_manager=False)
+    page.extent_combo.setCurrentIndex(page.extent_combo.findData("map"))
     try:
         layer = _points_layer("Power lines")
         layer.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
@@ -327,6 +329,7 @@ def test_too_large_area_is_refused(qgis_app, personal_root, project, monkeypatch
 def test_cancel_from_the_page(qgis_app, personal_root, project):
     canvas = QgsMapCanvas()
     page = OfflinePage(project=project, canvas=canvas, task_manager=False)
+    page.extent_combo.setCurrentIndex(page.extent_combo.findData("map"))
     try:
         layer = _points_layer("Power lines")
         layer.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
@@ -351,6 +354,66 @@ def test_cancel_from_the_page(qgis_app, personal_root, project):
         assert page.prepare_button.isVisibleTo(page)
         assert not page.cancel_button.isVisibleTo(page)
         assert page.name_edit.isEnabled()
+    finally:
+        destroy(page)
+        destroy(canvas)
+
+
+def test_only_visible_layers_are_taken(qgis_app, personal_root, project):
+    canvas = QgsMapCanvas()
+    page = OfflinePage(project=project, canvas=canvas, task_manager=False)
+    try:
+        page.extent_combo.setCurrentIndex(page.extent_combo.findData("map"))
+        canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+        b = _box()
+        canvas.setExtent(QgsRectangle(b.xmin, b.ymin, b.xmax, b.ymax))
+        shown = _points_layer("Power lines")
+        shown.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
+        hidden = _points_layer("Buildings")
+        hidden.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "buildings")
+        project.addMapLayers([shown, hidden])
+        assert page.layer_ids() == ["power_lines", "buildings"]
+        project.layerTreeRoot().findLayer(hidden.id()).setItemVisibilityChecked(False)
+        # The estimate follows the layer tree.
+        assert page.layer_ids() == ["power_lines"]
+        assert [lp.id for lp in page.last_plan.layers] == ["power_lines"]
+        assert "Power lines" in page.estimate_label.toolTip()
+    finally:
+        destroy(page)
+        destroy(canvas)
+
+
+def test_drawn_rectangle_and_outline(qgis_app, personal_root, project):
+    canvas = QgsMapCanvas()
+    page = OfflinePage(project=project, canvas=canvas, task_manager=False)
+    try:
+        layer = _points_layer("Power lines")
+        layer.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
+        project.addMapLayer(layer)
+        # The default: a rectangle to draw; nothing drawn yet.
+        assert page.extent_combo.currentData() == "drawn"
+        assert page.refresh_estimate() is None
+        assert "Draw" in page.estimate_label.text()
+        # Drawn in Lambert-93 (the map tool gives the map CRS).
+        lambert = QgsCoordinateReferenceSystem("EPSG:2154")
+        page.set_drawn_extent(
+            QgsRectangle(770_000, 6_279_000, 772_000, 6_281_000), lambert
+        )
+        box = page.area_box()
+        width, height = box.ground_size()
+        # 2 km drawn, plus 1 km of margin on each side.
+        assert width == pytest.approx(4_000, rel=0.02)
+        assert height == pytest.approx(4_000, rel=0.02)
+        assert page.last_plan is not None
+        # The outline is on the map while the page is shown, not otherwise.
+        page.show()
+        page.refresh_estimate()
+        assert page.rubber_band.isVisible()
+        assert page.rubber_band.numberOfVertices() >= 4
+        page.hide()
+        assert not page.rubber_band.isVisible()
+        page.shutdown()
+        assert page.rubber_band is None
     finally:
         destroy(page)
         destroy(canvas)

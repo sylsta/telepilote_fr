@@ -3,9 +3,11 @@
 Sur le terrain, il n'y a souvent pas de réseau. Avant de partir, préparez
 une **zone hors ligne** : les couches en ligne du projet sont téléchargées
 pour elle, et le projet peut ensuite utiliser ces copies sans réseau.
-Ajoutez d'abord au projet les couches utiles, depuis l'onglet **Couches**
-(ses coches ne comptent pas : ce sont les couches du projet qui sont
-emportées), puis ouvrez l'onglet **Hors ligne**.
+Ajoutez d'abord au projet les couches utiles, depuis l'onglet **Couches**,
+puis ouvrez l'onglet **Hors ligne**. Ce sont les couches **visibles** du
+projet qui sont emportées (celles cochées dans l'arbre des couches ; les
+coches de l'onglet Couches ne comptent pas) : décochez celles dont vous
+n'avez pas besoin sur le terrain, l'estimation suit.
 
 Le haut de l'onglet indique si le projet utilise les services en ligne ou
 une zone hors ligne (avec un avertissement si la zone est ancienne), avec
@@ -15,12 +17,17 @@ une zone hors ligne (avec un avertissement si la zone est ancienne), avec
 
 Dans **Préparer une zone** :
 
-1. **Zone** : la *Vue de la carte* (ce que montre la carte), ou la
-   *Mission FlyPath* affichée dans le projet. Une marge de 1 km est
-   ajoutée autour.
+1. **Zone** : un *Rectangle tracé* (par défaut : cliquez sur **Tracer** et
+   tracez-le sur la carte autour de la zone de vol), la *Vue de la carte*
+   (toute la fenêtre de la carte, souvent bien plus grande que la zone de
+   vol), ou la *Mission FlyPath* affichée dans le projet. Une marge de
+   1 km est ajoutée autour. Tant que l'onglet est affiché, la zone, marge
+   comprise, est **entourée en orange sur la carte** : ce qui est entouré
+   est ce qui est téléchargé.
 2. **Nommez** la zone (par défaut *Zone* et la date).
 3. Lisez l'estimation (taille de la zone, nombre de couches, tuiles,
-   volume, durée) et cliquez sur **Préparer la zone**. Le téléchargement se
+   volume, durée ; survolez-la pour le détail par couche, de la plus
+   lourde à la plus légère) et cliquez sur **Préparer la zone**. Le téléchargement se
    fait en arrière-plan : une barre d'avancement et **Annuler le
    téléchargement** remplacent le bouton (il peut aussi être annulé depuis
    la barre des tâches de QGIS ; un téléchargement annulé ne laisse aucun
@@ -49,7 +56,7 @@ celle qu'utilise le projet, et leur âge quand elles ont plus de 28 jours
 
 | Couches | Conservé pour l'usage hors ligne |
 | --- | --- |
-| Couches images (cartes, photographies, relief, réglementation, espaces protégés, plan cadastral) | leurs tuiles du zoom 8 (une région entière) au zoom 16, zoom 17 pour le Plan IGN et le plan cadastral ; photographies aériennes jusqu'au zoom 18 (environ 0,6 m par pixel) pour une zone de 10 km de côté au plus, zoom 17 au-delà sauf si *Photographies aériennes jusqu'au zoom 18* est coché ; seulement les niveaux de zoom auxquels la couche est affichée |
+| Couches images (cartes, photographies, relief, réglementation, espaces protégés, plan cadastral) | leurs tuiles du zoom 8 (une région entière) au zoom 16, zoom 17 pour le Plan IGN et le plan cadastral (16 pour une zone de plus de 10 km de côté) ; photographies aériennes jusqu'au zoom 18 (environ 0,6 m par pixel) pour une zone de 10 km de côté au plus, zoom 17 au-delà sauf si *Photographies aériennes jusqu'au zoom 18* est coché ; seulement les niveaux de zoom auxquels la couche est affichée |
 | Objets (WFS) | les objets de la zone |
 | Zones UAS du SIA | déjà un fichier local : rien à télécharger |
 

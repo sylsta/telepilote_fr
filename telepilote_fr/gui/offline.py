@@ -380,7 +380,7 @@ def _set_raster_source(layer, source: str, provider: str) -> None:
 # ----------------------------------------------------------------------
 # Extents
 # ----------------------------------------------------------------------
-def _to_box(rect: QgsRectangle, crs, project) -> offline.Box | None:
+def to_box(rect: QgsRectangle, crs, project) -> offline.Box | None:
     """``rect`` (in ``crs``) as a Web Mercator box, or None if unknown.
 
     A rectangle of zero size (a single take-off point) is fine: the margin
@@ -408,7 +408,7 @@ def canvas_box(canvas, project=None) -> offline.Box | None:
     if canvas is None:
         return None
     crs = canvas.mapSettings().destinationCrs()
-    return _to_box(canvas.extent(), crs, project or QgsProject.instance())
+    return to_box(canvas.extent(), crs, project or QgsProject.instance())
 
 
 def _flypath_group(project):
@@ -439,7 +439,7 @@ def flypath_box(project=None) -> offline.Box | None:
             layer = node.layer() if isinstance(node, QgsLayerTreeLayer) else None
             if layer is None or not layer.isValid():
                 continue
-            box = _to_box(layer.extent(), layer.crs(), project)
+            box = to_box(layer.extent(), layer.crs(), project)
             if box is None:
                 continue
             union = box if union is None else offline.Box(
