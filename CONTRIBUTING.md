@@ -115,8 +115,12 @@ pages concerned, in English *and* French.
   (`mkdocs-static-i18n`, suffix structure). Pages of the *Development*
   section are in English only; MkDocs shows them in English in the French
   site too.
-- `CHANGELOG.md`, `CONTRIBUTING.md` and `PUBLISH.md` are included in the
-  site as they are (`pymdownx.snippets`): edit the files at the root.
+- `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md` and `PUBLISH.md` are
+  included in the site as they are (`pymdownx.snippets`): edit the files
+  at the root.
+- `ROADMAP.md` lists what may come next, for users: it is updated in the
+  same commit as the code, a feature leaving it for the changelog when it
+  is done. Development notes do not belong there.
 - `tests/unit/test_documentation.py` fails if a page lacks its translation,
   if a page is missing from the navigation or if a navigation title has no
   French translation.

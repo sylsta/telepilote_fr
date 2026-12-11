@@ -27,6 +27,8 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
 authorisation: checking the regulations in force remains the remote
 pilot's responsibility.
 
+What may come next: [ROADMAP.md](ROADMAP.md).
+
 ## Documentation
 
 <https://telepilote-fr.readthedocs.io/> (English),

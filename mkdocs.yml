@@ -70,6 +70,7 @@ plugins:
             Settings and libraries: Réglages et bibliothèques
             Troubleshooting: En cas de problème
             Changelog: Historique des versions
+            Roadmap: Feuille de route
             Development: Développement
             Architecture: Architecture
             Contributing: Contribuer
@@ -86,6 +87,7 @@ nav:
   - Settings and libraries: settings.md
   - Troubleshooting: troubleshooting.md
   - Changelog: changelog.md
+  - Roadmap: roadmap.md
   - Development:
       - Architecture: development/architecture.md
       - Contributing: development/contributing.md
@@ -101,7 +103,7 @@ markdown_extensions:
   - pymdownx.details
   - pymdownx.superfences
   - pymdownx.snippets:
-      # CHANGELOG.md, CONTRIBUTING.md and PUBLISH.md are included from the
+      # CHANGELOG.md, ROADMAP.md, CONTRIBUTING.md and PUBLISH.md are included from the
       # repository root; a missing file fails the build.
       base_path: ["."]
       check_paths: true
