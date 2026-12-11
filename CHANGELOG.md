@@ -26,5 +26,6 @@ Added: "Drones" page: the team's drone inventory (manufacturer, model, class C0 
 Added: FlyPath's drone models offered for the model of a drone when FlyPath is loaded
 Added: indicative reminders of the French rules on each drone card (operator number, AlphaTango registration, electronic signalling, class and mass)
 Added: public interface `telepilote_fr.api` for other plugins: libraries (read, and settings handed over by another plugin), drones, signals, information shown on each drone (annotators)
+Changed: GitLab CI: the plugin zip and the GitLab release are only built for a version tag (X.Y.Z), not for every push to main
 
 <!-- --8<-- [end:changes] -->

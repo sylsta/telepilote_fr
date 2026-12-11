@@ -7,6 +7,9 @@ The release chain is triggered by pushing a tag `X.Y.Z` to GitLab Huma-Num
 1. **GitLab** (`.gitlab-ci.yml`): lint, unit tests and QGIS 3 / QGIS 4 tests,
    then the `package` job builds `dist/telepilote_fr-X.Y.Z.zip` (translations
    compiled) and checks that the tag equals the version of `metadata.txt`.
+   The `package` and `release:gitlab` jobs only run for a version tag
+   (`X.Y.Z`): a push to `main`, or any other tag, runs the tests (and the
+   mirror) but builds no zip.
 2. `release:gitlab` creates the GitLab release, with the notes of the
    matching `CHANGELOG.md` section and a link to the zip.
 3. `mirror:github` pushes the tag (and `main`) to

@@ -83,20 +83,18 @@ test:qgis:
 package:
   stage: package
   image: python:3.12
+  # Only for a version tag (X.Y.Z, as in metadata.txt): a push to main, or
+  # any other tag, is tested but not packaged. Same rule for release:gitlab.
   rules:
-    - if: $CI_COMMIT_TAG
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+$/
   script:
     - apt-get update -qq && apt-get install -y -qq qttools5-dev-tools zip > /dev/null
     - LRELEASE=$(find /usr/lib -name lrelease -path '*qt5*' | head -n 1)
     - make zip LRELEASE="$LRELEASE"
-    # On a tag, the tag must match the version of metadata.txt.
-    - |
-      if [ -n "$CI_COMMIT_TAG" ]; then
-        VERSION=$(sed -n 's/^version=//p' telepilote_fr/metadata.txt)
-        test "$CI_COMMIT_TAG" = "$VERSION" || { echo "Tag $CI_COMMIT_TAG != version $VERSION"; exit 1; }
-        python3 scripts/release_notes.py "$CI_COMMIT_TAG" > release_notes.md
-      fi
+    # The tag must match the version of metadata.txt.
+    - VERSION=$(sed -n 's/^version=//p' telepilote_fr/metadata.txt)
+    - test "$CI_COMMIT_TAG" = "$VERSION" || { echo "Tag $CI_COMMIT_TAG != version $VERSION"; exit 1; }
+    - python3 scripts/release_notes.py "$CI_COMMIT_TAG" > release_notes.md
   artifacts:
     paths:
       - dist/*.zip
@@ -107,7 +105,7 @@ release:gitlab:
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+$/
   needs: ["package"]
   script:
     - echo "Release $CI_COMMIT_TAG"
@@ -135,7 +133,14 @@ mirror:github:
   rules:
     - if: $CI_COMMIT_TAG
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  needs: ["lint", "test:unit", "test:qgis", "docs", "package"]
+  # The package job only exists for version tags: optional elsewhere.
+  needs:
+    - lint
+    - test:unit
+    - test:qgis
+    - docs
+    - job: package
+      optional: true
   # No pip cache to restore in this job.
   cache: []
   variables:
