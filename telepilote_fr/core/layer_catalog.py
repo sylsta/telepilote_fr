@@ -523,6 +523,10 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="IGNF_GEODESIE:point-rbf",
         crs="EPSG:4326",
         vector_style=STYLE_GEODESY_RBF,
+        # 2,996 marks, all points, declared with a generic geometry that
+        # the WFS provider took for a table (no check box in the layer
+        # tree): downloaded whole, as the RGP stations.
+        geometry_type="Point",
     ),
     LayerSource(
         id="levelling",

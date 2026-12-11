@@ -51,7 +51,8 @@ restrictions drones (carte), ZICAD, parcs nationaux, réserves naturelles
 nationales, Plan IGN, lignes électriques et constructions ponctuelles. Elles sont en tête de leur thème dans la page.
 
 Les objets (WFS) ne sont demandés que pour l'emprise de la carte (sauf
-les stations RGP, téléchargées en une fois), et les
+les stations RGP et les repères du réseau de base, téléchargés en une
+fois), et les
 plus lourds ne s'affichent qu'à partir d'une certaine échelle (par exemple
 les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 
@@ -106,7 +107,7 @@ de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
 
 | Couche | Source | Remarques |
 | --- | --- | --- |
-| Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 |
+| Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 ; le réseau de base (environ 3 000 repères) est téléchargé en une fois, comme les stations RGP |
 | Repères de nivellement (NGF) | IGN, Géoplateforme (WFS) | repères à l'altitude connue précisément ; affichés à partir du 1:50 000 |
 | Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | les 512 stations (métropole et outre-mer) sont téléchargées en une fois, quelle que soit l'emprise de la carte : le service déclare leur géométrie comme générique, ce que le lecteur WFS de QGIS peut prendre pour une table sans géométrie |
 | Bases RTK Centipède | Centipède RTK (WFS) | bases du réseau collaboratif Centipède, avec leur point de montage sur le caster `caster.centipede.fr:2101` ; licence ODbL |

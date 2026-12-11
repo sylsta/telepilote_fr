@@ -122,7 +122,7 @@ def test_wfs_downloaded_whole_as_geojson():
 def test_layers_downloaded_whole():
     # Only small feature types: everything is downloaded, whatever the extent.
     whole = sorted(s.id for s in catalog.CATALOG if s.geometry_type)
-    assert whole == ["rgp"]
+    assert whole == ["geodesy_rbf", "rgp"]
     assert all(catalog.BY_ID[i].kind == catalog.WFS for i in whole)
 
 
