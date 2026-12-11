@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Weekly check of the online services of the layer catalogue.
+#
+# Every online layer of the catalogue is loaded from the real service
+# (tests/qgis/test_layer_services.py): a layer renamed or withdrawn by its
+# producer (IGN Géoplateforme, Centipède RTK...) is found before the users
+# report it. Not part of the CI of every push, so that a service down for
+# maintenance never blocks a commit.
+#
+# It runs on GitHub (the mirror of the GitLab repository), like the
+# publication: GitHub's runners reach any service, while the Huma-Num
+# runners have a restricted access to the Internet. A scheduled workflow
+# runs on the default branch (main, pushed by the GitLab mirror job); a
+# failed run is e-mailed by GitHub to the account that last changed this
+# file (Settings > Notifications > Actions). It can also be started by hand
+# (Actions > Online services > Run workflow).
+
+name: Online services
+
+on:
+  schedule:
+    # Mondays at 05:17 UTC (06:17 or 07:17 in France), before the working
+    # day; an odd minute, as GitHub delays the runs scheduled on the hour.
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  services:
+    runs-on: ubuntu-latest
+    # Same QGIS 3 image as the GitLab CI (test:qgis).
+    container: qgis/qgis:3.44
+    timeout-minutes: 20
+    env:
+      QT_QPA_PLATFORM: offscreen
+      TELEPILOTE_NETWORK_TESTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the test requirements
+        run: python3 -m pip install --break-system-packages -r requirements/testing.txt
+
+      - name: Check every online layer
+        # The services are slow at times: the whole check is run a second
+        # time before reporting a failure.
+        run: |
+          python3 -m pytest tests/qgis/test_layer_services.py -p no:cacheprovider -v \
+            || python3 -m pytest tests/qgis/test_layer_services.py -p no:cacheprovider -v --lf

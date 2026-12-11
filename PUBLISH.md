@@ -36,6 +36,17 @@ repository staff before it becomes visible; later versions are published
 immediately (experimental versions are only shown to users who enabled
 experimental plugins).
 
+## Weekly check of the online services
+
+`.github/workflows/services.yml` (*Online services* in the GitHub
+*Actions* tab) loads every online layer of the catalogue from the real
+services each Monday morning, and can be started by hand (*Run
+workflow*). It needs no secret. A failure means a service changed (layer
+renamed or withdrawn, new address) or was down twice in a row: GitHub
+e-mails it to the account that last changed the workflow file. GitHub
+disables scheduled workflows of a repository without activity for 60
+days; the mirror pushes of `main` count as activity.
+
 ## Documentation on Read the Docs
 
 The documentation (sources in `help/`, configuration in `mkdocs.yml` and

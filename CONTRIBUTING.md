@@ -79,6 +79,12 @@ The layout follows the Oslandia QGIS plugin template, as in
 - `make test`: unit tests, no QGIS needed.
 - `make test-qgis`: QGIS tests, run from a QGIS Python environment.
 - The GitLab CI runs both, the QGIS tests in QGIS 3 and QGIS 4 Docker images.
+- `TELEPILOTE_NETWORK_TESTS=1 make test-qgis` also checks every online layer
+  of the catalogue against the real services (valid, and with geometry for
+  the objects). Run it after changing the catalogue; GitHub runs it once a
+  week (`.github/workflows/services.yml`, *Online services*; a failure is
+  e-mailed by GitHub, and the check can be started by hand from the
+  *Actions* tab).
 
 ## Translations
 
