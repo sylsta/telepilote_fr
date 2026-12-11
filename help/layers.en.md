@@ -20,6 +20,7 @@ The layers go into the **Télépilote FR** group at the top of the layer
 tree, in one sub-group per theme: *Regulation*, *Obstacles and buildings*,
 *Geodesy and RTK*, *Cadastre*, *Relief* and *Base maps*, from the top down,
 so that the regulation and the obstacles stay visible above the base maps.
+The page lists the themes in the same order.
 A sub-group is created with its first layer; you can rename or move it,
 it is still used for the layers added later.
 
@@ -55,20 +56,6 @@ heaviest are only drawn from a given scale (for instance buildings from
 | Drone restrictions (objects) | DGAC – IGN, Géoplateforme (WFS) | the same restrictions as objects: the attribute `limite` gives the maximum height as text ("Vol interdit", "Hauteur maximale de vol de 30 m"…), `remarque` the context; drawn from 1:250,000 |
 | No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed**; drawn from 1:5,000,000 |
 
-### Base maps and relief (IGN, Géoplateforme, WMTS)
-
-| Layer | Drawn from | Notes |
-| --- | --- | --- |
-| Plan IGN | every scale | general base map |
-| Aerial photographs | every scale | latest orthophotos (BD ORTHO) |
-| Hillshade | 1:5,000,000 | computed from the IGN's terrain model (no tiles beyond) |
-| Contour lines | 1:100,000 | unreadable at smaller scales |
-| Terrain relief HD | 1:50,000 | hillshade of the LiDAR HD terrain model, where LiDAR HD is available |
-| Above-ground relief HD | 1:25,000 | hillshade of the LiDAR HD surface model: buildings, hedges and trees near the take-off point |
-
-There is no limit when zooming in: beyond its last level of tiles, QGIS
-enlarges the most detailed one.
-
 ### Obstacles and buildings (BD TOPO, Géoplateforme, WFS)
 
 | Layer | Drawn from |
@@ -99,6 +86,20 @@ RGP stations and green hexagons with a white dot for the Centipède bases.
 | --- | --- |
 | Cadastral parcels (map) | tiles; drawn from 1:25,000 (unreadable below) |
 | Cadastral parcels (objects) | parcels with their section and number; drawn from 1:5,000 |
+
+### Relief and base maps (IGN, Géoplateforme, WMTS)
+
+| Layer | Drawn from | Notes |
+| --- | --- | --- |
+| Plan IGN | every scale | general base map |
+| Aerial photographs | every scale | latest orthophotos (BD ORTHO) |
+| Hillshade | 1:5,000,000 | computed from the IGN's terrain model (no tiles beyond) |
+| Contour lines | 1:100,000 | unreadable at smaller scales |
+| Terrain relief HD | 1:50,000 | hillshade of the LiDAR HD terrain model, where LiDAR HD is available |
+| Above-ground relief HD | 1:25,000 | hillshade of the LiDAR HD surface model: buildings, hedges and trees near the take-off point |
+
+There is no limit when zooming in: beyond its last level of tiles, QGIS
+enlarges the most detailed one.
 
 The IGN data is under the Licence Ouverte 2.0 (Etalab); the Centipède data
 under the Open Database License. The Géoplateforme needs no key; its object

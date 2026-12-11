@@ -75,6 +75,21 @@ def test_first_use_ticks_the_flight_preparation_set(page):
     destroy(again)
 
 
+def test_page_lists_themes_in_layer_tree_order(page):
+    # Same order as the sub-groups added to the project (GROUP_ORDER).
+    titles = [
+        page.tree.topLevelItem(i).text(0) for i in range(page.tree.topLevelItemCount())
+    ]
+    assert titles == [
+        "Regulation",
+        "Obstacles and buildings",
+        "Geodesy and RTK",
+        "Cadastre",
+        "Relief",
+        "Base maps",
+    ]
+
+
 def test_add_layers_in_theme_subgroups(page, project):
     page.set_checked(["plan_ign", "power_lines", "buildings"])
     report = page.add_checked()

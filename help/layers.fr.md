@@ -21,7 +21,8 @@ Les couches vont dans le groupe **Télépilote FR** en haut de l'arbre des
 couches, dans un sous-groupe par thème : *Réglementation*, *Obstacles et
 bâtiments*, *Géodésie et RTK*, *Cadastre*, *Relief* et *Fonds de carte*,
 de haut en bas, pour que la réglementation et les obstacles restent
-visibles au-dessus des fonds. Un sous-groupe est créé avec sa première
+visibles au-dessus des fonds. La page présente les thèmes dans le même
+ordre. Un sous-groupe est créé avec sa première
 couche ; vous pouvez le renommer ou le déplacer, il reste utilisé pour les
 couches ajoutées ensuite.
 
@@ -59,20 +60,6 @@ les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 | Restrictions drones (objets) | DGAC – IGN, Géoplateforme (WFS) | les mêmes restrictions en objets : l'attribut `limite` donne la hauteur maximale en texte (« Vol interdit », « Hauteur maximale de vol de 30 m »…), `remarque` le contexte ; affichées à partir du 1:250 000 |
 | Zones interdites à la captation aérienne de données (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones où photos, vidéos ou autres données ne peuvent pas être captées depuis un aéronef sans dérogation, **même là où le vol est permis** ; affichées à partir du 1:5 000 000 |
 
-### Fonds et relief (IGN, Géoplateforme, WMTS)
-
-| Couche | Affichée à partir du | Remarques |
-| --- | --- | --- |
-| Plan IGN | toutes échelles | fond de carte général |
-| Photographies aériennes | toutes échelles | dernières orthophotos (BD ORTHO) |
-| Estompage | 1:5 000 000 | calculé à partir du modèle de terrain de l'IGN (pas de tuiles au-delà) |
-| Courbes de niveau | 1:100 000 | illisibles à plus petite échelle |
-| Relief du terrain HD | 1:50 000 | estompage du modèle de terrain LiDAR HD, là où le LiDAR HD est disponible |
-| Relief du sursol HD | 1:25 000 | estompage du modèle de surface LiDAR HD : bâtiments, haies et arbres près du point de décollage |
-
-Il n'y a pas de limite en zoom avant : au-delà de son dernier niveau de
-tuiles, QGIS agrandit le plus détaillé.
-
 ### Obstacles et bâtiments (BD TOPO, Géoplateforme, WFS)
 
 | Couche | Affichée à partir du |
@@ -104,6 +91,20 @@ Centipède.
 | --- | --- |
 | Parcelles cadastrales (carte) | tuiles ; affichées à partir du 1:25 000 (illisibles en dessous) |
 | Parcelles cadastrales (objets) | parcelles avec leur section et leur numéro ; affichées à partir du 1:5 000 |
+
+### Relief et fonds de carte (IGN, Géoplateforme, WMTS)
+
+| Couche | Affichée à partir du | Remarques |
+| --- | --- | --- |
+| Plan IGN | toutes échelles | fond de carte général |
+| Photographies aériennes | toutes échelles | dernières orthophotos (BD ORTHO) |
+| Estompage | 1:5 000 000 | calculé à partir du modèle de terrain de l'IGN (pas de tuiles au-delà) |
+| Courbes de niveau | 1:100 000 | illisibles à plus petite échelle |
+| Relief du terrain HD | 1:50 000 | estompage du modèle de terrain LiDAR HD, là où le LiDAR HD est disponible |
+| Relief du sursol HD | 1:25 000 | estompage du modèle de surface LiDAR HD : bâtiments, haies et arbres près du point de décollage |
+
+Il n'y a pas de limite en zoom avant : au-delà de son dernier niveau de
+tuiles, QGIS agrandit le plus détaillé.
 
 Les données de l'IGN sont sous Licence Ouverte 2.0 (Etalab) ; celles de
 Centipède sous Open Database License. La Géoplateforme ne demande aucune

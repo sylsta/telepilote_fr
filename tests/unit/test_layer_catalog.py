@@ -40,7 +40,17 @@ def test_flight_preparation_set():
 def test_draw_order_by_theme_then_vectors_first():
     order = catalog.draw_order(["plan_ign", "zicad", "power_lines", "sia_uas_zones"])
     assert order == ["sia_uas_zones", "zicad", "power_lines", "plan_ign"]
-    assert sorted(catalog.GROUP_ORDER) == sorted(key for key, _ in catalog.THEMES)
+    # The page lists the themes in the order of the sub-groups in the tree.
+    assert tuple(key for key, _ in catalog.THEMES) == catalog.GROUP_ORDER
+    assert catalog.GROUP_ORDER == (
+        "regulation",
+        "obstacles",
+        "geodesy",
+        "cadastre",
+        "relief",
+        "base",
+    )
+    assert [key for key, _, _ in catalog.by_theme()][:1] == ["regulation"]
     assert catalog.draw_order(["unknown", "plan_ign"]) == ["plan_ign"]
 
 

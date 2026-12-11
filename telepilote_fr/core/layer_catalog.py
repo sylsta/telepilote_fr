@@ -61,27 +61,25 @@ LICENCE_OUVERTE = "Licence Ouverte / Open Licence 2.0 (Etalab)"
 ODBL = "Open Database License (ODbL) 1.0"
 IGN = "IGN – Géoplateforme"
 
-#: Themes, in the order of the page.
+#: Themes, in one single order used everywhere: the sections of the Layers
+#: page from top to bottom, and the theme sub-groups of the project from the
+#: top of the layer tree to the bottom. What must stay visible on the map
+#: (regulation, obstacles) comes first, so that it is drawn above the rest;
+#: the base maps come last, at the bottom. The page thus shows the themes
+#: in the order in which the user finds them in the layer tree.
 THEMES: tuple[tuple[str, str], ...] = (
     ("regulation", QT_TRANSLATE_NOOP("Layers", "Regulation")),
-    ("base", QT_TRANSLATE_NOOP("Layers", "Base maps")),
-    ("relief", QT_TRANSLATE_NOOP("Layers", "Relief")),
     ("obstacles", QT_TRANSLATE_NOOP("Layers", "Obstacles and buildings")),
     ("geodesy", QT_TRANSLATE_NOOP("Layers", "Geodesy and RTK")),
     ("cadastre", QT_TRANSLATE_NOOP("Layers", "Cadastre")),
+    ("relief", QT_TRANSLATE_NOOP("Layers", "Relief")),
+    ("base", QT_TRANSLATE_NOOP("Layers", "Base maps")),
 )
 
 #: Order of the theme sub-groups in the project, from the top of the layer
-#: tree to the bottom: what must stay visible (regulation, obstacles) above,
-#: the base maps at the bottom. The page lists the themes in THEMES order.
-GROUP_ORDER: tuple[str, ...] = (
-    "regulation",
-    "obstacles",
-    "geodesy",
-    "cadastre",
-    "relief",
-    "base",
-)
+#: tree to the bottom. Derived from THEMES, so that the page and the layer
+#: tree can never disagree.
+GROUP_ORDER: tuple[str, ...] = tuple(key for key, _ in THEMES)
 
 #: Vector styles applied by the GUI (see gui/layer_styles.py).
 STYLE_DRONE_RESTRICTIONS = "drone_restrictions"
