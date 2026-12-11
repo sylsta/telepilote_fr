@@ -198,3 +198,11 @@ def test_project_with_layers_keeps_its_crs(page, project):
     page.set_checked(["plan_ign"])
     assert not page.add_checked().framed_france
     assert project.crs().authid() == "EPSG:4326"
+
+
+def test_layers_without_legend(page, project):
+    page.set_checked(["shading", "contours"])
+    page.add_checked()
+    layers = layer_loader.layer_ids_in(project)
+    assert layers["shading"].legend() is None
+    assert layers["contours"].legend() is not None

@@ -26,6 +26,10 @@ it is still used for the layers added later.
 When the project is **empty**, it is set to the French projection RGF93 v1
 / Lambert-93 (EPSG:2154) and the map shows metropolitan France. A project
 that already has layers keeps its projection and its view.
+
+The hillshades and the ZICAD are added **without legend**: their service
+only publishes a generic placeholder image, which QGIS would show as an
+empty "no legend available" box in the layer tree.
 A layer already in the project is not added twice (it is recognised even if
 you renamed it). Each layer keeps its source, licence and description in
 *Layer Properties > Metadata*.

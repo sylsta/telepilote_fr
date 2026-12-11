@@ -133,6 +133,10 @@ def _describe(layer, source: catalog.LayerSource) -> None:
 def _prepare(layer, source: catalog.LayerSource) -> None:
     """Style, opacity, visibility scale, metadata and identifier."""
     layer.setCustomProperty(LAYER_ID_PROPERTY, source.id)
+    if not source.legend:
+        # No legend object at all: the layer tree then shows neither an
+        # expand arrow nor QGIS's "no legend available" box.
+        layer.setLegend(None)
     if source.vector_style:
         apply_style(layer, source.vector_style)
     if source.opacity < 1:

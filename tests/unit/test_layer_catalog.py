@@ -83,3 +83,13 @@ def test_wms_uri():
 def test_sia_has_no_online_uri():
     with pytest.raises(ValueError):
         catalog.qgis_uri(catalog.BY_ID["sia_uas_zones"])
+
+
+def test_layers_without_real_legend():
+    # Their LegendURL is a generic placeholder (LEGEND.jpg) on the Géoplateforme.
+    assert sorted(s.id for s in catalog.CATALOG if not s.legend) == [
+        "lidar_dsm",
+        "lidar_dtm",
+        "shading",
+        "zicad",
+    ]

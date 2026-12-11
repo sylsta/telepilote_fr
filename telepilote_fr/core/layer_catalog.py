@@ -117,6 +117,10 @@ class LayerSource:
     :ivar licence: licence of the data.
     :ivar attribution: producer, shown in the layer metadata.
     :ivar flight_prep: part of the "flight preparation" set.
+    :ivar legend: the service publishes a real legend for the layer. When
+        False (its LegendURL is a generic placeholder image), the layer is
+        added without legend, so that the layer tree shows no empty "no
+        legend available" box under it.
     """
 
     id: str
@@ -137,6 +141,7 @@ class LayerSource:
     licence: str = LICENCE_OUVERTE
     attribution: str = IGN
     flight_prep: bool = False
+    legend: bool = True
 
 
 CATALOG: tuple[LayerSource, ...] = (
@@ -209,6 +214,7 @@ CATALOG: tuple[LayerSource, ...] = (
         tile_matrix_set="PM_6_16",
         attribution="SGDSN – IGN",
         flight_prep=True,
+        legend=False,
     ),
     # --- Base maps -------------------------------------------------------
     LayerSource(
@@ -248,6 +254,7 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="IGNF_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
         tile_matrix_set="PM_6_17",
         opacity=0.5,
+        legend=False,
     ),
     LayerSource(
         id="contours",
@@ -271,6 +278,7 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
         tile_matrix_set="PM_0_18",
         opacity=0.6,
+        legend=False,
     ),
     LayerSource(
         id="lidar_dsm",
@@ -286,6 +294,7 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
         tile_matrix_set="PM_0_18",
         opacity=0.6,
+        legend=False,
     ),
     # --- Obstacles and buildings (BD TOPO) ------------------------------
     LayerSource(

@@ -123,7 +123,8 @@ one sub-group per theme ordered by `GROUP_ORDER` (found again through the
 custom property `telepilote_fr/theme`, even renamed), each in a fixed draw
 order (vectors above images), sets an empty project to Lambert-93
 (`FRANCE_CRS`; the page then frames `FRANCE_EXTENT` on the map canvas),
-recognises the layers already in the project by a
+removes the legend of the layers whose service only publishes a
+placeholder (`legend=False`), recognises the layers already in the project by a
 custom property (`telepilote_fr/layer_id`), and writes source and licence
 in the layer metadata. Its layer factory can be replaced: the QGIS tests
 use memory layers and never the network.
