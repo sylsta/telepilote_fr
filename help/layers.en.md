@@ -52,7 +52,7 @@ heaviest are only drawn from a given scale (for instance buildings from
 | UAS geographical zones (SIA) | SIA (DGAC), file to import, see below | official zones in the European ED-269 format, with restriction (prohibited, authorisation required, conditional), reasons, message and vertical limits in metres above the ground (AGL) or the sea (AMSL); one object per volume |
 | Drone restrictions (map) | DGAC – IGN, Géoplateforme (WMTS) | the map of the restrictions for the open category and model aircraft shown on the Géoportail |
 | Drone restrictions (objects) | DGAC – IGN, Géoplateforme (WFS) | the same restrictions as objects: the attribute `limite` gives the maximum height as text ("Vol interdit", "Hauteur maximale de vol de 30 m"…), `remarque` the context; drawn from 1:250,000 |
-| No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed** |
+| No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed**; drawn from 1:5,000,000 |
 
 ### Base maps and relief (IGN, Géoplateforme, WMTS)
 
@@ -73,10 +73,10 @@ enlarges the most detailed one.
 | Layer | Drawn from |
 | --- | --- |
 | Power lines | 1:50,000 |
-| Point structures (antennas, pylons, wind turbines…) | 1:50,000 |
+| Point structures (antennas, pylons, wind turbines…) | 1:25,000 |
 | Linear structures (walls, dams, ski lifts…) | 1:25,000 |
 | Buildings, with their height | 1:10,000 |
-| Aerodromes | 1:250,000 |
+| Aerodromes | 1:1,000,000 |
 
 ### Geodesy and RTK
 
@@ -96,7 +96,7 @@ RGP stations and green hexagons with a white dot for the Centipède bases.
 
 | Layer | Notes |
 | --- | --- |
-| Cadastral parcels (map) | tiles, fast at every scale |
+| Cadastral parcels (map) | tiles; drawn from 1:25,000 (unreadable below) |
 | Cadastral parcels (objects) | parcels with their section and number; drawn from 1:5,000 |
 
 The IGN data is under the Licence Ouverte 2.0 (Etalab); the Centipède data

@@ -220,6 +220,7 @@ CATALOG: tuple[LayerSource, ...] = (
         attribution="SGDSN – IGN",
         flight_prep=True,
         legend=False,
+        min_scale=5_000_000,
     ),
     # --- Base maps -------------------------------------------------------
     LayerSource(
@@ -328,13 +329,13 @@ CATALOG: tuple[LayerSource, ...] = (
             "Layers", "Point structures (antennas, pylons, wind turbines…)"
         ),
         description=QT_TRANSLATE_NOOP(
-            "Layers", "Point structures of the BD TOPO; drawn from 1:50,000."
+            "Layers", "Point structures of the BD TOPO; drawn from 1:25,000."
         ),
         kind=WFS,
         url=GEOPF_WFS,
         layer="BDTOPO_V3:construction_ponctuelle",
         crs="EPSG:4326",
-        min_scale=50_000,
+        min_scale=25_000,
         vector_style=STYLE_OBSTACLE_POINT,
         flight_prep=True,
     ),
@@ -374,13 +375,13 @@ CATALOG: tuple[LayerSource, ...] = (
         theme="obstacles",
         title=QT_TRANSLATE_NOOP("Layers", "Aerodromes"),
         description=QT_TRANSLATE_NOOP(
-            "Layers", "Aerodromes of the BD TOPO; drawn from 1:250,000."
+            "Layers", "Aerodromes of the BD TOPO; drawn from 1:1,000,000."
         ),
         kind=WFS,
         url=GEOPF_WFS,
         layer="BDTOPO_V3:aerodrome",
         crs="EPSG:4326",
-        min_scale=250_000,
+        min_scale=1_000_000,
         vector_style=STYLE_OUTLINE,
     ),
     # --- Geodesy and RTK -------------------------------------------------
@@ -472,6 +473,7 @@ CATALOG: tuple[LayerSource, ...] = (
         url=GEOPF_WMTS,
         layer="CADASTRALPARCELS.PARCELLAIRE_EXPRESS",
         tile_matrix_set="PM_0_19",
+        min_scale=25_000,
     ),
     LayerSource(
         id="cadastre_parcels",

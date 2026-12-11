@@ -112,3 +112,27 @@ def test_visibility_scales_of_base_maps_and_relief():
         "lidar_dtm": 50_000,
         "lidar_dsm": 25_000,
     }
+
+
+def test_visibility_scales_of_the_other_layers():
+    scales = {
+        s.id: s.min_scale for s in catalog.CATALOG if s.theme not in ("base", "relief")
+    }
+    assert scales == {
+        "sia_uas_zones": 0,
+        "drone_restrictions_map": 0,
+        "drone_restrictions_objects": 250_000,
+        "zicad": 5_000_000,
+        "power_lines": 50_000,
+        "point_structures": 25_000,
+        "linear_structures": 25_000,
+        "buildings": 10_000,
+        "aerodromes": 1_000_000,
+        "geodesy_rdf": 100_000,
+        "geodesy_rbf": 0,
+        "levelling": 50_000,
+        "rgp": 0,
+        "centipede": 0,
+        "cadastre_map": 25_000,
+        "cadastre_parcels": 5_000,
+    }

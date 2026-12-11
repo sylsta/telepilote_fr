@@ -56,7 +56,7 @@ les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 | Zones géographiques UAS (SIA) | SIA (DGAC), fichier à importer, voir plus bas | zones officielles au format européen ED-269, avec restriction (interdite, autorisation requise, conditionnelle), motifs, message et limites verticales en mètres au-dessus du sol (AGL) ou de la mer (AMSL) ; un objet par volume |
 | Restrictions drones (carte) | DGAC – IGN, Géoplateforme (WMTS) | la carte des restrictions pour la catégorie Ouverte et l'aéromodélisme affichée sur le Géoportail |
 | Restrictions drones (objets) | DGAC – IGN, Géoplateforme (WFS) | les mêmes restrictions en objets : l'attribut `limite` donne la hauteur maximale en texte (« Vol interdit », « Hauteur maximale de vol de 30 m »…), `remarque` le contexte ; affichées à partir du 1:250 000 |
-| Zones interdites à la captation aérienne de données (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones où photos, vidéos ou autres données ne peuvent pas être captées depuis un aéronef sans dérogation, **même là où le vol est permis** |
+| Zones interdites à la captation aérienne de données (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones où photos, vidéos ou autres données ne peuvent pas être captées depuis un aéronef sans dérogation, **même là où le vol est permis** ; affichées à partir du 1:5 000 000 |
 
 ### Fonds et relief (IGN, Géoplateforme, WMTS)
 
@@ -77,10 +77,10 @@ tuiles, QGIS agrandit le plus détaillé.
 | Couche | Affichée à partir du |
 | --- | --- |
 | Lignes électriques | 1:50 000 |
-| Constructions ponctuelles (antennes, pylônes, éoliennes…) | 1:50 000 |
+| Constructions ponctuelles (antennes, pylônes, éoliennes…) | 1:25 000 |
 | Constructions linéaires (murs, barrages, remontées mécaniques…) | 1:25 000 |
 | Bâtiments, avec leur hauteur | 1:10 000 |
-| Aérodromes | 1:250 000 |
+| Aérodromes | 1:1 000 000 |
 
 ### Géodésie et RTK
 
@@ -101,7 +101,7 @@ Centipède.
 
 | Couche | Remarques |
 | --- | --- |
-| Parcelles cadastrales (carte) | tuiles, rapides à toutes les échelles |
+| Parcelles cadastrales (carte) | tuiles ; affichées à partir du 1:25 000 (illisibles en dessous) |
 | Parcelles cadastrales (objets) | parcelles avec leur section et leur numéro ; affichées à partir du 1:5 000 |
 
 Les données de l'IGN sont sous Licence Ouverte 2.0 (Etalab) ; celles de
