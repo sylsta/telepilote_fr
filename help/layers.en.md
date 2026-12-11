@@ -39,7 +39,8 @@ you renamed it). Each layer keeps its source, licence and description in
 zones, drone restrictions (map), ZICAD, Plan IGN, power lines and point
 structures. It is also what is ticked the first time.
 
-The objects (WFS) are only requested for the extent of the map, and the
+The objects (WFS) are only requested for the extent of the map (except
+the RGP stations, downloaded at once), and the
 heaviest are only drawn from a given scale (for instance buildings from
 1:10,000): zoom in if a layer stays empty.
 
@@ -84,7 +85,7 @@ enlarges the most detailed one.
 | --- | --- | --- |
 | Geodetic marks (detail network, base network) | IGN, Géoplateforme (WFS) | marks of known coordinates; detail network drawn from 1:100,000 |
 | Levelling benchmarks (NGF) | IGN, Géoplateforme (WFS) | marks of precisely known altitude; drawn from 1:50,000 |
-| Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | |
+| Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | the 512 stations (metropolitan France and overseas) are downloaded at once, whatever the extent of the map: the service declares their geometry as generic, which QGIS's WFS reader may take for a table without geometry |
 | Centipède RTK bases | Centipède RTK (WFS) | base stations of the collaborative Centipède network, with their mount point on the caster `caster.centipede.fr:2101`; licence ODbL |
 
 Each kind of point has its own symbol: small blue triangles for the

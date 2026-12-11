@@ -126,6 +126,17 @@ class LayerSource:
         False (its LegendURL is a generic placeholder image), the layer is
         added without legend, so that the layer tree shows no empty "no
         legend available" box under it.
+    :ivar geometry_type: WFS only. When set (``"Point"``…), the whole
+        feature type is downloaded at once as GeoJSON and read by the OGR
+        provider, restricted to that geometry type, instead of being asked
+        page by page to the QGIS WFS provider. For small feature types
+        whose schema declares a generic geometry (``gml:GeometryPropertyType``):
+        the WFS provider then guesses the geometry type from a sample
+        feature, and when the guess fails the layer is added as a table
+        without geometry (no check box in the layer tree, nothing drawn).
+        The Géoplateforme does not offer the ``IsPoint`` filter functions
+        that would let QGIS ask for one geometry type only, hence the
+        GeoJSON route. Keep it for layers of a few thousand objects at most.
     """
 
     id: str
@@ -147,6 +158,7 @@ class LayerSource:
     attribution: str = IGN
     flight_prep: bool = False
     legend: bool = True
+    geometry_type: str = ""
 
 
 CATALOG: tuple[LayerSource, ...] = (
@@ -442,6 +454,10 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="IGNF_GEODESIE:rgp",
         crs="EPSG:4326",
         vector_style=STYLE_RGP,
+        # 512 stations (metropolitan France and overseas), all points, but
+        # declared with a generic geometry that the WFS provider failed to
+        # recognise (the layer came in as a table): downloaded whole.
+        geometry_type="Point",
     ),
     LayerSource(
         id="centipede",
@@ -543,7 +559,12 @@ def qgis_uri(source: LayerSource) -> tuple[str, str]:
       address, percent-encoded because it holds ``&`` itself);
     * WFS goes to the ``WFS`` provider, as ``key='value'`` pairs; the
       features are only requested for the extent of the map
-      (``restrictToRequestBBOX``), in pages.
+      (``restrictToRequestBBOX``), in pages;
+    * WFS with a :attr:`LayerSource.geometry_type` goes to the ``ogr``
+      provider: one GetFeature request for the whole feature type in
+      GeoJSON (GDAL reads an ``http(s)`` address whose response is JSON),
+      followed by the ``|geometrytype=`` option of the OGR provider so
+      that the layer has that geometry type whatever GDAL detects.
 
     :raises ValueError: for the SIA entry (a local file, see core/sia.py).
     """
@@ -568,6 +589,20 @@ def qgis_uri(source: LayerSource) -> tuple[str, str]:
             ("url", source.url),
         ]
         return "&".join(f"{k}={v}" for k, v in pairs), "wms"
+    if source.kind == WFS and source.geometry_type:
+        params = [
+            ("SERVICE", "WFS"),
+            ("VERSION", source.wfs_version),
+            ("REQUEST", "GetFeature"),
+            ("TYPENAMES", source.layer),
+            ("SRSNAME", source.crs),
+            ("OUTPUTFORMAT", "application/json"),
+        ]
+        # Plain characters only (letters, ":", "/", "."), nothing to encode;
+        # the word "json" in the address is what lets GDAL's GeoJSON driver
+        # take a WFS request.
+        query = "&".join(f"{k}={v}" for k, v in params)
+        return f"{source.url}?{query}|geometrytype={source.geometry_type}", "ogr"
     if source.kind == WFS:
         pairs = [
             ("pagingEnabled", "true"),

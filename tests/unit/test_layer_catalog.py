@@ -66,6 +66,33 @@ def test_wfs_uri():
     assert f"url='{catalog.CENTIPEDE_WFS}'" in uri
 
 
+def test_wfs_downloaded_whole_as_geojson():
+    # The RGP stations are declared with a generic geometry: they are read
+    # by OGR from one GeoJSON GetFeature, forced to points.
+    uri, provider = catalog.qgis_uri(catalog.BY_ID["rgp"])
+    assert provider == "ogr"
+    address, option = uri.split("|")
+    assert option == "geometrytype=Point"
+    base, query = address.split("?")
+    assert base == catalog.GEOPF_WFS
+    params = dict(pair.split("=", 1) for pair in query.split("&"))
+    assert params == {
+        "SERVICE": "WFS",
+        "VERSION": "2.0.0",
+        "REQUEST": "GetFeature",
+        "TYPENAMES": "IGNF_GEODESIE:rgp",
+        "SRSNAME": "EPSG:4326",
+        "OUTPUTFORMAT": "application/json",
+    }
+
+
+def test_layers_downloaded_whole():
+    # Only small feature types: everything is downloaded, whatever the extent.
+    whole = sorted(s.id for s in catalog.CATALOG if s.geometry_type)
+    assert whole == ["rgp"]
+    assert all(catalog.BY_ID[i].kind == catalog.WFS for i in whole)
+
+
 def test_wms_uri():
     source = catalog.LayerSource(
         id="x",

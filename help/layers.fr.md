@@ -43,7 +43,8 @@ géographiques UAS, restrictions drones (carte), ZICAD, Plan IGN, lignes
 électriques et constructions ponctuelles. C'est aussi ce qui est coché la
 première fois.
 
-Les objets (WFS) ne sont demandés que pour l'emprise de la carte, et les
+Les objets (WFS) ne sont demandés que pour l'emprise de la carte (sauf
+les stations RGP, téléchargées en une fois), et les
 plus lourds ne s'affichent qu'à partir d'une certaine échelle (par exemple
 les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 
@@ -88,7 +89,7 @@ tuiles, QGIS agrandit le plus détaillé.
 | --- | --- | --- |
 | Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 |
 | Repères de nivellement (NGF) | IGN, Géoplateforme (WFS) | repères à l'altitude connue précisément ; affichés à partir du 1:50 000 |
-| Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | |
+| Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | les 512 stations (métropole et outre-mer) sont téléchargées en une fois, quelle que soit l'emprise de la carte : le service déclare leur géométrie comme générique, ce que le lecteur WFS de QGIS peut prendre pour une table sans géométrie |
 | Bases RTK Centipède | Centipède RTK (WFS) | bases du réseau collaboratif Centipède, avec leur point de montage sur le caster `caster.centipede.fr:2101` ; licence ODbL |
 
 Chaque type de point a son symbole : petits triangles bleus pour le réseau

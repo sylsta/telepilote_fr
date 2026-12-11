@@ -113,7 +113,9 @@ def make_layer(source: catalog.LayerSource, sia_folder: Path):
         name = f"{title_of(source)} – {effective.isoformat()}"
         return QgsVectorLayer(str(path), name, "ogr"), effective
     uri, provider = catalog.qgis_uri(source)
-    if provider == "WFS":
+    # Vector data: the WFS provider, or OGR for the WFS feature types
+    # downloaded whole as GeoJSON (see LayerSource.geometry_type).
+    if provider in ("WFS", "ogr"):
         return QgsVectorLayer(uri, title_of(source), provider), None
     return QgsRasterLayer(uri, title_of(source), provider), None
 
