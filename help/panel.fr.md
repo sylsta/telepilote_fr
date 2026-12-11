@@ -1,0 +1,25 @@
+# Le panneau
+
+Le panneau **Télépilote FR** regroupe les fonctions de l'extension, un
+onglet par fonction. Affichez-le ou masquez-le avec le bouton de la barre
+d'outils, *Extensions > Télépilote FR > Télépilote FR*, ou *Vue > Panneaux*.
+
+## Emplacement
+
+- **Avec FlyPath** : la première fois, le panneau se place en onglet à côté
+  de celui de FlyPath, l'onglet de FlyPath restant au premier plan. Cliquez
+  sur l'onglet *Télépilote FR*, en bas de la zone des panneaux, pour passer
+  de l'un à l'autre.
+- **Sans FlyPath** : le panneau se place à droite de la fenêtre de QGIS.
+
+Vous pouvez ensuite le déplacer, le détacher ou l'empiler avec d'autres
+panneaux : QGIS mémorise la disposition de ses panneaux, et Télépilote FR ne
+replace plus jamais son panneau automatiquement.
+
+## Onglets
+
+| Onglet | Contenu |
+| --- | --- |
+| À propos | objet de l'extension, ses limites, liens vers cette documentation et vers le code source |
+
+L'inventaire des drones et les couches s'ajouteront en nouveaux onglets.

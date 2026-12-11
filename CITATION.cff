@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software in scientific work, please cite it as below."
+title: "Télépilote FR: a QGIS 3/4 plugin to prepare drone flights in France"
+type: software
+authors:
+  - family-names: "Théry"
+    given-names: "Sylvain"
+    email: "sylvain.thery@cnrs.fr"
+    affiliation: "CNRS - UMR 5281 ART-Dev"
+version: "0.1.0"
+date-released: "2026-12-11"
+license: GPL-3.0-or-later
+repository-code: "https://gitlab.huma-num.fr/sthery/telepilote_fr"
+url: "https://gitlab.huma-num.fr/sthery/telepilote_fr"
+keywords:
+  - QGIS
+  - plugin
+  - drone
+  - UAS
+  - France
+  - remote pilot
+  - geovigilance

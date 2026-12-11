@@ -1,0 +1,104 @@
+# Documentation site of Télépilote FR, published on Read the Docs.
+#   make docs        build into site/ (fails on warnings, like Read the Docs)
+#   make docs-serve  preview at http://127.0.0.1:8000
+# Pages are written as page.en.md / page.fr.md (mkdocs-static-i18n, suffix
+# structure); English is the default and the fallback for untranslated pages.
+
+site_name: Télépilote FR
+site_description: Prepare drone flights in France with QGIS
+site_author: Sylvain Théry - CNRS - UMR 5281 ART-Dev
+site_url: https://telepilote-fr.readthedocs.io/
+repo_url: https://gitlab.huma-num.fr/sthery/telepilote_fr
+repo_name: sthery/telepilote_fr
+edit_uri: -/edit/main/help/
+docs_dir: help
+copyright: Télépilote FR is released under the GNU GPL v3 or later
+
+theme:
+  name: material
+  icon:
+    repo: fontawesome/brands/gitlab
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    # No "navigation.instant": mkdocs-static-i18n warns that it breaks the
+    # contextual links of the language switcher (stay on the same page when
+    # switching between English and French), and the strict builds of the
+    # CI and Read the Docs turn that warning into an error.
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.action.edit
+    - content.code.copy
+    - search.highlight
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: fr
+          name: Français
+          build: true
+          site_name: Télépilote FR
+          nav_translations:
+            Home: Accueil
+            Installation: Installation
+            The panel: Le panneau
+            Troubleshooting: En cas de problème
+            Changelog: Historique des versions
+            Development: Développement
+            Architecture: Architecture
+            Contributing: Contribuer
+            Publishing: Publication
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - The panel: panel.md
+  - Troubleshooting: troubleshooting.md
+  - Changelog: changelog.md
+  - Development:
+      - Architecture: development/architecture.md
+      - Contributing: development/contributing.md
+      - Publishing: development/publishing.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      # CHANGELOG.md, CONTRIBUTING.md and PUBLISH.md are included from the
+      # repository root; a missing file fails the build.
+      base_path: ["."]
+      check_paths: true
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: info
+    unrecognized_links: warn

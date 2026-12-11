@@ -1,0 +1,61 @@
+# Publishing Télépilote FR
+
+The release chain is triggered by pushing a tag `X.Y.Z` to GitLab Huma-Num
+(see the release process in
+[CONTRIBUTING.md](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/blob/main/CONTRIBUTING.md)):
+
+1. **GitLab** (`.gitlab-ci.yml`): lint, unit tests and QGIS 3 / QGIS 4 tests,
+   then the `package` job builds `dist/telepilote_fr-X.Y.Z.zip` (translations
+   compiled) and checks that the tag equals the version of `metadata.txt`.
+2. `release:gitlab` creates the GitLab release, with the notes of the
+   matching `CHANGELOG.md` section and a link to the zip.
+3. `mirror:github` pushes the tag (and `main`) to
+   <https://github.com/sylsta/telepilote_fr>. GitHub is a pure mirror:
+   `main` is pushed with `--force`, so that it always equals GitLab's,
+   even after a rewrite of the history. Never commit directly on GitHub:
+   such commits would be discarded by the next mirror push.
+4. **GitHub** (`.github/workflows/publish.yml`) rebuilds the zip from the
+   tag and uploads it to plugins.qgis.org with `scripts/upload_plugin.py`.
+   This step runs on GitHub because the Huma-Num runners cannot reach
+   plugins.qgis.org.
+
+## One-time configuration
+
+| Where | Name | Value |
+| --- | --- | --- |
+| GitLab > Settings > CI/CD > Variables (masked, protected) | `GITHUB_TOKEN` | GitHub fine-grained token on `sylsta/telepilote_fr`, with *Contents* and *Workflows* in *Read and write* (the repository holds `.github/workflows/`) |
+| GitLab > Settings > Repository > Protected tags | `*` | so that `GITHUB_TOKEN` is available to tag pipelines |
+| GitHub > Settings > Secrets and variables > Actions | `OSGEO_USER` | OSGeo user id |
+| GitHub > Settings > Secrets and variables > Actions | `OSGEO_PASSWORD` | OSGeo password |
+
+The very first version of a plugin is reviewed by the QGIS plugin
+repository staff before it becomes visible; later versions are published
+immediately (experimental versions are only shown to users who enabled
+experimental plugins).
+
+## Documentation on Read the Docs
+
+The documentation (sources in `help/`, configuration in `mkdocs.yml` and
+`.readthedocs.yaml`) is built by Read the Docs on every push to the GitHub
+mirror, and published at <https://telepilote-fr.readthedocs.io/> (English)
+and <https://telepilote-fr.readthedocs.io/fr/> (French).
+
+One-time set-up, on <https://app.readthedocs.org/>:
+
+1. Log in with the GitHub account owning `sylsta/telepilote_fr` and import
+   that repository; name the project `telepilote-fr`.
+2. In *Settings > Versioning scheme*, choose *Single version without
+   translations*: the English/French switch is handled by MkDocs itself
+   (`mkdocs-static-i18n`), and the URLs stay short.
+3. Check that *Settings > Integrations* lists the GitHub webhook, so that
+   each mirrored push triggers a build.
+
+The build runs `mkdocs build` with `fail_on_warning`, like `make docs`
+locally: a broken link fails the build.
+
+## Manual publication
+
+```bash
+make zip
+OSGEO_USER=... OSGEO_PASSWORD=... python3 scripts/upload_plugin.py dist/telepilote_fr-X.Y.Z.zip
+```

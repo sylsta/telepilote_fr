@@ -1,0 +1,4 @@
+# Development tools (make install-dev).
+-r testing.txt
+pre-commit>=4.0
+ruff==0.16.9  # same version in .pre-commit-config.yaml and the CI

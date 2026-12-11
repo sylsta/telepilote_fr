@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: small icon (toolbar, Plugins menu, panel), drawn for 16
+     to 24 px: the quadcopter of icon.svg with thicker strokes and a thinner
+     French band, which stay readable at these sizes.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#1d3557" stroke="#9db4d6" stroke-width="2"/>
+  <path d="M2 50H62V52A10 10 0 0 1 52 62H12A10 10 0 0 1 2 52Z" fill="#ffffff"/>
+  <path d="M2 50H22V62H12A10 10 0 0 1 2 52Z" fill="#2c5fd0"/>
+  <path d="M42 50H62V52A10 10 0 0 1 52 62H42Z" fill="#e1352f"/>
+  <g transform="translate(32 26)">
+    <path d="M-12 -12L12 12M12 -12L-12 12" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+    <g fill="#ffffff">
+      <circle cx="-12" cy="-12" r="6"/>
+      <circle cx="12" cy="-12" r="6"/>
+      <circle cx="-12" cy="12" r="6"/>
+      <circle cx="12" cy="12" r="6"/>
+    </g>
+    <rect x="-5" y="-5" width="10" height="10" rx="2.5" fill="#ffffff"/>
+  </g>
+</svg>

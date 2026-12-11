@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: icon of the plugin itself, shown large (64 to 128 px) in
+     the QGIS plugin manager and on plugins.qgis.org (metadata.txt "icon").
+
+     A quadcopter seen from above, on a navy rounded square, with a blue,
+     white and red band: a drone tool for France. The toolbar and menus use
+     icon-small.svg, the same drawing with fewer details.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect x="6" y="6" width="116" height="116" rx="22" fill="#1d3557" stroke="#9db4d6" stroke-width="3"/>
+  <!-- French band at the bottom -->
+  <path d="M6 96H122V100A22 22 0 0 1 100 122H28A22 22 0 0 1 6 100Z" fill="#ffffff"/>
+  <path d="M6 96H44.7V122H28A22 22 0 0 1 6 100Z" fill="#2c5fd0"/>
+  <path d="M83.3 96H122V100A22 22 0 0 1 100 122H83.3Z" fill="#e1352f"/>
+  <!-- quadcopter: arms, rotors, body -->
+  <g transform="translate(64 52)">
+    <path d="M-24 -24L24 24M24 -24L-24 24" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+    <g fill="none" stroke="#ffffff" stroke-width="4">
+      <circle cx="-24" cy="-24" r="12"/>
+      <circle cx="24" cy="-24" r="12"/>
+      <circle cx="-24" cy="24" r="12"/>
+      <circle cx="24" cy="24" r="12"/>
+    </g>
+    <rect x="-10" y="-10" width="20" height="20" rx="5" fill="#ffffff"/>
+    <circle cx="0" cy="0" r="4" fill="#1d3557"/>
+  </g>
+</svg>

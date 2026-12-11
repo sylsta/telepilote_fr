@@ -1,0 +1,19 @@
+# Run on every commit once "make install-dev" has installed the hooks.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Same version as requirements/development.txt and the CI lint job.
+    rev: v0.16.9
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format

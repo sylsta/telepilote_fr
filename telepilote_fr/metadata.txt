@@ -1,0 +1,31 @@
+[general]
+name=Télépilote FR
+qgisMinimumVersion=3.34
+qgisMaximumVersion=4.99
+supportsQt6=True
+description=Prepare drone flights in France: team drone inventory, shared libraries, regulatory and field layers
+about=Télépilote FR helps remote pilots prepare drone flights in France with QGIS. It keeps the team's drone inventory (model, class, registration, operator and AlphaTango numbers) in a personal library or in team folders shared with Nextcloud, and will add the layers useful to prepare a flight: UAS geographical zones and restrictions, IGN base maps and elevation, geodetic marks, Centipède RTK bases and the cadastre. It works on its own, and next to the FlyPath mission planner when it is installed.
+
+    Unofficial tool: it uses official open data but grants no authorisation. Checking the regulations in force remains the remote pilot's responsibility.
+version=0.1.0
+author=Sylvain Théry - CNRS - UMR 5281 ART-Dev
+email=sylvain.thery@cnrs.fr
+
+changelog=0.1.0 (2026-12-11):
+    - Added: project scaffolding based on the Oslandia QGIS plugin template: metadata, toolbelt, Makefile, ruff (one pinned version for pre-commit, development and CI), pytest, release consistency test
+    - Added: "Télépilote FR" panel, opened as a tab next to the FlyPath panel when FlyPath is installed, on the right otherwise; "About" page with the purpose of the plugin and its limits
+    - Added: Plugins menu entries and toolbar button showing the panel, help link to the documentation
+    - Added: French translation, following the language of QGIS
+    - Added: GitLab CI (lint, unit tests, QGIS 3.44 and QGIS 4.2 tests, documentation, zip, GitLab release, GitHub mirror) and GitHub workflow publishing to plugins.qgis.org
+    - Added: documentation in English and French for Read the Docs
+
+tags=drone,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning
+homepage=https://telepilote-fr.readthedocs.io/
+repository=https://gitlab.huma-num.fr/sthery/telepilote_fr
+tracker=https://gitlab.huma-num.fr/sthery/telepilote_fr/-/issues
+category=Plugins
+icon=resources/images/icon.svg
+experimental=True
+deprecated=False
+hasProcessingProvider=no
+server=False

@@ -1,0 +1,11 @@
+# Tool configuration only: the plugin is not a pip-installable package, QGIS
+# loads it straight from the plugin folder.
+
+[tool.pytest.ini_options]
+# "." makes "telepilote_fr" importable, "scripts" the release helpers.
+pythonpath = [".", "scripts", "tests/unit", "tests/qgis"]
+testpaths = ["tests/unit"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["telepilote_fr"]

@@ -1,0 +1,20 @@
+# Ruff: linter and formatter (replaces black, isort and flake8).
+# Python 3.10 is the oldest interpreter bundled with QGIS 3.34 on all OSes.
+target-version = "py310"
+line-length = 88
+
+[lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # isort
+    "N",       # pep8-naming
+    "UP",      # pyupgrade
+    "B",       # flake8-bugbear
+    "SIM",     # flake8-simplify
+]
+# Qt method names (camelCase overrides such as closeEvent) are imposed by Qt.
+ignore = ["N802"]
+
+[lint.isort]
+known-first-party = ["telepilote_fr"]

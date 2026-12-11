@@ -1,0 +1,38 @@
+# Télépilote FR
+
+QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
+
+- A **Télépilote FR panel**, placed next to the
+  [FlyPath](https://plugins.qgis.org/plugins/FlyPath/) mission planner when
+  it is installed (Télépilote FR also works without it).
+- Coming in the next versions: the team's **drone inventory** (model, class,
+  serial number, registration, operator and AlphaTango numbers), kept in a
+  personal library or in team folders shared with Nextcloud; then the
+  **layers** useful to prepare a flight: UAS geographical zones and
+  restrictions, IGN base maps and elevation, geodetic marks, Centipède RTK
+  bases, cadastre.
+- Interface and documentation in English and French.
+
+**Unofficial tool.** Télépilote FR shows official open data but grants no
+authorisation: checking the regulations in force remains the remote
+pilot's responsibility.
+
+## Documentation
+
+<https://telepilote-fr.readthedocs.io/> (English),
+<https://telepilote-fr.readthedocs.io/fr/> (French); sources in
+[`help/`](help/index.en.md).
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the layout, the development
+setup, the tests and the release process, and [PUBLISH.md](PUBLISH.md) for
+the publication chain.
+
+- Main repository: <https://gitlab.huma-num.fr/sthery/telepilote_fr>
+- Mirror: <https://github.com/sylsta/telepilote_fr>
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+
+## License
+
+GNU General Public License v3.0 or later. See [LICENSE](LICENSE).

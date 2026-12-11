@@ -1,0 +1,24 @@
+# The panel
+
+The **Télépilote FR** panel gathers the features of the plugin, one tab
+per feature. Show or hide it with the toolbar button, *Plugins >
+Télépilote FR > Télépilote FR*, or *View > Panels*.
+
+## Placement
+
+- **With FlyPath**: the first time, the panel is placed as a tab next to
+  FlyPath's panel, FlyPath's tab staying in front. Click the *Télépilote FR*
+  tab at the bottom of the panel area to switch.
+- **Without FlyPath**: the panel goes to the right of the QGIS window.
+
+You can then move it, detach it or stack it with other panels as you like:
+QGIS remembers the layout of its panels, and Télépilote FR never places its
+panel automatically again.
+
+## Tabs
+
+| Tab | Content |
+| --- | --- |
+| About | purpose of the plugin, its limits, links to this documentation and to the source code |
+
+The drone inventory and the layers will be added as new tabs.
