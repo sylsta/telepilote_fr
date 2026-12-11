@@ -16,6 +16,7 @@ from qgis.core import (
     QgsProject,
     QgsRasterLayer,
     QgsRectangle,
+    QgsVectorFileWriter,
     QgsVectorLayer,
 )
 from qgis.gui import QgsMapCanvas
@@ -63,6 +64,12 @@ def _points_layer(name="objects"):
         features.append(feature)
     layer.dataProvider().addFeatures(features)
     return layer
+
+
+def _geojson_options():
+    options = QgsVectorFileWriter.SaveVectorOptions()
+    options.driverName = "GeoJSON"
+    return options
 
 
 def _run(task):
@@ -150,9 +157,21 @@ def _prepared_area(tmp_path) -> offline.Area:
 
 def test_go_offline_and_back_online(qgis_app, tmp_path, project):
     area = _prepared_area(tmp_path)
-    # "Online" layers of the project: a memory layer for the objects, and
-    # another MBTiles file standing for the WMTS service.
-    vector = _points_layer("Power lines")
+    # "Online" layers of the project: a GeoJSON file standing for the WFS
+    # service, and another MBTiles file standing for the WMTS service.
+    # (Not a memory layer: the memory provider adds a new "uid" to its
+    # source each time it is set, so the source could not be compared,
+    # and its objects would be lost when going back.)
+    online_objects = tmp_path / "online.geojson"
+    error, *_ = QgsVectorFileWriter.writeAsVectorFormatV3(
+        _points_layer(),
+        str(online_objects),
+        QgsProject.instance().transformContext(),
+        _geojson_options(),
+    )
+    assert error == qenum(QgsVectorFileWriter, "WriterError.NoError")
+    vector = QgsVectorLayer(str(online_objects), "Power lines", "ogr")
+    assert vector.featureCount() == 2
     vector.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
     online_tiles = tmp_path / "online.mbtiles"
     with offline.MBTilesWriter(online_tiles, "x", "image/png", _box(), [10]) as out:
@@ -176,7 +195,8 @@ def test_go_offline_and_back_online(qgis_app, tmp_path, project):
 
     report = offline_gui.go_online(project)
     assert sorted(report.switched) == ["Plan IGN", "Power lines"]
-    assert vector.providerType() == "memory" and vector.source() == vector_source
+    assert vector.providerType() == "ogr" and vector.source() == vector_source
+    assert vector.featureCount() == 2  # the "service" again, all its objects
     assert raster.source() == raster_source and raster.isValid()
     assert not offline_gui.is_offline(vector)
     assert offline_gui.current_area(project) is None
