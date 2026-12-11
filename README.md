@@ -14,10 +14,10 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   device, with reminders of the French rules, kept in these libraries.
 - A **public interface** (`telepilote_fr.api`) for other plugins: libraries,
   drones, signals, and their own information shown on each drone.
-- Coming in the next versions: the
-  **layers** useful to prepare a flight: UAS geographical zones and
-  restrictions, IGN base maps and elevation, geodetic marks, Centipède RTK
-  bases, cadastre.
+- The **layers** useful to prepare a flight, added to the project in one
+  click: UAS geographical zones of the SIA (imported from its ED-269 file),
+  drone restrictions, ZICAD, IGN base maps and relief, BD TOPO obstacles,
+  geodetic marks, Centipède RTK bases, cadastre.
 - Interface and documentation in English and French.
 
 **Unofficial tool.** Télépilote FR shows official open data but grants no

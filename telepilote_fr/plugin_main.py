@@ -60,6 +60,7 @@ from telepilote_fr.core.nextcloud import read_sync_folders
 from telepilote_fr.gui.about_page import AboutPage
 from telepilote_fr.gui.dock import TelepiloteDock
 from telepilote_fr.gui.drones_page import DronesPage
+from telepilote_fr.gui.layers_page import LayersPage
 from telepilote_fr.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.compat import QAction, qenum
@@ -150,6 +151,12 @@ class TelepiloteFrPlugin:
             self.drones_page,
             self.tr("Drones"),
             self.tr("The team's drone inventory"),
+        )
+        self.layers_page = LayersPage()
+        self.dock.add_page(
+            self.layers_page,
+            self.tr("Layers"),
+            self.tr("Layers useful to prepare a flight"),
         )
         self.about_page = AboutPage(self.documentation_url())
         self.dock.add_page(self.about_page, self.tr("About"))

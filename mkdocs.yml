@@ -65,6 +65,7 @@ plugins:
             Installation: Installation
             The panel: Le panneau
             Drone inventory: Inventaire des drones
+            Layers: Couches
             Settings and libraries: Réglages et bibliothèques
             Troubleshooting: En cas de problème
             Changelog: Historique des versions
@@ -79,6 +80,7 @@ nav:
   - Installation: installation.md
   - The panel: panel.md
   - Drone inventory: drones.md
+  - Layers: layers.md
   - Settings and libraries: settings.md
   - Troubleshooting: troubleshooting.md
   - Changelog: changelog.md

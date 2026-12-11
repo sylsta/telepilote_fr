@@ -13,6 +13,8 @@ telepilote_fr/
 │   ├── drone.py          the drone card, its JSON format, the reminders
 │   ├── drone_store.py    the drone files of a library
 │   ├── flypath.py        FlyPath's drone models, when FlyPath is loaded
+│   ├── layer_catalog.py  the layers of the Layers page, QGIS data sources
+│   ├── sia.py            UAS geographical zones of the SIA (ED-269 → GeoJSON)
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
@@ -27,6 +29,9 @@ telepilote_fr/
 │   ├── drone_dialog.py   creating or editing a drone card
 │   ├── list_view.py      two-line lists for the narrow panel
 │   ├── messages.py       translated texts of the codes of core/
+│   ├── layers_page.py    the Layers page (catalogue, SIA import)
+│   ├── layer_loader.py   adding catalogue layers to the project
+│   ├── layer_styles.py   styles of the vector layers
 │   ├── about_page.py     purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels
@@ -101,3 +106,31 @@ libraries, the drones, the signals (`toolbelt/events.py`) and the
 annotators (`core/annotators.py`). The plugin registers itself in `api`
 at `initGui` (for `show_drones` and `open_settings`) and unregisters at
 `unload`. See [Interface for other plugins](api.md).
+
+## Layers
+
+`core/layer_catalog.py` describes each layer: theme, title, source
+(WMTS, WMS, WFS, or the SIA file), service address and layer name, tile
+matrix set, CRS, licence, attribution, style, scale from which it is
+drawn, and membership of the "flight preparation" set. `qgis_uri()` builds
+the data source string of the QGIS `wms` and `WFS` providers; the WFS
+layers always use `restrictToRequestBBOX` (only the extent of the map is
+requested: the Géoplateforme allows 30 requests per second per address).
+Titles and descriptions are marked with `QT_TRANSLATE_NOOP("Layers", …)`.
+
+`gui/layer_loader.py` adds the layers to a *Télépilote FR* group in a
+fixed draw order, recognises the layers already in the project by a
+custom property (`telepilote_fr/layer_id`), and writes source and licence
+in the layer metadata. Its layer factory can be replaced: the QGIS tests
+use memory layers and never the network.
+`tests/qgis/test_layer_services.py` checks every service for real when
+`TELEPILOTE_NETWORK_TESTS=1`.
+
+The UAS geographical zones of the SIA are downloaded by the user (the
+SIA shop cannot be used by a program reliably) and imported by
+`core/sia.py`: the ED-269 JSON (UTF-8 with byte order mark) becomes a
+GeoJSON file in `<personal library>/sia`, one feature per volume, circles
+as 72-sided polygons computed on the sphere. The effective date comes
+from the file name (`UASZones_<date>_…`) or the title; a dataset is in
+force for 28 days (AIRAC cycle), and the page uses the most recent one in
+force.

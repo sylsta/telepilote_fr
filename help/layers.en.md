@@ -1,0 +1,115 @@
+# Layers
+
+The **Layers** page of the panel adds to the project, in one click, the
+layers useful to prepare a flight in France: regulation, base maps, relief,
+obstacles, geodesy and RTK, cadastre.
+
+!!! warning "For geo-awareness only"
+    These layers show official open data as published, and grant no
+    authorisation. The aeronautical information (AIP, AIP supplements,
+    NOTAM) and the orders in force prevail; checking them remains the remote
+    pilot's responsibility.
+
+## Adding layers
+
+1. Tick the layers you want (hover a layer to see its source, licence and
+   the scale from which it is drawn). The ticks are remembered.
+2. Click **Add to project**.
+
+The layers go into a **Télépilote FR** group at the top of the layer tree,
+in a fixed order: regulation and obstacles above, base maps at the bottom.
+A layer already in the project is not added twice (it is recognised even if
+you renamed it). Each layer keeps its source, licence and description in
+*Layer Properties > Metadata*.
+
+**Flight preparation** ticks and adds the usual set: UAS geographical
+zones, drone restrictions (map), ZICAD, Plan IGN, power lines and point
+structures. It is also what is ticked the first time.
+
+The objects (WFS) are only requested for the extent of the map, and the
+heaviest are only drawn from a given scale (for instance buildings from
+1:10,000): zoom in if a layer stays empty.
+
+## The catalogue
+
+### Regulation
+
+| Layer | Source | Notes |
+| --- | --- | --- |
+| UAS geographical zones (SIA) | SIA (DGAC), file to import, see below | official zones in the European ED-269 format, with restriction (prohibited, authorisation required, conditional), reasons, message and vertical limits in metres above the ground (AGL) or the sea (AMSL); one object per volume |
+| Drone restrictions (map) | DGAC – IGN, Géoplateforme (WMTS) | the map of the restrictions for the open category and model aircraft shown on the Géoportail |
+| Drone restrictions (objects) | DGAC – IGN, Géoplateforme (WFS) | the same restrictions as objects: the attribute `limite` gives the maximum height as text ("Vol interdit", "Hauteur maximale de vol de 30 m"…), `remarque` the context; drawn from 1:250,000 |
+| No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed** |
+
+### Base maps and relief (IGN, Géoplateforme, WMTS)
+
+| Layer | Notes |
+| --- | --- |
+| Plan IGN | general base map |
+| Aerial photographs | latest orthophotos (BD ORTHO) |
+| Hillshade | computed from the IGN's terrain model |
+| Contour lines | |
+| Terrain relief HD, above-ground relief HD | hillshades of the LiDAR HD terrain and surface models, where LiDAR HD is available; the surface model shows buildings and trees |
+
+### Obstacles and buildings (BD TOPO, Géoplateforme, WFS)
+
+| Layer | Drawn from |
+| --- | --- |
+| Power lines | 1:50,000 |
+| Point structures (antennas, pylons, wind turbines…) | 1:50,000 |
+| Linear structures (walls, dams, ski lifts…) | 1:25,000 |
+| Buildings, with their height | 1:10,000 |
+| Aerodromes | 1:250,000 |
+
+### Geodesy and RTK
+
+| Layer | Source | Notes |
+| --- | --- | --- |
+| Geodetic marks (detail network, base network) | IGN, Géoplateforme (WFS) | marks of known coordinates; detail network drawn from 1:100,000 |
+| Levelling benchmarks (NGF) | IGN, Géoplateforme (WFS) | marks of precisely known altitude; drawn from 1:50,000 |
+| Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | |
+| Centipède RTK bases | Centipède RTK (WFS) | base stations of the collaborative Centipède network, with their mount point on the caster `caster.centipede.fr:2101`; licence ODbL |
+
+### Cadastre (Parcellaire Express, Géoplateforme)
+
+| Layer | Notes |
+| --- | --- |
+| Cadastral parcels (map) | tiles, fast at every scale |
+| Cadastral parcels (objects) | parcels with their section and number; drawn from 1:5,000 |
+
+The IGN data is under the Licence Ouverte 2.0 (Etalab); the Centipède data
+under the Open Database License. The Géoplateforme needs no key; its object
+service (WFS) allows 30 requests per second per address, which is why the
+objects are limited to the extent of the map.
+
+## UAS geographical zones of the SIA
+
+The SIA publishes the UAS geographical zones **for free, every 28 days**
+(AIRAC cycle), as a ZIP file in its shop: *Produits numériques en libre
+disposition > Données zones géographiques UAS*. Each file is the reference
+for 28 days; near a change of cycle, the current and the next ones are both
+offered. The shop cannot be used by a program reliably, so the file is
+downloaded by hand:
+
+1. Click **SIA download page**, choose the dataset in force (its dates
+   are shown), and download the ZIP file (free; the shop may ask you to
+   validate a free order).
+2. Click **Import the SIA dataset…** and choose the ZIP file (or the JSON
+   file it contains).
+
+Télépilote FR converts the zones (circles become polygons, one object per
+volume) into your personal library (`sia` folder). The line above the
+buttons shows the cycle imported and until when it is in force; it turns
+into a warning once the cycle is over. If the project already shows the
+zones, the layer switches to the new cycle when it is the one in force.
+
+Limits of the dataset, as stated by the SIA: no activation times (only
+"permanent" yes or no), no NOTAM nor AIP supplements; zones published
+without lateral limits are drawn as circles. It is for geo-awareness only.
+
+## When a layer cannot be added
+
+The message gives the reason given by the service. Usually the service did
+not answer (no network, service down for maintenance): try again later. If
+a layer keeps failing while the others work, its service may have renamed
+it: please [report it](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/issues).

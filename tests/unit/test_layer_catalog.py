@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Tests of the layer catalogue and of the QGIS data source strings."""
+
+from urllib.parse import unquote
+
+import pytest
+
+from telepilote_fr.core import layer_catalog as catalog
+
+
+def test_entries_are_consistent():
+    ids = [source.id for source in catalog.CATALOG]
+    assert len(ids) == len(set(ids))
+    themes = {key for key, _ in catalog.THEMES}
+    for source in catalog.CATALOG:
+        assert source.theme in themes, source.id
+        assert source.title and source.description and source.licence
+        if source.kind == catalog.WMTS:
+            assert source.layer and source.tile_matrix_set, source.id
+        if source.kind == catalog.WFS:
+            assert ":" in source.layer or source.url == catalog.CENTIPEDE_WFS
+            assert source.vector_style, source.id
+        assert 0 < source.opacity <= 1
+    # Every theme has layers.
+    assert all(sources for _, _, sources in catalog.by_theme())
+
+
+def test_flight_preparation_set():
+    assert catalog.flight_prep_ids() == [
+        "sia_uas_zones",
+        "drone_restrictions_map",
+        "zicad",
+        "plan_ign",
+        "power_lines",
+        "point_structures",
+    ]
+
+
+def test_draw_order_puts_vectors_on_top_and_base_maps_last():
+    order = catalog.draw_order(["plan_ign", "zicad", "power_lines", "sia_uas_zones"])
+    assert order == ["sia_uas_zones", "power_lines", "zicad", "plan_ign"]
+    assert catalog.draw_order(["unknown", "plan_ign"]) == ["plan_ign"]
+
+
+def test_wmts_uri():
+    uri, provider = catalog.qgis_uri(catalog.BY_ID["plan_ign"])
+    assert provider == "wms"
+    pairs = dict(pair.split("=", 1) for pair in uri.split("&"))
+    assert pairs["layers"] == "GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"
+    assert pairs["tileMatrixSet"] == "PM_0_19"
+    assert pairs["styles"] == "normal"
+    # The GetCapabilities address is encoded: its own "&" do not split the URI.
+    assert unquote(pairs["url"]) == (
+        "https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetCapabilities"
+    )
+
+
+def test_wfs_uri():
+    uri, provider = catalog.qgis_uri(catalog.BY_ID["centipede"])
+    assert provider == "WFS"
+    assert "typename='basesrtk'" in uri
+    assert "version='1.0.0'" in uri
+    assert "restrictToRequestBBOX='1'" in uri
+    assert f"url='{catalog.CENTIPEDE_WFS}'" in uri
+
+
+def test_wms_uri():
+    source = catalog.LayerSource(
+        id="x",
+        theme="base",
+        title="X",
+        description="X",
+        kind=catalog.WMS,
+        url=catalog.GEOPF_WMS,
+        layer="SOME.LAYER",
+    )
+    uri, provider = catalog.qgis_uri(source)
+    assert provider == "wms" and "styles=&" in uri and "layers=SOME.LAYER" in uri
+
+
+def test_sia_has_no_online_uri():
+    with pytest.raises(ValueError):
+        catalog.qgis_uri(catalog.BY_ID["sia_uas_zones"])

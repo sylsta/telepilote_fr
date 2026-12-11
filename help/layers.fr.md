@@ -1,0 +1,122 @@
+# Couches
+
+La page **Couches** du panneau ajoute au projet, en un clic, les couches
+utiles pour préparer un vol en France : réglementation, fonds, relief,
+obstacles, géodésie et RTK, cadastre.
+
+!!! warning "Pour la géovigilance uniquement"
+    Ces couches montrent des données ouvertes officielles telles qu'elles
+    sont publiées, et ne donnent aucune autorisation. L'information
+    aéronautique (AIP, suppléments AIP, NOTAM) et les arrêtés en vigueur
+    font foi ; les vérifier reste de la responsabilité du télépilote.
+
+## Ajouter des couches
+
+1. Cochez les couches voulues (survolez une couche pour voir sa source, sa
+   licence et l'échelle à partir de laquelle elle s'affiche). Les cases
+   cochées sont mémorisées.
+2. Cliquez sur **Ajouter au projet**.
+
+Les couches vont dans un groupe **Télépilote FR** en haut de l'arbre des
+couches, dans un ordre fixe : réglementation et obstacles au-dessus, fonds
+en dessous. Une couche déjà présente dans le projet n'est pas ajoutée deux
+fois (elle est reconnue même si vous l'avez renommée). Chaque couche garde
+sa source, sa licence et sa description dans *Propriétés de la couche >
+Métadonnées*.
+
+**Préparation de vol** coche et ajoute l'ensemble habituel : zones
+géographiques UAS, restrictions drones (carte), ZICAD, Plan IGN, lignes
+électriques et constructions ponctuelles. C'est aussi ce qui est coché la
+première fois.
+
+Les objets (WFS) ne sont demandés que pour l'emprise de la carte, et les
+plus lourds ne s'affichent qu'à partir d'une certaine échelle (par exemple
+les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
+
+## Le catalogue
+
+### Réglementation
+
+| Couche | Source | Remarques |
+| --- | --- | --- |
+| Zones géographiques UAS (SIA) | SIA (DGAC), fichier à importer, voir plus bas | zones officielles au format européen ED-269, avec restriction (interdite, autorisation requise, conditionnelle), motifs, message et limites verticales en mètres au-dessus du sol (AGL) ou de la mer (AMSL) ; un objet par volume |
+| Restrictions drones (carte) | DGAC – IGN, Géoplateforme (WMTS) | la carte des restrictions pour la catégorie Ouverte et l'aéromodélisme affichée sur le Géoportail |
+| Restrictions drones (objets) | DGAC – IGN, Géoplateforme (WFS) | les mêmes restrictions en objets : l'attribut `limite` donne la hauteur maximale en texte (« Vol interdit », « Hauteur maximale de vol de 30 m »…), `remarque` le contexte ; affichées à partir du 1:250 000 |
+| Zones interdites à la captation aérienne de données (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones où photos, vidéos ou autres données ne peuvent pas être captées depuis un aéronef sans dérogation, **même là où le vol est permis** |
+
+### Fonds et relief (IGN, Géoplateforme, WMTS)
+
+| Couche | Remarques |
+| --- | --- |
+| Plan IGN | fond de carte général |
+| Photographies aériennes | dernières orthophotos (BD ORTHO) |
+| Estompage | calculé à partir du modèle de terrain de l'IGN |
+| Courbes de niveau | |
+| Relief du terrain HD, relief du sursol HD | estompages des modèles de terrain et de surface LiDAR HD, là où le LiDAR HD est disponible ; le modèle de surface montre bâtiments et arbres |
+
+### Obstacles et bâtiments (BD TOPO, Géoplateforme, WFS)
+
+| Couche | Affichée à partir du |
+| --- | --- |
+| Lignes électriques | 1:50 000 |
+| Constructions ponctuelles (antennes, pylônes, éoliennes…) | 1:50 000 |
+| Constructions linéaires (murs, barrages, remontées mécaniques…) | 1:25 000 |
+| Bâtiments, avec leur hauteur | 1:10 000 |
+| Aérodromes | 1:250 000 |
+
+### Géodésie et RTK
+
+| Couche | Source | Remarques |
+| --- | --- | --- |
+| Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 |
+| Repères de nivellement (NGF) | IGN, Géoplateforme (WFS) | repères à l'altitude connue précisément ; affichés à partir du 1:50 000 |
+| Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | |
+| Bases RTK Centipède | Centipède RTK (WFS) | bases du réseau collaboratif Centipède, avec leur point de montage sur le caster `caster.centipede.fr:2101` ; licence ODbL |
+
+### Cadastre (Parcellaire Express, Géoplateforme)
+
+| Couche | Remarques |
+| --- | --- |
+| Parcelles cadastrales (carte) | tuiles, rapides à toutes les échelles |
+| Parcelles cadastrales (objets) | parcelles avec leur section et leur numéro ; affichées à partir du 1:5 000 |
+
+Les données de l'IGN sont sous Licence Ouverte 2.0 (Etalab) ; celles de
+Centipède sous Open Database License. La Géoplateforme ne demande aucune
+clé ; son service d'objets (WFS) accepte 30 requêtes par seconde par
+adresse, d'où la limitation des objets à l'emprise de la carte.
+
+## Zones géographiques UAS du SIA
+
+Le SIA publie les zones géographiques UAS **gratuitement, tous les 28
+jours** (cycle AIRAC), sous forme d'un fichier ZIP dans sa boutique :
+*Produits numériques en libre disposition > Données zones géographiques
+UAS*. Chaque fichier fait référence pendant 28 jours ; à l'approche d'un
+changement de cycle, le cycle en cours et le suivant sont proposés. La
+boutique ne se prête pas à un téléchargement automatique fiable : le
+fichier se télécharge à la main.
+
+1. Cliquez sur **Page de téléchargement du SIA**, choisissez le jeu en
+   vigueur (ses dates sont indiquées) et téléchargez le fichier ZIP
+   (gratuit ; la boutique peut demander de valider une commande à 0 €).
+2. Cliquez sur **Importer le jeu du SIA…** et choisissez le fichier ZIP
+   (ou le fichier JSON qu'il contient).
+
+Télépilote FR convertit les zones (les cercles deviennent des polygones, un
+objet par volume) dans votre bibliothèque personnelle (dossier `sia`). La
+ligne au-dessus des boutons indique le cycle importé et jusqu'à quand il est
+en vigueur ; elle devient un avertissement une fois le cycle terminé. Si le
+projet affiche déjà les zones, la couche passe au nouveau cycle quand c'est
+celui en vigueur.
+
+Limites du jeu de données, selon le SIA : pas d'horaires d'activation
+(seulement « permanente » oui ou non), ni NOTAM ni suppléments AIP ; les
+zones publiées sans limites latérales sont figurées par des cercles. Il
+sert uniquement à la géovigilance.
+
+## Quand une couche ne peut pas être ajoutée
+
+Le message donne la raison renvoyée par le service. Le plus souvent, le
+service n'a pas répondu (pas de réseau, maintenance) : réessayez plus tard.
+Si une couche échoue toujours alors que les autres fonctionnent, son service
+l'a peut-être renommée : merci de le
+[signaler](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/issues).

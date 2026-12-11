@@ -1,0 +1,550 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""The catalogue of the layers offered by the Layers page.
+
+Each entry describes one layer of an online service (WMTS, WMS or WFS) or
+the UAS geographical zones of the SIA imported from a file: where it comes
+from, how to ask the service for it, its licence and how it is shown.
+The Layers page lists the entries by theme and adds the chosen ones to the
+project; :func:`qgis_uri` builds the data source string QGIS needs.
+
+Sources (checked in December 2026, see the documentation for details)
+--------------------------------------------------------------------
+* **Géoplateforme of the IGN** (``data.geopf.fr``): WMTS tiles for the base
+  maps, the relief, the drone restriction map, the ZICAD and the cadastre;
+  WFS objects for the drone restrictions, BD TOPO obstacles, cadastral
+  parcels and geodetic marks. Open access, no key; the WFS is limited to
+  30 requests per second per IP address, so every WFS layer is restricted
+  to the extent of the map and shown only from a given scale;
+* **Centipède RTK** (``map.centipede-rtk.org``, Lizmap): WFS of the GNSS
+  base stations, Open Database License;
+* **SIA** (French aeronautical information service): the UAS geographical
+  zones, published every 28 days (AIRAC cycle) as a ZIP file to download
+  from its shop; imported by :mod:`telepilote_fr.core.sia`.
+
+The data is shown as published: Télépilote FR adds no information, and the
+regulatory layers are for geo-awareness only (see the documentation).
+
+Pure Python, unit tested. Titles and descriptions are marked with
+:func:`QT_TRANSLATE_NOOP` and translated by the GUI.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from urllib.parse import quote
+
+
+def QT_TRANSLATE_NOOP(context: str, text: str) -> str:  # noqa: N802 - Qt name
+    """Mark ``text`` for translation without translating it here.
+
+    The translation tools collect the literal strings of these calls; the
+    GUI translates them with ``QCoreApplication.translate(CONTEXT, text)``.
+    """
+    return text
+
+
+#: Translation context of the titles, descriptions and themes below.
+CONTEXT = "Layers"
+
+#: Kinds of sources.
+WMTS, WMS, WFS, SIA = "wmts", "wms", "wfs", "sia"
+
+#: Services.
+GEOPF_WMTS = "https://data.geopf.fr/wmts"
+GEOPF_WMS = "https://data.geopf.fr/wms-r"
+GEOPF_WFS = "https://data.geopf.fr/wfs/ows"
+CENTIPEDE_WFS = "https://map.centipede-rtk.org/index.php/lizmap/service/cent/centipede"
+
+#: Licences and attributions.
+LICENCE_OUVERTE = "Licence Ouverte / Open Licence 2.0 (Etalab)"
+ODBL = "Open Database License (ODbL) 1.0"
+IGN = "IGN – Géoplateforme"
+
+#: Themes, in the order of the page.
+THEMES: tuple[tuple[str, str], ...] = (
+    ("regulation", QT_TRANSLATE_NOOP("Layers", "Regulation")),
+    ("base", QT_TRANSLATE_NOOP("Layers", "Base maps")),
+    ("relief", QT_TRANSLATE_NOOP("Layers", "Relief")),
+    ("obstacles", QT_TRANSLATE_NOOP("Layers", "Obstacles and buildings")),
+    ("geodesy", QT_TRANSLATE_NOOP("Layers", "Geodesy and RTK")),
+    ("cadastre", QT_TRANSLATE_NOOP("Layers", "Cadastre")),
+)
+
+#: Vector styles applied by the GUI (see gui/layer_styles.py).
+STYLE_DRONE_RESTRICTIONS = "drone_restrictions"
+STYLE_UAS_ZONES = "uas_zones"
+STYLE_OBSTACLE_LINE = "obstacle_line"
+STYLE_OBSTACLE_POINT = "obstacle_point"
+STYLE_OUTLINE = "outline"
+STYLE_GEODESY_POINT = "geodesy_point"
+STYLE_RTK_BASE = "rtk_base"
+
+
+@dataclass(frozen=True)
+class LayerSource:
+    """One entry of the catalogue.
+
+    :ivar id: stable identifier (remembered in the settings and written in
+        the project as a layer property, to recognise the layer later).
+    :ivar theme: key of :data:`THEMES`.
+    :ivar title: name of the layer in the page and in the project.
+    :ivar description: one sentence shown as tooltip.
+    :ivar kind: :data:`WMTS`, :data:`WMS`, :data:`WFS` or :data:`SIA`.
+    :ivar url: service address (without parameters).
+    :ivar layer: layer name (WMTS, WMS) or feature type (WFS).
+    :ivar fmt: image format (WMTS, WMS).
+    :ivar tile_matrix_set: tile matrix set (WMTS).
+    :ivar style: style name (WMTS, WMS).
+    :ivar crs: CRS asked to the service.
+    :ivar wfs_version: WFS version spoken by the service.
+    :ivar min_scale: scale denominator from which the layer is drawn (0:
+        always); used for the heavy WFS layers.
+    :ivar opacity: layer opacity, 0 to 1.
+    :ivar vector_style: key of the vector style (WFS, SIA).
+    :ivar licence: licence of the data.
+    :ivar attribution: producer, shown in the layer metadata.
+    :ivar flight_prep: part of the "flight preparation" set.
+    """
+
+    id: str
+    theme: str
+    title: str
+    description: str
+    kind: str
+    url: str = ""
+    layer: str = ""
+    fmt: str = "image/png"
+    tile_matrix_set: str = ""
+    style: str = "normal"
+    crs: str = "EPSG:3857"
+    wfs_version: str = "2.0.0"
+    min_scale: int = 0
+    opacity: float = 1.0
+    vector_style: str = ""
+    licence: str = LICENCE_OUVERTE
+    attribution: str = IGN
+    flight_prep: bool = False
+
+
+CATALOG: tuple[LayerSource, ...] = (
+    # --- Regulation ------------------------------------------------------
+    LayerSource(
+        id="sia_uas_zones",
+        theme="regulation",
+        title=QT_TRANSLATE_NOOP("Layers", "UAS geographical zones (SIA)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Official UAS geographical zones of the SIA (ED-269), with their "
+            "restriction, reasons and vertical limits. Imported from the ZIP "
+            "file published every 28 days by the SIA.",
+        ),
+        kind=SIA,
+        opacity=0.6,
+        vector_style=STYLE_UAS_ZONES,
+        licence=QT_TRANSLATE_NOOP("Layers", "Free download from the SIA"),
+        attribution="SIA – DGAC",
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="drone_restrictions_map",
+        theme="regulation",
+        title=QT_TRANSLATE_NOOP("Layers", "Drone restrictions (map)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Restrictions for the open category and model aircraft (DGAC), as "
+            "shown on the Géoportail.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="TRANSPORTS.DRONES.RESTRICTIONS",
+        tile_matrix_set="PM_3_15",
+        opacity=0.7,
+        attribution="DGAC – IGN",
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="drone_restrictions_objects",
+        theme="regulation",
+        title=QT_TRANSLATE_NOOP("Layers", "Drone restrictions (objects)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "The same restrictions as objects, with the maximum height as text "
+            '("limite") and remarks; drawn from 1:250,000.',
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="TRANSPORTS.DRONES.RESTRICTIONS:carte_restriction_drones_lf",
+        crs="EPSG:4326",
+        min_scale=250_000,
+        opacity=0.5,
+        vector_style=STYLE_DRONE_RESTRICTIONS,
+        attribution="DGAC – IGN",
+    ),
+    LayerSource(
+        id="zicad",
+        theme="regulation",
+        title=QT_TRANSLATE_NOOP("Layers", "No aerial data capture zones (ZICAD)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Zones where capturing data from an aircraft (photos, video, "
+            "sensors) is forbidden without a derogation, even where flying is "
+            "allowed.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="ORTHOIMAGERY.ORTHOPHOS.RESTRICTEDAREAS",
+        tile_matrix_set="PM_6_16",
+        attribution="SGDSN – IGN",
+        flight_prep=True,
+    ),
+    # --- Base maps -------------------------------------------------------
+    LayerSource(
+        id="plan_ign",
+        theme="base",
+        title=QT_TRANSLATE_NOOP("Layers", "Plan IGN"),
+        description=QT_TRANSLATE_NOOP("Layers", "The IGN's general base map."),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2",
+        tile_matrix_set="PM_0_19",
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="orthophotos",
+        theme="base",
+        title=QT_TRANSLATE_NOOP("Layers", "Aerial photographs"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "The latest orthophotos of the IGN (BD ORTHO)."
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="ORTHOIMAGERY.ORTHOPHOTOS",
+        fmt="image/jpeg",
+        tile_matrix_set="PM_0_19",
+    ),
+    # --- Relief ----------------------------------------------------------
+    LayerSource(
+        id="shading",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Hillshade"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "High-resolution hillshade computed from the IGN's DTM."
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="IGNF_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
+        tile_matrix_set="PM_6_17",
+        opacity=0.5,
+    ),
+    LayerSource(
+        id="contours",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Contour lines"),
+        description=QT_TRANSLATE_NOOP("Layers", "Contour lines of the IGN."),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="ELEVATION.CONTOUR.LINE",
+        tile_matrix_set="PM_6_18",
+    ),
+    LayerSource(
+        id="lidar_dtm",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Terrain relief HD (LiDAR HD DTM)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Hillshade of the LiDAR HD terrain model, where available."
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
+        tile_matrix_set="PM_0_18",
+        opacity=0.6,
+    ),
+    LayerSource(
+        id="lidar_dsm",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Above-ground relief HD (LiDAR HD DSM)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Hillshade of the LiDAR HD surface model: buildings, trees and "
+            "other things above the ground, where available.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
+        tile_matrix_set="PM_0_18",
+        opacity=0.6,
+    ),
+    # --- Obstacles and buildings (BD TOPO) ------------------------------
+    LayerSource(
+        id="power_lines",
+        theme="obstacles",
+        title=QT_TRANSLATE_NOOP("Layers", "Power lines"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Power lines of the BD TOPO; drawn from 1:50,000."
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="BDTOPO_V3:ligne_electrique",
+        crs="EPSG:4326",
+        min_scale=50_000,
+        vector_style=STYLE_OBSTACLE_LINE,
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="point_structures",
+        theme="obstacles",
+        title=QT_TRANSLATE_NOOP(
+            "Layers", "Point structures (antennas, pylons, wind turbines…)"
+        ),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Point structures of the BD TOPO; drawn from 1:50,000."
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="BDTOPO_V3:construction_ponctuelle",
+        crs="EPSG:4326",
+        min_scale=50_000,
+        vector_style=STYLE_OBSTACLE_POINT,
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="linear_structures",
+        theme="obstacles",
+        title=QT_TRANSLATE_NOOP("Layers", "Linear structures"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Linear structures of the BD TOPO (walls, dams, ski lifts…); drawn "
+            "from 1:25,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="BDTOPO_V3:construction_lineaire",
+        crs="EPSG:4326",
+        min_scale=25_000,
+        vector_style=STYLE_OBSTACLE_LINE,
+    ),
+    LayerSource(
+        id="buildings",
+        theme="obstacles",
+        title=QT_TRANSLATE_NOOP("Layers", "Buildings"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Buildings of the BD TOPO, with their height; drawn from 1:10,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="BDTOPO_V3:batiment",
+        crs="EPSG:4326",
+        min_scale=10_000,
+        vector_style=STYLE_OUTLINE,
+    ),
+    LayerSource(
+        id="aerodromes",
+        theme="obstacles",
+        title=QT_TRANSLATE_NOOP("Layers", "Aerodromes"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Aerodromes of the BD TOPO; drawn from 1:250,000."
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="BDTOPO_V3:aerodrome",
+        crs="EPSG:4326",
+        min_scale=250_000,
+        vector_style=STYLE_OUTLINE,
+    ),
+    # --- Geodesy and RTK -------------------------------------------------
+    LayerSource(
+        id="geodesy_rdf",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Geodetic marks (detail network)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Marks of the French geodetic detail network (RDF) of the IGN; "
+            "drawn from 1:100,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="IGNF_GEODESIE:point-rdf",
+        crs="EPSG:4326",
+        min_scale=100_000,
+        vector_style=STYLE_GEODESY_POINT,
+    ),
+    LayerSource(
+        id="geodesy_rbf",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Geodetic marks (base network)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Marks of the French geodetic base network (RBF) of the IGN."
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="IGNF_GEODESIE:point-rbf",
+        crs="EPSG:4326",
+        vector_style=STYLE_GEODESY_POINT,
+    ),
+    LayerSource(
+        id="levelling",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Levelling benchmarks (NGF)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Levelling benchmarks of the IGN, with a precisely known altitude; "
+            "drawn from 1:50,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="IGNF_GEODESIE:rn",
+        crs="EPSG:4326",
+        min_scale=50_000,
+        vector_style=STYLE_GEODESY_POINT,
+    ),
+    LayerSource(
+        id="rgp",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Permanent GNSS stations (RGP)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Permanent GNSS stations of the IGN's RGP network."
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="IGNF_GEODESIE:rgp",
+        crs="EPSG:4326",
+        vector_style=STYLE_RTK_BASE,
+    ),
+    LayerSource(
+        id="centipede",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Centipède RTK bases"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "GNSS base stations of the collaborative Centipède RTK network, "
+            "with their mount point (caster.centipede.fr:2101).",
+        ),
+        kind=WFS,
+        url=CENTIPEDE_WFS,
+        layer="basesrtk",
+        crs="EPSG:3857",
+        wfs_version="1.0.0",
+        vector_style=STYLE_RTK_BASE,
+        licence=ODBL,
+        attribution="Centipède RTK",
+    ),
+    # --- Cadastre --------------------------------------------------------
+    LayerSource(
+        id="cadastre_map",
+        theme="cadastre",
+        title=QT_TRANSLATE_NOOP("Layers", "Cadastral parcels (map)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Cadastral parcels of the Parcellaire Express (PCI), as tiles."
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="CADASTRALPARCELS.PARCELLAIRE_EXPRESS",
+        tile_matrix_set="PM_0_19",
+    ),
+    LayerSource(
+        id="cadastre_parcels",
+        theme="cadastre",
+        title=QT_TRANSLATE_NOOP("Layers", "Cadastral parcels (objects)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "The parcels as objects, with their section and number; drawn from "
+            "1:5,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle",
+        crs="EPSG:4326",
+        min_scale=5_000,
+        vector_style=STYLE_OUTLINE,
+    ),
+)
+
+#: Entries by identifier.
+BY_ID: dict[str, LayerSource] = {source.id: source for source in CATALOG}
+
+
+def by_theme() -> list[tuple[str, str, list[LayerSource]]]:
+    """``[(theme key, theme title, [entries]), ...]`` in page order."""
+    return [
+        (key, title, [s for s in CATALOG if s.theme == key]) for key, title in THEMES
+    ]
+
+
+def flight_prep_ids() -> list[str]:
+    """Identifiers of the "flight preparation" set, in catalogue order."""
+    return [source.id for source in CATALOG if source.flight_prep]
+
+
+def draw_order(ids) -> list[str]:
+    """``ids`` sorted from the top of the layer tree to the bottom.
+
+    Vectors on top of images, then regulation above the rest, then the
+    catalogue order: the base maps end up at the bottom.
+    """
+    rank = {source.id: index for index, source in enumerate(CATALOG)}
+
+    def key(layer_id):
+        source = BY_ID[layer_id]
+        image = source.kind in (WMTS, WMS)
+        base = source.theme in ("base", "relief")
+        return (image, base, rank[layer_id])
+
+    return sorted((i for i in ids if i in BY_ID), key=key)
+
+
+# ----------------------------------------------------------------------
+# QGIS data source strings
+# ----------------------------------------------------------------------
+def _capabilities_url(source: LayerSource) -> str:
+    """The WMTS GetCapabilities address, encoded for a QGIS ``url=`` value."""
+    return quote(
+        f"{source.url}?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetCapabilities", safe=":/"
+    )
+
+
+def qgis_uri(source: LayerSource) -> tuple[str, str]:
+    """``(data source, provider)`` to create the QGIS layer of ``source``.
+
+    * WMTS and WMS go to the ``wms`` provider, as ``key=value`` pairs joined
+      by ``&`` (the ``url`` value of a WMTS layer is the GetCapabilities
+      address, percent-encoded because it holds ``&`` itself);
+    * WFS goes to the ``WFS`` provider, as ``key='value'`` pairs; the
+      features are only requested for the extent of the map
+      (``restrictToRequestBBOX``), in pages.
+
+    :raises ValueError: for the SIA entry (a local file, see core/sia.py).
+    """
+    if source.kind == WMTS:
+        pairs = [
+            ("crs", source.crs),
+            ("dpiMode", "7"),
+            ("format", source.fmt),
+            ("layers", source.layer),
+            ("styles", source.style),
+            ("tileMatrixSet", source.tile_matrix_set),
+            ("url", _capabilities_url(source)),
+        ]
+        return "&".join(f"{k}={v}" for k, v in pairs), "wms"
+    if source.kind == WMS:
+        pairs = [
+            ("crs", source.crs),
+            ("dpiMode", "7"),
+            ("format", source.fmt),
+            ("layers", source.layer),
+            ("styles", "" if source.style == "normal" else source.style),
+            ("url", source.url),
+        ]
+        return "&".join(f"{k}={v}" for k, v in pairs), "wms"
+    if source.kind == WFS:
+        pairs = [
+            ("pagingEnabled", "true"),
+            ("restrictToRequestBBOX", "1"),
+            ("srsname", source.crs),
+            ("typename", source.layer),
+            ("url", source.url),
+            ("version", source.wfs_version),
+        ]
+        return " ".join(f"{k}='{v}'" for k, v in pairs), "WFS"
+    raise ValueError(f"No online source for {source.id}")

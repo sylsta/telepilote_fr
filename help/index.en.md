@@ -17,12 +17,11 @@ and team libraries, folders shared by your team (typically with
 Nextcloud), which Télépilote FR finds in your Nextcloud folders. See
 [Settings and libraries](settings.md).
 
-## What is coming
-
-The next versions add the **layers** useful to prepare a flight, added to
-the project in one click: UAS geographical zones and restrictions, IGN base
-maps and elevation, geodetic marks and levelling benchmarks, Centipède RTK
-bases, cadastre.
+Its **Layers** page adds to the project, in one click, the
+[layers](layers.md) useful to prepare a flight: UAS geographical zones of
+the SIA, drone restrictions, no aerial data capture zones (ZICAD), IGN base
+maps and relief, obstacles of the BD TOPO, geodetic marks and levelling
+benchmarks, Centipède RTK bases, cadastre.
 
 !!! warning "Unofficial tool"
     Télépilote FR shows official open data but grants no authorisation.
@@ -34,5 +33,6 @@ bases, cadastre.
 - [Installation](installation.md)
 - [The panel](panel.md)
 - [Drone inventory](drones.md)
+- [Layers](layers.md)
 - [Settings and libraries](settings.md)
 - [Troubleshooting](troubleshooting.md)

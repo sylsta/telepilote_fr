@@ -4,7 +4,7 @@ qgisMinimumVersion=3.34
 qgisMaximumVersion=4.99
 supportsQt6=True
 description=Prepare drone flights in France: team drone inventory, shared libraries, regulatory and field layers
-about=Télépilote FR helps remote pilots prepare drone flights in France with QGIS. It keeps the team's drone inventory (model, class, registration, operator and AlphaTango numbers) in a personal library or in team folders shared with Nextcloud, and will add the layers useful to prepare a flight: UAS geographical zones and restrictions, IGN base maps and elevation, geodetic marks, Centipède RTK bases and the cadastre. It works on its own, and next to the FlyPath mission planner when it is installed.
+about=Télépilote FR helps remote pilots prepare drone flights in France with QGIS. It keeps the team's drone inventory (model, class, registration, operator and AlphaTango numbers) in a personal library or in team folders shared with Nextcloud, and adds to the project, in one click, the layers useful to prepare a flight: UAS geographical zones of the SIA, drone restrictions, no aerial data capture zones (ZICAD), IGN base maps and relief, BD TOPO obstacles, geodetic marks, Centipède RTK bases and the cadastre. It works on its own, and next to the FlyPath mission planner when it is installed.
 
     Unofficial tool: it uses official open data but grants no authorisation. Checking the regulations in force remains the remote pilot's responsibility.
 version=0.1.0
@@ -14,6 +14,7 @@ email=sylvain.thery@cnrs.fr
 changelog=0.1.0 (2026-12-11):
     - Added: "Télépilote FR" panel, opened as a tab next to the FlyPath panel when FlyPath is installed, on the right otherwise; Plugins menu entries, toolbar button and "About" page
     - Added: "Drones" page: the team's drone inventory (manufacturer, model, class C0 to C6, take-off mass, serial number, operator number, AlphaTango registration, electronic signalling device and its identifier, notes), with duplicate, copy to another library, import, export without identifiers, delete and conflict resolution
+    - Added: "Layers" page: layers useful to prepare a flight added to the project in one click, in a "Télépilote FR" group, with source and licence: UAS geographical zones of the SIA (ED-269 file imported, cycle validity shown), drone restrictions (map and objects), ZICAD, Plan IGN, aerial photographs, hillshades and contour lines, BD TOPO obstacles, geodetic marks, levelling benchmarks, RGP stations, Centipède RTK bases, cadastre; "Flight preparation" set
     - Added: indicative reminders of the French rules on each drone card (operator number, AlphaTango registration, electronic signalling, class and mass)
     - Added: FlyPath's drone models offered for the model of a drone when FlyPath is loaded
     - Added: libraries: a personal library in the QGIS profile and team libraries (folders shared with Nextcloud), with the same name for the whole team, discovery in the Nextcloud folders and recognition of moved folders

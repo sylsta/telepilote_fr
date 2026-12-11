@@ -19,12 +19,11 @@ partagés par votre équipe (typiquement avec Nextcloud), que Télépilote FR
 trouve dans vos dossiers Nextcloud. Voir
 [Réglages et bibliothèques](settings.md).
 
-## Ce qui arrive
-
-Les prochaines versions ajoutent les **couches** utiles pour préparer un
-vol, ajoutées au projet en un clic : zones géographiques UAS et
-restrictions, fonds et relief IGN, repères géodésiques et de nivellement,
-bases RTK Centipède, cadastre.
+Sa page **Couches** ajoute au projet, en un clic, les
+[couches](layers.md) utiles pour préparer un vol : zones géographiques UAS
+du SIA, restrictions drones, zones interdites à la captation aérienne
+(ZICAD), fonds et relief IGN, obstacles de la BD TOPO, repères géodésiques
+et de nivellement, bases RTK Centipède, cadastre.
 
 !!! warning "Outil non officiel"
     Télépilote FR affiche des données ouvertes officielles mais ne donne
@@ -36,5 +35,6 @@ bases RTK Centipède, cadastre.
 - [Installation](installation.md)
 - [Le panneau](panel.md)
 - [Inventaire des drones](drones.md)
+- [Couches](layers.md)
 - [Réglages et bibliothèques](settings.md)
 - [En cas de problème](troubleshooting.md)
