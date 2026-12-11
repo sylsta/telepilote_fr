@@ -19,7 +19,9 @@ In **Prepare an area**:
 2. **Name** the area (by default *Area* and the date).
 3. Read the estimate (size of the area, number of layers, tiles, volume,
    duration) and click **Prepare the area**. The download runs in the
-   background (progress in the QGIS task bar, where it can be cancelled);
+   background: a progress bar and **Cancel the download** replace the
+   button (it can also be cancelled from the QGIS task bar; a cancelled
+   download leaves no file behind);
    a message says when the area is ready and which layers, if any, could
    not be downloaded.
 

@@ -261,7 +261,7 @@ def test_offline_page(qgis_app, personal_root, project):
 
         page.name_edit.setText("Field test")
         task = page.prepare(confirm=lambda text: True)
-        assert task is not None and not page.prepare_button.isEnabled()
+        assert task is not None and not page.prepare_button.isVisibleTo(page)
         task._layer_factory = lambda source: _points_layer()
         task._pause = 0
         _run(task)
@@ -319,6 +319,38 @@ def test_too_large_area_is_refused(qgis_app, personal_root, project, monkeypatch
         )
         assert page.prepare(confirm=lambda text: False) is None
         assert page.prepare(confirm=lambda text: True) is not None
+    finally:
+        destroy(page)
+        destroy(canvas)
+
+
+def test_cancel_from_the_page(qgis_app, personal_root, project):
+    canvas = QgsMapCanvas()
+    page = OfflinePage(project=project, canvas=canvas, task_manager=False)
+    try:
+        layer = _points_layer("Power lines")
+        layer.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
+        project.addMapLayer(layer)
+        canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+        b = _box()
+        canvas.setExtent(QgsRectangle(b.xmin, b.ymin, b.xmax, b.ymax))
+        task = page.prepare(confirm=lambda text: True)
+        # While downloading: progress and Cancel instead of the button,
+        # the choices of the area locked.
+        assert page.cancel_button.isVisibleTo(page)
+        assert page.progress_bar.isVisibleTo(page)
+        assert not page.prepare_button.isVisibleTo(page)
+        assert not page.name_edit.isEnabled()
+        page.cancel_download()
+        assert task.isCanceled() and not page.cancel_button.isEnabled()
+        _run(task)
+        # Nothing left, the page ready again.
+        assert task.result.cancelled
+        assert offline.areas(personal_root) == []
+        assert page.areas_tree.topLevelItemCount() == 0
+        assert page.prepare_button.isVisibleTo(page)
+        assert not page.cancel_button.isVisibleTo(page)
+        assert page.name_edit.isEnabled()
     finally:
         destroy(page)
         destroy(canvas)

@@ -16,6 +16,8 @@ Layout (narrow panel)::
     │ ☐ Aerial photographs up to zoom 18            │
     │ 7.0 × 7.0 km, 6 layers: ≈ 5 600 tiles, 140 MB  │  estimate
     │ [            Prepare the area              ]   │
+    │ while downloading, instead of the button:      │
+    │ [████████░░░░░░░░ 45 %]  [Cancel the download] │
     └────────────────────────────────────────────────┘
     ┌ Prepared areas ───────────────────────────────┐
     │ Montpellier                                    │  two-line list,
@@ -31,8 +33,10 @@ Layout (narrow panel)::
   Layers page);
 * **Prepare the area** compares the estimate with the thresholds of the
   settings (confirm above, refuse above) and starts a background task
-  (gui/offline.py), visible in the QGIS task bar; the list is refreshed
-  when it ends;
+  (gui/offline.py); while it runs, a progress bar and **Cancel the
+  download** replace the button (the task can also be cancelled from the
+  QGIS task bar), and a cancelled download leaves nothing behind; the
+  list is refreshed when it ends;
 * **Use offline** points the layers of the project to the selected area,
   **Back online** to their services again (gui/offline.py); **Delete**
   removes an area that the project does not use (after confirmation),
@@ -53,6 +57,7 @@ from qgis.PyQt.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLineEdit,
+    QProgressBar,
     QPushButton,
     QTreeWidget,
     QTreeWidgetItem,
@@ -170,6 +175,18 @@ class OfflinePage(QWidget):
         )
         self.estimate_label = style.help_label("")
         self.prepare_button = QPushButton(self.tr("Prepare the area"))
+        # Shown instead of the button while a download runs.
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setRange(0, 100)
+        self.cancel_button = QPushButton(self.tr("Cancel the download"))
+        self.cancel_button.setToolTip(
+            self.tr("Stop the download: the files already downloaded are removed")
+        )
+        progress_row = QHBoxLayout()
+        progress_row.addWidget(self.progress_bar, 1)
+        progress_row.addWidget(self.cancel_button)
+        self.progress_bar.setVisible(False)
+        self.cancel_button.setVisible(False)
         form = QFormLayout()
         form.addRow(self.tr("Area"), self.extent_combo)
         form.addRow(self.tr("Name"), self.name_edit)
@@ -179,6 +196,7 @@ class OfflinePage(QWidget):
         prepare_layout.addWidget(self.photo_check)
         prepare_layout.addWidget(self.estimate_label)
         prepare_layout.addWidget(self.prepare_button)
+        prepare_layout.addLayout(progress_row)
 
         # --- Prepared areas -------------------------------------------
         areas_box = QGroupBox(self.tr("Prepared areas"))
@@ -213,6 +231,7 @@ class OfflinePage(QWidget):
         )
         self.photo_check.toggled.connect(lambda *_: self.refresh_estimate())
         self.prepare_button.clicked.connect(lambda: self.prepare())
+        self.cancel_button.clicked.connect(lambda: self.cancel_download())
         self.online_button.clicked.connect(lambda: self.back_online())
         self.use_button.clicked.connect(lambda: self.use_offline())
         self.delete_button.clicked.connect(lambda: self.delete_area())
@@ -327,13 +346,35 @@ class OfflinePage(QWidget):
             transform_context=self.project().transformContext(),
         )
         self._task = task
-        self.prepare_button.setEnabled(False)
-        self.estimate_label.setText(
-            self.tr("Downloading {}… (progress in the task bar)").format(name)
-        )
+        # Bound method of this widget: the progress, emitted by the task's
+        # thread, is delivered in the main thread.
+        task.progressChanged.connect(self._show_progress)
+        self._set_downloading(True)
+        self.estimate_label.setText(self.tr("Downloading {}…").format(name))
         if self._tasks is not False:  # False: the caller runs the task (tests)
             (self._tasks or QgsApplication.taskManager()).addTask(task)
         return task
+
+    def _set_downloading(self, running: bool) -> None:
+        """Progress bar and Cancel while downloading, the button otherwise."""
+        self.prepare_button.setVisible(not running)
+        self.progress_bar.setVisible(running)
+        self.cancel_button.setVisible(running)
+        self.cancel_button.setEnabled(running)
+        self.progress_bar.setValue(0)
+        for widget in (self.extent_combo, self.name_edit, self.photo_check):
+            widget.setEnabled(not running)
+
+    def _show_progress(self, value: float) -> None:
+        self.progress_bar.setValue(int(value))
+
+    def cancel_download(self) -> None:
+        """Stop the running download (its files are removed when it ends)."""
+        if self._task is None:
+            return
+        self.cancel_button.setEnabled(False)
+        self.estimate_label.setText(self.tr("Cancelling the download…"))
+        self._task.cancel()
 
     def shutdown(self) -> None:
         """The plugin is unloaded: cancel a running download, and forget it
@@ -345,6 +386,7 @@ class OfflinePage(QWidget):
 
     def _download_done(self, result: offline_gui.DownloadResult):
         self._task = None
+        self._set_downloading(False)
         if result.cancelled:
             PlgLogger.log(self.tr("Offline area cancelled."), INFO, push=True)
         elif result.area is None or not result.area.layers:

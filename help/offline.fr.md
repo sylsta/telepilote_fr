@@ -21,8 +21,10 @@ Dans **Préparer une zone** :
 2. **Nommez** la zone (par défaut *Zone* et la date).
 3. Lisez l'estimation (taille de la zone, nombre de couches, tuiles,
    volume, durée) et cliquez sur **Préparer la zone**. Le téléchargement se
-   fait en arrière-plan (avancement dans la barre des tâches de QGIS, où il
-   peut être annulé) ; un message indique quand la zone est prête et
+   fait en arrière-plan : une barre d'avancement et **Annuler le
+   téléchargement** remplacent le bouton (il peut aussi être annulé depuis
+   la barre des tâches de QGIS ; un téléchargement annulé ne laisse aucun
+   fichier) ; un message indique quand la zone est prête et
    quelles couches, le cas échéant, n'ont pas pu être téléchargées.
 
 ## Utiliser une zone
