@@ -206,3 +206,15 @@ def test_layers_without_legend(page, project):
     layers = layer_loader.layer_ids_in(project)
     assert layers["shading"].legend() is None
     assert layers["contours"].legend() is not None
+
+
+def test_reference_point_symbols_differ():
+    from telepilote_fr.gui.layer_styles import renderer_for
+
+    seen = set()
+    for source in catalog.CATALOG:
+        if source.theme != "geodesy":
+            continue
+        layer = renderer_for(source.vector_style).symbol().symbolLayer(0)
+        seen.add((layer.shape(), layer.color().name()))
+    assert len(seen) == 5

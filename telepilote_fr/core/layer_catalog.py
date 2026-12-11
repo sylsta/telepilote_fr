@@ -89,7 +89,12 @@ STYLE_UAS_ZONES = "uas_zones"
 STYLE_OBSTACLE_LINE = "obstacle_line"
 STYLE_OBSTACLE_POINT = "obstacle_point"
 STYLE_OUTLINE = "outline"
-STYLE_GEODESY_POINT = "geodesy_point"
+# One symbol per kind of reference point, so that they can be told apart
+# when shown together (shape and colour both differ).
+STYLE_GEODESY_RDF = "geodesy_rdf"
+STYLE_GEODESY_RBF = "geodesy_rbf"
+STYLE_LEVELLING = "levelling"
+STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
 
 
@@ -389,7 +394,7 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="IGNF_GEODESIE:point-rdf",
         crs="EPSG:4326",
         min_scale=100_000,
-        vector_style=STYLE_GEODESY_POINT,
+        vector_style=STYLE_GEODESY_RDF,
     ),
     LayerSource(
         id="geodesy_rbf",
@@ -402,7 +407,7 @@ CATALOG: tuple[LayerSource, ...] = (
         url=GEOPF_WFS,
         layer="IGNF_GEODESIE:point-rbf",
         crs="EPSG:4326",
-        vector_style=STYLE_GEODESY_POINT,
+        vector_style=STYLE_GEODESY_RBF,
     ),
     LayerSource(
         id="levelling",
@@ -418,7 +423,7 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="IGNF_GEODESIE:rn",
         crs="EPSG:4326",
         min_scale=50_000,
-        vector_style=STYLE_GEODESY_POINT,
+        vector_style=STYLE_LEVELLING,
     ),
     LayerSource(
         id="rgp",
@@ -431,7 +436,7 @@ CATALOG: tuple[LayerSource, ...] = (
         url=GEOPF_WFS,
         layer="IGNF_GEODESIE:rgp",
         crs="EPSG:4326",
-        vector_style=STYLE_RTK_BASE,
+        vector_style=STYLE_RGP,
     ),
     LayerSource(
         id="centipede",

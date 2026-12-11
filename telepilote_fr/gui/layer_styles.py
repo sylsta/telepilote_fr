@@ -13,8 +13,9 @@ works the same in QGIS 3 and QGIS 4. The styles follow a few rules:
   the category is also in the legend and in the attributes);
 * **obstacles** in magenta, a colour no base map uses, thick enough to be
   seen on the aerial photographs;
-* **reference points** (geodetic marks, RTK bases) as small symbols that
-  do not hide the map.
+* **reference points** (geodetic marks, levelling benchmarks, GNSS
+  stations, RTK bases) as small symbols that do not hide the map, each
+  kind with its own shape and colour.
 
 The user can change any style afterwards, like any QGIS layer.
 """
@@ -28,6 +29,7 @@ from qgis.core import (
     QgsMarkerSymbol,
     QgsRendererCategory,
     QgsRuleBasedRenderer,
+    QgsSimpleMarkerSymbolLayer,
     QgsSingleSymbolRenderer,
 )
 from qgis.PyQt.QtCore import QCoreApplication
@@ -104,6 +106,49 @@ def _single(symbol):
     return QgsSingleSymbolRenderer(symbol)
 
 
+#: Reference points: (shape, colour, size in mm, white dot in the centre).
+#: Each kind has its own shape and colour, so that they can be told apart
+#: when shown together; the geodetic marks keep the triangle of the maps.
+_REFERENCE_POINTS = {
+    # Detail network (RDF): the many ordinary marks, small blue triangles.
+    catalog.STYLE_GEODESY_RDF: ("triangle", "31,120,180,255", "2.4", False),
+    # Base network (RBF): fewer, more precise marks, larger dark purple
+    # triangles with a white dot.
+    catalog.STYLE_GEODESY_RBF: ("triangle", "84,39,143,255", "3.6", True),
+    # Levelling benchmarks (NGF altitude): brown diamonds.
+    catalog.STYLE_LEVELLING: ("diamond", "166,86,40,255", "2.8", False),
+    # Permanent GNSS stations of the IGN (RGP): red stars.
+    catalog.STYLE_RGP: ("star", "215,25,28,255", "4.2", False),
+    # Centipède RTK bases: green hexagons with a white dot.
+    catalog.STYLE_RTK_BASE: ("hexagon", "26,152,80,255", "3.8", True),
+}
+
+
+def _reference_point(shape: str, colour: str, size: str, dot: bool):
+    """Marker of a reference point (white outline to stand out on photos)."""
+    symbol = QgsMarkerSymbol.createSimple(
+        {
+            "name": shape,
+            "color": colour,
+            "outline_color": "255,255,255,255",
+            "outline_width": "0.3",
+            "size": size,
+        }
+    )
+    if dot:
+        symbol.appendSymbolLayer(
+            QgsSimpleMarkerSymbolLayer.create(
+                {
+                    "name": "circle",
+                    "color": "255,255,255,255",
+                    "outline_style": "no",
+                    "size": str(round(float(size) / 3.5, 2)),
+                }
+            )
+        )
+    return symbol
+
+
 def renderer_for(style: str):
     """The renderer of a style key of the catalogue (``None``: default)."""
     if style == catalog.STYLE_UAS_ZONES:
@@ -129,28 +174,9 @@ def renderer_for(style: str):
         )
     if style == catalog.STYLE_OUTLINE:
         return _single(_fill("0,0,0,0", "90,90,90,255", "0.3"))
-    if style == catalog.STYLE_GEODESY_POINT:
-        return _single(
-            QgsMarkerSymbol.createSimple(
-                {
-                    "name": "triangle",
-                    "color": "31,120,180,255",
-                    "outline_color": "255,255,255,255",
-                    "size": "2.4",
-                }
-            )
-        )
-    if style == catalog.STYLE_RTK_BASE:
-        return _single(
-            QgsMarkerSymbol.createSimple(
-                {
-                    "name": "star",
-                    "color": "51,160,44,255",
-                    "outline_color": "255,255,255,255",
-                    "size": "4",
-                }
-            )
-        )
+    marker = _REFERENCE_POINTS.get(style)
+    if marker is not None:
+        return _single(_reference_point(*marker))
     return None
 
 

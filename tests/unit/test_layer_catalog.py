@@ -93,3 +93,8 @@ def test_layers_without_real_legend():
         "shading",
         "zicad",
     ]
+
+
+def test_reference_points_have_their_own_style():
+    styles = [s.vector_style for s in catalog.CATALOG if s.theme == "geodesy"]
+    assert len(styles) == len(set(styles)) == 5

@@ -85,6 +85,12 @@ les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 | Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | |
 | Bases RTK Centipède | Centipède RTK (WFS) | bases du réseau collaboratif Centipède, avec leur point de montage sur le caster `caster.centipede.fr:2101` ; licence ODbL |
 
+Chaque type de point a son symbole : petits triangles bleus pour le réseau
+de détail, triangles violets plus grands avec un point blanc pour le réseau
+de base, losanges bruns pour les repères de nivellement, étoiles rouges
+pour les stations RGP et hexagones verts avec un point blanc pour les bases
+Centipède.
+
 ### Cadastre (Parcellaire Express, Géoplateforme)
 
 | Couche | Remarques |

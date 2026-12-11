@@ -82,6 +82,11 @@ heaviest are only drawn from a given scale (for instance buildings from
 | Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | |
 | Centipède RTK bases | Centipède RTK (WFS) | base stations of the collaborative Centipède network, with their mount point on the caster `caster.centipede.fr:2101`; licence ODbL |
 
+Each kind of point has its own symbol: small blue triangles for the
+detail network, larger purple triangles with a white dot for the base
+network, brown diamonds for the levelling benchmarks, red stars for the
+RGP stations and green hexagons with a white dot for the Centipède bases.
+
 ### Cadastre (Parcellaire Express, Géoplateforme)
 
 | Layer | Notes |
