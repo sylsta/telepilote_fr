@@ -61,6 +61,7 @@ from telepilote_fr.gui.about_page import AboutPage
 from telepilote_fr.gui.dock import TelepiloteDock
 from telepilote_fr.gui.drones_page import DronesPage
 from telepilote_fr.gui.layers_page import LayersPage
+from telepilote_fr.gui.offline_page import OfflinePage
 from telepilote_fr.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.compat import QAction, qenum
@@ -156,6 +157,13 @@ class TelepiloteFrPlugin:
             self.tr("Layers"),
             self.tr("Layers useful to prepare a flight"),
         )
+        # Offline areas next: prepared before leaving, used in the field.
+        self.offline_page = OfflinePage(canvas=self.iface.mapCanvas())
+        self.dock.add_page(
+            self.offline_page,
+            self.tr("Offline"),
+            self.tr("Layers of an area for use without network"),
+        )
         self.drones_page = DronesPage(settings_opener=self.open_settings)
         self.dock.add_page(
             self.drones_page,
@@ -213,6 +221,11 @@ class TelepiloteFrPlugin:
             with contextlib.suppress(TypeError, RuntimeError):
                 events().librariesChanged.disconnect(self.drones_page.reload_libraries)
             self.drones_page = None
+        if getattr(self, "offline_page", None) is not None:
+            # A download still running is cancelled: its end would call a
+            # page about to be destroyed.
+            self.offline_page.shutdown()
+            self.offline_page = None
         if self.settings_factory is not None:
             self.iface.unregisterOptionsWidgetFactory(self.settings_factory)
             self.settings_factory = None

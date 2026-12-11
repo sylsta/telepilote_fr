@@ -34,7 +34,7 @@ telepilote_fr/
 │   ├── layer_loader.py   adding catalogue layers to the project
 │   ├── layer_styles.py   styles of the vector layers
 │   ├── offline.py        offline areas: download task, switch, extents
-│   ├── offline_box.py    the Offline section of the Layers page
+│   ├── offline_page.py   the Offline page (prepare, list, switch, delete)
 │   ├── about_page.py     purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels
@@ -177,6 +177,10 @@ tree; the online source is kept in the custom property
 (`telepilote_fr/offline_area`). The raster renderer is made again for the
 new data (RGBA bands for MBTiles, one ARGB band for WMTS).
 `flypath_box` reads, without changing anything, the group of FlyPath's
-layers (custom property `flypath_group`). `gui/offline_box.py` is the
-page section: estimate, thresholds of the settings
-(`preferences.offline_thresholds`), prepared areas, switch.
+layers (custom property `flypath_group`). `gui/offline_page.py` is the
+Offline tab of the panel: state of the project, estimate, thresholds of
+the settings (`preferences.offline_thresholds`), list of the prepared
+areas (`area_size`), switch, deletion (`core.offline.delete_area`, which
+only ever removes a folder of the offline root holding an
+`offline.json`); a download still running is cancelled when the plugin
+is unloaded.

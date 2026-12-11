@@ -238,3 +238,24 @@ def test_areas_newest_first_and_invalid_ignored(tmp_path):
 def test_file_names():
     assert offline.file_name(catalog.BY_ID["plan_ign"]) == "plan_ign.mbtiles"
     assert offline.file_name(catalog.BY_ID["buildings"]) == "buildings.gpkg"
+
+
+def test_area_size_and_delete(tmp_path):
+    folder = offline.new_area_folder(tmp_path, "To delete")
+    area = offline.Area("To delete", folder, box=MISSION)
+    offline.write_area(area)
+    (folder / "plan_ign.mbtiles").write_bytes(b"x" * 1000)
+    assert offline.area_size(area) > 1000
+    # Never outside the offline root, never a folder without offline.json.
+    stranger = offline.Area("x", tmp_path / "elsewhere")
+    (tmp_path / "elsewhere").mkdir()
+    (tmp_path / "elsewhere" / offline.AREA_FILE).write_text("{}")
+    assert not offline.delete_area(tmp_path, stranger)
+    assert (tmp_path / "elsewhere").exists()
+    empty = offline.offline_root(tmp_path) / "empty"
+    empty.mkdir()
+    assert not offline.delete_area(tmp_path, offline.Area("e", empty))
+    assert empty.exists()
+    assert offline.delete_area(tmp_path, area)
+    assert not folder.exists()
+    assert [a.name for a in offline.areas(tmp_path)] == []

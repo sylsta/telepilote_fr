@@ -1,0 +1,66 @@
+# Travailler hors ligne
+
+Sur le terrain, il n'y a souvent pas de réseau. Avant de partir, préparez
+une **zone hors ligne** : les couches en ligne du projet sont téléchargées
+pour elle, et le projet peut ensuite utiliser ces copies sans réseau.
+Ajoutez d'abord au projet les couches utiles, depuis l'onglet **Couches**
+(ses coches ne comptent pas : ce sont les couches du projet qui sont
+emportées), puis ouvrez l'onglet **Hors ligne**.
+
+Le haut de l'onglet indique si le projet utilise les services en ligne ou
+une zone hors ligne (avec un avertissement si la zone est ancienne), avec
+**Repasser en ligne**.
+
+## Préparer une zone
+
+Dans **Préparer une zone** :
+
+1. **Zone** : la *Vue de la carte* (ce que montre la carte), ou la
+   *Mission FlyPath* affichée dans le projet. Une marge de 1 km est
+   ajoutée autour.
+2. **Nommez** la zone (par défaut *Zone* et la date).
+3. Lisez l'estimation (taille de la zone, nombre de couches, tuiles,
+   volume, durée) et cliquez sur **Préparer la zone**. Le téléchargement se
+   fait en arrière-plan (avancement dans la barre des tâches de QGIS, où il
+   peut être annulé) ; un message indique quand la zone est prête et
+   quelles couches, le cas échéant, n'ont pas pu être téléchargées.
+
+## Utiliser une zone
+
+**Zones préparées** liste les zones, les plus récentes d'abord, avec leur
+date, leur nombre de couches, leur taille sur le disque, *utilisée* pour
+celle qu'utilise le projet, et leur âge quand elles ont plus de 28 jours
+(dans la couleur d'avertissement).
+
+- **Utiliser hors ligne** (ou un double clic) : les couches du projet
+  lisent désormais les fichiers de la zone. Enregistrez le projet : il se
+  rouvre hors ligne. Les couches du projet absentes de la zone restent en
+  ligne (un message les liste).
+- **Repasser en ligne** (en haut de l'onglet) les fait pointer de nouveau
+  vers leurs services.
+- **Supprimer** efface les fichiers d'une zone, après confirmation. La
+  zone qu'utilise le projet ne peut pas être supprimée : repassez d'abord
+  en ligne.
+- **Ouvrir le dossier** affiche ses fichiers.
+
+## Ce qui est téléchargé
+
+| Couches | Conservé pour l'usage hors ligne |
+| --- | --- |
+| Couches images (cartes, photographies, relief, réglementation, espaces protégés, plan cadastral) | leurs tuiles du zoom 8 (une région entière) au zoom 16, zoom 17 pour le Plan IGN et le plan cadastral ; photographies aériennes jusqu'au zoom 18 (environ 0,6 m par pixel) pour une zone de 10 km de côté au plus, zoom 17 au-delà sauf si *Photographies aériennes jusqu'au zoom 18* est coché ; seulement les niveaux de zoom auxquels la couche est affichée |
+| Objets (WFS) | les objets de la zone |
+| Zones UAS du SIA | déjà un fichier local : rien à télécharger |
+
+Ordres de grandeur, surtout les photographies aériennes : environ 30 Mo
+pour un carré de 3 km, 150 Mo pour un carré de 7 km, 700 Mo pour un carré
+de 15 km au zoom 18. Au-delà de 250 Mo, une confirmation est demandée ;
+au-delà de 1 Go, le téléchargement est refusé (limites des
+[réglages](settings.md#zones-hors-ligne)).
+
+Les zones sont conservées dans la bibliothèque personnelle, dossier
+`offline`, un sous-dossier par zone (un fichier MBTiles par couche image,
+un GeoPackage par couche d'objets, et `offline.json`). Une zone de plus de
+28 jours (un cycle de l'information aéronautique) est signalée : **les
+couches réglementaires ont pu changer depuis**, préparez-la de nouveau
+avant un vol important. Les couches ajoutées au projet pendant qu'il est
+hors ligne viennent de leurs services.

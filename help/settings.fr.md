@@ -129,7 +129,7 @@ pour utiliser votre identifiant de connexion (affiché en gris).
 
 ## Zones hors ligne
 
-Le volume estimé d'une [zone hors ligne](layers.md#travailler-hors-ligne)
+Le volume estimé d'une [zone hors ligne](offline.md)
 est comparé à deux limites avant tout téléchargement : au-delà de
 **Demander confirmation au-delà de** (250 Mo par défaut), la question vous
 est posée ; au-delà de **Refuser au-delà de** (1 000 Mo par défaut), le

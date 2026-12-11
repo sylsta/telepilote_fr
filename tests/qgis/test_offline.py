@@ -26,7 +26,7 @@ from qt_helpers import destroy
 from telepilote_fr.core import offline
 from telepilote_fr.gui import layer_loader
 from telepilote_fr.gui import offline as offline_gui
-from telepilote_fr.gui.offline_box import OfflineBox
+from telepilote_fr.gui.offline_page import OfflinePage
 from telepilote_fr.toolbelt.compat import qenum
 
 #: Take-off point near Montpellier, and a small area around it (the margin
@@ -222,47 +222,58 @@ def test_canvas_box(qgis_app, project):
         destroy(canvas)
 
 
-def test_offline_box(qgis_app, personal_root, project):
+def test_offline_page(qgis_app, personal_root, project):
     canvas = QgsMapCanvas()
-    box_widget = OfflineBox(project=project, canvas=canvas, task_manager=False)
+    page = OfflinePage(project=project, canvas=canvas, task_manager=False)
     try:
         canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
         b = _box()
         canvas.setExtent(QgsRectangle(b.xmin, b.ymin, b.xmax, b.ymax))
-        assert box_widget.refresh_estimate() is None  # no catalogue layer yet
-        assert not box_widget.prepare_button.isEnabled()
+        assert page.refresh_estimate() is None  # no catalogue layer yet
+        assert not page.prepare_button.isEnabled()
 
         layer = _points_layer("Power lines")
         layer.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
         project.addMapLayer(layer)  # layersAdded: the estimate follows
-        assert box_widget.last_plan is not None
-        assert box_widget.prepare_button.isEnabled()
-        assert "MB" in box_widget.estimate_label.text()
+        assert page.last_plan is not None
+        assert page.prepare_button.isEnabled()
+        assert "MB" in page.estimate_label.text()
 
-        box_widget.name_edit.setText("Field test")
-        task = box_widget.prepare(confirm=lambda text: True)
-        assert task is not None and not box_widget.prepare_button.isEnabled()
+        page.name_edit.setText("Field test")
+        task = page.prepare(confirm=lambda text: True)
+        assert task is not None and not page.prepare_button.isEnabled()
         task._layer_factory = lambda source: _points_layer()
         task._pause = 0
         _run(task)
-        assert box_widget.areas_combo.count() == 1
-        assert "Field test" in box_widget.areas_combo.currentText()
+        assert page.areas_tree.topLevelItemCount() == 1
+        assert page.areas_tree.currentItem().text(0) == "Field test"
+        assert not page.empty_label.isVisibleTo(page)
 
-        box_widget.use_offline()
+        page.use_offline()
         assert layer.providerType() == "ogr"
-        assert box_widget.online_button.isEnabled()
-        assert "Field test" in box_widget.state_label.text()
-        box_widget.back_online()
+        assert page.online_button.isEnabled()
+        assert "Field test" in page.state_label.text()
+        # The area in use cannot be deleted.
+        assert not page.delete_button.isEnabled()
+        assert not page.delete_area(confirm=lambda text: True)
+        page.back_online()
         assert layer.providerType() == "memory"
-        assert not box_widget.online_button.isEnabled()
+        assert not page.online_button.isEnabled()
+        # Online again: it can be deleted, after confirmation.
+        assert page.delete_button.isEnabled()
+        assert not page.delete_area(confirm=lambda text: False)
+        assert page.areas_tree.topLevelItemCount() == 1
+        assert page.delete_area(confirm=lambda text: True)
+        assert page.areas_tree.topLevelItemCount() == 0
+        assert offline.areas(personal_root) == []
     finally:
-        destroy(box_widget)
+        destroy(page)
         destroy(canvas)
 
 
 def test_too_large_area_is_refused(qgis_app, personal_root, project, monkeypatch):
     canvas = QgsMapCanvas()
-    box_widget = OfflineBox(project=project, canvas=canvas, task_manager=False)
+    page = OfflinePage(project=project, canvas=canvas, task_manager=False)
     try:
         layer = _points_layer("Power lines")
         layer.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
@@ -279,15 +290,15 @@ def test_too_large_area_is_refused(qgis_app, personal_root, project, monkeypatch
             "telepilote_fr.toolbelt.preferences.offline_thresholds",
             lambda: (2**19, 2**20),
         )
-        assert box_widget.prepare(confirm=lambda text: True) is None
+        assert page.prepare(confirm=lambda text: True) is None
         assert informed
         # Between the two thresholds: asked, and "No" starts nothing.
         monkeypatch.setattr(
             "telepilote_fr.toolbelt.preferences.offline_thresholds",
             lambda: (2**20, 2**30),
         )
-        assert box_widget.prepare(confirm=lambda text: False) is None
-        assert box_widget.prepare(confirm=lambda text: True) is not None
+        assert page.prepare(confirm=lambda text: False) is None
+        assert page.prepare(confirm=lambda text: True) is not None
     finally:
-        destroy(box_widget)
+        destroy(page)
         destroy(canvas)

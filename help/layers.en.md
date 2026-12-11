@@ -166,44 +166,8 @@ without lateral limits are drawn as circles. It is for geo-awareness only.
 
 ## Working offline
 
-In the field there is often no network. Before leaving, prepare an
-**offline area**: the online layers of the project are downloaded for it,
-and the project can then use these copies without network. Add the layers
-you need to the project first (the ticks of the page do not count), then
-unfold **Offline** at the bottom of the page:
-
-1. **Area**: the *Map view* (what the map shows), or the *FlyPath mission*
-   shown in the project. A margin of 1 km is added around it.
-2. **Name** the area (by default *Area* and the date).
-3. Read the estimate (size of the area, number of layers, tiles, volume,
-   duration) and click **Prepare the area**. The download runs in the
-   background (progress in the QGIS task bar, where it can be cancelled);
-   a message says when the area is ready and which layers, if any, could
-   not be downloaded.
-4. In the field, choose the area under **Prepared** and click **Use
-   offline**: the layers of the project now read the local files. Save the
-   project: it reopens offline. **Back online** points them to their
-   services again.
-
-What is downloaded:
-
-| Layers | Kept for offline use |
-| --- | --- |
-| Image layers (maps, photographs, relief, regulation, protected areas, cadastral map) | their tiles from zoom 8 (a whole region) to zoom 16, zoom 17 for the Plan IGN and the cadastral map; aerial photographs up to zoom 18 (about 0.6 m per pixel) for an area of up to 10 km a side, zoom 17 beyond unless *Aerial photographs up to zoom 18* is ticked; only the zoom levels at which the layer is drawn |
-| Objects (WFS) | the objects of the area |
-| UAS zones of the SIA | already a local file: nothing to download |
-
-Orders of magnitude, mostly the aerial photographs: about 30 MB for a
-3 km square, 150 MB for a 7 km square, 700 MB for a 15 km square at
-zoom 18. Above 250 MB you are asked to confirm, above 1 GB the download is
-refused (limits of the [settings](settings.md#offline-areas)).
-
-The areas are kept in the personal library, folder `offline`, one
-sub-folder per area (an MBTiles file per image layer, a GeoPackage per
-object layer, and `offline.json`). An area older than 28 days (one cycle
-of the aeronautical information) is reported: **the regulatory layers may
-have changed since**, prepare it again before an important flight. Layers
-added to the project while it is offline come from their services.
+To use the layers in the field without network, prepare an area in the
+**Offline** tab: see [Working offline](offline.md).
 
 ## When a layer cannot be added
 

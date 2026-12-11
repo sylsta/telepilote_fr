@@ -49,6 +49,7 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import sqlite3
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
@@ -577,3 +578,25 @@ def areas(personal_root: Path) -> list[Area]:
         return []
     found = [read_area(folder) for folder in root.iterdir() if folder.is_dir()]
     return sorted((a for a in found if a), key=lambda a: a.created, reverse=True)
+
+
+def area_size(area: Area) -> int:
+    """Bytes taken on disk by the files of ``area``."""
+    return sum(f.stat().st_size for f in area.folder.rglob("*") if f.is_file())
+
+
+def delete_area(personal_root: Path, area: Area) -> bool:
+    """Delete the folder of ``area`` (all its files).
+
+    Only a folder of the offline root of the personal library that holds
+    an ``offline.json`` is ever deleted: a wrong path (a damaged file, a
+    folder chosen by mistake) cannot remove anything else.
+
+    :return: True if the folder was deleted.
+    """
+    root = offline_root(personal_root).resolve()
+    folder = Path(area.folder).resolve()
+    if folder.parent != root or not (folder / AREA_FILE).is_file():
+        return False
+    shutil.rmtree(folder)
+    return True

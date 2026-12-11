@@ -120,7 +120,7 @@ name (shown in grey).
 
 ## Offline areas
 
-The estimated volume of an [offline area](layers.md#working-offline) is
+The estimated volume of an [offline area](offline.md) is
 compared with two limits before anything is downloaded: above **Ask to
 confirm above** (250 MB by default) you are asked whether to go on, above
 **Refuse above** (1,000 MB by default) the download is refused. The aerial

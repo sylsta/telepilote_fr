@@ -249,112 +249,112 @@
         <translation>Repères du réseau de base français (RBF) de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="530"/>
+        <location filename="../../core/layer_catalog.py" line="534"/>
         <source>Levelling benchmarks (NGF)</source>
         <translation>Repères de nivellement (NGF)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="531"/>
+        <location filename="../../core/layer_catalog.py" line="535"/>
         <source>Levelling benchmarks of the IGN, with a precisely known altitude; drawn from 1:50,000.</source>
         <translation>Repères de nivellement de l'IGN, à l'altitude connue précisément ; affichés à partir du 1:50 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="546"/>
+        <location filename="../../core/layer_catalog.py" line="550"/>
         <source>Permanent GNSS stations (RGP)</source>
         <translation>Stations GNSS permanentes (RGP)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="547"/>
+        <location filename="../../core/layer_catalog.py" line="551"/>
         <source>Permanent GNSS stations of the IGN's RGP network.</source>
         <translation>Stations GNSS permanentes du réseau RGP de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="563"/>
+        <location filename="../../core/layer_catalog.py" line="567"/>
         <source>Centipède RTK bases</source>
         <translation>Bases RTK Centipède</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="564"/>
+        <location filename="../../core/layer_catalog.py" line="568"/>
         <source>GNSS base stations of the collaborative Centipède RTK network, with their mount point (caster.centipede.fr:2101).</source>
         <translation>Bases GNSS du réseau collaboratif Centipède RTK, avec leur point de montage (caster.centipede.fr:2101).</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="582"/>
+        <location filename="../../core/layer_catalog.py" line="586"/>
         <source>Cadastral parcels (map)</source>
         <translation>Parcelles cadastrales (carte)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="583"/>
+        <location filename="../../core/layer_catalog.py" line="587"/>
         <source>Cadastral parcels of the Parcellaire Express (PCI), as tiles.</source>
         <translation>Parcelles cadastrales du Parcellaire Express (PCI), en tuiles.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="595"/>
+        <location filename="../../core/layer_catalog.py" line="599"/>
         <source>Cadastral parcels (objects)</source>
         <translation>Parcelles cadastrales (objets)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="596"/>
+        <location filename="../../core/layer_catalog.py" line="600"/>
         <source>The parcels as objects, with their section and number; drawn from 1:5,000.</source>
         <translation>Les parcelles en objets, avec leur section et leur numéro ; affichées à partir du 1:5 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="612"/>
+        <location filename="../../core/layer_catalog.py" line="616"/>
         <source>Hillshade</source>
         <translation>Estompage</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="613"/>
+        <location filename="../../core/layer_catalog.py" line="617"/>
         <source>High-resolution hillshade computed from the IGN's DTM.</source>
         <translation>Estompage haute résolution calculé à partir du MNT de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="627"/>
+        <location filename="../../core/layer_catalog.py" line="631"/>
         <source>Contour lines</source>
         <translation>Courbes de niveau</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="628"/>
+        <location filename="../../core/layer_catalog.py" line="632"/>
         <source>Contour lines of the IGN.</source>
         <translation>Courbes de niveau de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="638"/>
+        <location filename="../../core/layer_catalog.py" line="642"/>
         <source>Terrain relief HD (LiDAR HD DTM)</source>
         <translation>Relief du terrain HD (MNT LiDAR HD)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="639"/>
+        <location filename="../../core/layer_catalog.py" line="643"/>
         <source>Hillshade of the LiDAR HD terrain model, where available.</source>
         <translation>Estompage du modèle de terrain LiDAR HD, là où il est disponible.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="653"/>
+        <location filename="../../core/layer_catalog.py" line="657"/>
         <source>Above-ground relief HD (LiDAR HD DSM)</source>
         <translation>Relief du sursol HD (MNS LiDAR HD)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="654"/>
+        <location filename="../../core/layer_catalog.py" line="658"/>
         <source>Hillshade of the LiDAR HD surface model: buildings, trees and other things above the ground, where available.</source>
         <translation>Estompage du modèle de surface LiDAR HD : bâtiments, arbres et autres éléments au-dessus du sol, là où il est disponible.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="671"/>
+        <location filename="../../core/layer_catalog.py" line="675"/>
         <source>Plan IGN</source>
         <translation>Plan IGN</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="672"/>
+        <location filename="../../core/layer_catalog.py" line="676"/>
         <source>The IGN's general base map.</source>
         <translation>Le fond de carte général de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="682"/>
+        <location filename="../../core/layer_catalog.py" line="686"/>
         <source>Aerial photographs</source>
         <translation>Photographies aériennes</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="683"/>
+        <location filename="../../core/layer_catalog.py" line="687"/>
         <source>The latest orthophotos of the IGN (BD ORTHO).</source>
         <translation>Les dernières orthophotos de l'IGN (BD ORTHO).</translation>
     </message>
@@ -975,142 +975,142 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>LayersPage</name>
     <message>
-        <location filename="../../gui/layers_page.py" line="137"/>
+        <location filename="../../gui/layers_page.py" line="131"/>
         <source>Layers useful to prepare a flight in France. Tick them and click Add to project: they go into a Télépilote FR group. Hover a layer for its source and licence.</source>
         <translation>Couches utiles pour préparer un vol en France. Cochez-les et cliquez sur Ajouter au projet : elles vont dans un groupe Télépilote FR. Survolez une couche pour voir sa source et sa licence.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="145"/>
+        <location filename="../../gui/layers_page.py" line="139"/>
         <source>For geo-awareness only: the official sources (AIP, NOTAM, orders) prevail, and the remote pilot remains responsible.</source>
         <translation>Pour la géovigilance uniquement : les sources officielles (AIP, NOTAM, arrêtés) font foi, et le télépilote reste responsable.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="178"/>
+        <location filename="../../gui/layers_page.py" line="172"/>
         <source>Import the SIA dataset…</source>
         <translation>Importer le jeu du SIA…</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="180"/>
+        <location filename="../../gui/layers_page.py" line="174"/>
         <source>Read the ZIP file of the UAS geographical zones downloaded from the SIA</source>
         <translation>Lire le fichier ZIP des zones géographiques UAS téléchargé auprès du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="185"/>
+        <location filename="../../gui/layers_page.py" line="179"/>
         <source>SIA download page</source>
         <translation>Page de téléchargement du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="187"/>
+        <location filename="../../gui/layers_page.py" line="181"/>
         <source>Open the page of the SIA where the dataset is downloaded (free)</source>
         <translation>Ouvrir la page du SIA où se télécharge le jeu de données (gratuit)</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="195"/>
+        <location filename="../../gui/layers_page.py" line="189"/>
         <source>Select all</source>
         <translation>Tout sélectionner</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="197"/>
+        <location filename="../../gui/layers_page.py" line="191"/>
         <source>Select none</source>
         <translation>Tout désélectionner</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="200"/>
+        <location filename="../../gui/layers_page.py" line="194"/>
         <source>Select the default layers</source>
         <translation>Sélectionner les couches par défaut</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="202"/>
+        <location filename="../../gui/layers_page.py" line="196"/>
         <source>Add to project</source>
         <translation>Ajouter au projet</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="249"/>
+        <location filename="../../gui/layers_page.py" line="238"/>
         <source>Source: {}</source>
         <translation>Source : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="250"/>
+        <location filename="../../gui/layers_page.py" line="239"/>
         <source>Licence: {}</source>
         <translation>Licence : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="257"/>
+        <location filename="../../gui/layers_page.py" line="246"/>
         <source>Drawn from 1:{}</source>
         <translation>Affichée à partir du 1:{}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="320"/>
+        <location filename="../../gui/layers_page.py" line="309"/>
         <source>Tick at least one layer.</source>
         <translation>Cochez au moins une couche.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="342"/>
+        <location filename="../../gui/layers_page.py" line="331"/>
         <source>Layers added: {}.</source>
         <translation>Couches ajoutées : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="348"/>
+        <location filename="../../gui/layers_page.py" line="337"/>
         <source>Already in the project: {}.</source>
         <translation>Déjà dans le projet : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="355"/>
+        <location filename="../../gui/layers_page.py" line="344"/>
         <source>Could not add {}: {}</source>
         <translation>Impossible d'ajouter {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="361"/>
+        <location filename="../../gui/layers_page.py" line="350"/>
         <source>No UAS zones dataset imported yet: download it from the SIA (free), then click Import the SIA dataset…</source>
         <translation>Aucun jeu de zones UAS importé : téléchargez-le auprès du SIA (gratuit), puis cliquez sur Importer le jeu du SIA…</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="372"/>
+        <location filename="../../gui/layers_page.py" line="361"/>
         <source>The imported UAS zones are outdated: download the dataset of the current cycle from the SIA and import it.</source>
         <translation>Les zones UAS importées sont périmées : téléchargez le jeu du cycle en cours auprès du SIA et importez-le.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="386"/>
+        <location filename="../../gui/layers_page.py" line="375"/>
         <source>UAS geographical zones of the SIA</source>
         <translation>Zones géographiques UAS du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="388"/>
+        <location filename="../../gui/layers_page.py" line="377"/>
         <source>SIA dataset (*.zip *.json)</source>
         <translation>Jeu de données du SIA (*.zip *.json)</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="397"/>
+        <location filename="../../gui/layers_page.py" line="386"/>
         <source>Could not import {}: {}</source>
         <translation>Impossible d'importer {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="403"/>
+        <location filename="../../gui/layers_page.py" line="392"/>
         <source>UAS zones of the cycle starting {} imported: {} zones ({} volumes), valid until {}.</source>
         <translation>Zones UAS du cycle commençant le {} importées : {} zones ({} volumes), valables jusqu'au {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="417"/>
+        <location filename="../../gui/layers_page.py" line="406"/>
         <source>{} volumes without a readable geometry were skipped.</source>
         <translation>{} volumes sans géométrie lisible ont été ignorés.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="432"/>
+        <location filename="../../gui/layers_page.py" line="421"/>
         <source>UAS zones of the SIA: none imported yet.</source>
         <translation>Zones UAS du SIA : aucun jeu importé.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="439"/>
+        <location filename="../../gui/layers_page.py" line="428"/>
         <source>UAS zones: cycle of {}, valid until {}.</source>
         <translation>Zones UAS : cycle du {}, valable jusqu'au {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="443"/>
+        <location filename="../../gui/layers_page.py" line="432"/>
         <source>UAS zones: next cycle, in force from {}.</source>
         <translation>Zones UAS : prochain cycle, en vigueur à partir du {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="447"/>
+        <location filename="../../gui/layers_page.py" line="436"/>
         <source>UAS zones: cycle of {} outdated since {}: import the current one.</source>
         <translation>Zones UAS : cycle du {} périmé depuis le {} : importez le cycle en cours.</translation>
     </message>
@@ -1262,196 +1262,261 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
 </context>
 <context>
-    <name>OfflineBox</name>
+    <name>OfflinePage</name>
     <message>
-        <location filename="../../gui/offline_box.py" line="65"/>
+        <location filename="../../gui/offline_page.py" line="85"/>
         <source>{} MB</source>
         <translation>{} Mo</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="79"/>
-        <source>Offline</source>
-        <translation>Hors ligne</translation>
+        <location filename="../../gui/offline_page.py" line="131"/>
+        <source>Project</source>
+        <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="107"/>
-        <source>Download the online layers of the project for an area, to use them in the field without network.</source>
-        <translation>Téléchargez les couches en ligne du projet pour une zone, pour les utiliser sur le terrain sans réseau.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="113"/>
-        <source>Map view</source>
-        <translation>Vue de la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="114"/>
-        <source>FlyPath mission</source>
-        <translation>Mission FlyPath</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="116"/>
-        <source>Extent to prepare, plus a margin of {} m around it. FlyPath mission: the layers of the mission shown by FlyPath.</source>
-        <translation>Emprise à préparer, plus une marge de {} m autour. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="123"/>
-        <source>Area {}</source>
-        <translation>Zone {}</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="125"/>
-        <source>Aerial photographs up to zoom 18</source>
-        <translation>Photographies aériennes jusqu'au zoom 18</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="127"/>
-        <source>Zoom 18 (about 0.6 m per pixel) is used anyway for areas of up to {} km a side; beyond, zoom 17 unless this is ticked. Each zoom level multiplies the volume by four.</source>
-        <translation>Le zoom 18 (environ 0,6 m par pixel) est utilisé de toute façon pour les zones jusqu'à {} km de côté ; au-delà, zoom 17 sauf si cette case est cochée. Chaque niveau de zoom multiplie le volume par quatre.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="134"/>
-        <source>Prepare the area</source>
-        <translation>Préparer la zone</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="137"/>
-        <source>Area</source>
-        <translation>Zone</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="138"/>
-        <source>Name</source>
-        <translation>Nom</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="145"/>
-        <source>Use offline</source>
-        <translation>Utiliser hors ligne</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="147"/>
-        <source>Point the layers of the project to the files of this area</source>
-        <translation>Faire pointer les couches du projet vers les fichiers de cette zone</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_box.py" line="149"/>
+        <location filename="../../gui/offline_page.py" line="133"/>
         <source>Back online</source>
         <translation>Repasser en ligne</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="151"/>
+        <location filename="../../gui/offline_page.py" line="135"/>
         <source>Point the layers of the project to their services again</source>
         <translation>Faire pointer de nouveau les couches du projet vers leurs services</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="155"/>
-        <source>Prepared</source>
-        <translation>Préparées</translation>
+        <location filename="../../gui/offline_page.py" line="142"/>
+        <source>Prepare an area</source>
+        <translation>Préparer une zone</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="203"/>
+        <location filename="../../gui/offline_page.py" line="144"/>
+        <source>Download the online layers of the project for an area, to use them in the field without network. The layers of the project are taken: add them from the Layers tab first.</source>
+        <translation>Téléchargez les couches en ligne du projet pour une zone, pour les utiliser sur le terrain sans réseau. Ce sont les couches du projet qui sont emportées : ajoutez-les d'abord depuis l'onglet Couches.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="151"/>
+        <source>Map view</source>
+        <translation>Vue de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="152"/>
+        <source>FlyPath mission</source>
+        <translation>Mission FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="154"/>
+        <source>Extent to prepare, plus a margin of {} m around it. FlyPath mission: the layers of the mission shown by FlyPath.</source>
+        <translation>Emprise à préparer, plus une marge de {} m autour. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="161"/>
+        <source>Area {}</source>
+        <translation>Zone {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="163"/>
+        <source>Aerial photographs up to zoom 18</source>
+        <translation>Photographies aériennes jusqu'au zoom 18</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="165"/>
+        <source>Zoom 18 (about 0.6 m per pixel) is used anyway for areas of up to {} km a side; beyond, zoom 17 unless this is ticked. Each zoom level multiplies the volume by four.</source>
+        <translation>Le zoom 18 (environ 0,6 m par pixel) est utilisé de toute façon pour les zones jusqu'à {} km de côté ; au-delà, zoom 17 sauf si cette case est cochée. Chaque niveau de zoom multiplie le volume par quatre.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="172"/>
+        <source>Prepare the area</source>
+        <translation>Préparer la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="174"/>
+        <source>Area</source>
+        <translation>Zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="175"/>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="184"/>
+        <source>Prepared areas</source>
+        <translation>Zones préparées</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="188"/>
+        <source>No area prepared yet.</source>
+        <translation>Aucune zone préparée pour l'instant.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="189"/>
+        <source>Use offline</source>
+        <translation>Utiliser hors ligne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="191"/>
+        <source>Point the layers of the project to the files of this area</source>
+        <translation>Faire pointer les couches du projet vers les fichiers de cette zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="193"/>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="194"/>
+        <source>Delete the files of this area</source>
+        <translation>Supprimer les fichiers de cette zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="195"/>
+        <source>Open folder</source>
+        <translation>Ouvrir le dossier</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="196"/>
+        <source>Show the files of this area</source>
+        <translation>Afficher les fichiers de cette zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="246"/>
         <source>FlyPath shows no mission in the project.</source>
         <translation>FlyPath n'affiche aucune mission dans le projet.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="205"/>
+        <location filename="../../gui/offline_page.py" line="248"/>
         <source>No map view.</source>
         <translation>Pas de vue de la carte.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="208"/>
+        <location filename="../../gui/offline_page.py" line="251"/>
         <source>Add layers to the project first: they are the ones taken.</source>
         <translation>Ajoutez d'abord des couches au projet : ce sont elles qui sont emportées.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="213"/>
+        <location filename="../../gui/offline_page.py" line="256"/>
         <source>{w:.1f} × {h:.1f} km, {n} layers: ≈ {tiles} tiles, {size}, about {minutes} min.</source>
         <translation>{w:.1f} × {h:.1f} km, {n} couches : ≈ {tiles} tuiles, {size}, environ {minutes} min.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="227"/>
+        <location filename="../../gui/offline_page.py" line="270"/>
         <source>Too large: zoom in or choose a smaller area.</source>
         <translation>Trop volumineux : zoomez ou choisissez une zone plus petite.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="229"/>
+        <location filename="../../gui/offline_page.py" line="272"/>
         <source>Large download.</source>
         <translation>Téléchargement volumineux.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="256"/>
+        <location filename="../../gui/offline_page.py" line="303"/>
         <source>Offline area</source>
         <translation>Zone hors ligne</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="257"/>
+        <location filename="../../gui/offline_page.py" line="304"/>
         <source>About {} to download, above the limit of {} set in the settings. Zoom in, choose a smaller area, or untick the aerial photographs at zoom 18.</source>
         <translation>Environ {} à télécharger, au-delà de la limite de {} fixée dans les réglages. Zoomez, choisissez une zone plus petite, ou décochez les photographies aériennes au zoom 18.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="265"/>
+        <location filename="../../gui/offline_page.py" line="312"/>
         <source>About {} to download (about {} min). Continue?</source>
         <translation>Environ {} à télécharger (environ {} min). Continuer ?</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="285"/>
+        <location filename="../../gui/offline_page.py" line="332"/>
         <source>Downloading {}… (progress in the task bar)</source>
         <translation>Téléchargement de {}… (avancement dans la barre des tâches)</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="294"/>
+        <location filename="../../gui/offline_page.py" line="349"/>
         <source>Offline area cancelled.</source>
         <translation>Zone hors ligne annulée.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="297"/>
+        <location filename="../../gui/offline_page.py" line="352"/>
         <source>Nothing could be downloaded for the offline area.</source>
         <translation>Rien n'a pu être téléchargé pour la zone hors ligne.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="303"/>
+        <location filename="../../gui/offline_page.py" line="358"/>
         <source>Offline area {} ready: {} layers.</source>
         <translation>Zone hors ligne {} prête : {} couches.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="312"/>
+        <location filename="../../gui/offline_page.py" line="366"/>
         <source>Not downloaded: {} ({}).</source>
         <translation>Non téléchargée : {} ({}).</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="347"/>
+        <location filename="../../gui/offline_page.py" line="391"/>
+        <source>{} layers</source>
+        <translation>{} couches</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="395"/>
+        <source>in use</source>
+        <translation>utilisée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="399"/>
+        <source>{} days old</source>
+        <translation>{} jours</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="403"/>
+        <source>Prepared {} days ago: the regulatory layers may have changed. Prepare it again before an important flight.</source>
+        <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer. Préparez-la de nouveau avant un vol important.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="437"/>
         <source>The project uses the online services.</source>
         <translation>Le projet utilise les services en ligne.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="349"/>
+        <location filename="../../gui/offline_page.py" line="439"/>
         <source>Project offline: {} (prepared {}).</source>
         <translation>Projet hors ligne : {} (préparée le {}).</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="353"/>
+        <location filename="../../gui/offline_page.py" line="443"/>
         <source>Prepared {} days ago: the regulatory layers may have changed.</source>
         <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="366"/>
+        <location filename="../../gui/offline_page.py" line="457"/>
+        <source>Go back online first: the project uses this area</source>
+        <translation>Repassez d'abord en ligne : le projet utilise cette zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="470"/>
         <source>Layers offline ({}): {}.</source>
         <translation>Couches hors ligne ({}) : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="374"/>
+        <location filename="../../gui/offline_page.py" line="478"/>
         <source>Not in this area, still online: {}.</source>
         <translation>Absentes de cette zone, toujours en ligne : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="382"/>
+        <location filename="../../gui/offline_page.py" line="486"/>
         <source>This area was prepared {} days ago: the regulatory layers may have changed since.</source>
         <translation>Cette zone a été préparée il y a {} jours : les couches réglementaires ont pu changer depuis.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_box.py" line="397"/>
+        <location filename="../../gui/offline_page.py" line="501"/>
         <source>Layers online again: {}.</source>
         <translation>Couches de nouveau en ligne : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="516"/>
+        <source>Delete the area {} and its files ({})?</source>
+        <translation>Supprimer la zone {} et ses fichiers ({}) ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="527"/>
+        <source>Could not delete the area {}.</source>
+        <translation>Impossible de supprimer la zone {}.</translation>
     </message>
 </context>
 <context>
@@ -1735,62 +1800,72 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>TelepiloteFrPlugin</name>
     <message>
-        <location filename="../../plugin_main.py" line="156"/>
+        <location filename="../../plugin_main.py" line="157"/>
         <source>Layers</source>
         <translation>Couches</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="157"/>
+        <location filename="../../plugin_main.py" line="158"/>
         <source>Layers useful to prepare a flight</source>
         <translation>Couches utiles pour préparer un vol</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="162"/>
+        <location filename="../../plugin_main.py" line="164"/>
+        <source>Offline</source>
+        <translation>Hors ligne</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="165"/>
+        <source>Layers of an area for use without network</source>
+        <translation>Couches d'une zone pour un usage sans réseau</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="170"/>
         <source>Drones</source>
         <translation>Drones</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="163"/>
+        <location filename="../../plugin_main.py" line="171"/>
         <source>The team's drone inventory</source>
         <translation>L'inventaire des drones de l'équipe</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="166"/>
+        <location filename="../../plugin_main.py" line="174"/>
         <source>About</source>
         <translation>À propos</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="177"/>
+        <location filename="../../plugin_main.py" line="185"/>
         <source>Show or hide the Télépilote FR panel</source>
         <translation>Afficher ou masquer le panneau Télépilote FR</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="181"/>
+        <location filename="../../plugin_main.py" line="189"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="188"/>
+        <location filename="../../plugin_main.py" line="196"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="322"/>
+        <location filename="../../plugin_main.py" line="335"/>
         <source>Team library found in your Nextcloud: {}.</source>
         <translation>Bibliothèque d'équipe trouvée dans votre Nextcloud : {}.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="329"/>
+        <location filename="../../plugin_main.py" line="342"/>
         <source>The folder of library {} moved.</source>
         <translation>Le dossier de la bibliothèque {} a été déplacé.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="334"/>
+        <location filename="../../plugin_main.py" line="347"/>
         <source>Open the settings</source>
         <translation>Ouvrir les réglages</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="371"/>
+        <location filename="../../plugin_main.py" line="384"/>
         <source>The drone information of {} could not be shown: {}</source>
         <translation>Les informations de {} sur les drones n'ont pas pu être affichées : {}</translation>
     </message>

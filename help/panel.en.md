@@ -21,6 +21,7 @@ panel automatically again.
 | Tab | Content |
 | --- | --- |
 | Layers | the [layers](layers.md) useful to prepare a flight, added to the project in one click |
+| Offline | [offline areas](offline.md): the layers of an area downloaded for the field, the project switched to them and back |
 | Drones | the team's [drone inventory](drones.md) |
 | About | purpose of the plugin, its limits, links to this documentation and to the source code |
 
