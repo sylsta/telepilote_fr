@@ -16,8 +16,11 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   drones, signals, and their own information shown on each drone.
 - The **layers** useful to prepare a flight, added to the project in one
   click: UAS geographical zones of the SIA (imported from its ED-269 file),
-  drone restrictions, ZICAD, IGN base maps and relief, BD TOPO obstacles,
-  geodetic marks, Centipède RTK bases, cadastre.
+  drone restrictions, ZICAD, protected areas, IGN base maps, aerial
+  photographs and relief, BD TOPO obstacles, geodetic marks, RGP stations,
+  Centipède RTK bases, cadastre.
+- **Offline areas**: these layers downloaded for the map view or a FlyPath
+  mission, and the project switched to the local copies for the field.
 - Interface and documentation in English and French.
 
 **Unofficial tool.** Télépilote FR shows official open data but grants no

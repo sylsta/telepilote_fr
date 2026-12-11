@@ -19,9 +19,14 @@ Nextcloud), which Télépilote FR finds in your Nextcloud folders. See
 
 Its **Layers** page adds to the project, in one click, the
 [layers](layers.md) useful to prepare a flight: UAS geographical zones of
-the SIA, drone restrictions, no aerial data capture zones (ZICAD), IGN base
-maps and relief, obstacles of the BD TOPO, geodetic marks and levelling
-benchmarks, Centipède RTK bases, cadastre.
+the SIA, drone restrictions, no aerial data capture zones (ZICAD),
+protected areas, IGN base maps, aerial photographs and relief, obstacles of
+the BD TOPO, geodetic marks and levelling benchmarks, RGP stations,
+Centipède RTK bases, cadastre.
+
+Its **Offline** page downloads these layers for an area, the map view or a
+FlyPath mission, and switches the project to the local copies, to
+[work in the field without network](offline.md).
 
 !!! warning "Unofficial tool"
     Télépilote FR shows official open data but grants no authorisation.
@@ -34,5 +39,6 @@ benchmarks, Centipède RTK bases, cadastre.
 - [The panel](panel.md)
 - [Drone inventory](drones.md)
 - [Layers](layers.md)
+- [Working offline](offline.md)
 - [Settings and libraries](settings.md)
 - [Troubleshooting](troubleshooting.md)

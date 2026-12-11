@@ -363,31 +363,31 @@
     <name>AboutPage</name>
     <message>
         <location filename="../../gui/about_page.py" line="46"/>
-        <source>Prepare drone flights in France with QGIS: the team's drone inventory, shared with Nextcloud, and the layers useful to prepare a flight.</source>
-        <translation>Préparer des vols de drone en France avec QGIS : l'inventaire des drones de l'équipe, partagé avec Nextcloud, et les couches utiles pour préparer un vol.</translation>
+        <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight, offline areas for the field, and the team's drone inventory, shared with Nextcloud.</source>
+        <translation>Préparer des vols de drone en France avec QGIS : les couches utiles pour préparer un vol, des zones hors ligne pour le terrain, et l'inventaire des drones de l'équipe, partagé avec Nextcloud.</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="54"/>
+        <location filename="../../gui/about_page.py" line="55"/>
         <source>Unofficial tool.</source>
         <translation>Outil non officiel.</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="56"/>
+        <location filename="../../gui/about_page.py" line="57"/>
         <source>It shows official open data but grants no authorisation. Checking the regulations in force, including the UAS geographical zones, remains the remote pilot's responsibility.</source>
         <translation>Il affiche des données ouvertes officielles mais ne donne aucune autorisation. Vérifier la réglementation en vigueur, y compris les zones géographiques UAS, reste de la responsabilité du télépilote.</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="66"/>
+        <location filename="../../gui/about_page.py" line="67"/>
         <source>Documentation</source>
         <translation>Documentation</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="68"/>
+        <location filename="../../gui/about_page.py" line="69"/>
         <source>Source code</source>
         <translation>Code source</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="72"/>
+        <location filename="../../gui/about_page.py" line="73"/>
         <source>Free software under the GNU GPL v3 or later. Sylvain Théry - CNRS - UMR 5281 ART-Dev.</source>
         <translation>Logiciel libre sous licence GNU GPL v3 ou ultérieure. Sylvain Théry - CNRS - UMR 5281 ART-Dev.</translation>
     </message>

@@ -44,9 +44,10 @@ class AboutPage(QWidget):
                 "<p>{}</p>".format(
                     esc(
                         self.tr(
-                            "Prepare drone flights in France with QGIS: the team's "
-                            "drone inventory, shared with Nextcloud, and the layers "
-                            "useful to prepare a flight."
+                            "Prepare drone flights in France with QGIS: the layers "
+                            "useful to prepare a flight, offline areas for the "
+                            "field, and the team's drone inventory, shared with "
+                            "Nextcloud."
                         )
                     )
                 ),

@@ -22,8 +22,13 @@ trouve dans vos dossiers Nextcloud. Voir
 Sa page **Couches** ajoute au projet, en un clic, les
 [couches](layers.md) utiles pour préparer un vol : zones géographiques UAS
 du SIA, restrictions drones, zones interdites à la captation aérienne
-(ZICAD), fonds et relief IGN, obstacles de la BD TOPO, repères géodésiques
-et de nivellement, bases RTK Centipède, cadastre.
+(ZICAD), espaces protégés, fonds IGN, photographies aériennes et relief,
+obstacles de la BD TOPO, repères géodésiques et de nivellement, stations
+RGP, bases RTK Centipède, cadastre.
+
+Sa page **Hors ligne** télécharge ces couches pour une zone, la vue de la
+carte ou une mission FlyPath, et fait basculer le projet vers les copies
+locales, pour [travailler sur le terrain sans réseau](offline.md).
 
 !!! warning "Outil non officiel"
     Télépilote FR affiche des données ouvertes officielles mais ne donne
@@ -36,5 +41,6 @@ et de nivellement, bases RTK Centipède, cadastre.
 - [Le panneau](panel.md)
 - [Inventaire des drones](drones.md)
 - [Couches](layers.md)
+- [Travailler hors ligne](offline.md)
 - [Réglages et bibliothèques](settings.md)
 - [En cas de problème](troubleshooting.md)
