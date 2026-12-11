@@ -31,7 +31,9 @@ projet qui contient déjà des couches garde sa projection et sa vue.
 
 Les estompages et les ZICAD sont ajoutés **sans légende** : leur service ne
 publie qu'une image générique, que QGIS afficherait comme un cadre vide
-« aucune légende disponible » dans l'arbre des couches. Une couche déjà présente dans le projet n'est pas ajoutée deux
+« aucune légende disponible » dans l'arbre des couches. Les légendes des
+autres couches images sont repliées : dépliez-les avec la flèche au
+besoin. Une couche déjà présente dans le projet n'est pas ajoutée deux
 fois (elle est reconnue même si vous l'avez renommée). Chaque couche garde
 sa source, sa licence et sa description dans *Propriétés de la couche >
 Métadonnées*.

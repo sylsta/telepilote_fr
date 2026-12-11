@@ -218,3 +218,12 @@ def test_reference_point_symbols_differ():
         layer = renderer_for(source.vector_style).symbol().symbolLayer(0)
         seen.add((layer.shape(), layer.color().name()))
     assert len(seen) == 5
+
+
+def test_image_legends_are_folded(page, project):
+    page.set_checked(["contours", "power_lines"])
+    page.add_checked()
+    root = project.layerTreeRoot()
+    layers = layer_loader.layer_ids_in(project)
+    assert not root.findLayer(layers["contours"].id()).isExpanded()
+    assert root.findLayer(layers["power_lines"].id()).isExpanded()

@@ -250,7 +250,12 @@ def add_layers(ids, project=None, sia_folder: Path | None = None, factory=None):
         project.addMapLayer(layer, False)
         group = group or _group(project)
         subgroup = _theme_group(group, source.theme)
-        subgroup.insertLayer(_position(subgroup, layer_id), layer)
+        node = subgroup.insertLayer(_position(subgroup, layer_id), layer)
+        if source.kind in (catalog.WMTS, catalog.WMS):
+            # The legend of an image layer is a large picture from the
+            # service: folded by default, unfolded with the arrow when
+            # needed. Vector legends (a few categories) stay unfolded.
+            node.setExpanded(False)
         report.added.append(title_of(source))
     if was_empty and report.added:
         project.setCrs(QgsCoordinateReferenceSystem(FRANCE_CRS))
