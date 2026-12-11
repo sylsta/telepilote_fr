@@ -11,7 +11,10 @@ What it offers
 --------------
 **Libraries**: :func:`libraries`, :func:`personal_library`,
 :func:`default_library` and :func:`user_name` read the settings of the
-user (*Settings > Options > Télépilote FR*). A plugin can keep its own
+user (*Settings > Options > Télépilote FR*). :func:`add_team_library`,
+:func:`set_default_library` and :func:`set_user_name` change them, for a
+plugin bringing settings of its own from an earlier version (they are
+otherwise the user's to set, in the settings page). A plugin can keep its own
 items in the same libraries, in a sub-folder of its own: it declares the
 folder with :func:`register_item_folder` (see
 :mod:`telepilote_fr.core.library`).
@@ -67,6 +70,7 @@ __all__ = [
     "Library",
     "default_library",
     "drones",
+    "add_team_library",
     "events",
     "find_drone",
     "libraries",
@@ -74,6 +78,8 @@ __all__ = [
     "personal_library",
     "register_drone_annotator",
     "register_item_folder",
+    "set_default_library",
+    "set_user_name",
     "show_drones",
     "unregister_drone_annotator",
     "user_name",
@@ -114,6 +120,45 @@ def default_library() -> Library:
 def user_name() -> str:
     """The name to write as "modified by" in the files the user saves."""
     return _preferences.user_name()
+
+
+def add_team_library(root, name: str = "") -> Library:
+    """Add a team library to the user's list (no change if already there).
+
+    The folder's shared identity file, when there is one, gives the name;
+    otherwise ``name`` (or the folder name) is used and stored in the
+    settings only: the identity file is written when the user applies the
+    settings page, as for a library added there.
+
+    :param root: the library folder (it may not exist on this computer).
+    :param name: name to use when the folder has no identity file.
+    :return: the library as now listed.
+    """
+    from pathlib import Path
+
+    candidate = Library(name=name or Path(root).name, root=Path(root))
+    team = _preferences.team_libraries()
+    for library in team:
+        if library.key == candidate.key:
+            return library
+    _preferences.set_team_libraries([*team, candidate])
+    added = next(
+        lib for lib in _preferences.team_libraries() if lib.key == candidate.key
+    )
+    events().librariesChanged.emit()
+    return added
+
+
+def set_default_library(library: Library | None) -> None:
+    """Choose the library where new items are saved (``None``: personal)."""
+    _preferences.set_default_library(library)
+    events().librariesChanged.emit()
+
+
+def set_user_name(name: str) -> None:
+    """Set the name written as "modified by" ("" for the login name)."""
+    _preferences.set_user_name(name)
+    events().librariesChanged.emit()
 
 
 # ----------------------------------------------------------------------

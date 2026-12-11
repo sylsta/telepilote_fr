@@ -34,6 +34,16 @@ api.register_item_folder("presets")
 The folder is then checked for files not downloaded by Nextcloud (virtual
 files), and never searched for team libraries.
 
+The libraries and the user name are the user's to set, in the settings
+page. A plugin that kept such settings itself in an earlier version can
+hand them over once:
+
+```python
+library = api.add_team_library("/home/me/Nextcloud/Drones", "Drone team")
+api.set_default_library(library)
+api.set_user_name("Marie Curie")
+```
+
 ## Drones
 
 ```python

@@ -238,6 +238,17 @@ def test_api(qgis_app, iface, personal_root, tmp_path):
         assert len(plugin.drones_page.libraries) == 2
     finally:
         plugin.unload()
+    # Settings brought by another plugin.
+    other = tmp_path / "Other"
+    added = api.add_team_library(other, "Other team")
+    assert added.name == "Other team"
+    assert api.add_team_library(other, "Again").name == "Other team"  # no dup
+    other.mkdir()
+    api.set_default_library(added)
+    assert api.default_library().key == added.key
+    api.set_user_name("Marie Curie")
+    assert api.user_name() == "Marie Curie"
+    api.set_user_name("")
     # Without the plugin, the panel functions do nothing.
     api.show_drones()
     api.open_settings()

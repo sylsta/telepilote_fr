@@ -25,6 +25,6 @@ Added: other plugins can keep their own items in the same libraries (registered 
 Added: "Drones" page: the team's drone inventory (manufacturer, model, class C0 to C6, take-off mass, serial number, operator number, AlphaTango registration, electronic signalling device and its identifier, notes), in the personal or team libraries, with duplicate, copy to another library, import, export without identifiers, delete and conflict resolution
 Added: FlyPath's drone models offered for the model of a drone when FlyPath is loaded
 Added: indicative reminders of the French rules on each drone card (operator number, AlphaTango registration, electronic signalling, class and mass)
-Added: public interface `telepilote_fr.api` for other plugins: libraries, drones, signals, information shown on each drone (annotators)
+Added: public interface `telepilote_fr.api` for other plugins: libraries (read, and settings handed over by another plugin), drones, signals, information shown on each drone (annotators)
 
 <!-- --8<-- [end:changes] -->
