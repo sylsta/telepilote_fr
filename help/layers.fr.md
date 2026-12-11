@@ -39,10 +39,11 @@ fois (elle est reconnue même si vous l'avez renommée). Chaque couche garde
 sa source, sa licence et sa description dans *Propriétés de la couche >
 Métadonnées*.
 
-**Préparation de vol** coche et ajoute l'ensemble habituel : zones
+Les deux icônes à gauche de **Ajouter au projet** cochent toutes les
+couches (*Tout sélectionner*) ou aucune (*Tout désélectionner*). La
+première fois, l'ensemble habituel pour un vol est coché : zones
 géographiques UAS, restrictions drones (carte), ZICAD, Plan IGN, lignes
-électriques et constructions ponctuelles. C'est aussi ce qui est coché la
-première fois.
+électriques et constructions ponctuelles.
 
 Les objets (WFS) ne sont demandés que pour l'emprise de la carte (sauf
 les stations RGP, téléchargées en une fois), et les

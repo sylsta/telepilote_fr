@@ -16,13 +16,15 @@ Layout (narrow panel)::
     +--------------------------------------------+
     UAS zones: cycle of 2026-11-26, valid until 2026-12-23
     [Import the SIA dataset…]  [SIA download page]
-    [Flight preparation]  [   Add to project   ]
+    [☑] [☐]  [         Add to project          ]
 
+* the two icon buttons tick every layer (**Select all**) or none
+  (**Select none**), so that a selection can be started from scratch;
 * **Add to project** adds the ticked layers to the *Télépilote FR* group
-  of the project (gui/layer_loader.py); the ticks are remembered;
-* **Flight preparation** ticks the set of layers marked ``flight_prep`` in
-  the catalogue (UAS zones, drone restriction map, ZICAD, Plan IGN, power
-  lines, point structures) and adds them;
+  of the project (gui/layer_loader.py); the ticks are remembered. The
+  first time, the layers marked ``flight_prep`` in the catalogue are
+  ticked (UAS zones, drone restriction map, ZICAD, Plan IGN, power lines,
+  point structures);
 * the UAS geographical zones come from a file the user downloads from the
   SIA (its shop cannot be used by a program reliably): **Import the SIA
   dataset…** reads the ZIP file, converts it (core/sia.py) and, if the
@@ -36,7 +38,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from qgis.core import QgsSettings
+from qgis.core import QgsApplication, QgsSettings
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
@@ -44,6 +46,7 @@ from qgis.PyQt.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
     QPushButton,
+    QToolButton,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -169,17 +172,20 @@ class LayersPage(QWidget):
         sia_row.addWidget(self.import_button)
         sia_row.addWidget(self.download_button)
 
-        self.flight_button = QPushButton(self.tr("Flight preparation"))
-        self.flight_button.setToolTip(
-            self.tr(
-                "Add the usual set: UAS zones, drone restrictions, ZICAD, Plan "
-                "IGN, power lines and point structures"
-            )
+        # Two icon-only buttons (QGIS's own selection icons, so that they
+        # look like the rest of QGIS), then the main button taking the rest
+        # of the row.
+        self.select_all_button = self._icon_button(
+            "mActionSelectAll.svg", self.tr("Select all")
+        )
+        self.select_none_button = self._icon_button(
+            "mActionDeselectAll.svg", self.tr("Select none")
         )
         self.add_button = QPushButton(self.tr("Add to project"))
         self.add_button.setDefault(True)
         buttons = QHBoxLayout()
-        buttons.addWidget(self.flight_button)
+        buttons.addWidget(self.select_all_button)
+        buttons.addWidget(self.select_none_button)
         buttons.addWidget(self.add_button, 1)
 
         layout = QVBoxLayout(self)
@@ -191,12 +197,24 @@ class LayersPage(QWidget):
         layout.addLayout(buttons)
 
         self.add_button.clicked.connect(lambda: self.add_checked())
-        self.flight_button.clicked.connect(lambda: self.add_flight_preparation())
+        self.select_all_button.clicked.connect(lambda: self.select_all())
+        self.select_none_button.clicked.connect(lambda: self.select_none())
         self.import_button.clicked.connect(lambda: self.import_sia())
         self.download_button.clicked.connect(
             lambda: QDesktopServices.openUrl(QUrl(SIA_DOWNLOAD_URL))
         )
         self.tree.itemChanged.connect(lambda *_: self._save_checks())
+
+    @staticmethod
+    def _icon_button(icon_name: str, text: str) -> QToolButton:
+        """Icon-only tool button; ``text`` is its tooltip and accessible name
+        (read by screen readers, and used if the icon is missing)."""
+        button = QToolButton()
+        button.setIcon(QgsApplication.getThemeIcon(icon_name))
+        button.setText(text)
+        button.setToolTip(text)
+        button.setAccessibleName(text)
+        return button
 
     def _tooltip(self, source: catalog.LayerSource) -> str:
         """Description, producer and licence of a layer (plain text)."""
@@ -253,10 +271,13 @@ class LayersPage(QWidget):
     # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
-    def add_flight_preparation(self):
-        """Tick the flight preparation set and add it."""
-        self.set_checked(catalog.flight_prep_ids())
-        return self.add_checked()
+    def select_all(self) -> None:
+        """Tick every layer of the catalogue (nothing is added yet)."""
+        self.set_checked(list(self._items))
+
+    def select_none(self) -> None:
+        """Untick every layer (remembered: the page then starts empty)."""
+        self.set_checked([])
 
     def add_checked(self):
         """Add the ticked layers to the project and report.

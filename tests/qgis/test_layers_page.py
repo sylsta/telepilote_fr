@@ -170,16 +170,20 @@ def test_failed_layer_is_reported(page, project):
     assert project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME) is None
 
 
-def test_flight_preparation_button(page, project, tmp_path):
-    page.import_sia(str(_zip(tmp_path)))
+def test_select_all_and_none_buttons(page, project):
     page.set_checked(["buildings"])
-    report = page.add_flight_preparation()
-    assert page.checked_ids() == catalog.flight_prep_ids()
-    assert len(report.added) == len(catalog.flight_prep_ids())
-    assert _tree(project)[0] == (
-        "regulation",
-        ["sia_uas_zones", "drone_restrictions_map", "zicad"],
-    )
+    page.select_all_button.click()
+    assert page.checked_ids() == [s.id for s in catalog.CATALOG]
+    page.select_none_button.click()
+    assert page.checked_ids() == []
+    # Only ticks: nothing is added to the project.
+    assert project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME) is None
+    # The empty selection is remembered.
+    again = LayersPage(factory=fake_factory)
+    assert again.checked_ids() == []
+    destroy(again)
+    assert page.select_all_button.toolTip() == "Select all"
+    assert not page.select_all_button.icon().isNull()
 
 
 def test_empty_project_gets_lambert93_and_france(personal_root, project):

@@ -36,9 +36,10 @@ A layer already in the project is not added twice (it is recognised even if
 you renamed it). Each layer keeps its source, licence and description in
 *Layer Properties > Metadata*.
 
-**Flight preparation** ticks and adds the usual set: UAS geographical
-zones, drone restrictions (map), ZICAD, Plan IGN, power lines and point
-structures. It is also what is ticked the first time.
+The two icons left of **Add to project** tick every layer (*Select all*)
+or none (*Select none*). The first time, the usual set for a flight is
+ticked: UAS geographical zones, drone restrictions (map), ZICAD, Plan IGN,
+power lines and point structures.
 
 The objects (WFS) are only requested for the extent of the map (except
 the RGP stations, downloaded at once), and the
