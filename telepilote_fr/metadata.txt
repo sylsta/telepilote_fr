@@ -23,7 +23,7 @@ changelog=0.1.0 (2026-12-11):
     - Added: public interface `telepilote_fr.api` for other plugins (libraries, drones, signals, information shown on each drone)
     - Added: interface and documentation in English and French
 
-tags=drone,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning
+tags=drone,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning,télépilote,drone pilot,uas zones,zones géographiques uas,restrictions drones,flight preparation,préparation de vol,protected areas,espaces protégés,offline,hors ligne,zicad,sia,géoplateforme,flypath,ed-269,natura 2000,airspace,gnss,drone inventory,nextcloud,géovigilance
 homepage=https://telepilote-fr.readthedocs.io/
 repository=https://github.com/sylsta/telepilote_fr
 tracker=https://github.com/sylsta/telepilote_fr/issues
