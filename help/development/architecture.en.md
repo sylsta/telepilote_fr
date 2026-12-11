@@ -121,7 +121,9 @@ Titles and descriptions are marked with `QT_TRANSLATE_NOOP("Layers", …)`.
 `gui/layer_loader.py` adds the layers to the *Télépilote FR* group, in
 one sub-group per theme ordered by `GROUP_ORDER` (found again through the
 custom property `telepilote_fr/theme`, even renamed), each in a fixed draw
-order (vectors above images), recognises the layers already in the project by a
+order (vectors above images), sets an empty project to Lambert-93
+(`FRANCE_CRS`; the page then frames `FRANCE_EXTENT` on the map canvas),
+recognises the layers already in the project by a
 custom property (`telepilote_fr/layer_id`), and writes source and licence
 in the layer metadata. Its layer factory can be replaced: the QGIS tests
 use memory layers and never the network.

@@ -8,7 +8,7 @@ QGIS 3 and QGIS 4 Docker images), with real Qt widgets.
 
 import pytest
 from qgis.core import QgsSettings
-from qgis.gui import QgsMessageBar
+from qgis.gui import QgsMapCanvas, QgsMessageBar
 from qgis.PyQt.QtCore import QObject, pyqtSignal
 from qgis.PyQt.QtWidgets import QMainWindow, QMenu
 from qgis.testing import start_app
@@ -48,6 +48,7 @@ class FakeIface(QObject):
         # parentless widget would be destroyed by Python's garbage collector
         # at interpreter exit, after the application, which crashes Qt 6.
         self.message_bar = QgsMessageBar(self.window)
+        self.canvas = QgsMapCanvas(self.window)
 
     def mainWindow(self):  # noqa: N802
         return self.window
@@ -92,6 +93,9 @@ class FakeIface(QObject):
 
     def messageBar(self):  # noqa: N802
         return self.message_bar
+
+    def mapCanvas(self):  # noqa: N802
+        return self.canvas
 
 
 @pytest.fixture

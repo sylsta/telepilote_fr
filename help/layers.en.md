@@ -22,6 +22,10 @@ tree, in one sub-group per theme: *Regulation*, *Obstacles and buildings*,
 so that the regulation and the obstacles stay visible above the base maps.
 A sub-group is created with its first layer; you can rename or move it,
 it is still used for the layers added later.
+
+When the project is **empty**, it is set to the French projection RGF93 v1
+/ Lambert-93 (EPSG:2154) and the map shows metropolitan France. A project
+that already has layers keeps its projection and its view.
 A layer already in the project is not added twice (it is recognised even if
 you renamed it). Each layer keeps its source, licence and description in
 *Layer Properties > Metadata*.

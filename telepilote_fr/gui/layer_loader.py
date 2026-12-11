@@ -29,7 +29,14 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-from qgis.core import QgsLayerMetadata, QgsProject, QgsRasterLayer, QgsVectorLayer
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsLayerMetadata,
+    QgsProject,
+    QgsRasterLayer,
+    QgsRectangle,
+    QgsVectorLayer,
+)
 from qgis.PyQt.QtCore import QCoreApplication
 
 from telepilote_fr.core import layer_catalog as catalog
@@ -41,6 +48,14 @@ GROUP_NAME = "Télépilote FR"
 
 #: Custom property holding the catalogue identifier of a layer.
 LAYER_ID_PROPERTY = "telepilote_fr/layer_id"
+
+#: CRS given to an empty project when layers are added: RGF93 v1 /
+#: Lambert-93, the official projection of metropolitan France.
+FRANCE_CRS = "EPSG:2154"
+
+#: Extent of metropolitan France (Corsica included) in Lambert-93, with a
+#: small margin: what the map shows when layers go into an empty project.
+FRANCE_EXTENT = (99_000.0, 6_040_000.0, 1_243_000.0, 7_111_000.0)
 
 #: Custom property holding the theme key of a sub-group.
 THEME_PROPERTY = "telepilote_fr/theme"
@@ -61,6 +76,8 @@ class AddReport:
     :ivar sia_status: status of the UAS zones dataset used
         (:data:`telepilote_fr.core.sia.CURRENT`...), "" if not added.
     :ivar sia_missing: the UAS zones were asked for but none is imported.
+    :ivar framed_france: the project was empty: it was set to Lambert-93
+        and the map should show metropolitan France (see frame_france).
     """
 
     added: list[str] = field(default_factory=list)
@@ -68,6 +85,7 @@ class AddReport:
     failed: list[tuple[str, str]] = field(default_factory=list)
     sia_status: str = ""
     sia_missing: bool = False
+    framed_france: bool = False
 
 
 def layer_ids_in(project) -> dict[str, object]:
@@ -195,6 +213,9 @@ def add_layers(ids, project=None, sia_folder: Path | None = None, factory=None):
     project = project or QgsProject.instance()
     factory = factory or make_layer
     report = AddReport()
+    # An empty project gets the French projection once layers are added
+    # (QGIS would otherwise take the CRS of the first layer, Web Mercator).
+    was_empty = not project.mapLayers()
     present = layer_ids_in(project)
     group = None
     for layer_id in catalog.draw_order(ids):
@@ -227,7 +248,26 @@ def add_layers(ids, project=None, sia_folder: Path | None = None, factory=None):
         subgroup = _theme_group(group, source.theme)
         subgroup.insertLayer(_position(subgroup, layer_id), layer)
         report.added.append(title_of(source))
+    if was_empty and report.added:
+        project.setCrs(QgsCoordinateReferenceSystem(FRANCE_CRS))
+        report.framed_france = True
     return report
+
+
+def france_extent() -> QgsRectangle:
+    """Metropolitan France in Lambert-93 (:data:`FRANCE_EXTENT`)."""
+    return QgsRectangle(*FRANCE_EXTENT)
+
+
+def frame_france(canvas) -> None:
+    """Show metropolitan France, in Lambert-93, on ``canvas``.
+
+    The CRS is also set on the canvas: it follows the project, but only
+    once QGIS has processed the change, which may come after this call.
+    """
+    canvas.setDestinationCrs(QgsCoordinateReferenceSystem(FRANCE_CRS))
+    canvas.setExtent(france_extent())
+    canvas.refresh()
 
 
 def replace_sia_source(project, path: Path, effective: date) -> bool:

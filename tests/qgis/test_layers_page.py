@@ -12,6 +12,7 @@ import zipfile
 
 import pytest
 from qgis.core import QgsProject, QgsSettings, QgsVectorLayer
+from qgis.gui import QgsMapCanvas
 from qt_helpers import destroy
 from sia_data import NAME, raw_dataset
 
@@ -164,3 +165,36 @@ def test_flight_preparation_button(page, project, tmp_path):
         "regulation",
         ["sia_uas_zones", "drone_restrictions_map", "zicad"],
     )
+
+
+def test_empty_project_gets_lambert93_and_france(personal_root, project):
+    canvas = QgsMapCanvas()
+    page = LayersPage(project=project, factory=fake_factory, canvas=canvas)
+    try:
+        page.set_checked(["plan_ign"])
+        report = page.add_checked()
+        assert report.framed_france
+        assert project.crs().authid() == "EPSG:2154"
+        assert canvas.mapSettings().destinationCrs().authid() == "EPSG:2154"
+        assert canvas.extent().contains(layer_loader.france_extent().center())
+        assert canvas.extent().width() >= 1_000_000
+
+        # The project is no longer empty: the view stays as it is.
+        canvas.setExtent(
+            layer_loader.QgsRectangle(650_000, 6_860_000, 660_000, 6_870_000)
+        )
+        page.set_checked(["zicad"])
+        assert not page.add_checked().framed_france
+        assert canvas.extent().width() < 100_000
+    finally:
+        destroy(page)
+        destroy(canvas)
+
+
+def test_project_with_layers_keeps_its_crs(page, project):
+    own = QgsVectorLayer("Point?crs=EPSG:4326", "mine", "memory")
+    project.addMapLayer(own)
+    project.setCrs(own.crs())
+    page.set_checked(["plan_ign"])
+    assert not page.add_checked().framed_france
+    assert project.crs().authid() == "EPSG:4326"

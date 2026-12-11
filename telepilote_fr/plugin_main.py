@@ -147,7 +147,7 @@ class TelepiloteFrPlugin:
         self.dock = TelepiloteDock(main_window)
         self.dock.setWindowIcon(icon)
         # Layers first: the page used at each flight preparation.
-        self.layers_page = LayersPage()
+        self.layers_page = LayersPage(canvas=self.iface.mapCanvas())
         self.dock.add_page(
             self.layers_page,
             self.tr("Layers"),
