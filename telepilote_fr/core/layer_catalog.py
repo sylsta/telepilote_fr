@@ -72,6 +72,11 @@ GEOPF_WMS = "https://data.geopf.fr/wms-r"
 GEOPF_WMS_VECTOR = "https://data.geopf.fr/wms-v/wms"
 GEOPF_WFS = "https://data.geopf.fr/wfs/ows"
 CENTIPEDE_WFS = "https://map.centipede-rtk.org/index.php/lizmap/service/cent/centipede"
+#: Lizmap project "centipede_control" of Centipède: control of the declared
+#: position of the bases against the position they broadcast (RTCM3).
+CENTIPEDE_CONTROL_WFS = (
+    "https://map.centipede-rtk.org/index.php/lizmap/service/cent/centipede_control"
+)
 
 #: Licences and attributions.
 LICENCE_OUVERTE = "Licence Ouverte / Open Licence 2.0 (Etalab)"
@@ -119,6 +124,7 @@ STYLE_GEODESY_RBF = "geodesy_rbf"
 STYLE_LEVELLING = "levelling"
 STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
+STYLE_ANTENNA_CONTROL = "antenna_control"
 
 
 @dataclass(frozen=True)
@@ -541,6 +547,27 @@ CATALOG: tuple[LayerSource, ...] = (
         vector_style=STYLE_RTK_BASE,
         # The mount point, as on the Centipède map.
         label_field="mp",
+        licence=ODBL,
+        attribution="Centipède RTK",
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="centipede_control",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Centipède RTK bases: position control"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Gap between the declared position of each Centipède base and the "
+            "position it broadcasts, horizontally and in height.",
+        ),
+        kind=WFS,
+        url=CENTIPEDE_CONTROL_WFS,
+        layer="antenna_position_control_2",
+        crs="EPSG:3857",
+        wfs_version="1.0.0",
+        vector_style=STYLE_ANTENNA_CONTROL,
+        # The mount point; the gaps are added around it (layer_styles).
+        label_field="mount_point",
         licence=ODBL,
         attribution="Centipède RTK",
         flight_prep=True,

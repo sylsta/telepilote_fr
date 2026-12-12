@@ -19,7 +19,10 @@ def test_entries_are_consistent():
         if source.kind == catalog.WMTS:
             assert source.layer and source.tile_matrix_set, source.id
         if source.kind == catalog.WFS:
-            assert ":" in source.layer or source.url == catalog.CENTIPEDE_WFS
+            assert ":" in source.layer or source.url in (
+                catalog.CENTIPEDE_WFS,
+                catalog.CENTIPEDE_CONTROL_WFS,
+            )
             assert source.vector_style, source.id
         assert 0 < source.opacity <= 1
     # Every theme has layers.
@@ -38,6 +41,7 @@ def test_flight_preparation_set():
         "power_lines",
         "point_structures",
         "centipede",
+        "centipede_control",
         "geodesy_map",
         "cadastre_parcels",
         "shading",
@@ -245,7 +249,7 @@ def test_reference_points_have_their_own_style():
         for s in catalog.CATALOG
         if s.theme == "geodesy" and s.kind == catalog.WFS
     ]
-    assert len(styles) == len(set(styles)) == 5
+    assert len(styles) == len(set(styles)) == 6
 
 
 def test_visibility_scales_of_base_maps_and_relief():
@@ -291,6 +295,7 @@ def test_visibility_scales_of_the_other_layers():
         "levelling": 50_000,
         "rgp": 0,
         "centipede": 0,
+        "centipede_control": 0,
         "geodesy_map": 0,
         "cadastre_map": 25_000,
         "cadastre_parcels": 5_000,
@@ -301,4 +306,8 @@ def test_labels():
     # The cadastral parcels (objects) with their number, the Centipède
     # bases with their mount point.
     labelled = {s.id: s.label_field for s in catalog.CATALOG if s.label_field}
-    assert labelled == {"centipede": "mp", "cadastre_parcels": "numero"}
+    assert labelled == {
+        "centipede": "mp",
+        "centipede_control": "mount_point",
+        "cadastre_parcels": "numero",
+    }

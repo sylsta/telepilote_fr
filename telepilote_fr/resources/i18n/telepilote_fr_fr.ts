@@ -901,6 +901,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The latest orthophotos of the IGN (BD ORTHO).</source>
         <translation>Les dernières orthophotos de l'IGN (BD ORTHO).</translation>
     </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="557"/>
+        <source>Centipède RTK bases: position control</source>
+        <translation>Bases RTK Centipède : contrôle de position</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="560"/>
+        <source>Gap between the declared position of each Centipède base and the position it broadcasts, horizontally and in height.</source>
+        <translation>Écart entre la position déclarée de chaque base Centipède et la position qu&apos;elle diffuse, horizontalement et en hauteur.</translation>
+    </message>
 </context>
 <context>
     <name>LayersPage</name>

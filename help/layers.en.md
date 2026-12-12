@@ -45,9 +45,10 @@ layer (*Select all*), none (*Select none*), or the default layers again
 (*Select the default layers*). The default layers, ticked the first time,
 are the usual set for a flight: UAS geographical zones, ZICAD, drone
 restrictions (objects), national parks, national nature reserves, Natura
-2000 bird areas, power lines, point structures, Centipède RTK bases,
-public geodetic data (map), cadastral parcels (objects), hillshade and
-OpenStreetMap. They come first in their theme on the page.
+2000 bird areas, power lines, point structures, Centipède RTK bases and
+their position control, public geodetic data (map), cadastral parcels
+(objects), hillshade and OpenStreetMap. They come first in their theme on
+the page.
 
 The objects (WFS) are only requested for the extent of the map (except
 the RGP stations and the base network marks, downloaded at once), and the
@@ -109,6 +110,7 @@ INPN's own map service is not used: it was out of service in December
 | Levelling benchmarks (NGF) | IGN, Géoplateforme (WFS) | marks of precisely known altitude; drawn from 1:50,000; read by the WFS reader of GDAL, as the detail network |
 | Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | the 512 stations (metropolitan France and overseas) are downloaded at once, whatever the extent of the map: the service declares their geometry as generic, which QGIS's WFS reader may take for a table without geometry |
 | Centipède RTK bases | Centipède RTK (WFS) | base stations of the collaborative Centipède network, with their mount point on the caster `caster.centipede.fr:2101`; licence ODbL |
+| Centipède RTK bases: position control | Centipède RTK (WFS, "Antenna Position control") | gap between the position declared for each base and the position it broadcasts: a base far from its declared position gives a wrong RTK fix; licence ODbL |
 
 Each kind of point has its own symbol: small blue triangles for the
 detail network, larger purple triangles with a white dot for the base
@@ -116,7 +118,11 @@ network, brown diamonds for the levelling benchmarks and red stars for
 the RGP stations. The Centipède bases are drawn as on the Centipède map: a
 circle coloured by the state of the base (green: active, yellow: being
 checked, red: off, black: fault reported), with its mount point as label
-up to 1:5,000,000.
+up to 1:5,000,000. The position control is drawn as on the Centipède
+control map: a circle coloured by the horizontal gap (green below 1 cm,
+yellow up to 10 cm, orange up to 1 m, red beyond), with the mount point to
+the right (up to 1:2,500,000), the horizontal gap in red above and the
+height gap in blue below (up to 1:6,000,000), in metres.
 
 ### Cadastre (Parcellaire Express, Géoplateforme)
 

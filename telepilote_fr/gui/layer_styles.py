@@ -31,6 +31,7 @@ from qgis.core import (
     QgsMarkerSymbol,
     QgsPalLayerSettings,
     QgsRendererCategory,
+    QgsRuleBasedLabeling,
     QgsRuleBasedRenderer,
     QgsSimpleMarkerSymbolLayer,
     QgsSingleSymbolRenderer,
@@ -165,6 +166,59 @@ def rtk_base_state_labels() -> list[str]:
     ]
 
 
+#: Position control of the Centipède bases, as on the Centipède map
+#: (Lizmap project "centipede_control", layer antenna_position_control_2,
+#: read with GetStyles): circles coloured by the horizontal gap between the
+#: declared and the broadcast position ("dif_planimetry", in metres).
+#: (legend, filter, fill, outline). Same sizes as the bases (7 px -> 2.2 mm,
+#: outlines of 0.5 px -> 0.15 mm).
+_ANTENNA_CONTROL_CLASSES = (
+    (
+        "< 0.001 m",
+        '"dif_planimetry" >= 0 AND "dif_planimetry" <= 0.001',
+        "84,186,43,255",
+        "35,35,35,115",
+    ),
+    (
+        "0.001 – 0.01 m",
+        '"dif_planimetry" > 0.001 AND "dif_planimetry" <= 0.01',
+        "110,218,28,255",
+        "35,35,35,115",
+    ),
+    (
+        "0.01 – 0.1 m",
+        '"dif_planimetry" > 0.01 AND "dif_planimetry" <= 0.1',
+        "255,255,191,255",
+        "253,184,35,255",
+    ),
+    (
+        "0.1 – 1 m",
+        '"dif_planimetry" > 0.1 AND "dif_planimetry" <= 1',
+        "253,174,97,255",
+        "255,35,35,255",
+    ),
+    # Catch-all, as on the Centipède map (also a base without a value).
+    ("> 1 m", "ELSE", "215,25,28,255", "255,131,1,255"),
+)
+
+
+def _antenna_control_renderer():
+    """One rule per class of horizontal gap, as on the Centipède map."""
+    root = QgsRuleBasedRenderer.Rule(None)
+    for label, expression, fill, outline in _ANTENNA_CONTROL_CLASSES:
+        symbol = QgsMarkerSymbol.createSimple(
+            {
+                "name": "circle",
+                "color": fill,
+                "outline_color": outline,
+                "outline_width": "0.15",
+                "size": "2.2",
+            }
+        )
+        root.appendChild(QgsRuleBasedRenderer.Rule(symbol, 0, 0, expression, label))
+    return QgsRuleBasedRenderer(root)
+
+
 def _rtk_base_renderer():
     """One rule per state of the base, as on the Centipède map.
 
@@ -247,6 +301,8 @@ def renderer_for(style: str):
         )
     if style == catalog.STYLE_RTK_BASE:
         return _rtk_base_renderer()
+    if style == catalog.STYLE_ANTENNA_CONTROL:
+        return _antenna_control_renderer()
     if style == catalog.STYLE_OUTLINE:
         # A very light tint (10 %) rather than no fill: on the map the
         # objects stay see-through, and their legend symbol in the layer
@@ -263,6 +319,70 @@ def renderer_for(style: str):
 #: scale denominator, as on the Centipède map.
 RTK_BASE_LABEL_MIN_SCALE = 5_000_000
 
+#: Labels of the position control, as on the Centipède map: the mount
+#: point up to 1:2,500,000, the gaps up to 1:6,000,000.
+CONTROL_NAME_MIN_SCALE = 2_500_000
+CONTROL_GAP_MIN_SCALE = 6_000_000
+
+#: Gap labels of the position control: (expression, colour, quadrant).
+#: Horizontal gap in red above the point, height gap in blue below, in
+#: metres with three decimals (millimetres).
+_CONTROL_GAPS = (
+    (
+        "'↔ ' || format_number(\"dif_planimetry\", 3) || ' m'",
+        (255, 50, 50),
+        "AboveLeft",
+    ),
+    ("'↕ ' || format_number(\"dif_elev\", 3) || ' m'", (50, 50, 185), "BelowLeft"),
+)
+
+
+def _control_labeling(field: str):
+    """Three labels around each base of the position control, as on the
+    Centipède map: the mount point to the right, the horizontal gap above,
+    the height gap below."""
+    root = QgsRuleBasedLabeling.Rule(None)
+    name = QgsPalLayerSettings()
+    name.fieldName = field
+    name.placement = Qgis.LabelPlacement.OverPoint
+    name.quadOffset = Qgis.LabelQuadrantPosition.Right
+    name.xOffset = 1.5
+    text = QgsTextFormat()
+    text.setSize(8)
+    text.setColor(QColor(50, 50, 50))
+    _halo(text)
+    name.setFormat(text)
+    root.appendChild(
+        QgsRuleBasedLabeling.Rule(name, 0, CONTROL_NAME_MIN_SCALE, "", "mount point")
+    )
+    for expression, colour, quadrant in _CONTROL_GAPS:
+        gap = QgsPalLayerSettings()
+        gap.fieldName = expression
+        gap.isExpression = True
+        gap.placement = Qgis.LabelPlacement.OverPoint
+        gap.quadOffset = getattr(Qgis.LabelQuadrantPosition, quadrant)
+        text = QgsTextFormat()
+        text.setSize(7)
+        text.setColor(QColor(*colour))
+        _halo(text)
+        gap.setFormat(text)
+        # Positional arguments: settings, maximum scale, minimum scale,
+        # filter, description. No filter: also where the value is missing
+        # (the expression then gives nothing to draw).
+        root.appendChild(
+            QgsRuleBasedLabeling.Rule(gap, 0, CONTROL_GAP_MIN_SCALE, "", "gap")
+        )
+    return QgsRuleBasedLabeling(root)
+
+
+def _halo(text) -> None:
+    """A white halo around ``text``, readable on any map."""
+    buffer = QgsTextBufferSettings()
+    buffer.setEnabled(True)
+    buffer.setSize(0.8)
+    buffer.setColor(QColor(255, 255, 255, 200))
+    text.setBuffer(buffer)
+
 
 def labeling_for(field: str, style: str = ""):
     """Simple labelling of ``field``.
@@ -273,8 +393,12 @@ def labeling_for(field: str, style: str = ""):
     :data:`~telepilote_fr.core.layer_catalog.STYLE_RTK_BASE`), as on the
     Centipède map: dark grey text on a half-transparent white box with a
     grey outline, to the right of the point, up to
-    :data:`RTK_BASE_LABEL_MIN_SCALE`.
+    :data:`RTK_BASE_LABEL_MIN_SCALE`. For the position control of the
+    bases (:data:`~telepilote_fr.core.layer_catalog.STYLE_ANTENNA_CONTROL`):
+    :func:`_control_labeling`.
     """
+    if style == catalog.STYLE_ANTENNA_CONTROL:
+        return _control_labeling(field)
     text = QgsTextFormat()
     text.setSize(8)
     settings = QgsPalLayerSettings()
@@ -299,11 +423,7 @@ def labeling_for(field: str, style: str = ""):
         settings.maximumScale = 0
     else:
         text.setColor(QColor(60, 60, 60))
-        buffer = QgsTextBufferSettings()
-        buffer.setEnabled(True)
-        buffer.setSize(0.8)
-        buffer.setColor(QColor(255, 255, 255, 200))
-        text.setBuffer(buffer)
+        _halo(text)
     settings.setFormat(text)
     return QgsVectorLayerSimpleLabeling(settings)
 

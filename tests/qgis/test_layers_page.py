@@ -287,8 +287,11 @@ def test_reference_point_symbols_differ():
     for source in catalog.CATALOG:
         if source.theme != "geodesy" or source.kind != catalog.WFS:
             continue  # the public geodetic data (map) is an image
-        if source.vector_style == catalog.STYLE_RTK_BASE:
-            continue  # one symbol per state: test_rtk_bases_by_state
+        if source.vector_style in (
+            catalog.STYLE_RTK_BASE,
+            catalog.STYLE_ANTENNA_CONTROL,
+        ):
+            continue  # one symbol per class: see the two tests below
         # Keep the renderer in a variable: it owns the symbol, and a
         # temporary renderer would be deleted (with its symbol) before
         # symbolLayer() is called, which crashes QGIS.
@@ -335,3 +338,26 @@ def test_rtk_bases_by_state(qgis_app):
     assert settings.fieldName == "mp"
     assert settings.format().background().enabled()
     assert settings.minimumScale == layer_styles.RTK_BASE_LABEL_MIN_SCALE
+
+
+def test_position_control_by_horizontal_gap(qgis_app):
+    from qgis.core import QgsVectorLayer
+
+    from telepilote_fr.gui import layer_styles
+
+    renderer = layer_styles.renderer_for(catalog.STYLE_ANTENNA_CONTROL)
+    rules = renderer.rootRule().children()
+    assert len(rules) == 5
+    assert rules[-1].isElse()
+    # Three labels: mount point, horizontal gap, height gap.
+    layer = QgsVectorLayer(
+        "Point?crs=EPSG:4326&field=mount_point:string"
+        "&field=dif_planimetry:double&field=dif_elev:double",
+        "c",
+        "memory",
+    )
+    layer_styles.apply_labels(layer, "mount_point", catalog.STYLE_ANTENNA_CONTROL)
+    children = layer.labeling().rootRule().children()
+    assert [rule.settings().fieldName for rule in children][0] == "mount_point"
+    assert len(children) == 3
+    assert all(rule.settings().isExpression for rule in children[1:])
