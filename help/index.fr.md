@@ -22,16 +22,21 @@ trouve dans vos dossiers Nextcloud. Voir
 Sa page **Couches** ajoute au projet, en un clic, les
 [couches](layers.md) utiles pour préparer un vol : zones géographiques UAS
 du SIA, restrictions drones, zones interdites à la captation aérienne
-(ZICAD), espaces protégés, fonds IGN, photographies aériennes et relief,
-obstacles de la BD TOPO, données géodésiques publiques, repères géodésiques et de nivellement, stations
-RGP, bases RTK Centipède, cadastre.
+(ZICAD), servitudes aéronautiques, espaces protégés, zones d'habitation et
+sites sensibles, obstacles de la BD TOPO, bases RTK Centipède et leur
+portée, géodésie, cadastre et limites administratives, relief et fonds de
+carte ; chaque couche renvoie à la page de sa source.
+
+Sa page **Téléchargement** importe les zones UAS du SIA et récupère des
+données d'une zone à garder et à traiter : modèles et nuages de points
+LiDAR HD, RGE ALTI, BD TOPO ([téléchargement](download.md)).
 
 Sa page **Vent** donne la prévision du vent au point de décollage, heure
 par heure, à 10, 80 et 120 m au-dessus du sol ([vent](wind.md)).
 
-Sa page **Hors ligne** télécharge ces couches pour une zone, la vue de la
-carte ou une mission FlyPath, et fait basculer le projet vers les copies
-locales, pour [travailler sur le terrain sans réseau](offline.md).
+Sa page **Hors ligne** télécharge les couches du projet pour une zone, et
+fait basculer le projet vers les copies locales, pour
+[travailler sur le terrain sans réseau](offline.md).
 
 !!! warning "Outil non officiel"
     Télépilote FR affiche des données ouvertes officielles mais ne donne
@@ -44,6 +49,7 @@ locales, pour [travailler sur le terrain sans réseau](offline.md).
 - [Le panneau](panel.md)
 - [Inventaire des drones](drones.md)
 - [Couches](layers.md)
+- [Téléchargement](download.md)
 - [Vent](wind.md)
 - [Travailler hors ligne](offline.md)
 - [Réglages et bibliothèques](settings.md)

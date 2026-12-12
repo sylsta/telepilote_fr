@@ -34,7 +34,6 @@ from qgis.core import (
     QgsAbstractMetadataBase,
     QgsCoordinateReferenceSystem,
     QgsLayerMetadata,
-    QgsLayerTreeLayer,
     QgsProject,
     QgsRasterLayer,
     QgsRectangle,
@@ -46,7 +45,6 @@ from telepilote_fr.core import layer_catalog as catalog
 from telepilote_fr.core import sia
 from telepilote_fr.gui.layer_styles import (
     apply_labels,
-    apply_legend_symbols,
     apply_style,
 )
 from telepilote_fr.toolbelt import preferences
@@ -355,11 +353,7 @@ def add_layers(
         project.addMapLayer(layer, False)
         group = group or _group(project)
         subgroup = _theme_group(group, source.theme)
-        # The node is made before it enters the tree, so that its legend
-        # symbols (range circles) are there from its first drawing.
-        node = QgsLayerTreeLayer(layer)
-        apply_legend_symbols(node, source.vector_style)
-        subgroup.insertChildNode(_position(subgroup, layer_id), node)
+        node = subgroup.insertLayer(_position(subgroup, layer_id), layer)
         if source.kind in (catalog.WMTS, catalog.WMS, catalog.XYZ):
             # The legend of an image layer is a large picture from the
             # service: folded by default, unfolded with the arrow when

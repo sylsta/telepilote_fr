@@ -38,6 +38,11 @@
         <source>Sources of the data</source>
         <translation>Sources des données</translation>
     </message>
+    <message>
+        <location filename="../../gui/about_page.py" line="53"/>
+        <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight, data of an area to download, offline areas for the field, the wind at the take-off point, and the team&apos;s drone inventory, shared with Nextcloud.</source>
+        <translation>Préparer des vols de drone en France avec QGIS : les couches utiles pour préparer un vol, les données d&apos;une zone à télécharger, les zones hors ligne pour le terrain, le vent au point de décollage et l&apos;inventaire des drones de l&apos;équipe, partagé avec Nextcloud.</translation>
+    </message>
 </context>
 <context>
     <name>DroneDialog</name>
