@@ -928,8 +928,8 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="780"/>
-        <source>Contour lines of the IGN as objects, with their altitude written along them; drawn from 1:25,000.</source>
-        <translation>Courbes de niveau de l&apos;IGN en objets, avec leur altitude écrite le long ; affichées à partir du 1:25 000.</translation>
+        <source>Contour lines of the IGN as objects, with their altitude written along them; drawn from 1:25,000 by default (settings).</source>
+        <translation>Courbes de niveau de l&apos;IGN en objets, avec leur altitude écrite le long ; affichées à partir du 1:25 000 par défaut (réglages).</translation>
     </message>
 </context>
 <context>
@@ -1875,6 +1875,31 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/settings_page.py" line="263"/>
         <source>Range of the bases</source>
         <translation>Portée des bases</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="268"/>
+        <source>Contour lines (objects)</source>
+        <translation>Courbes de niveau (objets)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="283"/>
+        <source>Drawn from</source>
+        <translation>Affichées à partir de</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="276"/>
+        <source>The contour lines are drawn, and asked from the service, only from this scale. A smaller scale (larger number) shows them sooner, but they get slow to load and hard to read in the mountains.</source>
+        <translation>Les courbes de niveau ne sont affichées, et demandées au service, qu&apos;à partir de cette échelle. Une échelle plus petite (un nombre plus grand) les montre plus tôt, mais en montagne elles deviennent lentes à charger et difficiles à lire.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="276"/>
+        <source>Circles drawn from</source>
+        <translation>Cercles affichés à partir de</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="269"/>
+        <source>The range circles are drawn from this scale. At 1:3,000,000 a circle of 50 km is about 3 cm across with France on screen; at smaller scales the circles overlap into a patch.</source>
+        <translation>Les cercles de portée sont dessinés à partir de cette échelle. Au 1:3 000 000, un cercle de 50 km mesure environ 3 cm avec la France à l&apos;écran ; à plus petite échelle, les cercles se superposent en une tache.</translation>
     </message>
 </context>
 <context>

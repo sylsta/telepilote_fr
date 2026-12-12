@@ -353,7 +353,7 @@ def test_visibility_scales_of_the_other_layers():
         "levelling": 50_000,
         "rgp": 0,
         "centipede": 0,
-        "centipede_range": 0,
+        "centipede_range": 3_000_000,
         "centipede_control": 0,
         "geodesy_map": 0,
         "cadastre_map": 25_000,

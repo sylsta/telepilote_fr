@@ -137,6 +137,19 @@ DEFAULT_RTK_RANGE_KM = 50
 #: touching the layer (preferences.set_rtk_range_km).
 RTK_RANGE_VARIABLE = "telepilote_fr_rtk_range_km"
 
+#: Scale denominator from which the contour lines (objects) are drawn, by
+#: default; set in the settings (preferences.contour_min_scale).
+DEFAULT_CONTOUR_MIN_SCALE = 25_000
+
+#: Scale denominator from which the range circles of the Centipède bases
+#: are drawn, by default; set in the settings (preferences.range_min_scale).
+#: At 1:3,000,000 a circle of 50 km is about 33 mm across on screen, with
+#: metropolitan France on screen; beyond, the 2,000 or so circles overlap
+#: into an unreadable patch. No limit when zooming in: even when the
+#: circle is larger than the screen, its tint still tells whether the
+#: place is within the range of a base.
+DEFAULT_RANGE_MIN_SCALE = 3_000_000
+
 
 @dataclass(frozen=True)
 class LayerSource:
@@ -589,6 +602,8 @@ CATALOG: tuple[LayerSource, ...] = (
         # (geometry generator, see gui/layer_styles.py): nothing is
         # computed in advance, a new range is drawn at once.
         vector_style=STYLE_RTK_RANGE,
+        # The default; the scale is set in the settings.
+        min_scale=DEFAULT_RANGE_MIN_SCALE,
         label_field="mp",
         licence=ODBL,
         attribution="Centipède RTK",
@@ -778,15 +793,16 @@ CATALOG: tuple[LayerSource, ...] = (
         description=QT_TRANSLATE_NOOP(
             "Layers",
             "Contour lines of the IGN as objects, with their altitude written "
-            "along them; drawn from 1:25,000.",
+            "along them; drawn from 1:25,000 by default (settings).",
         ),
         kind=WFS,
         url=GEOPF_WFS,
         layer="ELEVATION.CONTOUR.LINE:courbe",
         crs="EPSG:2154",
         # Dense in the mountains: requested for the extent of the map only,
-        # and from a scale where they can be read.
-        min_scale=25_000,
+        # and from a scale where they can be read. The default; the scale
+        # is set in the settings (layer_loader.min_scale_of).
+        min_scale=DEFAULT_CONTOUR_MIN_SCALE,
         vector_style=STYLE_CONTOUR,
         label_field="altitude",
     ),

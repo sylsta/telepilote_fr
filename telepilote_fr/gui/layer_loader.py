@@ -48,6 +48,7 @@ from telepilote_fr.gui.layer_styles import (
     apply_legend_symbols,
     apply_style,
 )
+from telepilote_fr.toolbelt import preferences
 
 #: Name of the group of the layer tree (not translated: it names the plugin).
 GROUP_NAME = "Télépilote FR"
@@ -152,11 +153,12 @@ def _prepare(layer, source: catalog.LayerSource) -> None:
         apply_labels(layer, source.label_field, source.vector_style)
     if source.opacity < 1:
         layer.setOpacity(source.opacity)
-    if source.min_scale:
+    min_scale = min_scale_of(source)
+    if min_scale:
         # QGIS: the "minimum" scale is the most zoomed-out one (largest
         # denominator); 0 as maximum means no limit when zooming in.
         layer.setScaleBasedVisibility(True)
-        layer.setMinimumScale(source.min_scale)
+        layer.setMinimumScale(min_scale)
         layer.setMaximumScale(0)
     _describe(layer, source)
 
@@ -367,6 +369,34 @@ def frame_france(canvas) -> None:
     canvas.setDestinationCrs(QgsCoordinateReferenceSystem(FRANCE_CRS))
     canvas.setExtent(france_extent())
     canvas.refresh()
+
+
+#: Catalogue ids whose visibility scale is set in the settings, with the
+#: preference that gives it.
+_SCALE_PREFERENCES = {
+    "contour_lines": preferences.contour_min_scale,
+    "centipede_range": preferences.range_min_scale,
+}
+
+
+def min_scale_of(source: catalog.LayerSource) -> int:
+    """Scale denominator from which ``source`` is drawn: the one of the
+    settings for the layers of :data:`_SCALE_PREFERENCES`, the catalogue's
+    otherwise (0: always)."""
+    preference = _SCALE_PREFERENCES.get(source.id)
+    return preference() if preference is not None else source.min_scale
+
+
+def apply_min_scales(project=None) -> None:
+    """Give the layers of the project whose scale is set in the settings
+    their current scale (the settings were saved)."""
+    layers = layer_ids_in(project or QgsProject.instance())
+    for layer_id in _SCALE_PREFERENCES:
+        layer = layers.get(layer_id)
+        if layer is not None:
+            layer.setScaleBasedVisibility(True)
+            layer.setMinimumScale(min_scale_of(catalog.BY_ID[layer_id]))
+            layer.triggerRepaint()
 
 
 def repaint_range(project=None) -> None:

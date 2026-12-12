@@ -259,8 +259,41 @@ class SettingsPage(QgsOptionsPageWidget):
                 "centimetre work."
             )
         )
+        self.range_scale_spin = QSpinBox()
+        self.range_scale_spin.setRange(100_000, 20_000_000)
+        self.range_scale_spin.setSingleStep(500_000)
+        self.range_scale_spin.setPrefix("1:")
+        self.range_scale_spin.setGroupSeparatorShown(True)
+        self.range_scale_spin.setToolTip(
+            self.tr(
+                "The range circles are drawn from this scale. At 1:3,000,000 a "
+                "circle of 50 km is about 3 cm across with France on screen; at "
+                "smaller scales the circles overlap into a patch."
+            )
+        )
         rtk_form = QFormLayout(rtk_box)
         rtk_form.addRow(self.tr("Range of the bases"), self.rtk_range_spin)
+        rtk_form.addRow(self.tr("Circles drawn from"), self.range_scale_spin)
+
+        # --- Contour lines (objects) --------------------------------------
+        # Scale from which the contour lines as objects are drawn: dense in
+        # the mountains, they are only asked from that scale.
+        contour_box = QGroupBox(self.tr("Contour lines (objects)"))
+        self.contour_scale_spin = QSpinBox()
+        self.contour_scale_spin.setRange(1_000, 500_000)
+        self.contour_scale_spin.setSingleStep(5_000)
+        self.contour_scale_spin.setPrefix("1:")
+        self.contour_scale_spin.setGroupSeparatorShown(True)
+        self.contour_scale_spin.setToolTip(
+            self.tr(
+                "The contour lines are drawn, and asked from the service, only "
+                "from this scale. A smaller scale (larger number) shows them "
+                "sooner, but they get slow to load and hard to read in the "
+                "mountains."
+            )
+        )
+        contour_form = QFormLayout(contour_box)
+        contour_form.addRow(self.tr("Drawn from"), self.contour_scale_spin)
 
         # --- Wind (Open-Meteo) ------------------------------------------
         # The free Open-Meteo service is for non-commercial use only: a
@@ -311,6 +344,7 @@ class SettingsPage(QgsOptionsPageWidget):
         layout.addWidget(user_box)
         layout.addWidget(offline_box)
         layout.addWidget(rtk_box)
+        layout.addWidget(contour_box)
         layout.addWidget(wind_box)
         layout.addStretch()
 
@@ -756,6 +790,8 @@ class SettingsPage(QgsOptionsPageWidget):
         self.wind_check.setChecked(preferences.wind_enabled())
         self.wind_limit_spin.setValue(preferences.wind_limit_kmh())
         self.rtk_range_spin.setValue(preferences.rtk_range_km())
+        self.contour_scale_spin.setValue(preferences.contour_min_scale())
+        self.range_scale_spin.setValue(preferences.range_min_scale())
         self._show_wind_key()
         self._refresh_found()
         self._update_buttons()
@@ -791,6 +827,15 @@ class SettingsPage(QgsOptionsPageWidget):
         if self.rtk_range_spin.value() != preferences.rtk_range_km():
             preferences.set_rtk_range_km(self.rtk_range_spin.value())
             layer_loader.repaint_range()
+        scales_changed = False
+        if self.contour_scale_spin.value() != preferences.contour_min_scale():
+            preferences.set_contour_min_scale(self.contour_scale_spin.value())
+            scales_changed = True
+        if self.range_scale_spin.value() != preferences.range_min_scale():
+            preferences.set_range_min_scale(self.range_scale_spin.value())
+            scales_changed = True
+        if scales_changed:
+            layer_loader.apply_min_scales()
         # An empty field keeps the saved key (it is never shown back).
         key = self.wind_key_edit.text().strip()
         if key and not preferences.set_open_meteo_key(key):

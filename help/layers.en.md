@@ -107,7 +107,7 @@ INPN's own map service is not used: it was out of service in December
 | Layer | Source | Notes |
 | --- | --- | --- |
 | Centipède RTK bases | Centipède RTK (WFS) | base stations of the collaborative Centipède network, with their mount point on the caster `caster.centipede.fr:2101`; the 2,000 or so bases are downloaded at once (one GeoJSON of about 1 MB); licence ODbL |
-| Centipède RTK bases: range | Centipède RTK (WFS) | a circle around each base, of the range set in the [settings](settings.md) (50 km by default, as the "Buffer 50km" of the Centipède map); computed by QGIS when drawing, from the bases: a new range is drawn at once; offline, the bases up to the range around the area are kept |
+| Centipède RTK bases: range | Centipède RTK (WFS) | a circle around each base, of the range set in the [settings](settings.md) (50 km by default, as the "Buffer 50km" of the Centipède map); computed by QGIS when drawing, from the bases: a new range is drawn at once; drawn from 1:3,000,000 by default (settings); offline, the bases up to the range around the area are kept |
 | Centipède RTK bases: position control | Centipède RTK (WFS, "Antenna Position control") | gap between the position declared for each base and the position it broadcasts: a base far from its declared position gives a wrong RTK fix; licence ODbL |
 | Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | the 512 stations (metropolitan France and overseas) are downloaded at once, whatever the extent of the map: the service declares their geometry as generic, which QGIS's WFS reader may take for a table without geometry |
 | Public geodetic data (map) | IGN, Géoplateforme (vector WMS, layer `GEODESIE_DATA`) | the public geodetic data drawn as an image by the service, at every scale; to click on a mark and read its attributes, use the layers below; taken offline as tiles, like the other image layers |
@@ -145,7 +145,7 @@ height gap in blue below (up to 1:6,000,000), in metres.
 | Aerial photographs | every scale | latest orthophotos (BD ORTHO) |
 | Hillshade | 1:5,000,000 | computed from the IGN's terrain model (no tiles beyond) |
 | Contour lines (map) | 1:100,000 | unreadable at smaller scales |
-| Contour lines (objects) | 1:25,000 | the same lines as objects (WFS, asked in Lambert-93, for the extent of the map), thin brown lines with their altitude written along them; to read the altitude of a line by clicking on it |
+| Contour lines (objects) | 1:25,000 by default, set in the [settings](settings.md) | the same lines as objects (WFS, asked in Lambert-93, for the extent of the map), thin brown lines with their altitude written along them; to read the altitude of a line by clicking on it |
 | Terrain relief HD | 1:50,000 | hillshade of the LiDAR HD terrain model, where LiDAR HD is available |
 | Above-ground relief HD | 1:25,000 | hillshade of the LiDAR HD surface model: buildings, hedges and trees near the take-off point |
 

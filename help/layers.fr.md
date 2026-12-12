@@ -113,7 +113,7 @@ de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
 | Couche | Source | Remarques |
 | --- | --- | --- |
 | Bases RTK Centipède | Centipède RTK (WFS) | bases du réseau collaboratif Centipède, avec leur point de montage sur le caster `caster.centipede.fr:2101` ; les quelque 2 000 bases sont téléchargées en une fois (un GeoJSON d'environ 1 Mo) ; licence ODbL |
-| Bases RTK Centipède : portée | Centipède RTK (WFS) | un cercle autour de chaque base, de la portée choisie dans les [réglages](settings.md) (50 km par défaut, comme le « Buffer 50km » de la carte Centipède) ; calculé par QGIS à l'affichage, à partir des bases : une nouvelle portée est dessinée aussitôt ; hors ligne, les bases jusqu'à la portée autour de la zone sont gardées |
+| Bases RTK Centipède : portée | Centipède RTK (WFS) | un cercle autour de chaque base, de la portée choisie dans les [réglages](settings.md) (50 km par défaut, comme le « Buffer 50km » de la carte Centipède) ; calculé par QGIS à l'affichage, à partir des bases : une nouvelle portée est dessinée aussitôt ; affiché à partir du 1:3 000 000 par défaut (réglages) ; hors ligne, les bases jusqu'à la portée autour de la zone sont gardées |
 | Bases RTK Centipède : contrôle de position | Centipède RTK (WFS, « Antenna Position control ») | écart entre la position déclarée de chaque base et celle qu'elle diffuse : une base loin de sa position déclarée donne un fix RTK faux ; licence ODbL |
 | Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | les 512 stations (métropole et outre-mer) sont téléchargées en une fois, quelle que soit l'emprise de la carte : le service déclare leur géométrie comme générique, ce que le lecteur WFS de QGIS peut prendre pour une table sans géométrie |
 | Données géodésiques publiques (carte) | IGN, Géoplateforme (WMS vecteur, couche `GEODESIE_DATA`) | les données géodésiques publiques dessinées en image par le service, à toutes les échelles ; pour cliquer sur un repère et lire ses attributs, utilisez les couches ci-dessous ; emportée hors ligne en tuiles, comme les autres couches images |
@@ -152,7 +152,7 @@ en bleu en dessous (jusqu'au 1:6 000 000), en mètres.
 | Photographies aériennes | toutes échelles | dernières orthophotos (BD ORTHO) |
 | Estompage | 1:5 000 000 | calculé à partir du modèle de terrain de l'IGN (pas de tuiles au-delà) |
 | Courbes de niveau (carte) | 1:100 000 | illisibles à plus petite échelle |
-| Courbes de niveau (objets) | 1:25 000 | les mêmes courbes en objets (WFS, demandées en Lambert-93, pour l'emprise de la carte), en traits bruns fins avec leur altitude écrite le long ; pour lire l'altitude d'une courbe en cliquant dessus |
+| Courbes de niveau (objets) | 1:25 000 par défaut, réglable dans les [réglages](settings.md) | les mêmes courbes en objets (WFS, demandées en Lambert-93, pour l'emprise de la carte), en traits bruns fins avec leur altitude écrite le long ; pour lire l'altitude d'une courbe en cliquant dessus |
 | Relief du terrain HD | 1:50 000 | estompage du modèle de terrain LiDAR HD, là où le LiDAR HD est disponible |
 | Relief du sursol HD | 1:25 000 | estompage du modèle de surface LiDAR HD : bâtiments, haies et arbres près du point de décollage |
 

@@ -43,6 +43,8 @@ KEY_OFFLINE_MAX_MB = f"{__slug__}/offline/max_mb"
 KEY_WIND_ENABLED = f"{__slug__}/wind/enabled"
 KEY_WIND_LIMIT = f"{__slug__}/wind/limit_kmh"
 KEY_RTK_RANGE = f"{__slug__}/layers/rtk_range_km"
+KEY_CONTOUR_MIN_SCALE = f"{__slug__}/layers/contour_min_scale"
+KEY_RANGE_MIN_SCALE = f"{__slug__}/layers/rtk_range_min_scale"
 KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
 #: Key of the Open-Meteo API key in QGIS's authentication database
 #: (encrypted with the master password), never in the plain settings.
@@ -279,6 +281,35 @@ def sync_rtk_range() -> None:
     QgsExpressionContextUtils.setGlobalVariable(
         catalog.RTK_RANGE_VARIABLE, rtk_range_km()
     )
+
+
+def contour_min_scale() -> int:
+    """Scale denominator from which the contour lines (objects) are drawn."""
+    from telepilote_fr.core import layer_catalog as catalog
+
+    value = QgsSettings().value(
+        KEY_CONTOUR_MIN_SCALE, catalog.DEFAULT_CONTOUR_MIN_SCALE, type=int
+    )
+    return value if value > 0 else catalog.DEFAULT_CONTOUR_MIN_SCALE
+
+
+def set_contour_min_scale(scale: int) -> None:
+    QgsSettings().setValue(KEY_CONTOUR_MIN_SCALE, max(1, int(scale)))
+
+
+def range_min_scale() -> int:
+    """Scale denominator from which the range circles of the Centipède
+    bases are drawn."""
+    from telepilote_fr.core import layer_catalog as catalog
+
+    value = QgsSettings().value(
+        KEY_RANGE_MIN_SCALE, catalog.DEFAULT_RANGE_MIN_SCALE, type=int
+    )
+    return value if value > 0 else catalog.DEFAULT_RANGE_MIN_SCALE
+
+
+def set_range_min_scale(scale: int) -> None:
+    QgsSettings().setValue(KEY_RANGE_MIN_SCALE, max(1, int(scale)))
 
 
 def has_open_meteo_key() -> bool:

@@ -19,7 +19,7 @@ changelog=0.1.0 (2026-12-11):
     - Added: "Wind" page: hourly forecast of the wind at 10, 80 and 120 m, of the gusts and of the direction at the take-off point (map centre, point clicked or FlyPath mission), Météo-France models via Open-Meteo, values above an indicative limit highlighted, last forecast kept for use without network; the free Open-Meteo service is for non-commercial use only, with a warning, and an API key can be set for a professional use
     - Added: "Drones" page: the team's drone inventory (model, class C0 to C6, mass, serial number, operator number, AlphaTango registration, electronic signalling), with indicative reminders of the French rules on each drone, FlyPath's drone models, import, export without identifiers and resolution of synchronisation conflicts
     - Added: libraries: a personal one and team libraries shared with Nextcloud, found automatically in the Nextcloud folders
-    - Added: settings in Settings > Options > Télépilote FR: libraries, default library, user name, limits of the offline downloads, range of the Centipède bases, wind limit and Open-Meteo key
+    - Added: settings in Settings > Options > Télépilote FR: libraries, default library, user name, limits of the offline downloads, range of the Centipède bases and the scales from which their circles and the contour lines (objects) are drawn, wind limit and Open-Meteo key
     - Added: public interface `telepilote_fr.api` for other plugins
     - Added: interface and documentation in English and French
     - Added: for testers, `make profile` in the source repository (scripts/qgis_profile.py) creates a lean QGIS profile: Télépilote FR, FlyPath and FlyPath Plus enabled, the toolbars a pilot does not need hidden

@@ -136,6 +136,22 @@ drops with the distance to the base (about 1 cm per 10 km), so 20 to 30 km
 is safer for centimetre work. The circles are drawn again at once with the
 new value: the layer is not reloaded.
 
+*Circles drawn from* (1:3,000,000 by default) is the scale from which the
+circles are drawn. At 1:3,000,000 a circle of 50 km is about 3 cm across
+with metropolitan France on screen; at smaller scales the 2,000 or so
+circles overlap into a patch. There is no limit when zooming in: even when
+a circle is larger than the screen, its tint tells whether the place is
+within the range of a base. With a smaller range, a larger scale (a
+smaller number, such as 1:1,000,000) keeps the circles readable.
+
+## Contour lines (objects)
+
+*Drawn from* (1:25,000 by default) is the scale from which the layer
+*Contour lines (objects)* is drawn and asked from the service. A smaller
+scale (a larger number) shows the lines sooner, but in the mountains they
+get slow to load and hard to read. The layers already in the project
+follow the new value when the settings are saved.
+
 ## Wind (Open-Meteo)
 
 - **Show the wind forecast**: on by default; off, the [Wind](wind.md) tab

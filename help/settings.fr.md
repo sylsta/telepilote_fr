@@ -145,6 +145,24 @@ RTK baisse avec la distance à la base (environ 1 cm par 10 km) : 20 à 30 km
 est plus prudent pour un travail centimétrique. Les cercles sont redessinés
 aussitôt avec la nouvelle valeur, sans recharger la couche.
 
+*Cercles affichés à partir de* (1:3 000 000 par défaut) est l'échelle à
+partir de laquelle les cercles sont dessinés. Au 1:3 000 000, un cercle de
+50 km mesure environ 3 cm avec la France métropolitaine à l'écran ; à plus
+petite échelle, les quelque 2 000 cercles se superposent en une tache. Il
+n'y a pas de limite quand on zoome : même quand un cercle dépasse l'écran,
+sa teinte dit si le lieu est à portée d'une base. Avec une portée plus
+petite, une échelle plus grande (un nombre plus petit, comme 1:1 000 000)
+garde les cercles lisibles.
+
+## Courbes de niveau (objets)
+
+*Affichées à partir de* (1:25 000 par défaut) est l'échelle à partir de
+laquelle la couche *Courbes de niveau (objets)* est affichée et demandée
+au service. Une échelle plus petite (un nombre plus grand) montre les
+courbes plus tôt, mais en montagne elles deviennent lentes à charger et
+difficiles à lire. Les couches déjà dans le projet suivent la nouvelle
+valeur à l'enregistrement des réglages.
+
 ## Vent (Open-Meteo)
 
 - **Afficher la prévision du vent** : activé par défaut ; désactivé,

@@ -438,3 +438,38 @@ def test_range_legend_is_a_small_circle(page, project):
         symbol = QgsMapLayerLegendUtils.legendNodeCustomSymbol(node, index)
         assert symbol is not None
         assert symbol.symbolLayer(0).layerType() == "SimpleMarker"
+
+
+def test_contour_lines_scale_is_a_setting(page, project):
+    from telepilote_fr.toolbelt import preferences
+
+    try:
+        preferences.set_contour_min_scale(50_000)
+        page.set_checked(["contour_lines"])
+        page.add_checked()
+        layer = layer_loader.layer_ids_in(project)["contour_lines"]
+        assert layer.hasScaleBasedVisibility()
+        assert layer.minimumScale() == 50_000
+        # A new value in the settings: the layer of the project follows.
+        preferences.set_contour_min_scale(10_000)
+        layer_loader.apply_min_scales(project)
+        assert layer.minimumScale() == 10_000
+    finally:
+        QgsSettings().remove(preferences.KEY_CONTOUR_MIN_SCALE)
+    assert preferences.contour_min_scale() == catalog.DEFAULT_CONTOUR_MIN_SCALE
+
+
+def test_range_circles_scale_is_a_setting(page, project):
+    from telepilote_fr.toolbelt import preferences
+
+    try:
+        page.set_checked(["centipede_range"])
+        page.add_checked()
+        layer = layer_loader.layer_ids_in(project)["centipede_range"]
+        assert layer.minimumScale() == catalog.DEFAULT_RANGE_MIN_SCALE
+        assert layer.maximumScale() == 0  # no limit when zooming in
+        preferences.set_range_min_scale(5_000_000)
+        layer_loader.apply_min_scales(project)
+        assert layer.minimumScale() == 5_000_000
+    finally:
+        QgsSettings().remove(preferences.KEY_RANGE_MIN_SCALE)
