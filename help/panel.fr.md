@@ -23,6 +23,7 @@ replace plus jamais son panneau automatiquement.
 | Onglet | Contenu |
 | --- | --- |
 | Couches | les [couches](layers.md) utiles pour préparer un vol, ajoutées au projet en un clic |
+| Vent | la [prévision du vent](wind.md) au point de décollage, heure par heure, à 10, 80 et 120 m |
 | Hors ligne | les [zones hors ligne](offline.md) : les couches d'une zone téléchargées pour le terrain, le projet basculé vers elles et inversement |
 | Drones | l'[inventaire des drones](drones.md) de l'équipe |
 | À propos | objet de l'extension, ses limites, liens vers cette documentation et vers le code source |

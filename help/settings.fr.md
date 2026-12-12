@@ -135,3 +135,17 @@ est comparé à deux limites avant tout téléchargement : au-delà de
 est posée ; au-delà de **Refuser au-delà de** (1 000 Mo par défaut), le
 téléchargement est refusé. Les photographies aériennes pèsent le plus :
 réduisez la zone plutôt que de relever ces limites.
+
+## Vent (Open-Meteo)
+
+- **Afficher la prévision du vent** : activé par défaut ; désactivé,
+  l'onglet [Vent](wind.md) n'envoie plus aucune requête.
+- **Mettre en évidence au-delà de** : la limite indicative (36 km/h par
+  défaut ; *aucune* pour ne rien mettre en évidence). Seulement
+  indicative : la limite est celle du manuel du drone.
+- **Clé d'API** : pour un usage professionnel. Le service gratuit
+  d'Open-Meteo est réservé à un usage non commercial ; avec un abonnement
+  Open-Meteo, saisissez sa clé ici. Elle est conservée chiffrée dans la
+  base d'authentification de QGIS (QGIS demande son mot de passe principal,
+  ou d'en créer un), jamais réaffichée ; un champ vide garde la clé
+  enregistrée, **Oublier la clé** la supprime.

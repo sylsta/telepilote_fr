@@ -5,16 +5,20 @@
 Skipped unless ``TELEPILOTE_NETWORK_TESTS=1``: the services may be slow or
 down, which must not fail the CI of every push. GitHub runs them once a
 week (.github/workflows/services.yml) to detect a renamed or withdrawn
-layer; run them by hand after changing the catalogue::
+layer, or a change of the Open-Meteo answer of the Wind page; run them by
+hand after changing the catalogue::
 
     TELEPILOTE_NETWORK_TESTS=1 make test-qgis
 """
 
+import json
 import os
+import urllib.request
 
 import pytest
 
 from telepilote_fr.core import layer_catalog as catalog
+from telepilote_fr.core import wind
 from telepilote_fr.gui import layer_loader
 
 pytestmark = pytest.mark.skipif(
@@ -36,3 +40,17 @@ def test_service_answers(qgis_app, source, tmp_path):
         # geometry (generic geometry type, see LayerSource.geometry_type):
         # nothing would be drawn.
         assert layer.isSpatial(), f"{source.id}: no geometry"
+
+
+def test_open_meteo_wind_forecast():
+    """The free Open-Meteo service still answers the request of the Wind
+    page with every variable (one request a week: fair use)."""
+    url = wind.forecast_url(43.61, 3.88)
+    request = urllib.request.Request(url, headers={"User-Agent": "telepilote_fr-ci"})
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+        data = json.loads(response.read().decode("utf-8"))
+    forecast = wind.parse(data)
+    assert len(forecast.hours) >= 24
+    first = forecast.hours[0]
+    assert all(first.speed[h] is not None for h in wind.HEIGHTS)
+    assert first.gusts is not None and first.direction_10m is not None

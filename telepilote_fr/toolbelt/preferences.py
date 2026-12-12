@@ -40,6 +40,12 @@ KEY_ANNOUNCED = f"{__slug__}/announced_libraries"
 KEY_SORT = f"{__slug__}/sort"
 KEY_OFFLINE_WARN_MB = f"{__slug__}/offline/warn_mb"
 KEY_OFFLINE_MAX_MB = f"{__slug__}/offline/max_mb"
+KEY_WIND_ENABLED = f"{__slug__}/wind/enabled"
+KEY_WIND_LIMIT = f"{__slug__}/wind/limit_kmh"
+KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
+#: Key of the Open-Meteo API key in QGIS's authentication database
+#: (encrypted with the master password), never in the plain settings.
+AUTH_OPEN_METEO_KEY = f"{__slug__}/open_meteo_key"
 
 
 # ----------------------------------------------------------------------
@@ -219,3 +225,62 @@ def set_offline_thresholds(warn_mb: int, limit_mb: int) -> None:
     settings = QgsSettings()
     settings.setValue(KEY_OFFLINE_WARN_MB, int(warn_mb))
     settings.setValue(KEY_OFFLINE_MAX_MB, max(int(warn_mb), int(limit_mb)))
+
+
+# ----------------------------------------------------------------------
+# Wind (Open-Meteo)
+# ----------------------------------------------------------------------
+def wind_enabled() -> bool:
+    """The Wind page asks Open-Meteo for forecasts (on by default)."""
+    return QgsSettings().value(KEY_WIND_ENABLED, True, type=bool)
+
+
+def set_wind_enabled(enabled: bool) -> None:
+    QgsSettings().setValue(KEY_WIND_ENABLED, bool(enabled))
+
+
+def wind_limit_kmh() -> int:
+    """Indicative wind limit, km/h (0: none); see core.wind."""
+    from telepilote_fr.core import wind  # light, pure Python
+
+    value = QgsSettings().value(KEY_WIND_LIMIT, wind.DEFAULT_LIMIT_KMH, type=int)
+    return max(0, value)
+
+
+def set_wind_limit_kmh(limit: int) -> None:
+    QgsSettings().setValue(KEY_WIND_LIMIT, max(0, int(limit)))
+
+
+def has_open_meteo_key() -> bool:
+    """An Open-Meteo API key was saved (known without decrypting it, so
+    that users without a key are never asked for the master password)."""
+    return QgsSettings().value(KEY_WIND_HAS_KEY, False, type=bool)
+
+
+def open_meteo_key() -> str:
+    """The Open-Meteo API key (commercial use), "" if none.
+
+    Read from QGIS's authentication database: QGIS may ask for its master
+    password the first time in the session.
+    """
+    if not has_open_meteo_key():
+        return ""
+    manager = QgsApplication.authManager()
+    value = manager.authSetting(AUTH_OPEN_METEO_KEY, "", True)
+    return str(value or "")
+
+
+def set_open_meteo_key(key: str) -> bool:
+    """Save the Open-Meteo API key encrypted, or forget it (empty key).
+
+    :return: False if QGIS could not store it (no master password set).
+    """
+    manager = QgsApplication.authManager()
+    key = key.strip()
+    if not key:
+        manager.removeAuthSetting(AUTH_OPEN_METEO_KEY)
+        QgsSettings().setValue(KEY_WIND_HAS_KEY, False)
+        return True
+    stored = bool(manager.storeAuthSetting(AUTH_OPEN_METEO_KEY, key, True))
+    QgsSettings().setValue(KEY_WIND_HAS_KEY, stored)
+    return stored

@@ -19,6 +19,9 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   drone restrictions, ZICAD, protected areas, IGN base maps, aerial
   photographs and relief, BD TOPO obstacles, geodetic marks, RGP stations,
   Centipède RTK bases, cadastre.
+- **Wind**: hourly forecast of the wind at 10, 80 and 120 m and of the
+  gusts at the take-off point (Météo-France models via Open-Meteo; free
+  service for non-commercial use only, API key for a professional use).
 - **Offline areas**: these layers downloaded for the map view or a FlyPath
   mission, and the project switched to the local copies for the field.
 - Interface and documentation in English and French.

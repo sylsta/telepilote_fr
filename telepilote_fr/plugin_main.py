@@ -63,6 +63,7 @@ from telepilote_fr.gui.drones_page import DronesPage
 from telepilote_fr.gui.layers_page import LayersPage
 from telepilote_fr.gui.offline_page import OfflinePage
 from telepilote_fr.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
+from telepilote_fr.gui.wind_page import WindPage
 from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.compat import QAction, qenum
 from telepilote_fr.toolbelt.events import events
@@ -157,6 +158,13 @@ class TelepiloteFrPlugin:
             self.tr("Layers"),
             self.tr("Layers useful to prepare a flight"),
         )
+        # Wind at the take-off point: "can I fly at that hour?".
+        self.wind_page = WindPage(canvas=self.iface.mapCanvas())
+        self.dock.add_page(
+            self.wind_page,
+            self.tr("Wind"),
+            self.tr("Wind forecast at the take-off point"),
+        )
         # Offline areas next: prepared before leaving, used in the field.
         self.offline_page = OfflinePage(canvas=self.iface.mapCanvas())
         self.dock.add_page(
@@ -221,6 +229,9 @@ class TelepiloteFrPlugin:
             with contextlib.suppress(TypeError, RuntimeError):
                 events().librariesChanged.disconnect(self.drones_page.reload_libraries)
             self.drones_page = None
+        if getattr(self, "wind_page", None) is not None:
+            self.wind_page.shutdown()  # marker and map tool off the map
+            self.wind_page = None
         if getattr(self, "offline_page", None) is not None:
             # A download still running is cancelled: its end would call a
             # page about to be destroyed.

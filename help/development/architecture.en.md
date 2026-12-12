@@ -16,6 +16,7 @@ telepilote_fr/
 │   ├── layer_catalog.py  the layers of the Layers page, QGIS data sources
 │   ├── sia.py            UAS geographical zones of the SIA (ED-269 → GeoJSON)
 │   ├── offline.py        offline areas: tiles, estimates, MBTiles, offline.json
+│   ├── wind.py           wind forecast at a point (Open-Meteo request, answer)
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
@@ -35,6 +36,7 @@ telepilote_fr/
 │   ├── layer_styles.py   styles of the vector layers
 │   ├── offline.py        offline areas: download task, switch, extents
 │   ├── offline_page.py   the Offline page (prepare, list, switch, delete)
+│   ├── wind_page.py      the Wind page (point, request, table)
 │   ├── about_page.py     purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels
@@ -187,3 +189,20 @@ areas (`area_size`), switch, deletion (`core.offline.delete_area`, which
 only ever removes a folder of the offline root holding an
 `offline.json`); a download still running is cancelled when the plugin
 is unloaded.
+
+## Wind
+
+`core/wind.py` builds the request to Open-Meteo's Météo-France API
+(`/v1/meteofrance`: AROME then ARPEGE; wind at 10, 80 and 120 m, gusts and
+direction, km/h, local time of the point, 48 hours) and reads its answer.
+Without a key, the free server `api.open-meteo.com` (non-commercial use
+only); with one, `customer-api.open-meteo.com` and `apikey`. The key is
+stored encrypted in QGIS's authentication database
+(`preferences.set_open_meteo_key`); a plain setting only says whether one
+exists, so that users without a key are never asked for the master
+password. `gui/wind_page.py` asks one forecast per click on Refresh,
+through `QgsNetworkAccessManager` (proxy, SSL), keeps the last answer in
+`<personal library>/wind/last.json` for use without network, and marks
+the point on the map with a `QgsRubberBand` while the page is shown. The
+weekly service check (`tests/qgis/test_layer_services.py`) calls the free
+service once.

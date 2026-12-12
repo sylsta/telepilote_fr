@@ -128,6 +128,9 @@ _KEYS = (
     preferences.KEY_ANNOUNCED,
     preferences.KEY_OFFLINE_WARN_MB,
     preferences.KEY_OFFLINE_MAX_MB,
+    preferences.KEY_WIND_ENABLED,
+    preferences.KEY_WIND_LIMIT,
+    preferences.KEY_WIND_HAS_KEY,
 )
 
 

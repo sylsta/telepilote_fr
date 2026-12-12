@@ -66,6 +66,7 @@ plugins:
             The panel: Le panneau
             Drone inventory: Inventaire des drones
             Layers: Couches
+            Wind: Vent
             Working offline: Travailler hors ligne
             Settings and libraries: Réglages et bibliothèques
             Troubleshooting: En cas de problème
@@ -84,6 +85,7 @@ nav:
   - The panel: panel.md
   - Drone inventory: drones.md
   - Layers: layers.md
+  - Wind: wind.md
   - Working offline: offline.md
   - Settings and libraries: settings.md
   - Troubleshooting: troubleshooting.md

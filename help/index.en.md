@@ -24,6 +24,9 @@ protected areas, IGN base maps, aerial photographs and relief, obstacles of
 the BD TOPO, geodetic marks and levelling benchmarks, RGP stations,
 Centipède RTK bases, cadastre.
 
+Its **Wind** page gives the forecast of the wind at the take-off point,
+hour by hour, at 10, 80 and 120 m above the ground ([wind](wind.md)).
+
 Its **Offline** page downloads these layers for an area, the map view or a
 FlyPath mission, and switches the project to the local copies, to
 [work in the field without network](offline.md).
@@ -39,6 +42,7 @@ FlyPath mission, and switches the project to the local copies, to
 - [The panel](panel.md)
 - [Drone inventory](drones.md)
 - [Layers](layers.md)
+- [Wind](wind.md)
 - [Working offline](offline.md)
 - [Settings and libraries](settings.md)
 - [Troubleshooting](troubleshooting.md)

@@ -126,3 +126,16 @@ confirm above** (250 MB by default) you are asked whether to go on, above
 **Refuse above** (1,000 MB by default) the download is refused. The aerial
 photographs weigh the most: shrink the area rather than raising these
 limits.
+
+## Wind (Open-Meteo)
+
+- **Show the wind forecast**: on by default; off, the [Wind](wind.md) tab
+  sends no request at all.
+- **Highlight above**: the indicative limit (36 km/h by default; *none*
+  for no highlight). Indicative only: the limit is the one of the drone's
+  manual.
+- **API key**: for a professional use. The free Open-Meteo service is for
+  non-commercial use only; with an Open-Meteo subscription, enter its key
+  here. It is kept encrypted in the QGIS authentication database (QGIS
+  asks for its master password, or to create one), never shown back; an
+  empty field keeps the saved key, **Forget the key** removes it.

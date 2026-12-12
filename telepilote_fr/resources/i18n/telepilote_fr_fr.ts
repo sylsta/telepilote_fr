@@ -1190,7 +1190,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/messages.py" line="128"/>
         <source>none</source>
-        <translation>aucun</translation>
+        <translation>aucune</translation>
     </message>
     <message>
         <location filename="../../gui/messages.py" line="138"/>
@@ -1582,350 +1582,633 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>SettingsPage</name>
     <message>
-        <location filename="../../gui/settings_page.py" line="110"/>
+        <location filename="../../gui/settings_page.py" line="111"/>
         <source>Libraries</source>
         <translation>Bibliothèques</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="112"/>
+        <location filename="../../gui/settings_page.py" line="113"/>
         <source>Drones are stored in libraries. The personal library is in your QGIS profile. A team library is a folder shared by your team, for instance a Nextcloud folder: everyone who adds it here sees and edits the same drones.</source>
         <translation>Les drones sont rangés dans des bibliothèques. La bibliothèque personnelle est dans votre profil QGIS. Une bibliothèque d'équipe est un dossier partagé par votre équipe, par exemple un dossier Nextcloud : toutes les personnes qui l'ajoutent ici voient et modifient les mêmes drones.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="123"/>
+        <location filename="../../gui/settings_page.py" line="124"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="124"/>
+        <location filename="../../gui/settings_page.py" line="125"/>
         <source>Description</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="125"/>
+        <location filename="../../gui/settings_page.py" line="126"/>
         <source>Folder</source>
         <translation>Dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="126"/>
+        <location filename="../../gui/settings_page.py" line="127"/>
         <source>Status</source>
         <translation>État</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="154"/>
+        <location filename="../../gui/settings_page.py" line="155"/>
         <source>Add a team library…</source>
         <translation>Ajouter une bibliothèque d'équipe…</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="155"/>
+        <location filename="../../gui/settings_page.py" line="156"/>
         <source>Add from Nextcloud…</source>
         <translation>Ajouter depuis Nextcloud…</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="157"/>
+        <location filename="../../gui/settings_page.py" line="158"/>
         <source>Choose the team folder among the folders synchronised by the Nextcloud desktop client</source>
         <translation>Choisir le dossier d'équipe parmi les dossiers synchronisés par le client de bureau Nextcloud</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="162"/>
+        <location filename="../../gui/settings_page.py" line="163"/>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="164"/>
+        <location filename="../../gui/settings_page.py" line="165"/>
         <source>Removes the library from the list; no file is deleted</source>
         <translation>Retire la bibliothèque de la liste ; aucun fichier n'est supprimé</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="166"/>
+        <location filename="../../gui/settings_page.py" line="167"/>
         <source>Use the new folder</source>
         <translation>Utiliser le nouveau dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="168"/>
+        <location filename="../../gui/settings_page.py" line="169"/>
         <source>The folder of this library moved: use the folder where it was found in your Nextcloud</source>
         <translation>Le dossier de cette bibliothèque a été déplacé : utiliser le dossier où elle a été trouvée dans votre Nextcloud</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="181"/>
+        <location filename="../../gui/settings_page.py" line="182"/>
         <source>Found in your Nextcloud folders:</source>
         <translation>Trouvées dans vos dossiers Nextcloud :</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="184"/>
+        <location filename="../../gui/settings_page.py" line="185"/>
         <source>Add the selected library</source>
         <translation>Ajouter la bibliothèque sélectionnée</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="191"/>
+        <location filename="../../gui/settings_page.py" line="192"/>
         <source>Save new items in</source>
         <translation>Enregistrer les nouveaux éléments dans</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="202"/>
+        <location filename="../../gui/settings_page.py" line="203"/>
         <source>User</source>
         <translation>Utilisateur</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="208"/>
+        <location filename="../../gui/settings_page.py" line="209"/>
         <source>Written as "modified by" in the files you save, so that your colleagues know who changed what. Leave empty to use your login name.</source>
         <translation>Inscrit comme « modifié par » dans les fichiers que vous enregistrez, pour que vos collègues sachent qui a modifié quoi. Laissez vide pour utiliser votre identifiant de connexion.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="215"/>
+        <location filename="../../gui/settings_page.py" line="216"/>
         <source>Your name</source>
         <translation>Votre nom</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="223"/>
+        <location filename="../../gui/settings_page.py" line="224"/>
         <source>Offline areas</source>
         <translation>Zones hors ligne</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="229"/>
+        <location filename="../../gui/settings_page.py" line="230"/>
         <source>MB</source>
         <translation>Mo</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="231"/>
+        <location filename="../../gui/settings_page.py" line="232"/>
         <source>Ask to confirm above</source>
         <translation>Demander confirmation au-delà de</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="232"/>
+        <location filename="../../gui/settings_page.py" line="233"/>
         <source>Refuse above</source>
         <translation>Refuser au-delà de</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="234"/>
+        <location filename="../../gui/settings_page.py" line="235"/>
         <source>Estimated volume of the layers downloaded for an area. The aerial photographs weigh the most: shrink the area rather than raising these limits.</source>
         <translation>Volume estimé des couches téléchargées pour une zone. Les photographies aériennes pèsent le plus : réduisez la zone plutôt que de relever ces limites.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="290"/>
+        <location filename="../../gui/settings_page.py" line="249"/>
+        <source>Wind (Open-Meteo)</source>
+        <translation>Vent (Open-Meteo)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="250"/>
+        <source>Show the wind forecast</source>
+        <translation>Afficher la prévision du vent</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="254"/>
+        <source>km/h</source>
+        <translation>km/h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="255"/>
+        <source>none</source>
+        <translation>aucune</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="257"/>
+        <source>Values above it are highlighted. Indicative: the limit is the one of the drone's manual.</source>
+        <translation>Les valeurs au-delà sont mises en évidence. Indicatif : la limite est celle du manuel du drone.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="264"/>
+        <source>Open-Meteo API key, for a professional use (subscription). Kept encrypted in the QGIS authentication database.</source>
+        <translation>Clé d'API Open-Meteo, pour un usage professionnel (abonnement). Conservée chiffrée dans la base d'authentification de QGIS.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="269"/>
+        <source>Forget the key</source>
+        <translation>Oublier la clé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="275"/>
+        <source>Highlight above</source>
+        <translation>Mettre en évidence au-delà de</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="276"/>
+        <source>API key</source>
+        <translation>Clé d'API</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="278"/>
+        <source>The free Open-Meteo service is for non-commercial use only. For a professional use, take an Open-Meteo subscription and enter its key here.</source>
+        <translation>Le service gratuit d'Open-Meteo est réservé à un usage non commercial. Pour un usage professionnel, prenez un abonnement Open-Meteo et saisissez sa clé ici.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="336"/>
         <source>Personal</source>
         <translation>Personnelle</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="295"/>
+        <location filename="../../gui/settings_page.py" line="341"/>
         <source>Shared with the whole team: changing it here changes it for everyone using this library</source>
         <translation>Partagé avec toute l'équipe : le modifier ici le modifie pour toutes les personnes qui utilisent cette bibliothèque</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="336"/>
+        <location filename="../../gui/settings_page.py" line="382"/>
         <source>QGIS profile</source>
         <translation>profil QGIS</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="337"/>
+        <location filename="../../gui/settings_page.py" line="383"/>
         <source>Personal library, on this computer only</source>
         <translation>Bibliothèque personnelle, sur cet ordinateur seulement</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="344"/>
+        <location filename="../../gui/settings_page.py" line="390"/>
         <source>moved: found in {}</source>
         <translation>déplacée : trouvée dans {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="345"/>
+        <location filename="../../gui/settings_page.py" line="391"/>
         <source>The folder of this library moved. Select it and click Use the new folder.</source>
         <translation>Le dossier de cette bibliothèque a été déplacé. Sélectionnez-la et cliquez sur Utiliser le nouveau dossier.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="353"/>
+        <location filename="../../gui/settings_page.py" line="399"/>
         <source>not found</source>
         <translation>introuvable</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="354"/>
+        <location filename="../../gui/settings_page.py" line="400"/>
         <source>The folder does not exist on this computer.</source>
         <translation>Le dossier n'existe pas sur cet ordinateur.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="359"/>
+        <location filename="../../gui/settings_page.py" line="405"/>
         <source>local folder, not shared</source>
         <translation>dossier local, non partagé</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="360"/>
+        <location filename="../../gui/settings_page.py" line="406"/>
         <source>This folder is not synchronised by the Nextcloud desktop client: your colleagues will not see its content. Choose a folder inside your Nextcloud folder (Add from Nextcloud…), unless it is shared another way (network drive...).</source>
         <translation>Ce dossier n'est pas synchronisé par le client de bureau Nextcloud : vos collègues ne verront pas son contenu. Choisissez un dossier dans votre dossier Nextcloud (Ajouter depuis Nextcloud…), sauf s'il est partagé autrement (lecteur réseau…).</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="370"/>
+        <location filename="../../gui/settings_page.py" line="416"/>
         <source>Nextcloud (macOS)</source>
         <translation>Nextcloud (macOS)</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="372"/>
+        <location filename="../../gui/settings_page.py" line="418"/>
         <source>Nextcloud ({})</source>
         <translation>Nextcloud ({})</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="377"/>
+        <location filename="../../gui/settings_page.py" line="423"/>
         <source>synchronisation paused</source>
         <translation>synchronisation en pause</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="379"/>
+        <location filename="../../gui/settings_page.py" line="425"/>
         <source>{} file(s) not downloaded</source>
         <translation>{} fichier(s) non téléchargé(s)</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="381"/>
+        <location filename="../../gui/settings_page.py" line="427"/>
         <source>virtual files</source>
         <translation>fichiers virtuels</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="384"/>
+        <location filename="../../gui/settings_page.py" line="430"/>
         <source>identity conflict</source>
         <translation>conflit d'identité</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="386"/>
+        <location filename="../../gui/settings_page.py" line="432"/>
         <source>Synchronised by the Nextcloud desktop client.</source>
         <translation>Synchronisé par le client de bureau Nextcloud.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="390"/>
+        <location filename="../../gui/settings_page.py" line="436"/>
         <source>Two versions of the library identity were saved at the same time (Nextcloud conflict copy). The main file is used; you can delete {} in the library folder.</source>
         <translation>Deux versions de l'identité de la bibliothèque ont été enregistrées en même temps (copie de conflit Nextcloud). Le fichier principal est utilisé ; vous pouvez supprimer {} dans le dossier de la bibliothèque.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="399"/>
+        <location filename="../../gui/settings_page.py" line="445"/>
         <source>Files of this library may be missing on this computer, for instance in the field without network. In the Nextcloud client, make this folder always available offline, and resume the synchronisation if it is paused.</source>
         <translation>Des fichiers de cette bibliothèque peuvent manquer sur cet ordinateur, par exemple sur le terrain sans réseau. Dans le client Nextcloud, rendez ce dossier toujours disponible hors ligne, et reprenez la synchronisation si elle est en pause.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="465"/>
+        <location filename="../../gui/settings_page.py" line="511"/>
         <source>Team library</source>
         <translation>Bibliothèque d'équipe</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="466"/>
+        <location filename="../../gui/settings_page.py" line="512"/>
         <source>No folder synchronised by the Nextcloud desktop client was found on this computer. Install and configure the client, or use Add a team library… to choose the folder by hand.</source>
         <translation>Aucun dossier synchronisé par le client de bureau Nextcloud n'a été trouvé sur cet ordinateur. Installez et configurez le client, ou utilisez Ajouter une bibliothèque d'équipe… pour choisir le dossier à la main.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="482"/>
+        <location filename="../../gui/settings_page.py" line="528"/>
         <source>Nextcloud folder:</source>
         <translation>Dossier Nextcloud :</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="492"/>
+        <location filename="../../gui/settings_page.py" line="538"/>
         <source>Choose or create the team folder inside your Nextcloud folder</source>
         <translation>Choisissez ou créez le dossier d'équipe dans votre dossier Nextcloud</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="506"/>
+        <location filename="../../gui/settings_page.py" line="552"/>
         <source>Folder of the team library</source>
         <translation>Dossier de la bibliothèque d'équipe</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="515"/>
+        <location filename="../../gui/settings_page.py" line="561"/>
         <source>This folder is already in the list.</source>
         <translation>Ce dossier est déjà dans la liste.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="537"/>
+        <location filename="../../gui/settings_page.py" line="583"/>
         <source>Name of the library:</source>
         <translation>Nom de la bibliothèque :</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="593"/>
+        <location filename="../../gui/settings_page.py" line="639"/>
         <source>{} — created by {} — {}</source>
         <translation>{} — créée par {} — {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="650"/>
+        <location filename="../../gui/settings_page.py" line="696"/>
         <source>Could not write the identity of library '{}': {}</source>
         <translation>Impossible d'écrire l'identité de la bibliothèque « {} » : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="666"/>
+        <location filename="../../gui/settings_page.py" line="712"/>
         <source>Library changed</source>
         <translation>Bibliothèque modifiée</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="667"/>
+        <location filename="../../gui/settings_page.py" line="713"/>
         <source>The library '{}' was renamed or described by {} since this page was opened. Replace their change with yours?</source>
         <translation>La bibliothèque « {} » a été renommée ou décrite par {} depuis l'ouverture de cette page. Remplacer sa modification par la vôtre ?</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="670"/>
+        <location filename="../../gui/settings_page.py" line="716"/>
         <source>someone else</source>
         <translation>quelqu'un d'autre</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="746"/>
+        <source>Key saved (encrypted)</source>
+        <translation>Clé enregistrée (chiffrée)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="748"/>
+        <source>No key: non-commercial use</source>
+        <translation>Pas de clé : usage non commercial</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="773"/>
+        <source>The Open-Meteo key could not be saved: set a master password for the QGIS authentication database first.</source>
+        <translation>La clé Open-Meteo n'a pas pu être enregistrée : définissez d'abord un mot de passe principal pour la base d'authentification de QGIS.</translation>
+    </message>
+</context>
+<context>
+    <name>WindPage</name>
+    <message>
+        <location filename="../../gui/wind_page.py" line="140"/>
+        <source>Free Open-Meteo service: non-commercial use only. For a professional use, enter an Open-Meteo API key in the settings.</source>
+        <translation>Service gratuit d'Open-Meteo : usage non commercial uniquement. Pour un usage professionnel, saisissez une clé d'API Open-Meteo dans les réglages.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="147"/>
+        <source>Forecast for a model cell of 1.5 to 2.5 km, not a measurement: the anemometer on site prevails.</source>
+        <translation>Prévision pour une maille de modèle de 1,5 à 2,5 km, pas une mesure : l'anémomètre sur place fait foi.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="153"/>
+        <source>The wind forecast is turned off in the settings.</source>
+        <translation>La prévision du vent est désactivée dans les réglages.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="157"/>
+        <source>Map centre</source>
+        <translation>Centre de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="158"/>
+        <source>Forecast at the centre of the map</source>
+        <translation>Prévision au centre de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="159"/>
+        <source>Pick on map</source>
+        <translation>Choisir sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="160"/>
+        <source>Click the take-off point on the map</source>
+        <translation>Cliquez le point de décollage sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="161"/>
+        <source>FlyPath mission</source>
+        <translation>Mission FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="163"/>
+        <source>Forecast at the centre of the mission shown by FlyPath</source>
+        <translation>Prévision au centre de la mission affichée par FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="169"/>
+        <source>Refresh</source>
+        <translation>Actualiser</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="171"/>
+        <source>Ask Open-Meteo for the forecast at the point (one request)</source>
+        <translation>Demander à Open-Meteo la prévision au point (une requête)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="177"/>
+        <source>Hour</source>
+        <translation>Heure</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="178"/>
+        <source>10 m</source>
+        <translation>10 m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="179"/>
+        <source>80 m</source>
+        <translation>80 m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="180"/>
+        <source>120 m</source>
+        <translation>120 m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="181"/>
+        <source>Gusts</source>
+        <translation>Rafales</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="182"/>
+        <source>Direction</source>
+        <translation>Direction</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="185"/>
+        <source>Gusts at 10 m</source>
+        <translation>Rafales à 10 m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="187"/>
+        <source>Where the wind comes from, at 10 m; the arrow shows where it goes</source>
+        <translation>D'où vient le vent, à 10 m ; la flèche montre où il va</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="199"/>
+        <source>Speeds in km/h, local time of the point</source>
+        <translation>Vitesses en km/h, heure locale du point</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="203"/>
+        <source>Data: {} (CC BY 4.0), Météo-France models</source>
+        <translation>Données : {} (CC BY 4.0), modèles Météo-France</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="289"/>
+        <source>FlyPath shows no mission in the project.</source>
+        <translation>FlyPath n'affiche aucune mission dans le projet.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="321"/>
+        <source>Point: centre of the map</source>
+        <translation>Point : centre de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="325"/>
+        <source>Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}</source>
+        <translation>Point : {lat:.4f}° {ns}, {lon:.4f}° {ew}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="327"/>
+        <source>N</source>
+        <translation>N</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="327"/>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="329"/>
+        <source>E</source>
+        <translation>E</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="329"/>
+        <source>W</source>
+        <translation>O</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="356"/>
+        <source>Choose a point first.</source>
+        <translation>Choisissez d'abord un point.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="362"/>
+        <source>Asking Open-Meteo…</source>
+        <translation>Interrogation d'Open-Meteo…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="371"/>
+        <source>no answer</source>
+        <translation>pas de réponse</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="376"/>
+        <source>No forecast: {}.</source>
+        <translation>Pas de prévision : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="378"/>
+        <source>The previous one is still shown.</source>
+        <translation>La précédente reste affichée.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="391"/>
+        <source>No forecast yet: choose a point and click Refresh.</source>
+        <translation>Pas encore de prévision : choisissez un point et cliquez sur Actualiser.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="415"/>
+        <source>Above the indicative limit of {} km/h</source>
+        <translation>Au-delà de la limite indicative de {} km/h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="419"/>
+        <source>At 120 m: from {}</source>
+        <translation>À 120 m : du {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="432"/>
+        <source>{} min ago</source>
+        <translation>il y a {} min</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="434"/>
+        <source>{} h ago</source>
+        <translation>il y a {} h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="435"/>
+        <source>Received {} ({})</source>
+        <translation>Reçue à {} ({})</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="438"/>
+        <source>altitude of the cell {} m</source>
+        <translation>altitude de la maille {} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="443"/>
+        <source>Old forecast: refresh it before flying.</source>
+        <translation>Prévision ancienne : actualisez-la avant de voler.</translation>
     </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>
     <message>
-        <location filename="../../plugin_main.py" line="157"/>
+        <location filename="../../plugin_main.py" line="158"/>
         <source>Layers</source>
         <translation>Couches</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="158"/>
+        <location filename="../../plugin_main.py" line="159"/>
         <source>Layers useful to prepare a flight</source>
         <translation>Couches utiles pour préparer un vol</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="164"/>
+        <location filename="../../plugin_main.py" line="165"/>
+        <source>Wind</source>
+        <translation>Vent</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="166"/>
+        <source>Wind forecast at the take-off point</source>
+        <translation>Prévision du vent au point de décollage</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="172"/>
         <source>Offline</source>
         <translation>Hors ligne</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="165"/>
+        <location filename="../../plugin_main.py" line="173"/>
         <source>Layers of an area for use without network</source>
         <translation>Couches d'une zone pour un usage sans réseau</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="170"/>
+        <location filename="../../plugin_main.py" line="178"/>
         <source>Drones</source>
         <translation>Drones</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="171"/>
+        <location filename="../../plugin_main.py" line="179"/>
         <source>The team's drone inventory</source>
         <translation>L'inventaire des drones de l'équipe</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="174"/>
+        <location filename="../../plugin_main.py" line="182"/>
         <source>About</source>
         <translation>À propos</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="185"/>
+        <location filename="../../plugin_main.py" line="193"/>
         <source>Show or hide the Télépilote FR panel</source>
         <translation>Afficher ou masquer le panneau Télépilote FR</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="189"/>
+        <location filename="../../plugin_main.py" line="197"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="196"/>
+        <location filename="../../plugin_main.py" line="204"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="335"/>
+        <location filename="../../plugin_main.py" line="346"/>
         <source>Team library found in your Nextcloud: {}.</source>
         <translation>Bibliothèque d'équipe trouvée dans votre Nextcloud : {}.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="342"/>
+        <location filename="../../plugin_main.py" line="353"/>
         <source>The folder of library {} moved.</source>
         <translation>Le dossier de la bibliothèque {} a été déplacé.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="347"/>
+        <location filename="../../plugin_main.py" line="358"/>
         <source>Open the settings</source>
         <translation>Ouvrir les réglages</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="384"/>
+        <location filename="../../plugin_main.py" line="395"/>
         <source>The drone information of {} could not be shown: {}</source>
         <translation>Les informations de {} sur les drones n'ont pas pu être affichées : {}</translation>
     </message>

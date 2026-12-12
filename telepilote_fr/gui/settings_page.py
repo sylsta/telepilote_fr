@@ -25,11 +25,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from qgis.gui import QgsOptionsPageWidget, QgsOptionsWidgetFactory
+from qgis.gui import QgsOptionsPageWidget, QgsOptionsWidgetFactory, QgsPasswordLineEdit
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QBrush
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
+    QCheckBox,
     QComboBox,
     QFileDialog,
     QFormLayout,
@@ -241,10 +242,55 @@ class SettingsPage(QgsOptionsPageWidget):
         offline_layout.addLayout(offline_form)
         offline_layout.addWidget(offline_help)
 
+        # --- Wind (Open-Meteo) ------------------------------------------
+        # The free Open-Meteo service is for non-commercial use only: a
+        # professional use needs an Open-Meteo API key, kept encrypted in
+        # QGIS's authentication database (preferences.set_open_meteo_key).
+        wind_box = QGroupBox(self.tr("Wind (Open-Meteo)"))
+        self.wind_check = QCheckBox(self.tr("Show the wind forecast"))
+        self.wind_limit_spin = QSpinBox()
+        self.wind_limit_spin.setRange(0, 150)
+        self.wind_limit_spin.setSingleStep(5)
+        self.wind_limit_spin.setSuffix(" " + self.tr("km/h"))
+        self.wind_limit_spin.setSpecialValueText(self.tr("none"))
+        self.wind_limit_spin.setToolTip(
+            self.tr(
+                "Values above it are highlighted. Indicative: the limit is the "
+                "one of the drone's manual."
+            )
+        )
+        self.wind_key_edit = QgsPasswordLineEdit()
+        self.wind_key_edit.setToolTip(
+            self.tr(
+                "Open-Meteo API key, for a professional use (subscription). "
+                "Kept encrypted in the QGIS authentication database."
+            )
+        )
+        self.wind_forget_button = QPushButton(self.tr("Forget the key"))
+        key_row = QHBoxLayout()
+        key_row.addWidget(self.wind_key_edit, 1)
+        key_row.addWidget(self.wind_forget_button)
+        wind_form = QFormLayout()
+        wind_form.addRow(self.wind_check)
+        wind_form.addRow(self.tr("Highlight above"), self.wind_limit_spin)
+        wind_form.addRow(self.tr("API key"), key_row)
+        wind_help = style.help_label(
+            self.tr(
+                "The free Open-Meteo service is for non-commercial use only. "
+                "For a professional use, take an Open-Meteo subscription and "
+                "enter its key here."
+            )
+        )
+        wind_layout = QVBoxLayout(wind_box)
+        wind_layout.addLayout(wind_form)
+        wind_layout.addWidget(wind_help)
+        self.wind_forget_button.clicked.connect(lambda: self._forget_wind_key())
+
         layout = QVBoxLayout(self)
         layout.addWidget(libraries_box, 1)
         layout.addWidget(user_box)
         layout.addWidget(offline_box)
+        layout.addWidget(wind_box)
         layout.addStretch()
 
         self.add_button.clicked.connect(lambda: self.add_library())
@@ -686,8 +732,26 @@ class SettingsPage(QgsOptionsPageWidget):
         warn, limit = preferences.offline_thresholds()
         self.offline_warn_spin.setValue(warn // 2**20)
         self.offline_max_spin.setValue(limit // 2**20)
+        self.wind_check.setChecked(preferences.wind_enabled())
+        self.wind_limit_spin.setValue(preferences.wind_limit_kmh())
+        self._show_wind_key()
         self._refresh_found()
         self._update_buttons()
+
+    def _show_wind_key(self) -> None:
+        """The key is never shown back: only whether one is saved."""
+        self.wind_key_edit.clear()
+        saved = preferences.has_open_meteo_key()
+        self.wind_key_edit.setPlaceholderText(
+            self.tr("Key saved (encrypted)")
+            if saved
+            else self.tr("No key: non-commercial use")
+        )
+        self.wind_forget_button.setEnabled(saved)
+
+    def _forget_wind_key(self) -> None:
+        preferences.set_open_meteo_key("")
+        self._show_wind_key()
 
     def apply(self):
         """Save the settings (called by QGIS when the user clicks OK).
@@ -700,6 +764,19 @@ class SettingsPage(QgsOptionsPageWidget):
         preferences.set_offline_thresholds(
             self.offline_warn_spin.value(), self.offline_max_spin.value()
         )
+        preferences.set_wind_enabled(self.wind_check.isChecked())
+        preferences.set_wind_limit_kmh(self.wind_limit_spin.value())
+        # An empty field keeps the saved key (it is never shown back).
+        key = self.wind_key_edit.text().strip()
+        if key and not preferences.set_open_meteo_key(key):
+            PlgLogger.log(
+                self.tr(
+                    "The Open-Meteo key could not be saved: set a master "
+                    "password for the QGIS authentication database first."
+                ),
+                WARNING,
+                push=True,
+            )
         libraries = [
             lib if lib.personal else self._write_identity(lib) for lib in self._rows()
         ]

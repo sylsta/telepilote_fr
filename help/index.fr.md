@@ -26,6 +26,9 @@ du SIA, restrictions drones, zones interdites à la captation aérienne
 obstacles de la BD TOPO, repères géodésiques et de nivellement, stations
 RGP, bases RTK Centipède, cadastre.
 
+Sa page **Vent** donne la prévision du vent au point de décollage, heure
+par heure, à 10, 80 et 120 m au-dessus du sol ([vent](wind.md)).
+
 Sa page **Hors ligne** télécharge ces couches pour une zone, la vue de la
 carte ou une mission FlyPath, et fait basculer le projet vers les copies
 locales, pour [travailler sur le terrain sans réseau](offline.md).
@@ -41,6 +44,7 @@ locales, pour [travailler sur le terrain sans réseau](offline.md).
 - [Le panneau](panel.md)
 - [Inventaire des drones](drones.md)
 - [Couches](layers.md)
+- [Vent](wind.md)
 - [Travailler hors ligne](offline.md)
 - [Réglages et bibliothèques](settings.md)
 - [En cas de problème](troubleshooting.md)
