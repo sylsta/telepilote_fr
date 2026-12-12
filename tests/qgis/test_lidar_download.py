@@ -142,6 +142,41 @@ def test_task_point_clouds_written_to_files(qgis_app, tmp_path):
     assert task.result.failed == [("0771_6280.copc.laz", "timeout")]
 
 
+def test_task_bd_topo_into_one_geopackage(qgis_app, tmp_path):
+    # Each BD TOPO layer of the catalogue becomes a table of one file; a
+    # layer whose service fails is reported. No index, no tiles.
+    from qgis.core import QgsFeature, QgsGeometry, QgsPointXY, QgsVectorLayer
+
+    def factory(source):
+        if source.id == "runways":
+            return None
+        layer = QgsVectorLayer("Point?crs=EPSG:2154", source.id, "memory")
+        feature = QgsFeature()
+        feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(771_000, 6_279_500)))
+        layer.dataProvider().addFeatures([feature])
+        return layer
+
+    task = LidarDownloadTask(
+        "Topo",
+        tmp_path / "dl" / "topo",
+        BOX,
+        [lidar.BD_TOPO],
+        fetch=lambda url: pytest.fail("no tiles"),
+        fetch_index=lambda url: pytest.fail("no index"),
+        layer_factory=factory,
+        pause=0,
+    )
+    assert _run(task)
+    record = task.result.download
+    assert record.files == {"bdtopo": ["bdtopo/bdtopo.gpkg"]}
+    assert [title for title, _ in task.result.failed] == ["Aerodrome runways"]
+    gpkg = record.path(lidar.BD_TOPO_FILE)
+    tables = QgsVectorLayer(str(gpkg), "x", "ogr").dataProvider().subLayers()
+    assert len(tables) == len(lidar.BD_TOPO_IDS) - 1
+    buildings = QgsVectorLayer(f"{gpkg}|layername=buildings", "b", "ogr")
+    assert buildings.isValid() and buildings.featureCount() == 1
+
+
 def test_task_index_failed_or_cancelled(qgis_app, tmp_path):
     folder = tmp_path / "dl" / "x"
     task = LidarDownloadTask(

@@ -45,11 +45,26 @@ from telepilote_fr.core.item import now_iso, slugify
 POINT_CLOUD = "npl"
 PRODUCTS: tuple[str, ...] = ("mnt", "mns", "mnh", POINT_CLOUD)
 
-#: The RGE ALTI at 1 m and at 5 m, downloaded on the same grid, and
-#: every product.
+#: The RGE ALTI at 1 m and at 5 m, downloaded on the same grid; the BD
+#: TOPO of the area (one GeoPackage of the BD TOPO layers of the
+#: catalogue); and every product.
 RGE_ALTI = "rgealti"
 RGE_ALTI_5M = "rgealti5"
-ALL_PRODUCTS: tuple[str, ...] = (*PRODUCTS, RGE_ALTI, RGE_ALTI_5M)
+BD_TOPO = "bdtopo"
+ALL_PRODUCTS: tuple[str, ...] = (*PRODUCTS, RGE_ALTI, RGE_ALTI_5M, BD_TOPO)
+
+#: Catalogue ids of the BD TOPO layers written to the GeoPackage.
+BD_TOPO_IDS: tuple[str, ...] = (
+    "buildings",
+    "power_lines",
+    "point_structures",
+    "linear_structures",
+    "aerodromes",
+    "runways",
+    "residential_areas",
+    "sensitive_sites",
+)
+BD_TOPO_FILE = "bdtopo/bdtopo.gpkg"
 
 #: Raster WMS of the Géoplateforme and layer of the RGE ALTI at 1 m.
 RGE_ALTI_WMS = "https://data.geopf.fr/wms-r/wms"
@@ -79,6 +94,8 @@ POINT_CLOUD_BYTES = 1_000_000_000
 TILE_BYTES_BY_PRODUCT = {
     **{product: TILE_BYTES for product in PRODUCTS},
     POINT_CLOUD: POINT_CLOUD_BYTES,
+    # BD TOPO: a guess per km² (dense towns weigh more), estimate only.
+    BD_TOPO: 2_000_000,
     **{product: pixels * pixels * 4 for product, pixels in RGE_ALTI_PIXELS.items()},
 }
 

@@ -2835,6 +2835,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The classified LiDAR HD point cloud (COPC LAZ): 500 MB to 2 GB per km², counted 1 GB in the estimate. For small areas.</source>
         <translation>Le nuage de points LiDAR HD classé (COPC LAZ) : 500 Mo à 2 Go par km², compté 1 Go dans l&apos;estimation. Pour les petites zones.</translation>
     </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="110"/>
+        <source>BD TOPO</source>
+        <translation>BD TOPO</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="235"/>
+        <source>The BD TOPO layers of the catalogue for the area (buildings, power lines, structures, aerodromes and runways, residential and activity areas), in one GeoPackage, added with their styles</source>
+        <translation>Les couches BD TOPO du catalogue pour la zone (bâtiments, lignes électriques, constructions, aérodromes et pistes, zones d&apos;habitation et d&apos;activité), dans un seul GeoPackage, ajoutées avec leurs styles</translation>
+    </message>
 </context>
 <context>
     <name>SiaFiles</name>

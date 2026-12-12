@@ -48,7 +48,13 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from qgis.core import QgsApplication, QgsPointCloudLayer, QgsProject, QgsRasterLayer
+from qgis.core import (
+    QgsApplication,
+    QgsPointCloudLayer,
+    QgsProject,
+    QgsRasterLayer,
+    QgsVectorLayer,
+)
 from qgis.PyQt.QtCore import QCoreApplication, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
@@ -66,9 +72,11 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from telepilote_fr.core import layer_catalog as catalog
 from telepilote_fr.core import lidar, sia
 from telepilote_fr.gui import dialogs, layer_loader, sia_files, style
 from telepilote_fr.gui.area_picker import AreaPicker
+from telepilote_fr.gui.layer_styles import apply_labels, apply_style
 from telepilote_fr.gui.lidar_download import LidarDownloadTask, LidarResult
 from telepilote_fr.gui.list_view import PATH_ROLE, SUBTITLE_ROLE, setup_two_line_tree
 from telepilote_fr.toolbelt import preferences
@@ -99,6 +107,7 @@ def product_title(product: str) -> str:
         ),
         lidar.RGE_ALTI: QCoreApplication.translate("DownloadPage", "RGE ALTI 1 m"),
         lidar.RGE_ALTI_5M: QCoreApplication.translate("DownloadPage", "RGE ALTI 5 m"),
+        lidar.BD_TOPO: QCoreApplication.translate("DownloadPage", "BD TOPO"),
     }.get(product, product)
 
 
@@ -220,6 +229,13 @@ class DownloadPage(QWidget):
             self.tr(
                 "Terrain model at 1 m of the whole of France, about 4 MB per km²; "
                 "no longer updated since 2024"
+            )
+        )
+        self.product_checks[lidar.BD_TOPO].setToolTip(
+            self.tr(
+                "The BD TOPO layers of the catalogue for the area (buildings, "
+                "power lines, structures, aerodromes and runways, residential "
+                "and activity areas), in one GeoPackage, added with their styles"
             )
         )
         self.product_checks[lidar.RGE_ALTI_5M].setToolTip(
@@ -441,7 +457,12 @@ class DownloadPage(QWidget):
         name = self.download_name()
         folder = lidar.new_download_folder(preferences.personal_root(), name)
         task = LidarDownloadTask(
-            name, folder, box, estimate.products, on_done=self._download_done
+            name,
+            folder,
+            box,
+            estimate.products,
+            on_done=self._download_done,
+            transform_context=self.project().transformContext(),
         )
         self._task = task
         # Bound method of this widget: delivered in the main thread.
@@ -602,6 +623,25 @@ class DownloadPage(QWidget):
             project.addMapLayer(layer, False)
             group.addLayer(layer)
             added.append(layer)
+        # BD TOPO: one layer per table of the GeoPackage, styled as the
+        # catalogue layer, in the order of the catalogue.
+        if record.files.get(lidar.BD_TOPO):
+            gpkg = record.path(lidar.BD_TOPO_FILE)
+            for layer_id in lidar.BD_TOPO_IDS:
+                source = catalog.BY_ID[layer_id]
+                layer = QgsVectorLayer(
+                    f"{gpkg}|layername={layer_id}",
+                    f"{layer_loader.title_of(source)} – {record.name}",
+                    "ogr",
+                )
+                if not layer.isValid():
+                    continue
+                apply_style(layer, source.vector_style)
+                if source.label_field:
+                    apply_labels(layer, source.label_field, source.vector_style)
+                project.addMapLayer(layer, False)
+                group.addLayer(layer)
+                added.append(layer)
         for product in lidar.ALL_PRODUCTS:
             vrt = record.vrts.get(product)
             if not vrt or not record.path(vrt).is_file():

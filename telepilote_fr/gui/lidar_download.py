@@ -10,7 +10,9 @@ the area is one layer per product. The RGE ALTI is asked tile by tile on
 the same grid, without the index (core.lidar.rge_alti_url). The point
 clouds (COPC LAZ, 500 MB to 2 GB a tile) are written to the disk as they
 arrive (:func:`download_to_file`), never held in memory, and are not
-assembled: each tile is one point cloud layer. Its description is written
+assembled: each tile is one point cloud layer. The BD TOPO of the area is
+written to one GeoPackage, one table per BD TOPO layer of the catalogue,
+asked from the WFS for the area only. Its description is written
 (``download.json``) only at the end: a download cancelled or failed
 leaves nothing behind.
 """
@@ -25,11 +27,28 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from qgis.core import QgsTask
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
+    QgsCoordinateTransformContext,
+    QgsRectangle,
+    QgsTask,
+    QgsVectorFileWriter,
+)
 from qgis.PyQt.QtCore import QCoreApplication
 
+from telepilote_fr.core import layer_catalog as catalog
 from telepilote_fr.core import lidar, offline
+from telepilote_fr.gui import layer_loader
 from telepilote_fr.gui.offline import http_get
+from telepilote_fr.toolbelt.compat import qenum
+
+
+def catalogue_layer(source):
+    """The QGIS layer of a catalogue entry (as the Layers page builds it)."""
+    layer, _ = layer_loader.make_layer(source, Path())
+    return layer
+
 
 #: Content types accepted for the tile index (GeoJSON).
 JSON_KINDS = ("application/json", "application/geo+json", "application/vnd.geo+json")
@@ -115,6 +134,9 @@ class LidarDownloadTask(QgsTask):
     :param fetch_index: ``fetch_index(url) -> dict | None`` for the index.
     :param fetch_file: ``fetch_file(url, path, cancelled) -> (ok, reason)``
         for the point clouds (:func:`download_to_file` by default).
+    :param layer_factory: ``layer_factory(source) -> layer`` for the BD
+        TOPO layers (:func:`catalogue_layer` by default).
+    :param transform_context: coordinate transform context of the project.
     :param pause: seconds between two requests; 0 in the tests.
     """
 
@@ -129,6 +151,8 @@ class LidarDownloadTask(QgsTask):
         fetch_index: Callable[[str], object] | None = None,
         pause: float = 1.0 / offline.REQUESTS_PER_SECOND,
         fetch_file=None,
+        layer_factory=None,
+        transform_context: QgsCoordinateTransformContext | None = None,
     ):
         super().__init__(
             QCoreApplication.translate(
@@ -144,8 +168,11 @@ class LidarDownloadTask(QgsTask):
         self._fetch = fetch or http_get
         self._fetch_index = fetch_index or fetch_json
         self._fetch_file = fetch_file or download_to_file
+        self._layer_factory = layer_factory or catalogue_layer
+        self._context = transform_context or QgsCoordinateTransformContext()
         self._pause = pause
         self._last_request = 0.0
+        self._steps = 1
 
     # -- QgsTask --------------------------------------------------------
     def run(self) -> bool:
@@ -173,6 +200,11 @@ class LidarDownloadTask(QgsTask):
                 jobs += [(product, n, lidar.rge_alti_url(n, product)) for n in grid]
         if self.isCanceled():
             return self._cancel()
+        # Steps of the progress bar: the files, then the BD TOPO tables.
+        steps = len(jobs) + (
+            len(lidar.BD_TOPO_IDS) if lidar.BD_TOPO in self.products else 0
+        )
+        self._steps = max(1, steps)
         for done, (product, tile_name, url) in enumerate(jobs, start=1):
             if self.isCanceled():
                 return self._cancel()
@@ -182,7 +214,7 @@ class LidarDownloadTask(QgsTask):
             if product == lidar.POINT_CLOUD:
                 ok, reason = self._fetch_file(url, target, self.isCanceled)
                 self._wait()
-                self.setProgress(100.0 * done / max(1, len(jobs)))
+                self.setProgress(100.0 * done / self._steps)
                 if self.isCanceled():
                     return self._cancel()
                 if not ok:
@@ -191,7 +223,7 @@ class LidarDownloadTask(QgsTask):
                 record.files.setdefault(product, []).append(f"{product}/{name}")
                 continue
             data = self._get(url)
-            self.setProgress(100.0 * done / max(1, len(jobs)))
+            self.setProgress(100.0 * done / self._steps)
             if not data:
                 self.result.failed.append(
                     (
@@ -204,14 +236,16 @@ class LidarDownloadTask(QgsTask):
                 continue
             target.write_bytes(data)
             record.files.setdefault(product, []).append(f"{product}/{name}")
+        if lidar.BD_TOPO in self.products:
+            self._download_bd_topo(record)
         if self.isCanceled():
             return self._cancel()
         if not record.files:
             shutil.rmtree(self.folder, ignore_errors=True)
             return False
         for product, files in record.files.items():
-            if product == lidar.POINT_CLOUD:
-                continue  # one layer per tile (gui/download_page.py)
+            if product in (lidar.POINT_CLOUD, lidar.BD_TOPO):
+                continue  # not rasters (gui/download_page.py adds them)
             vrt = f"{product}.vrt"
             if build_vrt(self.folder / vrt, [self.folder / f for f in files]):
                 record.vrts[product] = vrt
@@ -224,6 +258,61 @@ class LidarDownloadTask(QgsTask):
             self._on_done(self.result)
 
     # -- helpers ----------------------------------------------------------
+    def _download_bd_topo(self, record: lidar.Download) -> None:
+        """Write the BD TOPO layers of the area into one GeoPackage, one
+        table per catalogue id; a layer that fails is reported."""
+        path = self.folder / lidar.BD_TOPO_FILE
+        path.parent.mkdir(parents=True, exist_ok=True)
+        xmin, ymin, xmax, ymax = self.box_l93
+        written = False
+        done = self._steps - len(lidar.BD_TOPO_IDS)
+        for layer_id in lidar.BD_TOPO_IDS:
+            if self.isCanceled():
+                return
+            done += 1
+            self.setProgress(100.0 * done / self._steps)
+            source = catalog.BY_ID[layer_id]
+            layer = self._layer_factory(source)
+            self._wait()
+            if layer is None or not layer.isValid():
+                self.result.failed.append(
+                    (
+                        layer_loader.title_of(source),
+                        QCoreApplication.translate(
+                            "LidarDownload", "the service did not answer"
+                        ),
+                    )
+                )
+                continue
+            transform = QgsCoordinateTransform(
+                QgsCoordinateReferenceSystem("EPSG:2154"), layer.crs(), self._context
+            )
+            extent = transform.transformBoundingBox(
+                QgsRectangle(xmin, ymin, xmax, ymax)
+            )
+            options = QgsVectorFileWriter.SaveVectorOptions()
+            options.driverName = "GPKG"
+            options.layerName = layer_id
+            options.fileEncoding = "UTF-8"
+            # Only the objects of the area (asked for this extent only).
+            options.filterExtent = extent
+            if written:
+                # One file: the next tables are added to it.
+                options.actionOnExistingFile = qenum(
+                    QgsVectorFileWriter, "ActionOnExistingFile.CreateOrOverwriteLayer"
+                )
+            error, message, *_ = QgsVectorFileWriter.writeAsVectorFormatV3(
+                layer, str(path), self._context, options
+            )
+            if error != qenum(QgsVectorFileWriter, "WriterError.NoError"):
+                self.result.failed.append(
+                    (layer_loader.title_of(source), message or "GeoPackage")
+                )
+                continue
+            written = True
+        if written:
+            record.files[lidar.BD_TOPO] = [lidar.BD_TOPO_FILE]
+
     def _read_index(self) -> list[lidar.Tile] | None:
         """Every published tile of the area (the index pages beyond
         core.lidar.MAX_INDEX_FEATURES)."""

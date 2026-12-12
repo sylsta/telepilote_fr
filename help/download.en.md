@@ -45,7 +45,11 @@ per km². **RGE ALTI 5 m** is the same model resampled at 5 m by the
 service (close to, but not, the official RGE ALTI 5 m product), about
 0.16 MB per km², for large areas. The **point cloud** (classified LiDAR
 HD points, COPC LAZ) weighs 500 MB to 2 GB per km²: it is counted 1 GB a
-tile in the estimate, for small areas only.
+tile in the estimate, for small areas only. **BD TOPO** writes the BD TOPO
+layers of the catalogue for the area (buildings, power lines, point and
+linear structures, aerodromes and runways, residential and activity
+areas) into one GeoPackage, added to the project with their styles
+(counted 2 MB per km²).
 
 1. Choose the **area**: a rectangle drawn on the map (**Draw**), the map
    view, or the FlyPath mission. It is outlined on the map while the tab

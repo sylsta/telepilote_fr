@@ -50,7 +50,11 @@ modèle rééchantillonné à 5 m par le service (proche du produit officiel
 RGE ALTI 5 m, sans être lui), environ 0,16 Mo par km², pour les grandes
 zones. Le **nuage de points** (points LiDAR HD classés, COPC LAZ) pèse de
 500 Mo à 2 Go par km² : il compte 1 Go par dalle dans l'estimation, pour
-les petites zones seulement.
+les petites zones seulement. **BD TOPO** enregistre les couches BD TOPO
+du catalogue pour la zone (bâtiments, lignes électriques, constructions
+ponctuelles et linéaires, aérodromes et pistes, zones d'habitation et
+d'activité) dans un seul GeoPackage, ajoutées au projet avec leurs styles
+(comptées 2 Mo par km²).
 
 1. Choisissez la **zone** : un rectangle tracé sur la carte (**Tracer**),
    la vue de la carte, ou la mission FlyPath. Elle est entourée sur la

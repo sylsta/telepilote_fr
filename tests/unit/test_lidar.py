@@ -155,3 +155,15 @@ def test_rge_alti():
     assert estimate5.products == ("rgealti", "rgealti5")
     assert estimate5.bytes == 9 * (4_000_000 + 160_000)
     assert not estimate5.needs_index
+
+
+def test_bd_topo_estimate():
+    from telepilote_fr.core import layer_catalog as catalog
+
+    box = (770_500, 6_278_500, 772_500, 6_280_500)  # 9 km² of grid
+    estimate = lidar.plan(box, ["bdtopo"])
+    assert estimate.bytes == 9 * 2_000_000 and not estimate.needs_index
+    # Only BD TOPO layers of the catalogue.
+    assert all(
+        catalog.BY_ID[i].layer.startswith("BDTOPO_V3:") for i in lidar.BD_TOPO_IDS
+    )
