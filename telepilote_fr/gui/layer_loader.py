@@ -42,7 +42,7 @@ from qgis.PyQt.QtCore import QCoreApplication
 
 from telepilote_fr.core import layer_catalog as catalog
 from telepilote_fr.core import sia
-from telepilote_fr.gui.layer_styles import apply_style
+from telepilote_fr.gui.layer_styles import apply_labels, apply_style
 
 #: Name of the group of the layer tree (not translated: it names the plugin).
 GROUP_NAME = "Télépilote FR"
@@ -143,6 +143,8 @@ def _prepare(layer, source: catalog.LayerSource) -> None:
         layer.setLegend(None)
     if source.vector_style:
         apply_style(layer, source.vector_style)
+    if source.label_field:
+        apply_labels(layer, source.label_field)
     if source.opacity < 1:
         layer.setOpacity(source.opacity)
     if source.min_scale:

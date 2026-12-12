@@ -295,3 +295,9 @@ def test_visibility_scales_of_the_other_layers():
         "cadastre_map": 25_000,
         "cadastre_parcels": 5_000,
     }
+
+
+def test_labels():
+    # Only the cadastral parcels (objects) are labelled: their number.
+    labelled = {s.id: s.label_field for s in catalog.CATALOG if s.label_field}
+    assert labelled == {"cadastre_parcels": "numero"}

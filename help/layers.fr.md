@@ -127,7 +127,7 @@ Centipède.
 | Couche | Remarques |
 | --- | --- |
 | Parcelles cadastrales (carte) | tuiles ; affichées à partir du 1:25 000 (illisibles en dessous) |
-| Parcelles cadastrales (objets) | parcelles avec leur section et leur numéro ; affichées à partir du 1:5 000 |
+| Parcelles cadastrales (objets) | parcelles avec leur section et leur numéro ; affichées à partir du 1:5 000, avec leur numéro (champ `numero`) en étiquette |
 
 ### Relief et fonds de carte (IGN, Géoplateforme, WMTS ; OpenStreetMap)
 

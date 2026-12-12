@@ -23,16 +23,22 @@ The user can change any style afterwards, like any QGIS layer.
 from __future__ import annotations
 
 from qgis.core import (
+    Qgis,
     QgsCategorizedSymbolRenderer,
     QgsFillSymbol,
     QgsLineSymbol,
     QgsMarkerSymbol,
+    QgsPalLayerSettings,
     QgsRendererCategory,
     QgsRuleBasedRenderer,
     QgsSimpleMarkerSymbolLayer,
     QgsSingleSymbolRenderer,
+    QgsTextBufferSettings,
+    QgsTextFormat,
+    QgsVectorLayerSimpleLabeling,
 )
 from qgis.PyQt.QtCore import QCoreApplication
+from qgis.PyQt.QtGui import QColor
 
 from telepilote_fr.core import layer_catalog as catalog
 
@@ -182,6 +188,32 @@ def renderer_for(style: str):
     if marker is not None:
         return _single(_reference_point(*marker))
     return None
+
+
+def labeling_for(field: str):
+    """Simple labelling of ``field``: small dark grey text with a white
+    halo, readable on the Plan IGN as on the aerial photographs, drawn
+    inside the polygon (over its centre) without hiding other labels.
+    """
+    text = QgsTextFormat()
+    text.setSize(8)
+    text.setColor(QColor(60, 60, 60))
+    buffer = QgsTextBufferSettings()
+    buffer.setEnabled(True)
+    buffer.setSize(0.8)
+    buffer.setColor(QColor(255, 255, 255, 200))
+    text.setBuffer(buffer)
+    settings = QgsPalLayerSettings()
+    settings.fieldName = field
+    settings.placement = Qgis.LabelPlacement.OverPoint
+    settings.setFormat(text)
+    return QgsVectorLayerSimpleLabeling(settings)
+
+
+def apply_labels(layer, field: str) -> None:
+    """Write ``field`` as a label on the objects of ``layer``."""
+    layer.setLabeling(labeling_for(field))
+    layer.setLabelsEnabled(True)
 
 
 def apply_style(layer, style: str) -> None:

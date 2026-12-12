@@ -170,6 +170,9 @@ class LayerSource:
         object. ``uniqueGeometryType=yes`` tells the OGR provider that every
         object has that type, so that it does not read the whole feature
         type to count the objects.
+    :ivar label_field: vector layers: the field written as a label on each
+        object ("": no label). The labels follow the visibility scale of the
+        layer.
     """
 
     id: str
@@ -193,6 +196,7 @@ class LayerSource:
     legend: bool = True
     geometry_type: str = ""
     download_whole: bool = True
+    label_field: str = ""
 
 
 #: The entries are grouped by theme, in THEMES order, and inside each theme
@@ -648,6 +652,9 @@ CATALOG: tuple[LayerSource, ...] = (
         crs="EPSG:4326",
         min_scale=5_000,
         vector_style=STYLE_OUTLINE,
+        # The parcel number, inside each parcel (the section is in the
+        # attributes).
+        label_field="numero",
         flight_prep=True,
     ),
     LayerSource(

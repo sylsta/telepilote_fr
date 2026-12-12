@@ -303,3 +303,14 @@ def test_image_legends_are_folded(page, project):
     layers = layer_loader.layer_ids_in(project)
     assert not root.findLayer(layers["contours"].id()).isExpanded()
     assert root.findLayer(layers["power_lines"].id()).isExpanded()
+
+
+def test_cadastral_parcels_are_labelled_with_their_number(qgis_app):
+    from qgis.core import QgsVectorLayer
+
+    from telepilote_fr.gui import layer_styles
+
+    layer = QgsVectorLayer("Polygon?crs=EPSG:4326&field=numero:string", "p", "memory")
+    layer_styles.apply_labels(layer, catalog.BY_ID["cadastre_parcels"].label_field)
+    assert layer.labelsEnabled()
+    assert layer.labeling().settings().fieldName == "numero"

@@ -120,7 +120,7 @@ RGP stations and green hexagons with a white dot for the Centipède bases.
 | Layer | Notes |
 | --- | --- |
 | Cadastral parcels (map) | tiles; drawn from 1:25,000 (unreadable below) |
-| Cadastral parcels (objects) | parcels with their section and number; drawn from 1:5,000 |
+| Cadastral parcels (objects) | parcels with their section and number; drawn from 1:5,000, labelled with their number (field `numero`) |
 
 ### Relief and base maps (IGN, Géoplateforme, WMTS; OpenStreetMap)
 
