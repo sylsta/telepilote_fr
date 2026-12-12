@@ -25,6 +25,7 @@ from __future__ import annotations
 from qgis.core import (
     Qgis,
     QgsCategorizedSymbolRenderer,
+    QgsFeatureRequest,
     QgsFillSymbol,
     QgsLineSymbol,
     QgsMarkerSymbol,
@@ -33,11 +34,12 @@ from qgis.core import (
     QgsRuleBasedRenderer,
     QgsSimpleMarkerSymbolLayer,
     QgsSingleSymbolRenderer,
+    QgsTextBackgroundSettings,
     QgsTextBufferSettings,
     QgsTextFormat,
     QgsVectorLayerSimpleLabeling,
 )
-from qgis.PyQt.QtCore import QCoreApplication
+from qgis.PyQt.QtCore import QCoreApplication, QSizeF
 from qgis.PyQt.QtGui import QColor
 
 from telepilote_fr.core import layer_catalog as catalog
@@ -125,9 +127,74 @@ _REFERENCE_POINTS = {
     catalog.STYLE_LEVELLING: ("diamond", "166,86,40,255", "2.8", False),
     # Permanent GNSS stations of the IGN (RGP): red stars.
     catalog.STYLE_RGP: ("star", "215,25,28,255", "4.2", False),
-    # Centipède RTK bases: green hexagons with a white dot.
-    catalog.STYLE_RTK_BASE: ("hexagon", "26,152,80,255", "3.8", True),
 }
+
+#: Centipède RTK bases, as on the Centipède map (Lizmap project "centipede",
+#: layer basesrtk, style "défaut", read with GetStyles): circles coloured by
+#: the state of the base. (filter, fill, outline, outline width in mm, size
+#: in mm). The service gives the sizes in pixels (7 and 5 px, outlines of
+#: 0.5, 1 and 2 px), converted at 0.28 mm a pixel and rounded up a little
+#: so that the bases stay visible next to the other reference points.
+_RTK_BASE_STATES = (
+    ("\"ping\" = 'eteinte'", "255,1,9,255", "104,104,104,255", "0.15", "1.6"),
+    (
+        '"ping" = \'active\' AND "validation" IS TRUE',
+        "102,214,21,255",
+        "104,156,0,255",
+        "0.3",
+        "2.2",
+    ),
+    (
+        '"ping" = \'active\' AND "validation" IS FALSE',
+        "242,242,21,255",
+        "218,198,0,255",
+        "0.55",
+        "1.6",
+    ),
+    ('"bug" IS TRUE', "17,0,1,255", "104,104,104,255", "0.15", "1.6"),
+)
+
+
+def rtk_base_state_labels() -> list[str]:
+    """Legend texts of the states of a Centipède base, in rule order."""
+    return [
+        QCoreApplication.translate("LayerStyles", "Off"),
+        QCoreApplication.translate("LayerStyles", "Active"),
+        QCoreApplication.translate("LayerStyles", "Being checked"),
+        QCoreApplication.translate("LayerStyles", "Fault reported"),
+    ]
+
+
+def _rtk_base_renderer():
+    """One rule per state of the base, as on the Centipède map.
+
+    A base with a fault reported ("bug") may also match another rule: its
+    black circle is drawn last, on top (feature order on "bug", see
+    :func:`apply_style`).
+    """
+    root = QgsRuleBasedRenderer.Rule(None)
+    for (expression, fill, outline, width, size), label in zip(
+        _RTK_BASE_STATES, rtk_base_state_labels(), strict=True
+    ):
+        symbol = QgsMarkerSymbol.createSimple(
+            {
+                "name": "circle",
+                "color": fill,
+                "outline_color": outline,
+                "outline_width": width,
+                "size": size,
+            }
+        )
+        root.appendChild(QgsRuleBasedRenderer.Rule(symbol, 0, 0, expression, label))
+    renderer = QgsRuleBasedRenderer(root)
+    # Bases with a fault last, so on top: false (and NULL) before true.
+    renderer.setOrderBy(
+        QgsFeatureRequest.OrderBy(
+            [QgsFeatureRequest.OrderByClause('coalesce("bug", false)', True)]
+        )
+    )
+    renderer.setOrderByEnabled(True)
+    return renderer
 
 
 def _reference_point(shape: str, colour: str, size: str, dot: bool):
@@ -178,6 +245,8 @@ def renderer_for(style: str):
                 }
             )
         )
+    if style == catalog.STYLE_RTK_BASE:
+        return _rtk_base_renderer()
     if style == catalog.STYLE_OUTLINE:
         # A very light tint (10 %) rather than no fill: on the map the
         # objects stay see-through, and their legend symbol in the layer
@@ -190,29 +259,59 @@ def renderer_for(style: str):
     return None
 
 
-def labeling_for(field: str):
-    """Simple labelling of ``field``: small dark grey text with a white
-    halo, readable on the Plan IGN as on the aerial photographs, drawn
-    inside the polygon (over its centre) without hiding other labels.
+#: Labels of the Centipède bases (their mount point) drawn up to this
+#: scale denominator, as on the Centipède map.
+RTK_BASE_LABEL_MIN_SCALE = 5_000_000
+
+
+def labeling_for(field: str, style: str = ""):
+    """Simple labelling of ``field``.
+
+    By default (cadastral parcels): small dark grey text with a white halo,
+    readable on the Plan IGN as on the aerial photographs, over the centre
+    of each object. For the Centipède bases (``style`` is
+    :data:`~telepilote_fr.core.layer_catalog.STYLE_RTK_BASE`), as on the
+    Centipède map: dark grey text on a half-transparent white box with a
+    grey outline, to the right of the point, up to
+    :data:`RTK_BASE_LABEL_MIN_SCALE`.
     """
     text = QgsTextFormat()
     text.setSize(8)
-    text.setColor(QColor(60, 60, 60))
-    buffer = QgsTextBufferSettings()
-    buffer.setEnabled(True)
-    buffer.setSize(0.8)
-    buffer.setColor(QColor(255, 255, 255, 200))
-    text.setBuffer(buffer)
     settings = QgsPalLayerSettings()
     settings.fieldName = field
     settings.placement = Qgis.LabelPlacement.OverPoint
+    if style == catalog.STYLE_RTK_BASE:
+        text.setColor(QColor(59, 59, 59))
+        box = QgsTextBackgroundSettings()
+        box.setEnabled(True)
+        box.setType(QgsTextBackgroundSettings.ShapeType.ShapeRectangle)
+        box.setSizeType(QgsTextBackgroundSettings.SizeType.SizeBuffer)
+        box.setSize(QSizeF(0.6, 0.3))
+        box.setFillColor(QColor(255, 255, 255, 120))
+        box.setStrokeColor(QColor(128, 128, 128, 120))
+        box.setStrokeWidth(0.15)
+        text.setBackground(box)
+        # To the right of the point, a little away from the circle (mm).
+        settings.quadOffset = Qgis.LabelQuadrantPosition.Right
+        settings.xOffset = 1.5
+        settings.scaleVisibility = True
+        settings.minimumScale = RTK_BASE_LABEL_MIN_SCALE
+        settings.maximumScale = 0
+    else:
+        text.setColor(QColor(60, 60, 60))
+        buffer = QgsTextBufferSettings()
+        buffer.setEnabled(True)
+        buffer.setSize(0.8)
+        buffer.setColor(QColor(255, 255, 255, 200))
+        text.setBuffer(buffer)
     settings.setFormat(text)
     return QgsVectorLayerSimpleLabeling(settings)
 
 
-def apply_labels(layer, field: str) -> None:
-    """Write ``field`` as a label on the objects of ``layer``."""
-    layer.setLabeling(labeling_for(field))
+def apply_labels(layer, field: str, style: str = "") -> None:
+    """Write ``field`` as a label on the objects of ``layer``
+    (:func:`labeling_for`)."""
+    layer.setLabeling(labeling_for(field, style))
     layer.setLabelsEnabled(True)
 
 

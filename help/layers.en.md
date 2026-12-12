@@ -112,8 +112,11 @@ INPN's own map service is not used: it was out of service in December
 
 Each kind of point has its own symbol: small blue triangles for the
 detail network, larger purple triangles with a white dot for the base
-network, brown diamonds for the levelling benchmarks, red stars for the
-RGP stations and green hexagons with a white dot for the Centipède bases.
+network, brown diamonds for the levelling benchmarks and red stars for
+the RGP stations. The Centipède bases are drawn as on the Centipède map: a
+circle coloured by the state of the base (green: active, yellow: being
+checked, red: off, black: fault reported), with its mount point as label
+up to 1:5,000,000.
 
 ### Cadastre (Parcellaire Express, Géoplateforme)
 

@@ -287,13 +287,15 @@ def test_reference_point_symbols_differ():
     for source in catalog.CATALOG:
         if source.theme != "geodesy" or source.kind != catalog.WFS:
             continue  # the public geodetic data (map) is an image
+        if source.vector_style == catalog.STYLE_RTK_BASE:
+            continue  # one symbol per state: test_rtk_bases_by_state
         # Keep the renderer in a variable: it owns the symbol, and a
         # temporary renderer would be deleted (with its symbol) before
         # symbolLayer() is called, which crashes QGIS.
         renderer = renderer_for(source.vector_style)
         layer = renderer.symbol().symbolLayer(0)
         seen.add((layer.shape(), layer.color().name()))
-    assert len(seen) == 5
+    assert len(seen) == 4
 
 
 def test_image_legends_are_folded(page, project):
@@ -314,3 +316,22 @@ def test_cadastral_parcels_are_labelled_with_their_number(qgis_app):
     layer_styles.apply_labels(layer, catalog.BY_ID["cadastre_parcels"].label_field)
     assert layer.labelsEnabled()
     assert layer.labeling().settings().fieldName == "numero"
+
+
+def test_rtk_bases_by_state(qgis_app):
+    from qgis.core import QgsVectorLayer
+
+    from telepilote_fr.gui import layer_styles
+
+    renderer = layer_styles.renderer_for(catalog.STYLE_RTK_BASE)
+    rules = renderer.rootRule().children()
+    assert [rule.label() for rule in rules] == layer_styles.rtk_base_state_labels()
+    assert [rule.filterExpression() for rule in rules][0] == "\"ping\" = 'eteinte'"
+    assert renderer.orderByEnabled()
+    # The mount point as label, to the right of the point, up to 1:5,000,000.
+    layer = QgsVectorLayer("Point?crs=EPSG:4326&field=mp:string", "b", "memory")
+    layer_styles.apply_labels(layer, "mp", catalog.STYLE_RTK_BASE)
+    settings = layer.labeling().settings()
+    assert settings.fieldName == "mp"
+    assert settings.format().background().enabled()
+    assert settings.minimumScale == layer_styles.RTK_BASE_LABEL_MIN_SCALE

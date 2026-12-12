@@ -144,7 +144,7 @@ def _prepare(layer, source: catalog.LayerSource) -> None:
     if source.vector_style:
         apply_style(layer, source.vector_style)
     if source.label_field:
-        apply_labels(layer, source.label_field)
+        apply_labels(layer, source.label_field, source.vector_style)
     if source.opacity < 1:
         layer.setOpacity(source.opacity)
     if source.min_scale:

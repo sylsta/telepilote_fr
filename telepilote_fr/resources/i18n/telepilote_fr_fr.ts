@@ -613,6 +613,26 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Maximum height (see &quot;limite&quot;)</source>
         <translation>Hauteur maximale (voir « limite »)</translation>
     </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="161"/>
+        <source>Off</source>
+        <translation>Éteinte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="162"/>
+        <source>Active</source>
+        <translation>Active</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="163"/>
+        <source>Being checked</source>
+        <translation>En cours de vérification</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="164"/>
+        <source>Fault reported</source>
+        <translation>Panne signalée</translation>
+    </message>
 </context>
 <context>
     <name>Layers</name>

@@ -539,6 +539,8 @@ CATALOG: tuple[LayerSource, ...] = (
         crs="EPSG:3857",
         wfs_version="1.0.0",
         vector_style=STYLE_RTK_BASE,
+        # The mount point, as on the Centipède map.
+        label_field="mp",
         licence=ODBL,
         attribution="Centipède RTK",
         flight_prep=True,

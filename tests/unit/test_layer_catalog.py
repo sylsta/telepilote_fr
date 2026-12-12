@@ -298,6 +298,7 @@ def test_visibility_scales_of_the_other_layers():
 
 
 def test_labels():
-    # Only the cadastral parcels (objects) are labelled: their number.
+    # The cadastral parcels (objects) with their number, the Centipède
+    # bases with their mount point.
     labelled = {s.id: s.label_field for s in catalog.CATALOG if s.label_field}
-    assert labelled == {"cadastre_parcels": "numero"}
+    assert labelled == {"centipede": "mp", "cadastre_parcels": "numero"}

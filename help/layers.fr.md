@@ -118,9 +118,11 @@ de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
 
 Chaque type de point a son symbole : petits triangles bleus pour le réseau
 de détail, triangles violets plus grands avec un point blanc pour le réseau
-de base, losanges bruns pour les repères de nivellement, étoiles rouges
-pour les stations RGP et hexagones verts avec un point blanc pour les bases
-Centipède.
+de base, losanges bruns pour les repères de nivellement et étoiles
+rouges pour les stations RGP. Les bases Centipède sont dessinées comme sur la carte
+Centipède : un cercle coloré selon l'état de la base (vert : active, jaune :
+en cours de vérification, rouge : éteinte, noir : panne signalée), avec son
+point de montage en étiquette jusqu'au 1:5 000 000.
 
 ### Cadastre (Parcellaire Express, Géoplateforme)
 
