@@ -127,8 +127,9 @@ class LidarDownloadTask(QgsTask):
                 for tile in tiles
                 if product in tile.urls
             ]
-        if lidar.RGE_ALTI in self.products:
-            jobs += [(lidar.RGE_ALTI, n, lidar.rge_alti_url(n)) for n in grid]
+        for product in (lidar.RGE_ALTI, lidar.RGE_ALTI_5M):
+            if product in self.products:
+                jobs += [(product, n, lidar.rge_alti_url(n, product)) for n in grid]
         if self.isCanceled():
             return self._cancel()
         for done, (product, tile_name, url) in enumerate(jobs, start=1):

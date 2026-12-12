@@ -93,7 +93,7 @@ def test_task_rge_alti_needs_no_index(qgis_app, tmp_path):
         "Alti",
         tmp_path / "dl" / "alti",
         BOX,
-        [lidar.RGE_ALTI],
+        [lidar.RGE_ALTI, lidar.RGE_ALTI_5M],
         fetch=fetch,
         fetch_index=lambda url: pytest.fail("no index for the RGE ALTI"),
         pause=0,
@@ -101,7 +101,11 @@ def test_task_rge_alti_needs_no_index(qgis_app, tmp_path):
     assert _run(task)
     record = task.result.download
     assert len(record.files[lidar.RGE_ALTI]) == 2 and record.missing == []
-    assert record.vrts == {lidar.RGE_ALTI: "rgealti.vrt"}
+    assert len(record.files[lidar.RGE_ALTI_5M]) == 2
+    assert record.vrts == {
+        lidar.RGE_ALTI: "rgealti.vrt",
+        lidar.RGE_ALTI_5M: "rgealti5.vrt",
+    }
     assert all("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES" in url for url in asked)
 
 

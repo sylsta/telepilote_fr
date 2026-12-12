@@ -45,7 +45,10 @@ terrain). Ils sont publiés progressivement : certaines zones n'ont pas
 encore de dalles, et les zones interdites à la captation aérienne des
 données (ZICAD) n'ont pas de valeurs. Le **RGE ALTI 1 m** est le modèle de
 terrain de toute la France (plus mis à jour depuis 2024) : pour les zones
-sans LiDAR HD, environ 4 Mo par km².
+sans LiDAR HD, environ 4 Mo par km². Le **RGE ALTI 5 m** est le même
+modèle rééchantillonné à 5 m par le service (proche du produit officiel
+RGE ALTI 5 m, sans être lui), environ 0,16 Mo par km², pour les grandes
+zones.
 
 1. Choisissez la **zone** : un rectangle tracé sur la carte (**Tracer**),
    la vue de la carte, ou la mission FlyPath. Elle est entourée sur la

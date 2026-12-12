@@ -134,3 +134,13 @@ def test_rge_alti():
     assert estimate.bytes == 9 * (16_000_000 + 4_000_000)
     assert estimate.needs_index
     assert not lidar.plan(box, ["rgealti"]).needs_index
+    # At 5 m: the same tile at 200 × 200 px, 25 times lighter.
+    url5 = lidar.rge_alti_url("0771_6280", lidar.RGE_ALTI_5M)
+    params5 = {k: v[0] for k, v in parse_qs(urlparse(url5).query).items()}
+    assert params5["WIDTH"] == params5["HEIGHT"] == "200"
+    assert params5["BBOX"] == params["BBOX"]
+    assert lidar.file_name(url5, "x") == "RGEALTI_0771_6280_5M_LAMB93.tif"
+    estimate5 = lidar.plan(box, ["rgealti5", "rgealti"])
+    assert estimate5.products == ("rgealti", "rgealti5")
+    assert estimate5.bytes == 9 * (4_000_000 + 160_000)
+    assert not estimate5.needs_index

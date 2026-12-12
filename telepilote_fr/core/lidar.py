@@ -16,7 +16,10 @@ The RGE ALTI (terrain model at 1 m, the reference where LiDAR HD is not
 published yet; no longer updated since 2024) is downloaded on the same
 grid: each 1 km tile is asked from the raster WMS of the Géoplateforme
 (``ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES``, style "normal": the raw
-altitudes) as a 1000 × 1000 px GeoTIFF; it needs no index.
+altitudes) as a 1000 × 1000 px GeoTIFF; it needs no index. At 5 m, the
+same tile is asked as 200 × 200 px: the service resamples the 1 m model
+(close to, but not, the official RGE ALTI 5 m product, delivered as
+archives), 25 times lighter, for large areas.
 
 This module is pure Python (no QGIS): the tile grid, the estimate, the
 address of the index request and the reading of its answer, the name of
@@ -40,14 +43,17 @@ from telepilote_fr.core.item import now_iso, slugify
 #: LiDAR HD products downloaded by tile, in the order of the page.
 PRODUCTS: tuple[str, ...] = ("mnt", "mns", "mnh")
 
-#: The RGE ALTI, downloaded on the same grid, and every product.
+#: The RGE ALTI at 1 m and at 5 m, downloaded on the same grid, and
+#: every product.
 RGE_ALTI = "rgealti"
-ALL_PRODUCTS: tuple[str, ...] = (*PRODUCTS, RGE_ALTI)
+RGE_ALTI_5M = "rgealti5"
+ALL_PRODUCTS: tuple[str, ...] = (*PRODUCTS, RGE_ALTI, RGE_ALTI_5M)
 
 #: Raster WMS of the Géoplateforme and layer of the RGE ALTI at 1 m.
 RGE_ALTI_WMS = "https://data.geopf.fr/wms-r/wms"
 RGE_ALTI_LAYER = "ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES"
-RGE_ALTI_PIXELS = 1_000  # 1 m per pixel on a 1 km tile
+#: Pixels of a 1 km tile, by RGE ALTI product (1 m and 5 m a pixel).
+RGE_ALTI_PIXELS = {RGE_ALTI: 1_000, RGE_ALTI_5M: 200}
 
 #: Field of the tile index holding the address of each product.
 URL_FIELDS = {product: f"url_{product}" for product in PRODUCTS}
@@ -66,7 +72,7 @@ TILE_BYTES = 2_000 * 2_000 * 4
 #: Weight of one tile by product (the RGE ALTI: 1000 × 1000 floats).
 TILE_BYTES_BY_PRODUCT = {
     **{product: TILE_BYTES for product in PRODUCTS},
-    RGE_ALTI: RGE_ALTI_PIXELS * RGE_ALTI_PIXELS * 4,
+    **{product: pixels * pixels * 4 for product, pixels in RGE_ALTI_PIXELS.items()},
 }
 
 #: Most tiles asked from the index in one request (the WFS pages beyond).
@@ -159,9 +165,12 @@ def tile_box(name: str) -> tuple[float, float, float, float]:
     return (x_km * size, (north_km - 1) * size, (x_km + 1) * size, north_km * size)
 
 
-def rge_alti_url(name: str) -> str:
+def rge_alti_url(name: str, product: str = RGE_ALTI) -> str:
     """WMS GetMap of the RGE ALTI on the tile ``name``: raw altitudes
-    (style "normal") as a 1000 × 1000 px GeoTIFF, in Lambert-93."""
+    (style "normal") as a GeoTIFF in Lambert-93, 1000 × 1000 px (1 m) or
+    200 × 200 px (5 m, ``product`` :data:`RGE_ALTI_5M`)."""
+    pixels = RGE_ALTI_PIXELS[product]
+    step = "1M" if product == RGE_ALTI else "5M"
     xmin, ymin, xmax, ymax = tile_box(name)
     params = [
         ("SERVICE", "WMS"),
@@ -171,11 +180,11 @@ def rge_alti_url(name: str) -> str:
         ("STYLES", "normal"),
         ("CRS", "EPSG:2154"),
         ("BBOX", f"{xmin:.0f},{ymin:.0f},{xmax:.0f},{ymax:.0f}"),
-        ("WIDTH", str(RGE_ALTI_PIXELS)),
-        ("HEIGHT", str(RGE_ALTI_PIXELS)),
+        ("WIDTH", str(pixels)),
+        ("HEIGHT", str(pixels)),
         ("FORMAT", "image/geotiff"),
         ("EXCEPTIONS", "text/xml"),
-        ("FILENAME", f"RGEALTI_{name}_1M_LAMB93.tif"),
+        ("FILENAME", f"RGEALTI_{name}_{step}_LAMB93.tif"),
     ]
     return RGE_ALTI_WMS + "?" + "&".join(f"{k}={v}" for k, v in params)
 

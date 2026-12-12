@@ -41,7 +41,9 @@ terrain). They are published progressively: some areas have no tiles yet,
 and the zones where aerial data capture is forbidden (ZICAD) have no
 values. The **RGE ALTI 1 m** is the terrain model of the whole of France
 (no longer updated since 2024): for the areas without LiDAR HD, about 4 MB
-per km².
+per km². **RGE ALTI 5 m** is the same model resampled at 5 m by the
+service (close to, but not, the official RGE ALTI 5 m product), about
+0.16 MB per km², for large areas.
 
 1. Choose the **area**: a rectangle drawn on the map (**Draw**), the map
    view, or the FlyPath mission. It is outlined on the map while the tab

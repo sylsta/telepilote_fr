@@ -2815,6 +2815,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Terrain model at 1 m of the whole of France, about 4 MB per km²; no longer updated since 2024</source>
         <translation>Modèle de terrain au pas de 1 m de toute la France, environ 4 Mo par km² ; plus mis à jour depuis 2024</translation>
     </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="98"/>
+        <source>RGE ALTI 5 m</source>
+        <translation>RGE ALTI 5 m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="217"/>
+        <source>The RGE ALTI resampled at 5 m by the service, about 0.16 MB per km²: for large areas</source>
+        <translation>Le RGE ALTI rééchantillonné à 5 m par le service, environ 0,16 Mo par km² : pour les grandes zones</translation>
+    </message>
 </context>
 <context>
     <name>SiaFiles</name>

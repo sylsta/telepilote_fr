@@ -18,7 +18,7 @@ Layout (narrow panel)::
     | Area  [Drawn rectangle ▾] [Draw]                  |
     | Name  [Area 2026-12-12          ]                 |
     | ☑ Terrain (MNT) ☐ Surface (MNS) ☐ Height (MNH)    |
-    | ☐ RGE ALTI 1 m                                    |
+    | ☐ RGE ALTI 1 m  ☐ RGE ALTI 5 m                    |
     | 12 tiles of 1 km², about 190 MB at most.          |
     | ☑ Add to the project when done                    |
     | [               Download                ]         |
@@ -95,6 +95,7 @@ def product_title(product: str) -> str:
         "mns": QCoreApplication.translate("DownloadPage", "Surface (MNS)"),
         "mnh": QCoreApplication.translate("DownloadPage", "Height (MNH)"),
         lidar.RGE_ALTI: QCoreApplication.translate("DownloadPage", "RGE ALTI 1 m"),
+        lidar.RGE_ALTI_5M: QCoreApplication.translate("DownloadPage", "RGE ALTI 5 m"),
     }.get(product, product)
 
 
@@ -194,21 +195,30 @@ class DownloadPage(QWidget):
         # Two rows: the LiDAR HD models, then the RGE ALTI.
         products = QVBoxLayout()
         lidar_row = QHBoxLayout()
+        alti_row = QHBoxLayout()
+        products.addLayout(lidar_row)
+        products.addLayout(alti_row)
         for product in lidar.ALL_PRODUCTS:
             check = QCheckBox(product_title(product))
             check.setChecked(product == "mnt")
             self.product_checks[product] = check
-            if product == lidar.RGE_ALTI:
-                check.setToolTip(
-                    self.tr(
-                        "Terrain model at 1 m of the whole of France, about 4 MB "
-                        "per km²; no longer updated since 2024"
-                    )
-                )
-                products.addLayout(lidar_row)
-                products.addWidget(check)
-            else:
+            if product in lidar.PRODUCTS:
                 lidar_row.addWidget(check)
+            else:
+                alti_row.addWidget(check)
+        alti_row.addStretch(1)
+        self.product_checks[lidar.RGE_ALTI].setToolTip(
+            self.tr(
+                "Terrain model at 1 m of the whole of France, about 4 MB per km²; "
+                "no longer updated since 2024"
+            )
+        )
+        self.product_checks[lidar.RGE_ALTI_5M].setToolTip(
+            self.tr(
+                "The RGE ALTI resampled at 5 m by the service, about 0.16 MB per "
+                "km²: for large areas"
+            )
+        )
         self.add_check = QCheckBox(self.tr("Add to the project when done"))
         self.add_check.setChecked(True)
         self.estimate_label = style.help_label("")
