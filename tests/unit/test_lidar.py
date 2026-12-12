@@ -74,7 +74,7 @@ def test_parse_index_and_file_names():
     }
     tiles = lidar.parse_index(data)
     assert [t.name for t in tiles] == ["0770_6281", "0771_6280"]
-    assert set(tiles[1].urls) == {"mnt", "mns", "mnh"}
+    assert set(tiles[1].urls) == {"mnt", "mns", "mnh", "npl"}
     assert "mnh" not in tiles[0].urls  # no address: left out
     assert tiles[1].points_url.endswith("0771_6280.copc.laz")
     assert (
@@ -115,6 +115,17 @@ def test_downloads_on_disk(tmp_path):
     assert not lidar.delete_download(tmp_path, outsider)
     assert lidar.delete_download(tmp_path, again)
     assert lidar.downloads(tmp_path) == []
+
+
+def test_point_cloud_estimate():
+    # A point cloud tile is counted 1 GB: 9 tiles go over the default
+    # limit of 5 GB.
+    box = (770_500, 6_278_500, 772_500, 6_280_500)
+    estimate = lidar.plan(box, ["npl"])
+    assert estimate.bytes == 9 * 1_000_000_000 and estimate.needs_index
+    assert estimate.status() == lidar.PLAN_TOO_BIG
+    one = lidar.plan((771_100, 6_279_100, 771_900, 6_279_900), ["npl"])
+    assert one.tiles == 1 and one.status() == lidar.PLAN_OK
 
 
 def test_rge_alti():

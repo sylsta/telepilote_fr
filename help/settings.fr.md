@@ -141,7 +141,8 @@ réduisez la zone plutôt que de relever ces limites.
 Les deux mêmes limites pour un téléchargement de l'onglet
 [Téléchargement](download.md) (modèles LiDAR HD) : **Demander confirmation
 au-delà de** (1 024 Mo par défaut) et **Refuser au-delà de** (5 120 Mo par
-défaut). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.
+défaut). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle, une dalle de nuage de points de 500 Mo à 2 Go
+(comptée 1 Go).
 
 ## Centipède RTK
 

@@ -2825,6 +2825,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The RGE ALTI resampled at 5 m by the service, about 0.16 MB per km²: for large areas</source>
         <translation>Le RGE ALTI rééchantillonné à 5 m par le service, environ 0,16 Mo par km² : pour les grandes zones</translation>
     </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="97"/>
+        <source>Point cloud (LAZ)</source>
+        <translation>Nuage de points (LAZ)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="214"/>
+        <source>The classified LiDAR HD point cloud (COPC LAZ): 500 MB to 2 GB per km², counted 1 GB in the estimate. For small areas.</source>
+        <translation>Le nuage de points LiDAR HD classé (COPC LAZ) : 500 Mo à 2 Go par km², compté 1 Go dans l&apos;estimation. Pour les petites zones.</translation>
+    </message>
 </context>
 <context>
     <name>SiaFiles</name>

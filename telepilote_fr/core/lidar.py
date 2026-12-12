@@ -40,8 +40,10 @@ from urllib.parse import parse_qs, urlparse
 
 from telepilote_fr.core.item import now_iso, slugify
 
-#: LiDAR HD products downloaded by tile, in the order of the page.
-PRODUCTS: tuple[str, ...] = ("mnt", "mns", "mnh")
+#: LiDAR HD products downloaded by tile, in the order of the page: the
+#: three models, then the point cloud (COPC LAZ, "npl").
+POINT_CLOUD = "npl"
+PRODUCTS: tuple[str, ...] = ("mnt", "mns", "mnh", POINT_CLOUD)
 
 #: The RGE ALTI at 1 m and at 5 m, downloaded on the same grid, and
 #: every product.
@@ -69,9 +71,14 @@ TILE_SIZE_M = 1_000
 #: pixels of 32-bit floats, uncompressed, as the WMS GetMap returns it.
 TILE_BYTES = 2_000 * 2_000 * 4
 
+#: Weight of a point cloud tile, for the estimate: the IGN gives 500 MB
+#: to 2 GB a km²; 1 GB is counted (the thresholds stop the large areas).
+POINT_CLOUD_BYTES = 1_000_000_000
+
 #: Weight of one tile by product (the RGE ALTI: 1000 × 1000 floats).
 TILE_BYTES_BY_PRODUCT = {
     **{product: TILE_BYTES for product in PRODUCTS},
+    POINT_CLOUD: POINT_CLOUD_BYTES,
     **{product: pixels * pixels * 4 for product, pixels in RGE_ALTI_PIXELS.items()},
 }
 

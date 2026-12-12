@@ -43,7 +43,9 @@ values. The **RGE ALTI 1 m** is the terrain model of the whole of France
 (no longer updated since 2024): for the areas without LiDAR HD, about 4 MB
 per km². **RGE ALTI 5 m** is the same model resampled at 5 m by the
 service (close to, but not, the official RGE ALTI 5 m product), about
-0.16 MB per km², for large areas.
+0.16 MB per km², for large areas. The **point cloud** (classified LiDAR
+HD points, COPC LAZ) weighs 500 MB to 2 GB per km²: it is counted 1 GB a
+tile in the estimate, for small areas only.
 
 1. Choose the **area**: a rectangle drawn on the map (**Draw**), the map
    view, or the FlyPath mission. It is outlined on the map while the tab
@@ -57,7 +59,7 @@ service (close to, but not, the official RGE ALTI 5 m product), about
    a time; **Cancel the download** removes what was already downloaded.
 
 The tiles of each model are assembled into a virtual raster (`.vrt`), one
-layer per model, added to the project in a *Télépilote FR – elevation
+layer per model (the point clouds: one layer per tile), added to the project in a *Télépilote FR – elevation
 models* group when *Add to the project when done* is ticked. The tiles not
 published yet are reported.
 
@@ -70,7 +72,6 @@ Géoplateforme; the RGE ALTI is asked tile by tile from its raster WMS
 (`ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, raw altitudes). The data is
 under the Licence Ouverte 2.0 (Etalab).
 
-## Coming next
-
-The LiDAR HD point clouds of an area: see the
-[roadmap](roadmap.md).
+The point clouds are written to the disk as they arrive; they are
+downloaded with Python's own HTTP client, which uses the proxy of the
+environment, not the one of the QGIS settings.

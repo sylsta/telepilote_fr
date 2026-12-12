@@ -48,7 +48,9 @@ terrain de toute la France (plus mis à jour depuis 2024) : pour les zones
 sans LiDAR HD, environ 4 Mo par km². Le **RGE ALTI 5 m** est le même
 modèle rééchantillonné à 5 m par le service (proche du produit officiel
 RGE ALTI 5 m, sans être lui), environ 0,16 Mo par km², pour les grandes
-zones.
+zones. Le **nuage de points** (points LiDAR HD classés, COPC LAZ) pèse de
+500 Mo à 2 Go par km² : il compte 1 Go par dalle dans l'estimation, pour
+les petites zones seulement.
 
 1. Choisissez la **zone** : un rectangle tracé sur la carte (**Tracer**),
    la vue de la carte, ou la mission FlyPath. Elle est entourée sur la
@@ -64,7 +66,7 @@ zones.
    téléchargé.
 
 Les dalles de chaque modèle sont assemblées en un raster virtuel (`.vrt`),
-une couche par modèle, ajoutée au projet dans un groupe *Télépilote FR –
+une couche par modèle (les nuages de points : une couche par dalle), ajoutée au projet dans un groupe *Télépilote FR –
 modèles d'altitude* si *Ajouter au projet à la fin* est coché. Les dalles pas encore
 publiées sont signalées.
 
@@ -77,7 +79,6 @@ de la Géoplateforme ; le RGE ALTI est demandé dalle par dalle à son WMS
 raster (`ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, altitudes brutes). Les
 données sont sous Licence Ouverte 2.0 (Etalab).
 
-## À venir
-
-Les nuages de points LiDAR HD d'une zone : voir la
-[feuille de route](roadmap.md).
+Les nuages de points sont écrits sur le disque au fil de la réception ;
+ils sont téléchargés par le client HTTP de Python, qui utilise le proxy de
+l'environnement et non celui des réglages de QGIS.

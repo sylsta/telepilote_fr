@@ -7,7 +7,10 @@
 0.5 m), one request at a time at the pace of the services, then assembles
 the tiles of each product into a virtual raster (VRT) with GDAL, so that
 the area is one layer per product. The RGE ALTI is asked tile by tile on
-the same grid, without the index (core.lidar.rge_alti_url). Its description is written
+the same grid, without the index (core.lidar.rge_alti_url). The point
+clouds (COPC LAZ, 500 MB to 2 GB a tile) are written to the disk as they
+arrive (:func:`download_to_file`), never held in memory, and are not
+assembled: each tile is one point cloud layer. Its description is written
 (``download.json``) only at the end: a download cancelled or failed
 leaves nothing behind.
 """
@@ -17,6 +20,7 @@ from __future__ import annotations
 import json
 import shutil
 import time
+import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -40,6 +44,39 @@ def fetch_json(url: str):
         return json.loads(data.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
         return None
+
+
+#: Size of the pieces of a point cloud written to the disk.
+CHUNK_BYTES = 1 << 20
+
+
+def download_to_file(url: str, path: Path, cancelled: Callable[[], bool]):
+    """Write ``url`` to ``path`` piece by piece; ``(True, "")`` when done.
+
+    For the point clouds: too large to be held in memory, hence Python's
+    own HTTP client, which streams (it follows the proxy of the
+    environment, not the one of the QGIS settings). ``cancelled()`` is
+    checked between two pieces; a partial file is removed.
+    """
+    request = urllib.request.Request(url, headers={"User-Agent": "telepilote_fr"})
+    try:
+        # One line, not the parenthesised form (Python 3.10 and later).
+        opened = urllib.request.urlopen(request, timeout=60)  # noqa: S310
+        with opened as response, path.open("wb") as out:
+            while True:
+                if cancelled():
+                    raise InterruptedError
+                piece = response.read(CHUNK_BYTES)
+                if not piece:
+                    break
+                out.write(piece)
+    except InterruptedError:
+        path.unlink(missing_ok=True)
+        return False, "cancelled"
+    except OSError as exc:  # URLError, HTTPError, timeout, disk
+        path.unlink(missing_ok=True)
+        return False, str(exc)
+    return True, ""
 
 
 def build_vrt(path: Path, files: list[Path]) -> bool:
@@ -76,6 +113,8 @@ class LidarDownloadTask(QgsTask):
     :param fetch: ``fetch(url) -> bytes | None`` for the tiles (images;
         :func:`http_get` by default, the tests give their own).
     :param fetch_index: ``fetch_index(url) -> dict | None`` for the index.
+    :param fetch_file: ``fetch_file(url, path, cancelled) -> (ok, reason)``
+        for the point clouds (:func:`download_to_file` by default).
     :param pause: seconds between two requests; 0 in the tests.
     """
 
@@ -89,6 +128,7 @@ class LidarDownloadTask(QgsTask):
         fetch: Callable[[str], bytes | None] | None = None,
         fetch_index: Callable[[str], object] | None = None,
         pause: float = 1.0 / offline.REQUESTS_PER_SECOND,
+        fetch_file=None,
     ):
         super().__init__(
             QCoreApplication.translate(
@@ -103,6 +143,7 @@ class LidarDownloadTask(QgsTask):
         self._on_done = on_done
         self._fetch = fetch or http_get
         self._fetch_index = fetch_index or fetch_json
+        self._fetch_file = fetch_file or download_to_file
         self._pause = pause
         self._last_request = 0.0
 
@@ -136,6 +177,19 @@ class LidarDownloadTask(QgsTask):
             if self.isCanceled():
                 return self._cancel()
             name = lidar.file_name(url, f"{tile_name}_{product}.tif")
+            target = self.folder / product / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if product == lidar.POINT_CLOUD:
+                ok, reason = self._fetch_file(url, target, self.isCanceled)
+                self._wait()
+                self.setProgress(100.0 * done / max(1, len(jobs)))
+                if self.isCanceled():
+                    return self._cancel()
+                if not ok:
+                    self.result.failed.append((name, reason))
+                    continue
+                record.files.setdefault(product, []).append(f"{product}/{name}")
+                continue
             data = self._get(url)
             self.setProgress(100.0 * done / max(1, len(jobs)))
             if not data:
@@ -148,8 +202,6 @@ class LidarDownloadTask(QgsTask):
                     )
                 )
                 continue
-            target = self.folder / product / name
-            target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
             record.files.setdefault(product, []).append(f"{product}/{name}")
         if self.isCanceled():
@@ -158,6 +210,8 @@ class LidarDownloadTask(QgsTask):
             shutil.rmtree(self.folder, ignore_errors=True)
             return False
         for product, files in record.files.items():
+            if product == lidar.POINT_CLOUD:
+                continue  # one layer per tile (gui/download_page.py)
             vrt = f"{product}.vrt"
             if build_vrt(self.folder / vrt, [self.folder / f for f in files]):
                 record.vrts[product] = vrt

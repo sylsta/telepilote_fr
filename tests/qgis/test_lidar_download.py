@@ -109,6 +109,39 @@ def test_task_rge_alti_needs_no_index(qgis_app, tmp_path):
     assert all("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES" in url for url in asked)
 
 
+def test_task_point_clouds_written_to_files(qgis_app, tmp_path):
+    # The point clouds go through fetch_file (streamed to the disk), get
+    # no VRT, and a failed one is reported and leaves no file.
+    def index(url):
+        data = _index(["0770_6280", "0771_6280"])
+        for feature in data["features"]:
+            name = feature["properties"]["coordonnees_nw"].replace("-", "_")
+            feature["properties"]["url_npl"] = f"https://dl/{name}.copc.laz"
+        return data
+
+    def fetch_file(url, path, cancelled):
+        if "0771" in url:
+            return False, "timeout"
+        path.write_bytes(b"LAZ")
+        return True, ""
+
+    task = LidarDownloadTask(
+        "Points",
+        tmp_path / "dl" / "points",
+        BOX,
+        [lidar.POINT_CLOUD],
+        fetch=lambda url: pytest.fail("no image for the point clouds"),
+        fetch_index=index,
+        fetch_file=fetch_file,
+        pause=0,
+    )
+    assert _run(task)
+    record = task.result.download
+    assert record.files == {"npl": ["npl/0770_6280.copc.laz"]}
+    assert record.vrts == {}
+    assert task.result.failed == [("0771_6280.copc.laz", "timeout")]
+
+
 def test_task_index_failed_or_cancelled(qgis_app, tmp_path):
     folder = tmp_path / "dl" / "x"
     task = LidarDownloadTask(

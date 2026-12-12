@@ -48,7 +48,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from qgis.core import QgsApplication, QgsProject, QgsRasterLayer
+from qgis.core import QgsApplication, QgsPointCloudLayer, QgsProject, QgsRasterLayer
 from qgis.PyQt.QtCore import QCoreApplication, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
@@ -94,6 +94,9 @@ def product_title(product: str) -> str:
         "mnt": QCoreApplication.translate("DownloadPage", "Terrain (MNT)"),
         "mns": QCoreApplication.translate("DownloadPage", "Surface (MNS)"),
         "mnh": QCoreApplication.translate("DownloadPage", "Height (MNH)"),
+        lidar.POINT_CLOUD: QCoreApplication.translate(
+            "DownloadPage", "Point cloud (LAZ)"
+        ),
         lidar.RGE_ALTI: QCoreApplication.translate("DownloadPage", "RGE ALTI 1 m"),
         lidar.RGE_ALTI_5M: QCoreApplication.translate("DownloadPage", "RGE ALTI 5 m"),
     }.get(product, product)
@@ -207,6 +210,12 @@ class DownloadPage(QWidget):
             else:
                 alti_row.addWidget(check)
         alti_row.addStretch(1)
+        self.product_checks[lidar.POINT_CLOUD].setToolTip(
+            self.tr(
+                "The classified LiDAR HD point cloud (COPC LAZ): 500 MB to 2 GB "
+                "per km², counted 1 GB in the estimate. For small areas."
+            )
+        )
         self.product_checks[lidar.RGE_ALTI].setToolTip(
             self.tr(
                 "Terrain model at 1 m of the whole of France, about 4 MB per km²; "
@@ -581,6 +590,18 @@ class DownloadPage(QWidget):
         name = downloads_group()
         group = root.findGroup(name) or root.insertGroup(0, name)
         added = []
+        # Point clouds: one layer per tile (COPC files are read directly).
+        for relative in record.files.get(lidar.POINT_CLOUD, []):
+            path = record.path(relative)
+            if not path.is_file():
+                continue
+            name = f"{product_title(lidar.POINT_CLOUD)} – {path.stem.split('.')[0]}"
+            layer = QgsPointCloudLayer(str(path), name, "copc")
+            if not layer.isValid():
+                continue
+            project.addMapLayer(layer, False)
+            group.addLayer(layer)
+            added.append(layer)
         for product in lidar.ALL_PRODUCTS:
             vrt = record.vrts.get(product)
             if not vrt or not record.path(vrt).is_file():
