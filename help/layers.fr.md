@@ -46,9 +46,12 @@ Les trois icônes à gauche de **Ajouter au projet** ne changent que les
 coches : toutes les couches (*Tout sélectionner*), aucune (*Tout
 désélectionner*) ou de nouveau les couches par défaut (*Sélectionner les
 couches par défaut*). Les couches par défaut, cochées la première fois,
-sont l'ensemble habituel pour un vol : zones géographiques UAS,
-restrictions drones (carte), ZICAD, parcs nationaux, réserves naturelles
-nationales, Plan IGN, lignes électriques et constructions ponctuelles. Elles sont en tête de leur thème dans la page.
+sont l'ensemble habituel pour un vol : zones géographiques UAS, ZICAD,
+restrictions drones (objets), parcs nationaux, réserves naturelles
+nationales, zones Natura 2000 oiseaux, lignes électriques, constructions
+ponctuelles, bases RTK Centipède, parcelles cadastrales (objets),
+estompage, OpenStreetMap et Plan IGN. Elles sont en tête de leur thème
+dans la page.
 
 Les objets (WFS) ne sont demandés que pour l'emprise de la carte (sauf
 les stations RGP et les repères du réseau de base, téléchargés en une
@@ -85,7 +88,7 @@ légende ; survolez une couche dans la page pour sa description.
 | Réserves naturelles régionales, réserves naturelles de Corse | règles propres à chaque réserve |
 | Arrêtés de protection de biotope | arrêtés préfectoraux pouvant interdire le survol ou le dérangement |
 | Réserves nationales de chasse et de faune sauvage | dérangement de la faune |
-| Natura 2000 – zones de protection spéciale (oiseaux) | dérangement des oiseaux ; une évaluation des incidences peut être demandée |
+| Natura 2000 – zones de protection spéciale (oiseaux) (cochée par défaut) | dérangement des oiseaux ; une évaluation des incidences peut être demandée |
 | Parcs naturels régionaux | pour information : la charte du parc peut fixer des règles locales |
 
 Les données sont produites par PatriNat (OFB, MNHN) pour l'INPN, données
@@ -125,10 +128,11 @@ Centipède.
 | Parcelles cadastrales (carte) | tuiles ; affichées à partir du 1:25 000 (illisibles en dessous) |
 | Parcelles cadastrales (objets) | parcelles avec leur section et leur numéro ; affichées à partir du 1:5 000 |
 
-### Relief et fonds de carte (IGN, Géoplateforme, WMTS)
+### Relief et fonds de carte (IGN, Géoplateforme, WMTS ; OpenStreetMap)
 
 | Couche | Affichée à partir du | Remarques |
 | --- | --- | --- |
+| OpenStreetMap | toutes échelles | le fond de carte par défaut, au-dessus du Plan IGN (décochez-le pour voir le Plan IGN) ; © les contributeurs d'OpenStreetMap, données sous ODbL ; jamais emporté hors ligne, ses [règles d'usage des tuiles](https://operations.osmfoundation.org/policies/tiles/) interdisant le téléchargement en masse |
 | Plan IGN | toutes échelles | fond de carte général |
 | Photographies aériennes | toutes échelles | dernières orthophotos (BD ORTHO) |
 | Estompage | 1:5 000 000 | calculé à partir du modèle de terrain de l'IGN (pas de tuiles au-delà) |

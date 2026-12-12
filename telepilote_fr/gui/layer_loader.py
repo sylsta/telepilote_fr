@@ -328,7 +328,7 @@ def add_layers(
         group = group or _group(project)
         subgroup = _theme_group(group, source.theme)
         node = subgroup.insertLayer(_position(subgroup, layer_id), layer)
-        if source.kind in (catalog.WMTS, catalog.WMS):
+        if source.kind in (catalog.WMTS, catalog.WMS, catalog.XYZ):
             # The legend of an image layer is a large picture from the
             # service: folded by default, unfolded with the arrow when
             # needed. Vector legends (a few categories) stay unfolded.

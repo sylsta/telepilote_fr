@@ -118,9 +118,11 @@ def test_large_areas_lose_one_zoom_level():
 
 
 def test_plan_of_a_mission():
-    ids = ["sia_uas_zones", "orthophotos", "plan_ign", "power_lines", "not_a_layer"]
+    ids = ["sia_uas_zones", "osm", "orthophotos", "plan_ign", "power_lines", "nope"]
     result = offline.plan(ids, MISSION)
     assert result.local == ["sia_uas_zones"]
+    # OpenStreetMap: never downloaded (tile usage policy), stays online.
+    assert result.excluded == ["osm"]
     assert [layer.id for layer in result.layers] == [
         "orthophotos",
         "plan_ign",

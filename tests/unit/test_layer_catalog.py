@@ -27,14 +27,20 @@ def test_entries_are_consistent():
 
 
 def test_flight_preparation_set():
+    # The layers ticked the first time (and by "Select the default layers").
     assert catalog.flight_prep_ids() == [
         "sia_uas_zones",
-        "drone_restrictions_map",
         "zicad",
+        "drone_restrictions_objects",
         "protected_pn",
         "protected_rnn",
+        "protected_zps",
         "power_lines",
         "point_structures",
+        "centipede",
+        "cadastre_parcels",
+        "shading",
+        "osm",
         "plan_ign",
     ]
 
@@ -71,10 +77,24 @@ def test_default_layers_head_their_theme():
     regulation = [s.id for s in catalog.by_theme()[0][2]]
     assert regulation == [
         "sia_uas_zones",
-        "drone_restrictions_map",
         "zicad",
         "drone_restrictions_objects",
+        "drone_restrictions_map",
     ]
+
+
+def test_openstreetmap_xyz():
+    # The default base map, first of its theme (drawn above the Plan IGN).
+    source = catalog.BY_ID["osm"]
+    assert [s.id for s in catalog.by_theme()[-1][2]][0] == "osm"
+    assert source.flight_prep and not source.legend
+    assert source.attribution == "© OpenStreetMap contributors"
+    uri, provider = catalog.qgis_uri(source)
+    assert provider == "wms"
+    assert uri == (
+        "type=xyz&url=https://tile.openstreetmap.org/%7Bz%7D/%7Bx%7D/%7By%7D.png"
+        "&zmin=0&zmax=19"
+    )
 
 
 def test_wmts_uri():
@@ -168,23 +188,24 @@ def test_layers_without_real_legend():
     # Their LegendURL is a generic placeholder (LEGEND.jpg) on the Géoplateforme.
     protected = [s.id for s in catalog.CATALOG if s.theme == "protected"]
     assert sorted(s.id for s in catalog.CATALOG if not s.legend) == sorted(
-        ["lidar_dsm", "lidar_dtm", "shading", "zicad", *protected]
+        ["lidar_dsm", "lidar_dtm", "osm", "shading", "zicad", *protected]
     )
 
 
 def test_protected_areas():
     # PatriNat layers of the Géoplateforme WMTS, the ones that matter for a
-    # remote pilot, the two most restrictive kinds ticked by default.
+    # remote pilot; national parks, national nature reserves and Natura
+    # 2000 bird areas ticked by default.
     sources = [s for s in catalog.CATALOG if s.theme == "protected"]
     assert [s.layer for s in sources] == [
         "Patrinat_PN",
         "Patrinat_RNN",
+        "Patrinat_ZPS",
         "Patrinat_RIPN",
         "Patrinat_RNR",
         "Patrinat_RNC",
         "Patrinat_APB",
         "Patrinat_RNCFS",
-        "Patrinat_ZPS",
         "Patrinat_PNR",
     ]
     for s in sources:
@@ -192,7 +213,11 @@ def test_protected_areas():
         assert s.tile_matrix_set == "PM_6_16"
         assert s.attribution == catalog.PATRINAT
         assert s.licence == catalog.LICENCE_INPN
-    assert [s.id for s in sources if s.flight_prep] == ["protected_pn", "protected_rnn"]
+    assert [s.id for s in sources if s.flight_prep] == [
+        "protected_pn",
+        "protected_rnn",
+        "protected_zps",
+    ]
     # Right below the regulation, above the obstacles, in the tree and page.
     assert catalog.GROUP_ORDER[:3] == ("regulation", "protected", "obstacles")
 
@@ -207,6 +232,7 @@ def test_visibility_scales_of_base_maps_and_relief():
         s.id: s.min_scale for s in catalog.CATALOG if s.theme in ("base", "relief")
     }
     assert scales == {
+        "osm": 0,
         "plan_ign": 0,
         "orthophotos": 0,
         "shading": 5_000_000,

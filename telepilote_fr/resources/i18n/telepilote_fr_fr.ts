@@ -4,357 +4,367 @@
 <context>
     <name>Layers</name>
     <message>
-        <location filename="../../core/layer_catalog.py" line="73"/>
+        <location filename="../../core/layer_catalog.py" line="83"/>
         <source>Open data of the INPN (source to be cited)</source>
         <translation>Données ouvertes de l'INPN (source à citer)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="82"/>
+        <location filename="../../core/layer_catalog.py" line="92"/>
         <source>Regulation</source>
         <translation>Réglementation</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="83"/>
+        <location filename="../../core/layer_catalog.py" line="93"/>
         <source>Protected areas</source>
         <translation>Espaces protégés</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="84"/>
+        <location filename="../../core/layer_catalog.py" line="94"/>
         <source>Obstacles and buildings</source>
         <translation>Obstacles et bâtiments</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="85"/>
+        <location filename="../../core/layer_catalog.py" line="95"/>
         <source>Geodesy and RTK</source>
         <translation>Géodésie et RTK</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="86"/>
+        <location filename="../../core/layer_catalog.py" line="96"/>
         <source>Cadastre</source>
         <translation>Cadastre</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="87"/>
+        <location filename="../../core/layer_catalog.py" line="97"/>
         <source>Relief</source>
         <translation>Relief</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="88"/>
+        <location filename="../../core/layer_catalog.py" line="98"/>
         <source>Base maps</source>
         <translation>Fonds de carte</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="194"/>
+        <location filename="../../core/layer_catalog.py" line="204"/>
         <source>UAS geographical zones (SIA)</source>
         <translation>Zones géographiques UAS (SIA)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="195"/>
+        <location filename="../../core/layer_catalog.py" line="205"/>
         <source>Official UAS geographical zones of the SIA (ED-269), with their restriction, reasons and vertical limits. Imported from the ZIP file published every 28 days by the SIA.</source>
         <translation>Zones géographiques UAS officielles du SIA (ED-269), avec leur restriction, leurs motifs et leurs limites verticales. Importées du fichier ZIP publié tous les 28 jours par le SIA.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="204"/>
+        <location filename="../../core/layer_catalog.py" line="214"/>
         <source>Free download from the SIA</source>
         <translation>Téléchargement gratuit auprès du SIA</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="211"/>
-        <source>Drone restrictions (map)</source>
-        <translation>Restrictions drones (carte)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="212"/>
-        <source>Restrictions for the open category and model aircraft (DGAC), as shown on the Géoportail.</source>
-        <translation>Restrictions pour la catégorie Ouverte et l'aéromodélisme (DGAC), telles qu'affichées sur le Géoportail.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="228"/>
+        <location filename="../../core/layer_catalog.py" line="221"/>
         <source>No aerial data capture zones (ZICAD)</source>
         <translation>Zones interdites à la captation aérienne de données (ZICAD)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="229"/>
+        <location filename="../../core/layer_catalog.py" line="222"/>
         <source>Zones where capturing data from an aircraft (photos, video, sensors) is forbidden without a derogation, even where flying is allowed.</source>
         <translation>Zones où la captation de données depuis un aéronef (photos, vidéo, capteurs) est interdite sans dérogation, même là où le vol est permis.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="247"/>
+        <location filename="../../core/layer_catalog.py" line="240"/>
         <source>Drone restrictions (objects)</source>
         <translation>Restrictions drones (objets)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="248"/>
+        <location filename="../../core/layer_catalog.py" line="241"/>
         <source>The same restrictions as objects, with the maximum height as text ("limite") and remarks; drawn from 1:250,000.</source>
         <translation>Les mêmes restrictions en objets, avec la hauteur maximale en texte (« limite ») et des remarques ; affichées à partir du 1:250 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="272"/>
+        <location filename="../../core/layer_catalog.py" line="259"/>
+        <source>Drone restrictions (map)</source>
+        <translation>Restrictions drones (carte)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="260"/>
+        <source>Restrictions for the open category and model aircraft (DGAC), as shown on the Géoportail.</source>
+        <translation>Restrictions pour la catégorie Ouverte et l'aéromodélisme (DGAC), telles qu'affichées sur le Géoportail.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="282"/>
         <source>National parks</source>
         <translation>Parcs nationaux</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="273"/>
+        <location filename="../../core/layer_catalog.py" line="283"/>
         <source>National parks: in their core, flying is often forbidden or subject to an authorisation of the park.</source>
         <translation>Parcs nationaux : dans leur cœur, le vol est souvent interdit ou soumis à une autorisation du parc.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="291"/>
+        <location filename="../../core/layer_catalog.py" line="301"/>
         <source>National nature reserves</source>
         <translation>Réserves naturelles nationales</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="292"/>
+        <location filename="../../core/layer_catalog.py" line="302"/>
         <source>National nature reserves: each one has its own rules, often restrictive for drones (overflight, disturbance).</source>
         <translation>Réserves naturelles nationales : chacune a ses propres règles, souvent restrictives pour les drones (survol, dérangement).</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="310"/>
-        <source>Integral reserves of national parks</source>
-        <translation>Réserves intégrales de parcs nationaux</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="311"/>
-        <source>Integral reserves inside the core of the national parks: the strictest protection.</source>
-        <translation>Réserves intégrales dans le cœur des parcs nationaux : la protection la plus stricte.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="328"/>
-        <source>Regional nature reserves</source>
-        <translation>Réserves naturelles régionales</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="329"/>
-        <source>Regional nature reserves: each one has its own rules.</source>
-        <translation>Réserves naturelles régionales : chacune a ses propres règles.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="345"/>
-        <source>Nature reserves of Corsica</source>
-        <translation>Réserves naturelles de Corse</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="346"/>
-        <source>Nature reserves of Corsica: each one has its own rules.</source>
-        <translation>Réserves naturelles de Corse : chacune a ses propres règles.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="362"/>
-        <source>Biotope protection orders</source>
-        <translation>Arrêtés de protection de biotope</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="363"/>
-        <source>Biotope protection orders (prefectoral): they may forbid overflight or the disturbance of the species.</source>
-        <translation>Arrêtés préfectoraux de protection de biotope : ils peuvent interdire le survol ou le dérangement des espèces.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="380"/>
-        <source>National hunting and wildlife reserves</source>
-        <translation>Réserves nationales de chasse et de faune sauvage</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="381"/>
-        <source>National hunting and wildlife reserves: avoid disturbing the wildlife.</source>
-        <translation>Réserves nationales de chasse et de faune sauvage : évitez de déranger la faune.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="397"/>
+        <location filename="../../core/layer_catalog.py" line="320"/>
         <source>Natura 2000 – bird areas (SPA)</source>
         <translation>Natura 2000 – zones de protection spéciale (oiseaux)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="398"/>
+        <location filename="../../core/layer_catalog.py" line="321"/>
         <source>Natura 2000 special protection areas (Birds directive): avoid disturbing the birds; an impact assessment may be required.</source>
         <translation>Zones de protection spéciale Natura 2000 (directive Oiseaux) : évitez de déranger les oiseaux ; une évaluation des incidences peut être demandée.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="415"/>
+        <location filename="../../core/layer_catalog.py" line="339"/>
+        <source>Integral reserves of national parks</source>
+        <translation>Réserves intégrales de parcs nationaux</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="340"/>
+        <source>Integral reserves inside the core of the national parks: the strictest protection.</source>
+        <translation>Réserves intégrales dans le cœur des parcs nationaux : la protection la plus stricte.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="357"/>
+        <source>Regional nature reserves</source>
+        <translation>Réserves naturelles régionales</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="358"/>
+        <source>Regional nature reserves: each one has its own rules.</source>
+        <translation>Réserves naturelles régionales : chacune a ses propres règles.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="374"/>
+        <source>Nature reserves of Corsica</source>
+        <translation>Réserves naturelles de Corse</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="375"/>
+        <source>Nature reserves of Corsica: each one has its own rules.</source>
+        <translation>Réserves naturelles de Corse : chacune a ses propres règles.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="391"/>
+        <source>Biotope protection orders</source>
+        <translation>Arrêtés de protection de biotope</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="392"/>
+        <source>Biotope protection orders (prefectoral): they may forbid overflight or the disturbance of the species.</source>
+        <translation>Arrêtés préfectoraux de protection de biotope : ils peuvent interdire le survol ou le dérangement des espèces.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="409"/>
+        <source>National hunting and wildlife reserves</source>
+        <translation>Réserves nationales de chasse et de faune sauvage</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="410"/>
+        <source>National hunting and wildlife reserves: avoid disturbing the wildlife.</source>
+        <translation>Réserves nationales de chasse et de faune sauvage : évitez de déranger la faune.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="426"/>
         <source>Regional nature parks</source>
         <translation>Parcs naturels régionaux</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="416"/>
+        <location filename="../../core/layer_catalog.py" line="427"/>
         <source>Regional nature parks: for information, the charter of the park may set local rules.</source>
         <translation>Parcs naturels régionaux : pour information, la charte du parc peut fixer des règles locales.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="434"/>
+        <location filename="../../core/layer_catalog.py" line="445"/>
         <source>Power lines</source>
         <translation>Lignes électriques</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="435"/>
+        <location filename="../../core/layer_catalog.py" line="446"/>
         <source>Power lines of the BD TOPO; drawn from 1:50,000.</source>
         <translation>Lignes électriques de la BD TOPO ; affichées à partir du 1:50 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="449"/>
+        <location filename="../../core/layer_catalog.py" line="460"/>
         <source>Point structures (antennas, pylons, wind turbines…)</source>
         <translation>Constructions ponctuelles (antennes, pylônes, éoliennes…)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="452"/>
+        <location filename="../../core/layer_catalog.py" line="463"/>
         <source>Point structures of the BD TOPO; drawn from 1:25,000.</source>
         <translation>Constructions ponctuelles de la BD TOPO ; affichées à partir du 1:25 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="466"/>
+        <location filename="../../core/layer_catalog.py" line="477"/>
         <source>Linear structures</source>
         <translation>Constructions linéaires</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="467"/>
+        <location filename="../../core/layer_catalog.py" line="478"/>
         <source>Linear structures of the BD TOPO (walls, dams, ski lifts…); drawn from 1:25,000.</source>
         <translation>Constructions linéaires de la BD TOPO (murs, barrages, remontées mécaniques…) ; affichées à partir du 1:25 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="482"/>
+        <location filename="../../core/layer_catalog.py" line="493"/>
         <source>Buildings</source>
         <translation>Bâtiments</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="483"/>
+        <location filename="../../core/layer_catalog.py" line="494"/>
         <source>Buildings of the BD TOPO, with their height; drawn from 1:10,000.</source>
         <translation>Bâtiments de la BD TOPO, avec leur hauteur ; affichés à partir du 1:10 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="497"/>
+        <location filename="../../core/layer_catalog.py" line="508"/>
         <source>Aerodromes</source>
         <translation>Aérodromes</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="498"/>
+        <location filename="../../core/layer_catalog.py" line="509"/>
         <source>Aerodromes of the BD TOPO; drawn from 1:1,000,000.</source>
         <translation>Aérodromes de la BD TOPO ; affichés à partir du 1:1 000 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="512"/>
-        <source>Geodetic marks (detail network)</source>
-        <translation>Repères géodésiques (réseau de détail)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="513"/>
-        <source>Marks of the French geodetic detail network (RDF) of the IGN; drawn from 1:100,000.</source>
-        <translation>Repères du réseau de détail français (RDF) de l'IGN ; affichés à partir du 1:100 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="534"/>
-        <source>Geodetic marks (base network)</source>
-        <translation>Repères géodésiques (réseau de base)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="535"/>
-        <source>Marks of the French geodetic base network (RBF) of the IGN.</source>
-        <translation>Repères du réseau de base français (RBF) de l'IGN.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="551"/>
-        <source>Levelling benchmarks (NGF)</source>
-        <translation>Repères de nivellement (NGF)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="552"/>
-        <source>Levelling benchmarks of the IGN, with a precisely known altitude; drawn from 1:50,000.</source>
-        <translation>Repères de nivellement de l'IGN, à l'altitude connue précisément ; affichés à partir du 1:50 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="571"/>
-        <source>Permanent GNSS stations (RGP)</source>
-        <translation>Stations GNSS permanentes (RGP)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="572"/>
-        <source>Permanent GNSS stations of the IGN's RGP network.</source>
-        <translation>Stations GNSS permanentes du réseau RGP de l'IGN.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="588"/>
+        <location filename="../../core/layer_catalog.py" line="523"/>
         <source>Centipède RTK bases</source>
         <translation>Bases RTK Centipède</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="589"/>
+        <location filename="../../core/layer_catalog.py" line="524"/>
         <source>GNSS base stations of the collaborative Centipède RTK network, with their mount point (caster.centipede.fr:2101).</source>
         <translation>Bases GNSS du réseau collaboratif Centipède RTK, avec leur point de montage (caster.centipede.fr:2101).</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="607"/>
-        <source>Cadastral parcels (map)</source>
-        <translation>Parcelles cadastrales (carte)</translation>
+        <location filename="../../core/layer_catalog.py" line="542"/>
+        <source>Geodetic marks (detail network)</source>
+        <translation>Repères géodésiques (réseau de détail)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="608"/>
-        <source>Cadastral parcels of the Parcellaire Express (PCI), as tiles.</source>
-        <translation>Parcelles cadastrales du Parcellaire Express (PCI), en tuiles.</translation>
+        <location filename="../../core/layer_catalog.py" line="543"/>
+        <source>Marks of the French geodetic detail network (RDF) of the IGN; drawn from 1:100,000.</source>
+        <translation>Repères du réseau de détail français (RDF) de l'IGN ; affichés à partir du 1:100 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="620"/>
+        <location filename="../../core/layer_catalog.py" line="564"/>
+        <source>Geodetic marks (base network)</source>
+        <translation>Repères géodésiques (réseau de base)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="565"/>
+        <source>Marks of the French geodetic base network (RBF) of the IGN.</source>
+        <translation>Repères du réseau de base français (RBF) de l'IGN.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="581"/>
+        <source>Levelling benchmarks (NGF)</source>
+        <translation>Repères de nivellement (NGF)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="582"/>
+        <source>Levelling benchmarks of the IGN, with a precisely known altitude; drawn from 1:50,000.</source>
+        <translation>Repères de nivellement de l'IGN, à l'altitude connue précisément ; affichés à partir du 1:50 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="601"/>
+        <source>Permanent GNSS stations (RGP)</source>
+        <translation>Stations GNSS permanentes (RGP)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="602"/>
+        <source>Permanent GNSS stations of the IGN's RGP network.</source>
+        <translation>Stations GNSS permanentes du réseau RGP de l'IGN.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="619"/>
         <source>Cadastral parcels (objects)</source>
         <translation>Parcelles cadastrales (objets)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="621"/>
+        <location filename="../../core/layer_catalog.py" line="620"/>
         <source>The parcels as objects, with their section and number; drawn from 1:5,000.</source>
         <translation>Les parcelles en objets, avec leur section et leur numéro ; affichées à partir du 1:5 000.</translation>
     </message>
     <message>
+        <location filename="../../core/layer_catalog.py" line="636"/>
+        <source>Cadastral parcels (map)</source>
+        <translation>Parcelles cadastrales (carte)</translation>
+    </message>
+    <message>
         <location filename="../../core/layer_catalog.py" line="637"/>
+        <source>Cadastral parcels of the Parcellaire Express (PCI), as tiles.</source>
+        <translation>Parcelles cadastrales du Parcellaire Express (PCI), en tuiles.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="650"/>
         <source>Hillshade</source>
         <translation>Estompage</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="638"/>
+        <location filename="../../core/layer_catalog.py" line="651"/>
         <source>High-resolution hillshade computed from the IGN's DTM.</source>
         <translation>Estompage haute résolution calculé à partir du MNT de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="652"/>
+        <location filename="../../core/layer_catalog.py" line="666"/>
         <source>Contour lines</source>
         <translation>Courbes de niveau</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="653"/>
+        <location filename="../../core/layer_catalog.py" line="667"/>
         <source>Contour lines of the IGN.</source>
         <translation>Courbes de niveau de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="663"/>
+        <location filename="../../core/layer_catalog.py" line="677"/>
         <source>Terrain relief HD (LiDAR HD DTM)</source>
         <translation>Relief du terrain HD (MNT LiDAR HD)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="664"/>
+        <location filename="../../core/layer_catalog.py" line="678"/>
         <source>Hillshade of the LiDAR HD terrain model, where available.</source>
         <translation>Estompage du modèle de terrain LiDAR HD, là où il est disponible.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="678"/>
+        <location filename="../../core/layer_catalog.py" line="692"/>
         <source>Above-ground relief HD (LiDAR HD DSM)</source>
         <translation>Relief du sursol HD (MNS LiDAR HD)</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="679"/>
+        <location filename="../../core/layer_catalog.py" line="693"/>
         <source>Hillshade of the LiDAR HD surface model: buildings, trees and other things above the ground, where available.</source>
         <translation>Estompage du modèle de surface LiDAR HD : bâtiments, arbres et autres éléments au-dessus du sol, là où il est disponible.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="696"/>
+        <location filename="../../core/layer_catalog.py" line="710"/>
+        <source>OpenStreetMap</source>
+        <translation>OpenStreetMap</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="711"/>
+        <source>The standard map of OpenStreetMap: paths, tracks, buildings and names often more detailed than elsewhere. Not taken offline (tile usage policy of OpenStreetMap).</source>
+        <translation>La carte standard d'OpenStreetMap : chemins, pistes, bâtiments et noms souvent plus détaillés qu'ailleurs. Non emportée hors ligne (règles d'usage des tuiles d'OpenStreetMap).</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="728"/>
         <source>Plan IGN</source>
         <translation>Plan IGN</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="697"/>
+        <location filename="../../core/layer_catalog.py" line="729"/>
         <source>The IGN's general base map.</source>
         <translation>Le fond de carte général de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="707"/>
+        <location filename="../../core/layer_catalog.py" line="739"/>
         <source>Aerial photographs</source>
         <translation>Photographies aériennes</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="708"/>
+        <location filename="../../core/layer_catalog.py" line="740"/>
         <source>The latest orthophotos of the IGN (BD ORTHO).</source>
         <translation>Les dernières orthophotos de l'IGN (BD ORTHO).</translation>
     </message>
@@ -1464,117 +1474,122 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>{} : objets de la zone, environ {}</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="487"/>
+        <location filename="../../gui/offline_page.py" line="464"/>
+        <source>{}: not taken offline (stays online)</source>
+        <translation>{} : non emportée hors ligne (reste en ligne)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="493"/>
         <source>Offline area</source>
         <translation>Zone hors ligne</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="488"/>
+        <location filename="../../gui/offline_page.py" line="494"/>
         <source>About {} to download, above the limit of {} set in the settings. Zoom in, choose a smaller area, or untick the aerial photographs at zoom 18.</source>
         <translation>Environ {} à télécharger, au-delà de la limite de {} fixée dans les réglages. Zoomez, choisissez une zone plus petite, ou décochez les photographies aériennes au zoom 18.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="496"/>
+        <location filename="../../gui/offline_page.py" line="502"/>
         <source>About {} to download (about {} min). Continue?</source>
         <translation>Environ {} à télécharger (environ {} min). Continuer ?</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="518"/>
+        <location filename="../../gui/offline_page.py" line="524"/>
         <source>Downloading {}…</source>
         <translation>Téléchargement de {}…</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="542"/>
+        <location filename="../../gui/offline_page.py" line="548"/>
         <source>Cancelling the download…</source>
         <translation>Annulation du téléchargement…</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="565"/>
+        <location filename="../../gui/offline_page.py" line="571"/>
         <source>Offline area cancelled.</source>
         <translation>Zone hors ligne annulée.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="568"/>
+        <location filename="../../gui/offline_page.py" line="574"/>
         <source>Nothing could be downloaded for the offline area.</source>
         <translation>Rien n'a pu être téléchargé pour la zone hors ligne.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="574"/>
+        <location filename="../../gui/offline_page.py" line="580"/>
         <source>Offline area {} ready: {} layers.</source>
         <translation>Zone hors ligne {} prête : {} couches.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="582"/>
+        <location filename="../../gui/offline_page.py" line="588"/>
         <source>Not downloaded: {} ({}).</source>
         <translation>Non téléchargée : {} ({}).</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="607"/>
+        <location filename="../../gui/offline_page.py" line="613"/>
         <source>{} layers</source>
         <translation>{} couches</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="611"/>
+        <location filename="../../gui/offline_page.py" line="617"/>
         <source>in use</source>
         <translation>utilisée</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="615"/>
+        <location filename="../../gui/offline_page.py" line="621"/>
         <source>{} days old</source>
         <translation>{} jours</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="619"/>
+        <location filename="../../gui/offline_page.py" line="625"/>
         <source>Prepared {} days ago: the regulatory layers may have changed. Prepare it again before an important flight.</source>
         <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer. Préparez-la de nouveau avant un vol important.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="653"/>
+        <location filename="../../gui/offline_page.py" line="659"/>
         <source>The project uses the online services.</source>
         <translation>Le projet utilise les services en ligne.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="655"/>
+        <location filename="../../gui/offline_page.py" line="661"/>
         <source>Project offline: {} (prepared {}).</source>
         <translation>Projet hors ligne : {} (préparée le {}).</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="659"/>
+        <location filename="../../gui/offline_page.py" line="665"/>
         <source>Prepared {} days ago: the regulatory layers may have changed.</source>
         <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="673"/>
+        <location filename="../../gui/offline_page.py" line="679"/>
         <source>Go back online first: the project uses this area</source>
         <translation>Repassez d'abord en ligne : le projet utilise cette zone</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="686"/>
+        <location filename="../../gui/offline_page.py" line="692"/>
         <source>Layers offline ({}): {}.</source>
         <translation>Couches hors ligne ({}) : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="694"/>
+        <location filename="../../gui/offline_page.py" line="700"/>
         <source>Not in this area, still online: {}.</source>
         <translation>Absentes de cette zone, toujours en ligne : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="702"/>
+        <location filename="../../gui/offline_page.py" line="708"/>
         <source>This area was prepared {} days ago: the regulatory layers may have changed since.</source>
         <translation>Cette zone a été préparée il y a {} jours : les couches réglementaires ont pu changer depuis.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="717"/>
+        <location filename="../../gui/offline_page.py" line="723"/>
         <source>Layers online again: {}.</source>
         <translation>Couches de nouveau en ligne : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="732"/>
+        <location filename="../../gui/offline_page.py" line="738"/>
         <source>Delete the area {} and its files ({})?</source>
         <translation>Supprimer la zone {} et ses fichiers ({}) ?</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="743"/>
+        <location filename="../../gui/offline_page.py" line="749"/>
         <source>Could not delete the area {}.</source>
         <translation>Impossible de supprimer la zone {}.</translation>
     </message>

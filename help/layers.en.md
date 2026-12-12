@@ -43,10 +43,11 @@ you renamed it). Each layer keeps its source, licence and description in
 The three icons left of **Add to project** only change the ticks: every
 layer (*Select all*), none (*Select none*), or the default layers again
 (*Select the default layers*). The default layers, ticked the first time,
-are the usual set for a flight: UAS geographical zones, drone restrictions
-(map), ZICAD, national parks, national nature reserves, Plan IGN, power
-lines and point structures. They come first
-in their theme on the page.
+are the usual set for a flight: UAS geographical zones, ZICAD, drone
+restrictions (objects), national parks, national nature reserves, Natura
+2000 bird areas, power lines, point structures, Centipède RTK bases,
+cadastral parcels (objects), hillshade, OpenStreetMap and Plan IGN. They
+come first in their theme on the page.
 
 The objects (WFS) are only requested for the extent of the map (except
 the RGP stations and the base network marks, downloaded at once), and the
@@ -81,7 +82,7 @@ without legend; hover a layer in the page for its description.
 | Regional nature reserves, nature reserves of Corsica | own rules of each reserve |
 | Biotope protection orders | prefectoral orders which may forbid overflight or disturbance |
 | National hunting and wildlife reserves | disturbance of the wildlife |
-| Natura 2000 – bird areas (SPA) | disturbance of the birds; an impact assessment may be required |
+| Natura 2000 – bird areas (SPA) (ticked by default) | disturbance of the birds; an impact assessment may be required |
 | Regional nature parks | for information: the charter of the park may set local rules |
 
 The data are produced by PatriNat (OFB, MNHN) for the INPN, open data
@@ -120,10 +121,11 @@ RGP stations and green hexagons with a white dot for the Centipède bases.
 | Cadastral parcels (map) | tiles; drawn from 1:25,000 (unreadable below) |
 | Cadastral parcels (objects) | parcels with their section and number; drawn from 1:5,000 |
 
-### Relief and base maps (IGN, Géoplateforme, WMTS)
+### Relief and base maps (IGN, Géoplateforme, WMTS; OpenStreetMap)
 
 | Layer | Drawn from | Notes |
 | --- | --- | --- |
+| OpenStreetMap | every scale | the default base map, above the Plan IGN (untick it to see the Plan IGN); © OpenStreetMap contributors, data under the ODbL; never taken offline, its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) forbidding bulk downloading |
 | Plan IGN | every scale | general base map |
 | Aerial photographs | every scale | latest orthophotos (BD ORTHO) |
 | Hillshade | 1:5,000,000 | computed from the IGN's terrain model (no tiles beyond) |

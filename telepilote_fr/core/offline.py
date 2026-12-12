@@ -34,6 +34,8 @@ Layout of the offline folder of the personal library::
         └── power_lines.gpkg        one GeoPackage per object layer (WFS)
 
 The UAS zones of the SIA are already a local file: nothing to download.
+OpenStreetMap is never downloaded: its tile usage policy forbids bulk
+downloading (https://operations.osmfoundation.org/policies/tiles/).
 
 Volumes: the aerial photographs weigh far more than everything else (each
 zoom level multiplies the number of tiles by about four). They go up to
@@ -321,6 +323,9 @@ class AreaPlan:
     layers: list[LayerPlan] = field(default_factory=list)
     #: Catalogue ids that need no download (the UAS zones, a local file).
     local: list[str] = field(default_factory=list)
+    #: Catalogue ids never taken offline: OpenStreetMap, whose tile usage
+    #: policy forbids bulk downloading (they stay online).
+    excluded: list[str] = field(default_factory=list)
 
     @property
     def tiles(self) -> int:
@@ -358,6 +363,8 @@ def plan(ids: Iterable[str], box: Box, force_z18: bool = False) -> AreaPlan:
             continue
         if source.kind == catalog.SIA:
             result.local.append(layer_id)
+        elif source.kind == catalog.XYZ:
+            result.excluded.append(layer_id)
         elif source.kind in (catalog.WMTS, catalog.WMS):
             zooms = zoom_levels(source, box, force_z18)
             count = sum(tile_count(box, z) for z in zooms)

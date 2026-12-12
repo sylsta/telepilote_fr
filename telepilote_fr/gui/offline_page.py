@@ -459,6 +459,12 @@ class OfflinePage(QWidget):
                         title, _megabytes(layer_plan.bytes)
                     )
                 )
+        for layer_id in area_plan.excluded:
+            lines.append(
+                self.tr("{}: not taken offline (stays online)").format(
+                    layer_loader.title_of(catalog.BY_ID[layer_id])
+                )
+            )
         return "\n".join(lines)
 
     # ------------------------------------------------------------------

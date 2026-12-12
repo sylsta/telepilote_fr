@@ -2,7 +2,8 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """The catalogue of the layers offered by the Layers page.
 
-Each entry describes one layer of an online service (WMTS, WMS or WFS) or
+Each entry describes one layer of an online service (WMTS, WMS, WFS or XYZ
+tiles) or
 the UAS geographical zones of the SIA imported from a file: where it comes
 from, how to ask the service for it, its licence and how it is shown.
 The Layers page lists the entries by theme and adds the chosen ones to the
@@ -25,6 +26,12 @@ Sources (checked in December 2026, see the documentation for details)
   same data with the other layers;
 * **Centipède RTK** (``map.centipede-rtk.org``, Lizmap): WFS of the GNSS
   base stations, Open Database License;
+* **OpenStreetMap** (``tile.openstreetmap.org``): the standard map, as XYZ
+  tiles, © OpenStreetMap contributors (data under the ODbL). Its tile
+  usage policy (https://operations.osmfoundation.org/policies/tiles/)
+  allows viewing in QGIS with the attribution, but forbids bulk
+  downloading: it is never taken into the offline areas
+  (core/offline.py);
 * **SIA** (French aeronautical information service): the UAS geographical
   zones, published every 28 days (AIRAC cycle) as a ZIP file to download
   from its shop; imported by :mod:`telepilote_fr.core.sia`.
@@ -55,7 +62,7 @@ def QT_TRANSLATE_NOOP(context: str, text: str) -> str:  # noqa: N802 - Qt name
 CONTEXT = "Layers"
 
 #: Kinds of sources.
-WMTS, WMS, WFS, SIA = "wmts", "wms", "wfs", "sia"
+WMTS, WMS, WFS, SIA, XYZ = "wmts", "wms", "wfs", "sia", "xyz"
 
 #: Services.
 GEOPF_WMTS = "https://data.geopf.fr/wmts"
@@ -67,6 +74,9 @@ CENTIPEDE_WFS = "https://map.centipede-rtk.org/index.php/lizmap/service/cent/cen
 LICENCE_OUVERTE = "Licence Ouverte / Open Licence 2.0 (Etalab)"
 ODBL = "Open Database License (ODbL) 1.0"
 IGN = "IGN – Géoplateforme"
+OSM = "© OpenStreetMap contributors"
+#: Address of the standard OpenStreetMap tiles.
+OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 PATRINAT = "PatriNat (OFB, MNHN) – IGN Géoplateforme"
 #: The INPN data are open data, free of charge, with no named licence on
 #: data.gouv.fr ("Other (Open)"): the source must be cited.
@@ -206,23 +216,6 @@ CATALOG: tuple[LayerSource, ...] = (
         flight_prep=True,
     ),
     LayerSource(
-        id="drone_restrictions_map",
-        theme="regulation",
-        title=QT_TRANSLATE_NOOP("Layers", "Drone restrictions (map)"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers",
-            "Restrictions for the open category and model aircraft (DGAC), as "
-            "shown on the Géoportail.",
-        ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="TRANSPORTS.DRONES.RESTRICTIONS",
-        tile_matrix_set="PM_3_15",
-        opacity=0.7,
-        attribution="DGAC – IGN",
-        flight_prep=True,
-    ),
-    LayerSource(
         id="zicad",
         theme="regulation",
         title=QT_TRANSLATE_NOOP("Layers", "No aerial data capture zones (ZICAD)"),
@@ -237,9 +230,9 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="ORTHOIMAGERY.ORTHOPHOS.RESTRICTEDAREAS",
         tile_matrix_set="PM_6_16",
         attribution="SGDSN – IGN",
-        flight_prep=True,
         legend=False,
         min_scale=5_000_000,
+        flight_prep=True,
     ),
     LayerSource(
         id="drone_restrictions_objects",
@@ -258,14 +251,31 @@ CATALOG: tuple[LayerSource, ...] = (
         opacity=0.5,
         vector_style=STYLE_DRONE_RESTRICTIONS,
         attribution="DGAC – IGN",
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="drone_restrictions_map",
+        theme="regulation",
+        title=QT_TRANSLATE_NOOP("Layers", "Drone restrictions (map)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Restrictions for the open category and model aircraft (DGAC), as "
+            "shown on the Géoportail.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="TRANSPORTS.DRONES.RESTRICTIONS",
+        tile_matrix_set="PM_3_15",
+        opacity=0.7,
+        attribution="DGAC – IGN",
     ),
     # --- Protected areas (PatriNat, Géoplateforme WMTS) ----------------
     # Each one has its own rules, which may restrict or forbid flying
     # (overflight, disturbance of the wildlife): they are shown to check
-    # the rules of the area, not as no-fly zones. The two kinds most often
-    # restrictive for drones are ticked by default. No real legend (the
-    # LegendURL is the generic LEGEND.jpg), hence legend=False; partly
-    # transparent, so that the map shows through.
+    # the rules of the area, not as no-fly zones. National parks, national
+    # nature reserves and Natura 2000 bird areas are ticked by default. No
+    # real legend (the LegendURL is the generic LEGEND.jpg), hence
+    # legend=False; partly transparent, so that the map shows through.
     LayerSource(
         id="protected_pn",
         theme="protected",
@@ -282,8 +292,8 @@ CATALOG: tuple[LayerSource, ...] = (
         opacity=0.7,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        flight_prep=True,
         legend=False,
+        flight_prep=True,
     ),
     LayerSource(
         id="protected_rnn",
@@ -301,8 +311,27 @@ CATALOG: tuple[LayerSource, ...] = (
         opacity=0.7,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        flight_prep=True,
         legend=False,
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="protected_zps",
+        theme="protected",
+        title=QT_TRANSLATE_NOOP("Layers", "Natura 2000 – bird areas (SPA)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Natura 2000 special protection areas (Birds directive): avoid "
+            "disturbing the birds; an impact assessment may be required.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="Patrinat_ZPS",
+        tile_matrix_set="PM_6_16",
+        opacity=0.7,
+        licence=LICENCE_INPN,
+        attribution=PATRINAT,
+        legend=False,
+        flight_prep=True,
     ),
     LayerSource(
         id="protected_ripn",
@@ -385,24 +414,6 @@ CATALOG: tuple[LayerSource, ...] = (
         kind=WMTS,
         url=GEOPF_WMTS,
         layer="Patrinat_RNCFS",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
-        licence=LICENCE_INPN,
-        attribution=PATRINAT,
-        legend=False,
-    ),
-    LayerSource(
-        id="protected_zps",
-        theme="protected",
-        title=QT_TRANSLATE_NOOP("Layers", "Natura 2000 – bird areas (SPA)"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers",
-            "Natura 2000 special protection areas (Birds directive): avoid "
-            "disturbing the birds; an impact assessment may be required.",
-        ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_ZPS",
         tile_matrix_set="PM_6_16",
         opacity=0.7,
         licence=LICENCE_INPN,
@@ -507,6 +518,25 @@ CATALOG: tuple[LayerSource, ...] = (
     ),
     # --- Geodesy and RTK -------------------------------------------------
     LayerSource(
+        id="centipede",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Centipède RTK bases"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "GNSS base stations of the collaborative Centipède RTK network, "
+            "with their mount point (caster.centipede.fr:2101).",
+        ),
+        kind=WFS,
+        url=CENTIPEDE_WFS,
+        layer="basesrtk",
+        crs="EPSG:3857",
+        wfs_version="1.0.0",
+        vector_style=STYLE_RTK_BASE,
+        licence=ODBL,
+        attribution="Centipède RTK",
+        flight_prep=True,
+    ),
+    LayerSource(
         id="geodesy_rdf",
         theme="geodesy",
         title=QT_TRANSLATE_NOOP("Layers", "Geodetic marks (detail network)"),
@@ -582,38 +612,7 @@ CATALOG: tuple[LayerSource, ...] = (
         # recognise (the layer came in as a table): downloaded whole.
         geometry_type="Point",
     ),
-    LayerSource(
-        id="centipede",
-        theme="geodesy",
-        title=QT_TRANSLATE_NOOP("Layers", "Centipède RTK bases"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers",
-            "GNSS base stations of the collaborative Centipède RTK network, "
-            "with their mount point (caster.centipede.fr:2101).",
-        ),
-        kind=WFS,
-        url=CENTIPEDE_WFS,
-        layer="basesrtk",
-        crs="EPSG:3857",
-        wfs_version="1.0.0",
-        vector_style=STYLE_RTK_BASE,
-        licence=ODBL,
-        attribution="Centipède RTK",
-    ),
     # --- Cadastre --------------------------------------------------------
-    LayerSource(
-        id="cadastre_map",
-        theme="cadastre",
-        title=QT_TRANSLATE_NOOP("Layers", "Cadastral parcels (map)"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers", "Cadastral parcels of the Parcellaire Express (PCI), as tiles."
-        ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="CADASTRALPARCELS.PARCELLAIRE_EXPRESS",
-        tile_matrix_set="PM_0_19",
-        min_scale=25_000,
-    ),
     LayerSource(
         id="cadastre_parcels",
         theme="cadastre",
@@ -629,6 +628,20 @@ CATALOG: tuple[LayerSource, ...] = (
         crs="EPSG:4326",
         min_scale=5_000,
         vector_style=STYLE_OUTLINE,
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="cadastre_map",
+        theme="cadastre",
+        title=QT_TRANSLATE_NOOP("Layers", "Cadastral parcels (map)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Cadastral parcels of the Parcellaire Express (PCI), as tiles."
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="CADASTRALPARCELS.PARCELLAIRE_EXPRESS",
+        tile_matrix_set="PM_0_19",
+        min_scale=25_000,
     ),
     # --- Relief ----------------------------------------------------------
     LayerSource(
@@ -645,6 +658,7 @@ CATALOG: tuple[LayerSource, ...] = (
         opacity=0.5,
         legend=False,
         min_scale=5_000_000,
+        flight_prep=True,
     ),
     LayerSource(
         id="contours",
@@ -690,6 +704,24 @@ CATALOG: tuple[LayerSource, ...] = (
         min_scale=25_000,
     ),
     # --- Base maps -------------------------------------------------------
+    LayerSource(
+        id="osm",
+        theme="base",
+        title=QT_TRANSLATE_NOOP("Layers", "OpenStreetMap"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "The standard map of OpenStreetMap: paths, tracks, buildings and "
+            "names often more detailed than elsewhere. Not taken offline (tile "
+            "usage policy of OpenStreetMap).",
+        ),
+        kind=XYZ,
+        url=OSM_TILES,
+        crs="EPSG:3857",
+        licence=ODBL,
+        attribution=OSM,
+        legend=False,
+        flight_prep=True,
+    ),
     LayerSource(
         id="plan_ign",
         theme="base",
@@ -742,7 +774,7 @@ def draw_order(ids) -> list[str]:
 
     def key(layer_id):
         source = BY_ID[layer_id]
-        image = source.kind in (WMTS, WMS)
+        image = source.kind in (WMTS, WMS, XYZ)
         return (GROUP_ORDER.index(source.theme), image, rank[layer_id])
 
     return sorted((i for i in ids if i in BY_ID), key=key)
@@ -761,6 +793,7 @@ def _capabilities_url(source: LayerSource) -> str:
 def qgis_uri(source: LayerSource) -> tuple[str, str]:
     """``(data source, provider)`` to create the QGIS layer of ``source``.
 
+    * XYZ tiles go to the ``wms`` provider too (``type=xyz``), zoom 0 to 19;
     * WMTS and WMS go to the ``wms`` provider, as ``key=value`` pairs joined
       by ``&`` (the ``url`` value of a WMTS layer is the GetCapabilities
       address, percent-encoded because it holds ``&`` itself);
@@ -779,6 +812,16 @@ def qgis_uri(source: LayerSource) -> tuple[str, str]:
 
     :raises ValueError: for the SIA entry (a local file, see core/sia.py).
     """
+    if source.kind == XYZ:
+        # The address of the tiles holds {z}, {x} and {y}: percent-encoded,
+        # as QGIS writes it itself (the provider decodes it).
+        pairs = [
+            ("type", "xyz"),
+            ("url", quote(source.url, safe=":/")),
+            ("zmin", "0"),
+            ("zmax", "19"),
+        ]
+        return "&".join(f"{k}={v}" for k, v in pairs), "wms"
     if source.kind == WMTS:
         pairs = [
             ("crs", source.crs),
