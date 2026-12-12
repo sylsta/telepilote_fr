@@ -128,8 +128,8 @@ en cours de vérification, rouge : éteinte, noir : panne signalée), avec son
 point de montage en étiquette jusqu'au 1:5 000 000. Les cercles de portée
 sont très légers, verts autour des bases actives, ocre au contour orange
 autour des bases éteintes, avec le point de montage le long du cercle
-jusqu'au 1:2 500 000. Le contrôle de position
-est dessiné comme sur la carte de contrôle Centipède : un cercle coloré
+jusqu'au 1:2 500 000 ; dans la légende, un petit cercle pour chacun. Le
+contrôle de position est dessiné comme sur la carte de contrôle Centipède : un cercle coloré
 selon l'écart horizontal (vert sous 1 cm, jaune jusqu'à 10 cm, orange
 jusqu'à 1 m, rouge au-delà), avec le point de montage à droite (jusqu'au
 1:2 500 000), l'écart horizontal en rouge au-dessus et l'écart en hauteur

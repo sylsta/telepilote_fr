@@ -121,8 +121,9 @@ circle coloured by the state of the base (green: active, yellow: being
 checked, red: off, black: fault reported), with its mount point as label
 up to 1:5,000,000. The range circles are very light, green around the
 active bases and ochre with an orange outline around the bases off, with
-the mount point along the circle up to 1:2,500,000. The position control is drawn as on the Centipède
-control map: a circle coloured by the horizontal gap (green below 1 cm,
+the mount point along the circle up to 1:2,500,000; in the legend, a small
+circle for each. The position control is drawn as on the Centipède control
+map: a circle coloured by the horizontal gap (green below 1 cm,
 yellow up to 10 cm, orange up to 1 m, red beyond), with the mount point to
 the right (up to 1:2,500,000), the horizontal gap in red above and the
 height gap in blue below (up to 1:6,000,000), in metres.

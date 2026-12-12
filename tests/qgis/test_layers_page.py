@@ -415,3 +415,26 @@ def test_range_circles_of_the_bases(qgis_app):
     settings = layer.labeling().settings()
     assert settings.geometryGeneratorEnabled
     assert settings.geometryGenerator == layer_styles.RANGE_EXPRESSION
+
+
+def test_range_legend_is_a_small_circle(page, project):
+    # The legend of the range circles: a small circle per state, not the
+    # preview of the geometry generator (a large square).
+    from qgis.core import QgsMapLayerLegendUtils
+
+    def points(source, folder):
+        # A local layer in place of the Centipède service.
+        layer = QgsVectorLayer(
+            "Point?crs=EPSG:4326&field=mp:string&field=ping:string", "b", "memory"
+        )
+        return layer, None
+
+    page._factory = points
+    page.set_checked(["centipede_range"])
+    assert page.add_checked().added
+    layer = layer_loader.layer_ids_in(project)["centipede_range"]
+    node = project.layerTreeRoot().findLayer(layer.id())
+    for index in (0, 1):
+        symbol = QgsMapLayerLegendUtils.legendNodeCustomSymbol(node, index)
+        assert symbol is not None
+        assert symbol.symbolLayer(0).layerType() == "SimpleMarker"

@@ -29,6 +29,7 @@ from qgis.core import (
     QgsFillSymbol,
     QgsGeometryGeneratorSymbolLayer,
     QgsLineSymbol,
+    QgsMapLayerLegendUtils,
     QgsMarkerSymbol,
     QgsPalLayerSettings,
     QgsRendererCategory,
@@ -261,6 +262,37 @@ def _rtk_range_renderer():
         symbol = QgsMarkerSymbol([circle])
         root.appendChild(QgsRuleBasedRenderer.Rule(symbol, 0, 0, expression, label))
     return QgsRuleBasedRenderer(root)
+
+
+#: Legend symbols of the range circles: a small circle each, in the colours
+#: of the map but stronger (the map circles are very light). Without them
+#: the layer tree draws the preview of the geometry generator, a large
+#: filled square. (fill, outline), same order as _RTK_RANGE_STATES.
+_RTK_RANGE_LEGEND = (
+    ("102,214,21,70", "104,156,0,255"),
+    ("202,177,16,40", "255,128,9,255"),
+)
+
+
+def apply_legend_symbols(node, style: str) -> None:
+    """Give the legend entries of the layer tree node ``node`` a symbol of
+    their own, for the styles whose map symbol makes a poor legend icon
+    (the range circles). Kept in the project, like a legend symbol
+    customised by hand ("Customize symbol" of the layer tree).
+    """
+    if style != catalog.STYLE_RTK_RANGE:
+        return
+    for index, (fill, outline) in enumerate(_RTK_RANGE_LEGEND):
+        symbol = QgsMarkerSymbol.createSimple(
+            {
+                "name": "circle",
+                "color": fill,
+                "outline_color": outline,
+                "outline_width": "0.3",
+                "size": "3",
+            }
+        )
+        QgsMapLayerLegendUtils.setLegendNodeCustomSymbol(node, index, symbol)
 
 
 def _rtk_base_renderer():
