@@ -2,7 +2,7 @@
 
 The **Layers** page of the panel adds to the project, in one click, the
 layers useful to prepare a flight in France: regulation, protected areas,
-base maps, relief, obstacles, geodesy and RTK, cadastre.
+base maps, relief, obstacles, RTK and geodesy, cadastre.
 
 !!! warning "For geo-awareness only"
     These layers show official open data as published, and grant no
@@ -19,7 +19,7 @@ base maps, relief, obstacles, geodesy and RTK, cadastre.
 The layers go into the **Télépilote FR** group at the top of the layer
 tree, in one sub-group per theme: *Regulation*, *Protected areas*,
 *Obstacles and buildings*,
-*Geodesy and RTK*, *Cadastre*, *Relief* and *Base maps*, from the top down,
+*RTK and geodesy*, *Cadastre*, *Relief* and *Base maps*, from the top down,
 so that the regulation and the obstacles stay visible above the base maps.
 The page lists the themes in the same order.
 A sub-group is created with its first layer; you can rename or move it,
@@ -31,7 +31,7 @@ only then are the layers added: the services are asked for France straight
 away, not for the whole world. A project that already has layers keeps its
 projection and its view.
 
-The hillshades, the ZICAD and the protected areas are added **without
+The hillshades and the protected areas are added **without
 legend**: their service
 only publishes a generic placeholder image, which QGIS would show as an
 empty "no legend available" box in the layer tree. The legends of the
@@ -48,7 +48,8 @@ restrictions (objects), national parks, national nature reserves, Natura
 2000 bird areas, power lines, point structures, Centipède RTK bases, their
 range and their position control, public geodetic data (map), cadastral
 parcels (objects), hillshade and OpenStreetMap. They come first in their
-theme on the page.
+theme on the page, except in *RTK and geodesy*, where the RGP stations
+come right after the three Centipède layers.
 
 The objects (WFS) are only requested for the extent of the map (except
 the RGP stations and the base network marks, downloaded at once), and the
@@ -64,7 +65,7 @@ heaviest are only drawn from a given scale (for instance buildings from
 | UAS geographical zones (SIA) | SIA (DGAC), file to import, see below | official zones in the European ED-269 format, with restriction (prohibited, authorisation required, conditional), reasons, message and vertical limits in metres above the ground (AGL) or the sea (AMSL); one object per volume |
 | Drone restrictions (map) | DGAC – IGN, Géoplateforme (WMTS) | the map of the restrictions for the open category and model aircraft shown on the Géoportail |
 | Drone restrictions (objects) | DGAC – IGN, Géoplateforme (WFS) | the same restrictions as objects: the attribute `limite` gives the maximum height as text ("Vol interdit", "Hauteur maximale de vol de 30 m"…), `remarque` the context; drawn from 1:250,000 |
-| No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed**; drawn from 1:5,000,000 |
+| No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WFS, objects asked in Lambert-93) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed**; in purple, with the decree of each zone in the attributes; drawn from 1:5,000,000 |
 
 ### Protected areas (PatriNat, Géoplateforme, WMTS)
 
@@ -101,17 +102,17 @@ INPN's own map service is not used: it was out of service in December
 | Buildings, with their height | 1:10,000 |
 | Aerodromes | 1:1,000,000 |
 
-### Geodesy and RTK
+### RTK and geodesy
 
 | Layer | Source | Notes |
 | --- | --- | --- |
-| Public geodetic data (map) | IGN, Géoplateforme (vector WMS, layer `GEODESIE_DATA`) | the public geodetic data drawn as an image by the service, at every scale; to click on a mark and read its attributes, use the layers below; taken offline as tiles, like the other image layers |
-| Geodetic marks (detail network, base network) | IGN, Géoplateforme (WFS) | marks of known coordinates; detail network drawn from 1:100,000; the base network (about 3,000 marks) is downloaded at once, like the RGP stations; the detail network is read by the WFS reader of GDAL (the service declares a generic geometry, which QGIS's own WFS reader sometimes took for a table) |
-| Levelling benchmarks (NGF) | IGN, Géoplateforme (WFS) | marks of precisely known altitude; drawn from 1:50,000; read by the WFS reader of GDAL, as the detail network |
-| Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | the 512 stations (metropolitan France and overseas) are downloaded at once, whatever the extent of the map: the service declares their geometry as generic, which QGIS's WFS reader may take for a table without geometry |
 | Centipède RTK bases | Centipède RTK (WFS) | base stations of the collaborative Centipède network, with their mount point on the caster `caster.centipede.fr:2101`; the 2,000 or so bases are downloaded at once (one GeoJSON of about 1 MB); licence ODbL |
 | Centipède RTK bases: range | Centipède RTK (WFS) | a circle around each base, of the range set in the [settings](settings.md) (50 km by default, as the "Buffer 50km" of the Centipède map); computed by QGIS when drawing, from the bases: a new range is drawn at once; offline, the bases up to the range around the area are kept |
 | Centipède RTK bases: position control | Centipède RTK (WFS, "Antenna Position control") | gap between the position declared for each base and the position it broadcasts: a base far from its declared position gives a wrong RTK fix; licence ODbL |
+| Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | the 512 stations (metropolitan France and overseas) are downloaded at once, whatever the extent of the map: the service declares their geometry as generic, which QGIS's WFS reader may take for a table without geometry |
+| Public geodetic data (map) | IGN, Géoplateforme (vector WMS, layer `GEODESIE_DATA`) | the public geodetic data drawn as an image by the service, at every scale; to click on a mark and read its attributes, use the layers below; taken offline as tiles, like the other image layers |
+| Geodetic marks (detail network, base network) | IGN, Géoplateforme (WFS) | marks of known coordinates; detail network drawn from 1:100,000; the base network (about 3,000 marks) is downloaded at once, like the RGP stations; the detail network is read by the WFS reader of GDAL (the service declares a generic geometry, which QGIS's own WFS reader sometimes took for a table) |
+| Levelling benchmarks (NGF) | IGN, Géoplateforme (WFS) | marks of precisely known altitude; drawn from 1:50,000; read by the WFS reader of GDAL, as the detail network |
 
 Each kind of point has its own symbol: small blue triangles for the
 detail network, larger purple triangles with a white dot for the base
@@ -143,7 +144,8 @@ height gap in blue below (up to 1:6,000,000), in metres.
 | Plan IGN | every scale | general base map |
 | Aerial photographs | every scale | latest orthophotos (BD ORTHO) |
 | Hillshade | 1:5,000,000 | computed from the IGN's terrain model (no tiles beyond) |
-| Contour lines | 1:100,000 | unreadable at smaller scales |
+| Contour lines (map) | 1:100,000 | unreadable at smaller scales |
+| Contour lines (objects) | 1:25,000 | the same lines as objects (WFS, asked in Lambert-93, for the extent of the map), thin brown lines with their altitude written along them; to read the altitude of a line by clicking on it |
 | Terrain relief HD | 1:50,000 | hillshade of the LiDAR HD terrain model, where LiDAR HD is available |
 | Above-ground relief HD | 1:25,000 | hillshade of the LiDAR HD surface model: buildings, hedges and trees near the take-off point |
 

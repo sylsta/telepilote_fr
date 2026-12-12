@@ -658,8 +658,8 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="94"/>
-        <source>Geodesy and RTK</source>
-        <translation>Géodésie et RTK</translation>
+        <source>RTK and geodesy</source>
+        <translation>RTK et géodésie</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="94"/>
@@ -688,8 +688,8 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="202"/>
-        <source>No aerial data capture zones (ZICAD)</source>
-        <translation>Zones interdites à la captation aérienne de données (ZICAD)</translation>
+        <source>No aerial data capture zones</source>
+        <translation>Zones interdites à la captation aérienne des données</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="202"/>
@@ -853,8 +853,8 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="202"/>
-        <source>Contour lines</source>
-        <translation>Courbes de niveau</translation>
+        <source>Contour lines (map)</source>
+        <translation>Courbes de niveau (carte)</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="202"/>
@@ -920,6 +920,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../core/layer_catalog.py" line="574"/>
         <source>Circle of the range set in the settings (50 km by default) around each Centipède base, active or off.</source>
         <translation>Cercle de la portée choisie dans les réglages (50 km par défaut) autour de chaque base Centipède, active ou éteinte.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="777"/>
+        <source>Contour lines (objects)</source>
+        <translation>Courbes de niveau (objets)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="780"/>
+        <source>Contour lines of the IGN as objects, with their altitude written along them; drawn from 1:25,000.</source>
+        <translation>Courbes de niveau de l&apos;IGN en objets, avec leur altitude écrite le long ; affichées à partir du 1:25 000.</translation>
     </message>
 </context>
 <context>

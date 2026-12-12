@@ -358,6 +358,17 @@ def renderer_for(style: str):
         return _uas_zones_renderer()
     if style == catalog.STYLE_DRONE_RESTRICTIONS:
         return _drone_restrictions_renderer()
+    if style == catalog.STYLE_ZICAD:
+        # No aerial data capture: purple, a colour of its own among the
+        # regulation layers (red, orange, yellow are flight restrictions).
+        return _single(_fill("150,40,150,60", "150,40,150,255", "0.5"))
+    if style == catalog.STYLE_CONTOUR:
+        # Thin brown lines, the usual colour of contours on maps.
+        return _single(
+            QgsLineSymbol.createSimple(
+                {"line_color": "160,100,50,200", "line_width": "0.2"}
+            )
+        )
     if style == catalog.STYLE_OBSTACLE_LINE:
         return _single(
             QgsLineSymbol.createSimple(
@@ -457,6 +468,21 @@ def _control_labeling(field: str):
     return QgsRuleBasedLabeling(root)
 
 
+def _contour_labeling(field: str):
+    """The altitude written along the contour lines, in metres without
+    decimals, in brown with a white halo, as on topographic maps."""
+    text = QgsTextFormat()
+    text.setSize(7)
+    text.setColor(QColor(140, 85, 40))
+    _halo(text)
+    settings = QgsPalLayerSettings()
+    settings.fieldName = f'format_number(round("{field}"), 0)'
+    settings.isExpression = True
+    settings.placement = Qgis.LabelPlacement.Curved
+    settings.setFormat(text)
+    return QgsVectorLayerSimpleLabeling(settings)
+
+
 def _range_labeling(field: str):
     """The mount point written along the range circle, as on the Centipède
     map: the label geometry is the circle of the style (same expression)."""
@@ -502,6 +528,8 @@ def labeling_for(field: str, style: str = ""):
         return _control_labeling(field)
     if style == catalog.STYLE_RTK_RANGE:
         return _range_labeling(field)
+    if style == catalog.STYLE_CONTOUR:
+        return _contour_labeling(field)
     text = QgsTextFormat()
     text.setSize(8)
     settings = QgsPalLayerSettings()

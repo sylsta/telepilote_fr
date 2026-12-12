@@ -2,7 +2,7 @@
 
 La page **Couches** du panneau ajoute au projet, en un clic, les couches
 utiles pour préparer un vol en France : réglementation, espaces protégés,
-fonds, relief, obstacles, géodésie et RTK, cadastre.
+fonds, relief, obstacles, RTK et géodésie, cadastre.
 
 !!! warning "Pour la géovigilance uniquement"
     Ces couches montrent des données ouvertes officielles telles qu'elles
@@ -19,7 +19,7 @@ fonds, relief, obstacles, géodésie et RTK, cadastre.
 
 Les couches vont dans le groupe **Télépilote FR** en haut de l'arbre des
 couches, dans un sous-groupe par thème : *Réglementation*, *Espaces
-protégés*, *Obstacles et bâtiments*, *Géodésie et RTK*, *Cadastre*, *Relief* et *Fonds de carte*,
+protégés*, *Obstacles et bâtiments*, *RTK et géodésie*, *Cadastre*, *Relief* et *Fonds de carte*,
 de haut en bas, pour que la réglementation et les obstacles restent
 visibles au-dessus des fonds. La page présente les thèmes dans le même
 ordre. Un sous-groupe est créé avec sa première
@@ -32,7 +32,7 @@ métropolitaine, puis seulement les couches sont ajoutées : les services
 sont interrogés tout de suite pour la France, pas pour le monde entier. Un
 projet qui contient déjà des couches garde sa projection et sa vue.
 
-Les estompages, les ZICAD et les espaces protégés sont ajoutés **sans
+Les estompages et les espaces protégés sont ajoutés **sans
 légende** : leur service ne
 publie qu'une image générique, que QGIS afficherait comme un cadre vide
 « aucune légende disponible » dans l'arbre des couches. Les légendes des
@@ -52,7 +52,8 @@ nationales, zones Natura 2000 oiseaux, lignes électriques, constructions
 ponctuelles, bases RTK Centipède, leur portée et leur contrôle de
 position, données géodésiques publiques (carte), parcelles cadastrales
 (objets), estompage et OpenStreetMap. Elles sont en tête de leur thème dans
-la page.
+la page, sauf dans *RTK et géodésie*, où les stations RGP viennent juste
+après les trois couches Centipède.
 
 Les objets (WFS) ne sont demandés que pour l'emprise de la carte (sauf
 les stations RGP et les repères du réseau de base, téléchargés en une
@@ -69,7 +70,7 @@ les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 | Zones géographiques UAS (SIA) | SIA (DGAC), fichier à importer, voir plus bas | zones officielles au format européen ED-269, avec restriction (interdite, autorisation requise, conditionnelle), motifs, message et limites verticales en mètres au-dessus du sol (AGL) ou de la mer (AMSL) ; un objet par volume |
 | Restrictions drones (carte) | DGAC – IGN, Géoplateforme (WMTS) | la carte des restrictions pour la catégorie Ouverte et l'aéromodélisme affichée sur le Géoportail |
 | Restrictions drones (objets) | DGAC – IGN, Géoplateforme (WFS) | les mêmes restrictions en objets : l'attribut `limite` donne la hauteur maximale en texte (« Vol interdit », « Hauteur maximale de vol de 30 m »…), `remarque` le contexte ; affichées à partir du 1:250 000 |
-| Zones interdites à la captation aérienne de données (ZICAD) | SGDSN – IGN, Géoplateforme (WMTS) | zones où photos, vidéos ou autres données ne peuvent pas être captées depuis un aéronef sans dérogation, **même là où le vol est permis** ; affichées à partir du 1:5 000 000 |
+| Zones interdites à la captation aérienne des données (ZICAD) | SGDSN – IGN, Géoplateforme (WFS, objets demandés en Lambert-93) | zones où photos, vidéos ou autres données ne peuvent pas être captées depuis un aéronef sans dérogation, **même là où le vol est permis** ; en violet, avec l'arrêté de chaque zone dans les attributs ; affichées à partir du 1:5 000 000 |
 
 ### Espaces protégés (PatriNat, Géoplateforme, WMTS)
 
@@ -107,17 +108,17 @@ de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
 | Bâtiments, avec leur hauteur | 1:10 000 |
 | Aérodromes | 1:1 000 000 |
 
-### Géodésie et RTK
+### RTK et géodésie
 
 | Couche | Source | Remarques |
 | --- | --- | --- |
-| Données géodésiques publiques (carte) | IGN, Géoplateforme (WMS vecteur, couche `GEODESIE_DATA`) | les données géodésiques publiques dessinées en image par le service, à toutes les échelles ; pour cliquer sur un repère et lire ses attributs, utilisez les couches ci-dessous ; emportée hors ligne en tuiles, comme les autres couches images |
-| Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 ; le réseau de base (environ 3 000 repères) est téléchargé en une fois, comme les stations RGP ; le réseau de détail est lu par le lecteur WFS de GDAL (le service déclare une géométrie générique, que le lecteur WFS de QGIS prenait parfois pour une table) |
-| Repères de nivellement (NGF) | IGN, Géoplateforme (WFS) | repères à l'altitude connue précisément ; affichés à partir du 1:50 000 ; lus par le lecteur WFS de GDAL, comme le réseau de détail |
-| Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | les 512 stations (métropole et outre-mer) sont téléchargées en une fois, quelle que soit l'emprise de la carte : le service déclare leur géométrie comme générique, ce que le lecteur WFS de QGIS peut prendre pour une table sans géométrie |
 | Bases RTK Centipède | Centipède RTK (WFS) | bases du réseau collaboratif Centipède, avec leur point de montage sur le caster `caster.centipede.fr:2101` ; les quelque 2 000 bases sont téléchargées en une fois (un GeoJSON d'environ 1 Mo) ; licence ODbL |
 | Bases RTK Centipède : portée | Centipède RTK (WFS) | un cercle autour de chaque base, de la portée choisie dans les [réglages](settings.md) (50 km par défaut, comme le « Buffer 50km » de la carte Centipède) ; calculé par QGIS à l'affichage, à partir des bases : une nouvelle portée est dessinée aussitôt ; hors ligne, les bases jusqu'à la portée autour de la zone sont gardées |
 | Bases RTK Centipède : contrôle de position | Centipède RTK (WFS, « Antenna Position control ») | écart entre la position déclarée de chaque base et celle qu'elle diffuse : une base loin de sa position déclarée donne un fix RTK faux ; licence ODbL |
+| Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | les 512 stations (métropole et outre-mer) sont téléchargées en une fois, quelle que soit l'emprise de la carte : le service déclare leur géométrie comme générique, ce que le lecteur WFS de QGIS peut prendre pour une table sans géométrie |
+| Données géodésiques publiques (carte) | IGN, Géoplateforme (WMS vecteur, couche `GEODESIE_DATA`) | les données géodésiques publiques dessinées en image par le service, à toutes les échelles ; pour cliquer sur un repère et lire ses attributs, utilisez les couches ci-dessous ; emportée hors ligne en tuiles, comme les autres couches images |
+| Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 ; le réseau de base (environ 3 000 repères) est téléchargé en une fois, comme les stations RGP ; le réseau de détail est lu par le lecteur WFS de GDAL (le service déclare une géométrie générique, que le lecteur WFS de QGIS prenait parfois pour une table) |
+| Repères de nivellement (NGF) | IGN, Géoplateforme (WFS) | repères à l'altitude connue précisément ; affichés à partir du 1:50 000 ; lus par le lecteur WFS de GDAL, comme le réseau de détail |
 
 Chaque type de point a son symbole : petits triangles bleus pour le réseau
 de détail, triangles violets plus grands avec un point blanc pour le réseau
@@ -150,7 +151,8 @@ en bleu en dessous (jusqu'au 1:6 000 000), en mètres.
 | Plan IGN | toutes échelles | fond de carte général |
 | Photographies aériennes | toutes échelles | dernières orthophotos (BD ORTHO) |
 | Estompage | 1:5 000 000 | calculé à partir du modèle de terrain de l'IGN (pas de tuiles au-delà) |
-| Courbes de niveau | 1:100 000 | illisibles à plus petite échelle |
+| Courbes de niveau (carte) | 1:100 000 | illisibles à plus petite échelle |
+| Courbes de niveau (objets) | 1:25 000 | les mêmes courbes en objets (WFS, demandées en Lambert-93, pour l'emprise de la carte), en traits bruns fins avec leur altitude écrite le long ; pour lire l'altitude d'une courbe en cliquant dessus |
 | Relief du terrain HD | 1:50 000 | estompage du modèle de terrain LiDAR HD, là où le LiDAR HD est disponible |
 | Relief du sursol HD | 1:25 000 | estompage du modèle de surface LiDAR HD : bâtiments, haies et arbres près du point de décollage |
 

@@ -100,7 +100,7 @@ THEMES: tuple[tuple[str, str], ...] = (
     ("regulation", QT_TRANSLATE_NOOP("Layers", "Regulation")),
     ("protected", QT_TRANSLATE_NOOP("Layers", "Protected areas")),
     ("obstacles", QT_TRANSLATE_NOOP("Layers", "Obstacles and buildings")),
-    ("geodesy", QT_TRANSLATE_NOOP("Layers", "Geodesy and RTK")),
+    ("geodesy", QT_TRANSLATE_NOOP("Layers", "RTK and geodesy")),
     ("cadastre", QT_TRANSLATE_NOOP("Layers", "Cadastre")),
     ("relief", QT_TRANSLATE_NOOP("Layers", "Relief")),
     ("base", QT_TRANSLATE_NOOP("Layers", "Base maps")),
@@ -122,6 +122,8 @@ STYLE_OUTLINE = "outline"
 STYLE_GEODESY_RDF = "geodesy_rdf"
 STYLE_GEODESY_RBF = "geodesy_rbf"
 STYLE_LEVELLING = "levelling"
+STYLE_ZICAD = "zicad"
+STYLE_CONTOUR = "contour"
 STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
 STYLE_ANTENNA_CONTROL = "antenna_control"
@@ -217,7 +219,9 @@ class LayerSource:
 #: The entries are grouped by theme, in THEMES order, and inside each theme
 #: the layers of the "flight preparation" set (ticked by default) come
 #: first, so that they head their section of the page: the order of the
-#: entries is the order of the page (and of flight_prep_ids()).
+#: entries is the order of the page (and of flight_prep_ids()). One
+#: exception, asked for: in "RTK and geodesy", the RGP stations come right
+#: after the three Centipède layers, before the public geodetic data.
 CATALOG: tuple[LayerSource, ...] = (
     # --- Regulation ------------------------------------------------------
     LayerSource(
@@ -240,19 +244,21 @@ CATALOG: tuple[LayerSource, ...] = (
     LayerSource(
         id="zicad",
         theme="regulation",
-        title=QT_TRANSLATE_NOOP("Layers", "No aerial data capture zones (ZICAD)"),
+        title=QT_TRANSLATE_NOOP("Layers", "No aerial data capture zones"),
         description=QT_TRANSLATE_NOOP(
             "Layers",
             "Zones where capturing data from an aircraft (photos, video, "
             "sensors) is forbidden without a derogation, even where flying is "
             "allowed.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="ORTHOIMAGERY.ORTHOPHOS.RESTRICTEDAREAS",
-        tile_matrix_set="PM_6_16",
+        # The zones as objects (the decree of each zone in the attributes),
+        # instead of the WMTS image of the same name.
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="ORTHOIMAGERY.ORTHOPHOS.RESTRICTEDAREAS:arrete",
+        crs="EPSG:2154",
         attribution="SGDSN – IGN",
-        legend=False,
+        vector_style=STYLE_ZICAD,
         min_scale=5_000_000,
         flight_prep=True,
     ),
@@ -538,7 +544,7 @@ CATALOG: tuple[LayerSource, ...] = (
         min_scale=1_000_000,
         vector_style=STYLE_OUTLINE,
     ),
-    # --- Geodesy and RTK -------------------------------------------------
+    # --- RTK and geodesy -------------------------------------------------
     LayerSource(
         id="centipede",
         theme="geodesy",
@@ -610,6 +616,24 @@ CATALOG: tuple[LayerSource, ...] = (
         attribution="Centipède RTK",
         flight_prep=True,
     ),
+    LayerSource(
+        id="rgp",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Permanent GNSS stations (RGP)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers", "Permanent GNSS stations of the IGN's RGP network."
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="IGNF_GEODESIE:rgp",
+        crs="EPSG:4326",
+        vector_style=STYLE_RGP,
+        # 512 stations (metropolitan France and overseas), all points, but
+        # declared with a generic geometry that the WFS provider failed to
+        # recognise (the layer came in as a table): downloaded whole.
+        geometry_type="Point",
+    ),
+    # --- Cadastre --------------------------------------------------------
     LayerSource(
         id="geodesy_map",
         theme="geodesy",
@@ -687,24 +711,6 @@ CATALOG: tuple[LayerSource, ...] = (
         download_whole=False,
     ),
     LayerSource(
-        id="rgp",
-        theme="geodesy",
-        title=QT_TRANSLATE_NOOP("Layers", "Permanent GNSS stations (RGP)"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers", "Permanent GNSS stations of the IGN's RGP network."
-        ),
-        kind=WFS,
-        url=GEOPF_WFS,
-        layer="IGNF_GEODESIE:rgp",
-        crs="EPSG:4326",
-        vector_style=STYLE_RGP,
-        # 512 stations (metropolitan France and overseas), all points, but
-        # declared with a generic geometry that the WFS provider failed to
-        # recognise (the layer came in as a table): downloaded whole.
-        geometry_type="Point",
-    ),
-    # --- Cadastre --------------------------------------------------------
-    LayerSource(
         id="cadastre_parcels",
         theme="cadastre",
         title=QT_TRANSLATE_NOOP("Layers", "Cadastral parcels (objects)"),
@@ -757,13 +763,32 @@ CATALOG: tuple[LayerSource, ...] = (
     LayerSource(
         id="contours",
         theme="relief",
-        title=QT_TRANSLATE_NOOP("Layers", "Contour lines"),
+        title=QT_TRANSLATE_NOOP("Layers", "Contour lines (map)"),
         description=QT_TRANSLATE_NOOP("Layers", "Contour lines of the IGN."),
         kind=WMTS,
         url=GEOPF_WMTS,
         layer="ELEVATION.CONTOUR.LINE",
         tile_matrix_set="PM_6_18",
         min_scale=100_000,
+    ),
+    LayerSource(
+        id="contour_lines",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Contour lines (objects)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Contour lines of the IGN as objects, with their altitude written "
+            "along them; drawn from 1:25,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="ELEVATION.CONTOUR.LINE:courbe",
+        crs="EPSG:2154",
+        # Dense in the mountains: requested for the extent of the map only,
+        # and from a scale where they can be read.
+        min_scale=25_000,
+        vector_style=STYLE_CONTOUR,
+        label_field="altitude",
     ),
     LayerSource(
         id="lidar_dtm",

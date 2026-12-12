@@ -77,7 +77,8 @@ def test_catalogue_in_page_order():
 def test_default_layers_head_their_theme():
     # The layers ticked by default come first in their section of the page.
     for key, _title, sources in catalog.by_theme():
-        flags = [s.flight_prep for s in sources]
+        # Except the RGP stations, placed right after the Centipède layers.
+        flags = [s.flight_prep for s in sources if s.id != "rgp"]
         assert flags == sorted(flags, reverse=True), key
     regulation = [s.id for s in catalog.by_theme()[0][2]]
     assert regulation == [
@@ -86,6 +87,39 @@ def test_default_layers_head_their_theme():
         "drone_restrictions_objects",
         "drone_restrictions_map",
     ]
+
+
+def test_rtk_and_geodesy_order():
+    # The Centipède layers first, the RGP stations right after them.
+    titles = dict(catalog.THEMES)
+    assert titles["geodesy"] == "RTK and geodesy"
+    geodesy = [s.id for s in catalog.CATALOG if s.theme == "geodesy"]
+    assert geodesy == [
+        "centipede",
+        "centipede_range",
+        "centipede_control",
+        "rgp",
+        "geodesy_map",
+        "geodesy_rdf",
+        "geodesy_rbf",
+        "levelling",
+    ]
+
+
+def test_zicad_and_contour_objects():
+    # The ZICAD and the contour lines as objects of the Géoplateforme WFS,
+    # asked in Lambert-93.
+    for layer_id, typename in (
+        ("zicad", "ORTHOIMAGERY.ORTHOPHOS.RESTRICTEDAREAS:arrete"),
+        ("contour_lines", "ELEVATION.CONTOUR.LINE:courbe"),
+    ):
+        uri, provider = catalog.qgis_uri(catalog.BY_ID[layer_id])
+        assert provider == "WFS"
+        assert f"typename='{typename}'" in uri
+        assert "srsname='EPSG:2154'" in uri
+        assert f"url='{catalog.GEOPF_WFS}'" in uri
+    assert catalog.BY_ID["zicad"].flight_prep
+    assert not catalog.BY_ID["contour_lines"].flight_prep
 
 
 def test_openstreetmap_xyz():
@@ -232,7 +266,7 @@ def test_layers_without_real_legend():
     # Their LegendURL is a generic placeholder (LEGEND.jpg) on the Géoplateforme.
     protected = [s.id for s in catalog.CATALOG if s.theme == "protected"]
     assert sorted(s.id for s in catalog.CATALOG if not s.legend) == sorted(
-        ["lidar_dsm", "lidar_dtm", "osm", "shading", "zicad", *protected]
+        ["lidar_dsm", "lidar_dtm", "osm", "shading", *protected]
     )
 
 
@@ -285,6 +319,7 @@ def test_visibility_scales_of_base_maps_and_relief():
         "orthophotos": 0,
         "shading": 5_000_000,
         "contours": 100_000,
+        "contour_lines": 25_000,
         "lidar_dtm": 50_000,
         "lidar_dsm": 25_000,
     }
@@ -335,4 +370,5 @@ def test_labels():
         "centipede_range": "mp",
         "centipede_control": "mount_point",
         "cadastre_parcels": "numero",
+        "contour_lines": "altitude",
     }
