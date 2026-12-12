@@ -66,7 +66,7 @@ WMTS, WMS, WFS, SIA, XYZ = "wmts", "wms", "wfs", "sia", "xyz"
 
 #: Services.
 GEOPF_WMTS = "https://data.geopf.fr/wmts"
-GEOPF_WMS = "https://data.geopf.fr/wms-r"
+GEOPF_WMS = "https://data.geopf.fr/wms-r/wms"
 #: WMS of the Géoplateforme drawn from vector data ("wms-v"), distinct from
 #: the raster one above. QGIS adds the request parameters itself.
 GEOPF_WMS_VECTOR = "https://data.geopf.fr/wms-v/wms"
@@ -907,6 +907,26 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="IGNF_LIDAR-HD_MNS_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
         tile_matrix_set="PM_0_18",
         opacity=0.6,
+        legend=False,
+        min_scale=25_000,
+    ),
+    LayerSource(
+        id="lidar_chm",
+        theme="relief",
+        title=QT_TRANSLATE_NOOP("Layers", "Height model from LiDAR HD (CHM)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Hillshade of the LiDAR HD height model (surface minus terrain): "
+            "the height of buildings, hedges and trees above the ground, where "
+            "available; drawn from 1:25,000.",
+        ),
+        # Only in the raster WMS of the Géoplateforme, asked in Lambert-93.
+        kind=WMS,
+        url=GEOPF_WMS,
+        layer="IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
+        crs="EPSG:2154",
+        opacity=0.6,
+        # A hillshade, like the other LiDAR HD layers: no useful legend.
         legend=False,
         min_scale=25_000,
     ),

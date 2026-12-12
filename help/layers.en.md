@@ -158,6 +158,7 @@ population.
 | Contour lines (objects) | 1:25,000 by default, set in the [settings](settings.md) | the same lines as objects (WFS, asked in Lambert-93, for the extent of the map), thin brown lines with their altitude written along them; to read the altitude of a line by clicking on it |
 | Terrain relief HD | 1:50,000 | hillshade of the LiDAR HD terrain model, where LiDAR HD is available |
 | Above-ground relief HD | 1:25,000 | hillshade of the LiDAR HD surface model: buildings, hedges and trees near the take-off point |
+| Height model from LiDAR HD (CHM) | 1:25,000 | hillshade of the LiDAR HD height model (surface minus terrain): only what stands above the ground, buildings, hedges and trees, whatever the slope; raster WMS of the Géoplateforme, asked in Lambert-93; taken offline as tiles |
 
 There is no limit when zooming in: beyond its last level of tiles, QGIS
 enlarges the most detailed one.

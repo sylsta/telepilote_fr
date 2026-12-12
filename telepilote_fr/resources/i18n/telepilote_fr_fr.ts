@@ -981,6 +981,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Land cover in 2018 (CORINE Land Cover: artificial, agricultural, forest and natural areas, wetlands, water), as tiles.</source>
         <translation>Occupation du sol en 2018 (CORINE Land Cover : territoires artificialisés, agricoles, forêts et milieux semi-naturels, zones humides, surfaces en eau), en tuiles.</translation>
     </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="916"/>
+        <source>Height model from LiDAR HD (CHM)</source>
+        <translation>MNH issu de LiDAR HD</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="919"/>
+        <source>Hillshade of the LiDAR HD height model (surface minus terrain): the height of buildings, hedges and trees above the ground, where available; drawn from 1:25,000.</source>
+        <translation>Estompage du modèle de hauteur LiDAR HD (surface moins terrain) : la hauteur des bâtiments, haies et arbres au-dessus du sol, là où il est disponible ; affiché à partir du 1:25 000.</translation>
+    </message>
 </context>
 <context>
     <name>LayersPage</name>

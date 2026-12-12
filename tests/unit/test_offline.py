@@ -103,6 +103,8 @@ def test_zoom_levels():
     # LiDAR surface drawn from 1:25,000: only the zoom levels QGIS draws
     # (scale at most 1:50,000, i.e. from zoom 14).
     assert offline.zoom_levels(by_id["lidar_dsm"], MISSION) == [14, 15, 16]
+    # A WMS layer: Web Mercator tiles too, from its visibility scale.
+    assert offline.zoom_levels(by_id["lidar_chm"], MISSION) == [14, 15, 16]
 
 
 def test_large_areas_lose_one_zoom_level():

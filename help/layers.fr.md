@@ -165,6 +165,7 @@ population.
 | Courbes de niveau (objets) | 1:25 000 par défaut, réglable dans les [réglages](settings.md) | les mêmes courbes en objets (WFS, demandées en Lambert-93, pour l'emprise de la carte), en traits bruns fins avec leur altitude écrite le long ; pour lire l'altitude d'une courbe en cliquant dessus |
 | Relief du terrain HD | 1:50 000 | estompage du modèle de terrain LiDAR HD, là où le LiDAR HD est disponible |
 | Relief du sursol HD | 1:25 000 | estompage du modèle de surface LiDAR HD : bâtiments, haies et arbres près du point de décollage |
+| MNH issu de LiDAR HD | 1:25 000 | estompage du modèle de hauteur LiDAR HD (surface moins terrain) : seulement ce qui dépasse du sol, bâtiments, haies et arbres, quelle que soit la pente ; WMS raster de la Géoplateforme, demandé en Lambert-93 ; emporté hors ligne en tuiles |
 
 Il n'y a pas de limite en zoom avant : au-delà de son dernier niveau de
 tuiles, QGIS agrandit le plus détaillé.

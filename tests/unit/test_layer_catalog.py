@@ -291,6 +291,22 @@ def test_wms_uri():
     assert provider == "wms" and "styles=&" in uri and "layers=SOME.LAYER" in uri
 
 
+def test_lidar_height_model():
+    # The LiDAR HD height model, in the raster WMS of the Géoplateforme.
+    uri, provider = catalog.qgis_uri(catalog.BY_ID["lidar_chm"])
+    assert provider == "wms"
+    pairs = dict(pair.split("=", 1) for pair in uri.split("&"))
+    assert pairs == {
+        "crs": "EPSG:2154",
+        "dpiMode": "7",
+        "format": "image/png",
+        "layers": "IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
+        "styles": "",
+        "url": "https://data.geopf.fr/wms-r/wms",
+    }
+    assert not catalog.BY_ID["lidar_chm"].flight_prep
+
+
 def test_sia_has_no_online_uri():
     with pytest.raises(ValueError):
         catalog.qgis_uri(catalog.BY_ID["sia_uas_zones"])
@@ -300,7 +316,7 @@ def test_layers_without_real_legend():
     # Their LegendURL is a generic placeholder (LEGEND.jpg) on the Géoplateforme.
     protected = [s.id for s in catalog.CATALOG if s.theme == "protected"]
     assert sorted(s.id for s in catalog.CATALOG if not s.legend) == sorted(
-        ["lidar_dsm", "lidar_dtm", "osm", "shading", *protected]
+        ["lidar_chm", "lidar_dsm", "lidar_dtm", "osm", "shading", *protected]
     )
 
 
@@ -357,6 +373,7 @@ def test_visibility_scales_of_base_maps_and_relief():
         "contour_lines": 25_000,
         "lidar_dtm": 50_000,
         "lidar_dsm": 25_000,
+        "lidar_chm": 25_000,
     }
 
 

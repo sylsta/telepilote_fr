@@ -223,6 +223,7 @@ TILE_BYTES: dict[str, int] = {
     "contours": 8_000,
     "lidar_dtm": 8_000,
     "lidar_dsm": 8_000,
+    "lidar_chm": 8_000,
 }
 DEFAULT_TILE_BYTES = 3_000
 
