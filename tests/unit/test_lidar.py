@@ -115,3 +115,22 @@ def test_downloads_on_disk(tmp_path):
     assert not lidar.delete_download(tmp_path, outsider)
     assert lidar.delete_download(tmp_path, again)
     assert lidar.downloads(tmp_path) == []
+
+
+def test_rge_alti():
+    # On the same grid, 1000 × 1000 px of 1 m, about 4 MB a tile.
+    assert lidar.tile_box("0771_6280") == (771_000, 6_279_000, 772_000, 6_280_000)
+    url = lidar.rge_alti_url("0771_6280")
+    params = {k: v[0] for k, v in parse_qs(urlparse(url).query).items()}
+    assert params["LAYERS"] == "ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES"
+    assert params["STYLES"] == "normal"  # raw altitudes
+    assert params["BBOX"] == "771000,6279000,772000,6280000"
+    assert params["WIDTH"] == params["HEIGHT"] == "1000"
+    assert params["FORMAT"] == "image/geotiff"
+    assert lidar.file_name(url, "x") == "RGEALTI_0771_6280_1M_LAMB93.tif"
+    box = (770_500, 6_278_500, 772_500, 6_280_500)  # 9 tiles
+    estimate = lidar.plan(box, ["rgealti", "mnt"])
+    assert estimate.products == ("mnt", "rgealti")
+    assert estimate.bytes == 9 * (16_000_000 + 4_000_000)
+    assert estimate.needs_index
+    assert not lidar.plan(box, ["rgealti"]).needs_index

@@ -32,39 +32,43 @@ without lateral limits are drawn as circles. It is for geo-awareness only.
 The same line, under the list of layers of the **Layers** tab, shows the
 cycle in force while you choose the layers.
 
-## LiDAR HD elevation models
+## Elevation models: LiDAR HD and RGE ALTI
 
 The IGN publishes the models of the LiDAR HD programme at 0.5 m, in tiles
 of 1 × 1 km in Lambert-93: **terrain** (MNT, the ground only), **surface**
 (MNS, with buildings and trees) and **height** (MNH, surface minus
 terrain). They are published progressively: some areas have no tiles yet,
 and the zones where aerial data capture is forbidden (ZICAD) have no
-values.
+values. The **RGE ALTI 1 m** is the terrain model of the whole of France
+(no longer updated since 2024): for the areas without LiDAR HD, about 4 MB
+per km².
 
 1. Choose the **area**: a rectangle drawn on the map (**Draw**), the map
    view, or the FlyPath mission. It is outlined on the map while the tab
    is shown.
 2. Give it a **name** and tick the **models** you want.
 3. The estimate gives the number of tiles of the grid and the volume at
-   most (16 MB per tile and per model). It is compared with the limits of
-   the [settings](settings.md): above the first you are asked, above the
-   second the download is refused.
+   most (16 MB per tile and per LiDAR HD model, 4 MB for the RGE ALTI).
+   It is compared with the limits of the [settings](settings.md): above
+   the first you are asked, above the second the download is refused.
 4. Click **Download**. The tiles are downloaded in the background, one at
    a time; **Cancel the download** removes what was already downloaded.
 
 The tiles of each model are assembled into a virtual raster (`.vrt`), one
-layer per model, added to the project in a *Télépilote FR – LiDAR HD* group
-when *Add to the project when done* is ticked. The tiles not published yet
-are reported.
+layer per model, added to the project in a *Télépilote FR – elevation
+models* group when *Add to the project when done* is ticked. The tiles not
+published yet are reported.
 
 The downloads are listed under the frame, newest first, and kept in your
 personal library (`downloads` folder): **Add to project**, **Open
 folder**, **Delete**.
 
 The tile index is the layer `IGNF_LIDAR-HD_METADONNEE:metadata` of the
-Géoplateforme; the data is under the Licence Ouverte 2.0 (Etalab).
+Géoplateforme; the RGE ALTI is asked tile by tile from its raster WMS
+(`ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES`, raw altitudes). The data is
+under the Licence Ouverte 2.0 (Etalab).
 
 ## Coming next
 
-The LiDAR HD point clouds and the RGE ALTI of an area: see the
+The LiDAR HD point clouds of an area: see the
 [roadmap](roadmap.md).

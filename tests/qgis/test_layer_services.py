@@ -76,6 +76,18 @@ def test_lidar_hd_tile_index():
     assert set(tiles[0].urls) == set(lidar.PRODUCTS)
 
 
+def test_rge_alti_tile():
+    """One RGE ALTI tile of the Download page comes back as a GeoTIFF."""
+    from telepilote_fr.core import lidar
+
+    request = urllib.request.Request(
+        lidar.rge_alti_url("0771_6280"), headers={"User-Agent": "telepilote_fr-ci"}
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+        assert response.headers.get_content_type().startswith("image/")
+        assert response.read(4) in (b"II*\x00", b"MM\x00*")
+
+
 def test_open_meteo_wind_forecast():
     """The free Open-Meteo service still answers the request of the Wind
     page with every variable (one request a week: fair use)."""

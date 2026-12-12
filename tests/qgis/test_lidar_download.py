@@ -9,7 +9,7 @@ from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsRectangle
 from qt_helpers import destroy
 
 from telepilote_fr.core import lidar
-from telepilote_fr.gui.download_page import DOWNLOADS_GROUP, DownloadPage
+from telepilote_fr.gui.download_page import DownloadPage, downloads_group
 from telepilote_fr.gui.lidar_download import LidarDownloadTask
 from telepilote_fr.toolbelt import preferences
 
@@ -79,6 +79,32 @@ def test_task_downloads_the_tiles_and_builds_vrts(qgis_app, tmp_path):
     assert record.path("mnt.vrt").is_file()
 
 
+def test_task_rge_alti_needs_no_index(qgis_app, tmp_path):
+    # Only the RGE ALTI: every tile of the grid, no index read.
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        name = url.split("FILENAME=")[1]  # RGEALTI_0770_6280_1M_LAMB93.tif
+        x, north = (int(v) for v in name.split("_")[1:3])
+        return _geotiff(tmp_path, f"src_{name}", x, north)
+
+    task = LidarDownloadTask(
+        "Alti",
+        tmp_path / "dl" / "alti",
+        BOX,
+        [lidar.RGE_ALTI],
+        fetch=fetch,
+        fetch_index=lambda url: pytest.fail("no index for the RGE ALTI"),
+        pause=0,
+    )
+    assert _run(task)
+    record = task.result.download
+    assert len(record.files[lidar.RGE_ALTI]) == 2 and record.missing == []
+    assert record.vrts == {lidar.RGE_ALTI: "rgealti.vrt"}
+    assert all("ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES" in url for url in asked)
+
+
 def test_task_index_failed_or_cancelled(qgis_app, tmp_path):
     folder = tmp_path / "dl" / "x"
     task = LidarDownloadTask(
@@ -137,7 +163,7 @@ def test_page_estimate_download_add_delete(page, project, tmp_path, monkeypatch)
     task._pause = 0
     assert _run(task)
     # Added to the project (ticked by default), listed on the page.
-    group = project.layerTreeRoot().findGroup(DOWNLOADS_GROUP)
+    group = project.layerTreeRoot().findGroup(downloads_group())
     assert group is not None and len(group.findLayers()) == 1
     assert page.downloads_tree.topLevelItemCount() == 1
     assert page.selected_download().name == "Montpellier"

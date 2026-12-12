@@ -18,9 +18,8 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 - **Zone check**: for a take-off point or the extent of a flight, the UAS
   geographical zones and drone restrictions that apply, with their maximum
   heights and the authorisations they require, in one list.
-- **More data of an area** (Download tab): the LiDAR HD point clouds and
-  the RGE ALTI extracted for the area, with an estimate of the size before
-  downloading.
+- **LiDAR HD point clouds of an area** (Download tab), with an estimate
+  of the size before downloading.
 - **Wind map of an area**: wind forecast grids of the Météo-France AROME
   model (1.3 km) on the map, with a free Météo-France API key.
 

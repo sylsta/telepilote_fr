@@ -12,6 +12,12 @@ WMS GetMap of the tile as a 2000 × 2000 px GeoTIFF; ``url_npl``: the point
 cloud, a COPC LAZ file). A tile missing from the index is not published
 yet (the programme covers France progressively).
 
+The RGE ALTI (terrain model at 1 m, the reference where LiDAR HD is not
+published yet; no longer updated since 2024) is downloaded on the same
+grid: each 1 km tile is asked from the raster WMS of the Géoplateforme
+(``ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES``, style "normal": the raw
+altitudes) as a 1000 × 1000 px GeoTIFF; it needs no index.
+
 This module is pure Python (no QGIS): the tile grid, the estimate, the
 address of the index request and the reading of its answer, the name of
 the files, and the description of a download kept on disk
@@ -31,8 +37,17 @@ from urllib.parse import parse_qs, urlparse
 
 from telepilote_fr.core.item import now_iso, slugify
 
-#: Products downloaded by tile, in the order of the page.
+#: LiDAR HD products downloaded by tile, in the order of the page.
 PRODUCTS: tuple[str, ...] = ("mnt", "mns", "mnh")
+
+#: The RGE ALTI, downloaded on the same grid, and every product.
+RGE_ALTI = "rgealti"
+ALL_PRODUCTS: tuple[str, ...] = (*PRODUCTS, RGE_ALTI)
+
+#: Raster WMS of the Géoplateforme and layer of the RGE ALTI at 1 m.
+RGE_ALTI_WMS = "https://data.geopf.fr/wms-r/wms"
+RGE_ALTI_LAYER = "ELEVATION.ELEVATIONGRIDCOVERAGE.HIGHRES"
+RGE_ALTI_PIXELS = 1_000  # 1 m per pixel on a 1 km tile
 
 #: Field of the tile index holding the address of each product.
 URL_FIELDS = {product: f"url_{product}" for product in PRODUCTS}
@@ -47,6 +62,12 @@ TILE_SIZE_M = 1_000
 #: Weight of one tile of one product, for the estimate: 2000 × 2000
 #: pixels of 32-bit floats, uncompressed, as the WMS GetMap returns it.
 TILE_BYTES = 2_000 * 2_000 * 4
+
+#: Weight of one tile by product (the RGE ALTI: 1000 × 1000 floats).
+TILE_BYTES_BY_PRODUCT = {
+    **{product: TILE_BYTES for product in PRODUCTS},
+    RGE_ALTI: RGE_ALTI_PIXELS * RGE_ALTI_PIXELS * 4,
+}
 
 #: Most tiles asked from the index in one request (the WFS pages beyond).
 MAX_INDEX_FEATURES = 1_000
@@ -104,7 +125,12 @@ class Plan:
 
     @property
     def bytes(self) -> int:
-        return self.files * TILE_BYTES
+        return self.tiles * sum(TILE_BYTES_BY_PRODUCT[p] for p in self.products)
+
+    @property
+    def needs_index(self) -> bool:
+        """A LiDAR HD product is asked: the tile index is read."""
+        return any(p in PRODUCTS for p in self.products)
 
     def status(self, warn: int = WARN_BYTES, limit: int = MAX_BYTES) -> str:
         """:data:`PLAN_EMPTY`, :data:`PLAN_OK`, :data:`PLAN_WARN` (ask) or
@@ -122,8 +148,36 @@ def plan(box_l93, products) -> Plan:
     """Estimate for a Lambert-93 box ``(xmin, ymin, xmax, ymax)``: every
     tile of the grid counted, the published ones being known only once the
     index is read (an upper bound)."""
-    wanted = tuple(p for p in PRODUCTS if p in set(products))
+    wanted = tuple(p for p in ALL_PRODUCTS if p in set(products))
     return Plan(len(tile_names(*box_l93)), wanted)
+
+
+def tile_box(name: str) -> tuple[float, float, float, float]:
+    """Lambert-93 box ``(xmin, ymin, xmax, ymax)`` of the tile ``name``."""
+    x_km, north_km = (int(v) for v in name.split("_"))
+    size = TILE_SIZE_M
+    return (x_km * size, (north_km - 1) * size, (x_km + 1) * size, north_km * size)
+
+
+def rge_alti_url(name: str) -> str:
+    """WMS GetMap of the RGE ALTI on the tile ``name``: raw altitudes
+    (style "normal") as a 1000 × 1000 px GeoTIFF, in Lambert-93."""
+    xmin, ymin, xmax, ymax = tile_box(name)
+    params = [
+        ("SERVICE", "WMS"),
+        ("VERSION", "1.3.0"),
+        ("REQUEST", "GetMap"),
+        ("LAYERS", RGE_ALTI_LAYER),
+        ("STYLES", "normal"),
+        ("CRS", "EPSG:2154"),
+        ("BBOX", f"{xmin:.0f},{ymin:.0f},{xmax:.0f},{ymax:.0f}"),
+        ("WIDTH", str(RGE_ALTI_PIXELS)),
+        ("HEIGHT", str(RGE_ALTI_PIXELS)),
+        ("FORMAT", "image/geotiff"),
+        ("EXCEPTIONS", "text/xml"),
+        ("FILENAME", f"RGEALTI_{name}_1M_LAMB93.tif"),
+    ]
+    return RGE_ALTI_WMS + "?" + "&".join(f"{k}={v}" for k, v in params)
 
 
 # ----------------------------------------------------------------------

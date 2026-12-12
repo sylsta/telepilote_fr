@@ -6,7 +6,8 @@
 (core/lidar.py), downloads each tile of each product asked (GeoTIFF,
 0.5 m), one request at a time at the pace of the services, then assembles
 the tiles of each product into a virtual raster (VRT) with GDAL, so that
-the area is one layer per product. Its description is written
+the area is one layer per product. The RGE ALTI is asked tile by tile on
+the same grid, without the index (core.lidar.rge_alti_url). Its description is written
 (``download.json``) only at the end: a download cancelled or failed
 leaves nothing behind.
 """
@@ -97,7 +98,7 @@ class LidarDownloadTask(QgsTask):
         self.name = name
         self.folder = Path(folder)
         self.box_l93 = tuple(box_l93)
-        self.products = tuple(p for p in lidar.PRODUCTS if p in set(products))
+        self.products = tuple(p for p in lidar.ALL_PRODUCTS if p in set(products))
         self.result = LidarResult()
         self._on_done = on_done
         self._fetch = fetch or http_get
@@ -107,30 +108,33 @@ class LidarDownloadTask(QgsTask):
 
     # -- QgsTask --------------------------------------------------------
     def run(self) -> bool:
-        tiles = self._read_index()
-        if tiles is None:
-            self.result.index_failed = True
-            return False
+        grid = lidar.tile_names(*self.box_l93)
+        record = lidar.Download(
+            name=self.name, folder=self.folder, box_l93=self.box_l93
+        )
+        # (product, tile name, address) of every file to get.
+        jobs: list[tuple[str, str, str]] = []
+        if any(p in lidar.PRODUCTS for p in self.products):
+            tiles = self._read_index()
+            if tiles is None:
+                self.result.index_failed = True
+                return False
+            published = {t.name for t in tiles}
+            record.missing = [n for n in grid if n not in published]
+            jobs += [
+                (product, tile.name, tile.urls[product])
+                for product in self.products
+                for tile in tiles
+                if product in tile.urls
+            ]
+        if lidar.RGE_ALTI in self.products:
+            jobs += [(lidar.RGE_ALTI, n, lidar.rge_alti_url(n)) for n in grid]
         if self.isCanceled():
             return self._cancel()
-        published = {t.name for t in tiles}
-        record = lidar.Download(
-            name=self.name,
-            folder=self.folder,
-            box_l93=self.box_l93,
-            missing=[n for n in lidar.tile_names(*self.box_l93) if n not in published],
-        )
-        jobs = [
-            (product, tile)
-            for product in self.products
-            for tile in tiles
-            if product in tile.urls
-        ]
-        for done, (product, tile) in enumerate(jobs, start=1):
+        for done, (product, tile_name, url) in enumerate(jobs, start=1):
             if self.isCanceled():
                 return self._cancel()
-            url = tile.urls[product]
-            name = lidar.file_name(url, f"{tile.name}_{product}.tif")
+            name = lidar.file_name(url, f"{tile_name}_{product}.tif")
             data = self._get(url)
             self.setProgress(100.0 * done / max(1, len(jobs)))
             if not data:

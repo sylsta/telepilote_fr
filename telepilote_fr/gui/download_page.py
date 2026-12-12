@@ -14,10 +14,11 @@ Layout (narrow panel)::
     | The SIA publishes them every 28 days (AIRAC) …    |
     | [Import the SIA dataset…]  [SIA download page]    |
     +---------------------------------------------------+
-    +- LiDAR HD elevation models (IGN) ----------------+
+    +- Elevation models (IGN) -------------------------+
     | Area  [Drawn rectangle ▾] [Draw]                  |
     | Name  [Area 2026-12-12          ]                 |
     | ☑ Terrain (MNT) ☐ Surface (MNS) ☐ Height (MNH)    |
+    | ☐ RGE ALTI 1 m                                    |
     | 12 tiles of 1 km², about 190 MB at most.          |
     | ☑ Add to the project when done                    |
     | [               Download                ]         |
@@ -79,8 +80,12 @@ from telepilote_fr.toolbelt.log_handler import (
     PlgLogger,
 )
 
-#: Name of the group of the layer tree where downloaded models are added.
-DOWNLOADS_GROUP = "Télépilote FR – LiDAR HD"
+
+def downloads_group() -> str:
+    """Group of the layer tree where downloaded models are added."""
+    return QCoreApplication.translate(
+        "DownloadPage", "Télépilote FR – elevation models"
+    )
 
 
 def product_title(product: str) -> str:
@@ -89,6 +94,7 @@ def product_title(product: str) -> str:
         "mnt": QCoreApplication.translate("DownloadPage", "Terrain (MNT)"),
         "mns": QCoreApplication.translate("DownloadPage", "Surface (MNS)"),
         "mnh": QCoreApplication.translate("DownloadPage", "Height (MNH)"),
+        lidar.RGE_ALTI: QCoreApplication.translate("DownloadPage", "RGE ALTI 1 m"),
     }.get(product, product)
 
 
@@ -168,13 +174,15 @@ class DownloadPage(QWidget):
         sia_layout.addLayout(buttons)
 
         # --- LiDAR HD ------------------------------------------------------
-        lidar_box = QGroupBox(self.tr("LiDAR HD elevation models (IGN)"))
+        lidar_box = QGroupBox(self.tr("Elevation models (IGN)"))
         lidar_box.setToolTip(
             self.tr(
                 "Models of the LiDAR HD programme at 0.5 m, in tiles of 1 km² "
                 "(Lambert-93): terrain (ground only), surface (with buildings "
                 "and trees), height (surface minus terrain). Published "
-                "progressively: some areas have no tiles yet."
+                "progressively: some areas have no tiles yet. The RGE ALTI is "
+                "the terrain model at 1 m covering all of France, no longer "
+                "updated since 2024: for the areas without LiDAR HD."
             )
         )
         self.picker = AreaPicker(canvas=self._canvas, project=self._project)
@@ -183,12 +191,24 @@ class DownloadPage(QWidget):
             self.tr("LiDAR {}").format(date.today().isoformat())
         )
         self.product_checks: dict[str, QCheckBox] = {}
-        products = QHBoxLayout()
-        for product in lidar.PRODUCTS:
+        # Two rows: the LiDAR HD models, then the RGE ALTI.
+        products = QVBoxLayout()
+        lidar_row = QHBoxLayout()
+        for product in lidar.ALL_PRODUCTS:
             check = QCheckBox(product_title(product))
             check.setChecked(product == "mnt")
             self.product_checks[product] = check
-            products.addWidget(check)
+            if product == lidar.RGE_ALTI:
+                check.setToolTip(
+                    self.tr(
+                        "Terrain model at 1 m of the whole of France, about 4 MB "
+                        "per km²; no longer updated since 2024"
+                    )
+                )
+                products.addLayout(lidar_row)
+                products.addWidget(check)
+            else:
+                lidar_row.addWidget(check)
         self.add_check = QCheckBox(self.tr("Add to the project when done"))
         self.add_check.setChecked(True)
         self.estimate_label = style.help_label("")
@@ -497,7 +517,9 @@ class DownloadPage(QWidget):
             count = sum(len(files) for files in record.files.values())
             details = [
                 record.created[:10],
-                ", ".join(p.upper() for p in lidar.PRODUCTS if p in record.files),
+                ", ".join(
+                    product_title(p) for p in lidar.ALL_PRODUCTS if p in record.files
+                ),
                 self.tr("{} files").format(count),
                 megabytes(lidar.download_size(record)),
             ]
@@ -546,9 +568,10 @@ class DownloadPage(QWidget):
             return []
         project = self.project()
         root = project.layerTreeRoot()
-        group = root.findGroup(DOWNLOADS_GROUP) or root.insertGroup(0, DOWNLOADS_GROUP)
+        name = downloads_group()
+        group = root.findGroup(name) or root.insertGroup(0, name)
         added = []
-        for product in lidar.PRODUCTS:
+        for product in lidar.ALL_PRODUCTS:
             vrt = record.vrts.get(product)
             if not vrt or not record.path(vrt).is_file():
                 continue

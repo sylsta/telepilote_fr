@@ -2790,6 +2790,31 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Could not delete the download {}.</source>
         <translation>Impossible de supprimer le téléchargement {}.</translation>
     </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="86"/>
+        <source>Télépilote FR – elevation models</source>
+        <translation>Télépilote FR – modèles d&apos;altitude</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="97"/>
+        <source>RGE ALTI 1 m</source>
+        <translation>RGE ALTI 1 m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="177"/>
+        <source>Elevation models (IGN)</source>
+        <translation>Modèles d&apos;altitude (IGN)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="179"/>
+        <source>Models of the LiDAR HD programme at 0.5 m, in tiles of 1 km² (Lambert-93): terrain (ground only), surface (with buildings and trees), height (surface minus terrain). Published progressively: some areas have no tiles yet. The RGE ALTI is the terrain model at 1 m covering all of France, no longer updated since 2024: for the areas without LiDAR HD.</source>
+        <translation>Modèles du programme LiDAR HD au pas de 50 cm, en dalles de 1 km² (Lambert-93) : terrain (sol seul), surface (avec bâtiments et arbres), hauteur (surface moins terrain). Publiés progressivement : certaines zones n&apos;ont pas encore de dalles. Le RGE ALTI est le modèle de terrain au pas de 1 m de toute la France, plus mis à jour depuis 2024 : pour les zones sans LiDAR HD.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="203"/>
+        <source>Terrain model at 1 m of the whole of France, about 4 MB per km²; no longer updated since 2024</source>
+        <translation>Modèle de terrain au pas de 1 m de toute la France, environ 4 Mo par km² ; plus mis à jour depuis 2024</translation>
+    </message>
 </context>
 <context>
     <name>SiaFiles</name>
