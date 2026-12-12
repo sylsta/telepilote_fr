@@ -58,6 +58,7 @@ def test_draw_order_by_theme_then_vectors_first():
     assert catalog.GROUP_ORDER == (
         "regulation",
         "protected",
+        "population",
         "obstacles",
         "geodesy",
         "cadastre",
@@ -86,6 +87,7 @@ def test_default_layers_head_their_theme():
         "zicad",
         "drone_restrictions_objects",
         "drone_restrictions_map",
+        "easements",
     ]
 
 
@@ -134,8 +136,9 @@ def test_administrative_boundaries():
         "admin_departements",
         "admin_epci",
         "admin_communes",
+        "rpg",
     ]
-    for source in theme[2:]:
+    for source in theme[2:6]:
         assert not source.flight_prep
         uri, provider = catalog.qgis_uri(source)
         assert provider == "WFS"
@@ -154,6 +157,27 @@ def test_corine_land_cover():
     assert pairs["layers"] == "LANDCOVER.CLC18"
     assert pairs["styles"] == "CORINE Land Cover"
     assert pairs["tileMatrixSet"] == "PM_0_16"
+
+
+def test_new_geoplateforme_layers():
+    # Easements filtered on the aeronautical and radio types, the new
+    # "Population and sensitive sites" theme, runways, agricultural parcels.
+    easements = catalog.BY_ID["easements"]
+    assert easements.theme == "regulation"
+    assert easements.subset == "\"suptype\" IN ('t5', 't7', 'pt2')"
+    assert dict(catalog.THEMES)["population"] == "Population and sensitive sites"
+    assert [s.id for s in catalog.CATALOG if s.theme == "population"] == [
+        "residential_areas",
+        "sensitive_sites",
+    ]
+    assert catalog.BY_ID["runways"].theme == "obstacles"
+    rpg = catalog.BY_ID["rpg"]
+    assert rpg.layer == "RPG.LATEST:parcelles_graphiques"
+    assert rpg.title == "Agricultural parcel register"  # no year: LATEST
+    new = ("easements", "residential_areas", "sensitive_sites", "runways", "rpg")
+    assert not any(catalog.BY_ID[i].flight_prep for i in new)
+    # Only the easements have a subset.
+    assert [s.id for s in catalog.CATALOG if s.subset] == ["easements"]
 
 
 def test_openstreetmap_xyz():
@@ -346,8 +370,8 @@ def test_protected_areas():
         "protected_rnn",
         "protected_zps",
     ]
-    # Right below the regulation, above the obstacles, in the tree and page.
-    assert catalog.GROUP_ORDER[:3] == ("regulation", "protected", "obstacles")
+    # Right below the regulation, in the tree and page.
+    assert catalog.GROUP_ORDER[:2] == ("regulation", "protected")
 
 
 def test_reference_points_have_their_own_style():
@@ -400,6 +424,11 @@ def test_visibility_scales_of_the_other_layers():
         "linear_structures": 25_000,
         "buildings": 10_000,
         "aerodromes": 1_000_000,
+        "runways": 1_000_000,
+        "easements": 250_000,
+        "residential_areas": 250_000,
+        "sensitive_sites": 100_000,
+        "rpg": 25_000,
         "geodesy_rdf": 100_000,
         "geodesy_rbf": 0,
         "levelling": 50_000,
@@ -430,5 +459,6 @@ def test_labels():
         "admin_departements": "nom_officiel",
         "admin_epci": "nom_officiel",
         "admin_communes": "nom_officiel",
+        "sensitive_sites": "nature",
         "contour_lines": "altitude",
     }

@@ -19,7 +19,7 @@ fonds, relief, obstacles, RTK et géodésie, cadastre.
 
 Les couches vont dans le groupe **Télépilote FR** en haut de l'arbre des
 couches, dans un sous-groupe par thème : *Réglementation*, *Espaces
-protégés*, *Obstacles et bâtiments*, *RTK et géodésie*, *Cadastre et Limites administratives*, *Relief* et *Fonds de carte*,
+protégés*, *Population et sites sensibles*, *Obstacles et bâtiments*, *RTK et géodésie*, *Cadastre et Limites administratives*, *Relief* et *Fonds de carte*,
 de haut en bas, pour que la réglementation et les obstacles restent
 visibles au-dessus des fonds. La page présente les thèmes dans le même
 ordre. Un sous-groupe est créé avec sa première
@@ -71,6 +71,7 @@ les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 | Restrictions drones (carte) | DGAC – IGN, Géoplateforme (WMTS) | la carte des restrictions pour la catégorie Ouverte et l'aéromodélisme affichée sur le Géoportail |
 | Restrictions drones (objets) | DGAC – IGN, Géoplateforme (WFS) | les mêmes restrictions en objets : l'attribut `limite` donne la hauteur maximale en texte (« Vol interdit », « Hauteur maximale de vol de 30 m »…), `remarque` le contexte ; affichées à partir du 1:250 000 |
 | Zones interdites à la captation aérienne des données (ZICAD) | SGDSN – IGN, Géoplateforme (WFS, objets demandés en Lambert-93) | zones où photos, vidéos ou autres données ne peuvent pas être captées depuis un aéronef sans dérogation, **même là où le vol est permis** ; en violet, avec l'arrêté de chaque zone dans les attributs ; affichées à partir du 1:5 000 000 |
+| Servitudes aéronautiques et radioélectriques | Géoportail de l'urbanisme – IGN, Géoplateforme (WFS `wfs_sup:assiette_sup_s`, Lambert-93) | servitudes d'utilité publique qui limitent la hauteur des obstacles, seulement les types T5 (dégagement aéronautique autour des aérodromes), T7 (hors dégagement) et PT2 (protection des stations radioélectriques contre les obstacles), demandés filtrés au service ; une couleur par type, le texte qui crée la servitude dans les attributs (`nomreg`, `urlreg`) ; affichées à partir du 1:250 000 |
 
 ### Espaces protégés (PatriNat, Géoplateforme, WMTS)
 
@@ -98,6 +99,15 @@ ouvertes dont la source doit être citée, et diffusées par la Géoplateforme
 de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
 était hors service en décembre 2026.
 
+### Population et sites sensibles (BD TOPO, Géoplateforme, WFS)
+
+| Couche | Affichée à partir du | Remarques |
+| --- | --- | --- |
+| Zones d'habitation | 1:250 000 | villes, villages et hameaux en brun clair : la catégorie Ouverte garde ses distances avec elles (150 m en A3) |
+| Zones d'activité ou d'intérêt | 1:100 000 | hôpitaux, prisons, sites militaires, établissements d'enseignement, sites industriels…, contour rouge magenta, leur nature (`nature`) en étiquette |
+
+Aucune n'est cochée par défaut.
+
 ### Obstacles et bâtiments (BD TOPO, Géoplateforme, WFS)
 
 | Couche | Affichée à partir du |
@@ -107,6 +117,7 @@ de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
 | Constructions linéaires (murs, barrages, remontées mécaniques…) | 1:25 000 |
 | Bâtiments, avec leur hauteur | 1:10 000 |
 | Aérodromes | 1:1 000 000 |
+| Pistes d'aérodrome | 1:1 000 000 |
 
 ### RTK et géodésie
 
@@ -146,6 +157,7 @@ en bleu en dessous (jusqu'au 1:6 000 000), en mètres.
 | Départements | de même, traits plus fins ; toutes échelles |
 | Intercommunalités (EPCI) | de même, traits tiretés ; affichées à partir du 1:1 000 000 |
 | Communes | de même, traits fins ; affichées à partir du 1:250 000 |
+| Registre parcellaire graphique | les parcelles déclarées pour la PAC (RPG), dernière édition, en vert clair, avec leur culture dans les attributs : à qui demander avant de décoller d'un champ ; WFS, Lambert-93 ; affiché à partir du 1:25 000 |
 
 Aucune limite administrative n'est cochée par défaut. Elles sont dessinées
 sans remplissage, pour pouvoir être superposées à la carte ; cliquez sur

@@ -124,7 +124,12 @@ def make_layer(source: catalog.LayerSource, sia_folder: Path):
     # Vector data: the WFS provider, or OGR for the WFS feature types
     # downloaded whole as GeoJSON (see LayerSource.geometry_type).
     if provider in ("WFS", "ogr"):
-        return QgsVectorLayer(uri, title_of(source), provider), None
+        layer = QgsVectorLayer(uri, title_of(source), provider)
+        if source.subset:
+            # Turned into an OGC filter by the WFS provider: only these
+            # objects are asked from the service (also offline).
+            layer.setSubsetString(source.subset)
+        return layer, None
     return QgsRasterLayer(uri, title_of(source), provider), None
 
 

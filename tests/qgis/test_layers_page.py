@@ -494,3 +494,12 @@ def test_administrative_boundaries_have_no_fill():
         widths.append(fill.strokeWidth())
     # Heavier from the municipalities up to the regions.
     assert widths == sorted(widths, reverse=True)
+
+
+def test_easements_one_colour_per_type():
+    from telepilote_fr.gui import layer_styles
+
+    renderer = layer_styles.renderer_for(catalog.STYLE_EASEMENTS)
+    assert renderer.classAttribute() == "suptype"
+    values = [category.value() for category in renderer.categories()]
+    assert values == list(catalog.EASEMENT_TYPES)

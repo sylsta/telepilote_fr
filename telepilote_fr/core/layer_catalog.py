@@ -99,6 +99,7 @@ LICENCE_INPN = QT_TRANSLATE_NOOP("Layers", "Open data of the INPN (source to be 
 THEMES: tuple[tuple[str, str], ...] = (
     ("regulation", QT_TRANSLATE_NOOP("Layers", "Regulation")),
     ("protected", QT_TRANSLATE_NOOP("Layers", "Protected areas")),
+    ("population", QT_TRANSLATE_NOOP("Layers", "Population and sensitive sites")),
     ("obstacles", QT_TRANSLATE_NOOP("Layers", "Obstacles and buildings")),
     ("geodesy", QT_TRANSLATE_NOOP("Layers", "RTK and geodesy")),
     ("cadastre", QT_TRANSLATE_NOOP("Layers", "Cadastre and administrative boundaries")),
@@ -128,6 +129,21 @@ STYLE_ADMIN_REGION = "admin_region"
 STYLE_ADMIN_DEPARTEMENT = "admin_departement"
 STYLE_ADMIN_EPCI = "admin_epci"
 STYLE_ADMIN_COMMUNE = "admin_commune"
+STYLE_EASEMENTS = "easements"
+STYLE_RESIDENTIAL = "residential"
+STYLE_SENSITIVE_SITES = "sensitive_sites"
+STYLE_RUNWAY = "runway"
+STYLE_RPG = "rpg"
+
+#: Public utility easements (Géoportail de l'urbanisme, Géoplateforme WFS):
+#: the easement types kept, aeronautical
+#: clearance (T5) and outside clearance (T7) easements, and the easements
+#: protecting radio stations against obstacles (PT2). The codes are written
+#: in lower case in the "suptype" field.
+EASEMENT_TYPES = ("t5", "t7", "pt2")
+EASEMENT_SUBSET = '"suptype" IN ({})'.format(
+    ", ".join(f"'{code}'" for code in EASEMENT_TYPES)
+)
 STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
 STYLE_ANTENNA_CONTROL = "antenna_control"
@@ -207,6 +223,10 @@ class LayerSource:
     :ivar label_field: vector layers: the field written as a label on each
         object ("": no label). The labels follow the visibility scale of the
         layer.
+    :ivar subset: vector layers: a QGIS expression keeping only some of the
+        objects (the layer's subset string). The WFS provider turns it into
+        an OGC filter, so that only those objects are asked from the
+        service.
     """
 
     id: str
@@ -231,6 +251,7 @@ class LayerSource:
     geometry_type: str = ""
     download_whole: bool = True
     label_field: str = ""
+    subset: str = ""
 
 
 #: The entries are grouped by theme, in THEMES order, and inside each theme
@@ -313,6 +334,25 @@ CATALOG: tuple[LayerSource, ...] = (
         tile_matrix_set="PM_3_15",
         opacity=0.7,
         attribution="DGAC – IGN",
+    ),
+    LayerSource(
+        id="easements",
+        theme="regulation",
+        title=QT_TRANSLATE_NOOP("Layers", "Aeronautical and radio easements"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Public utility easements limiting the height of obstacles: "
+            "aeronautical clearance around aerodromes (T5, T7) and protection "
+            "of radio stations (PT2); drawn from 1:250,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="wfs_sup:assiette_sup_s",
+        crs="EPSG:2154",
+        min_scale=250_000,
+        vector_style=STYLE_EASEMENTS,
+        subset=EASEMENT_SUBSET,
+        attribution="Géoportail de l'urbanisme – IGN",
     ),
     # --- Protected areas (PatriNat, Géoplateforme WMTS) ----------------
     # Each one has its own rules, which may restrict or forbid flying
@@ -483,6 +523,42 @@ CATALOG: tuple[LayerSource, ...] = (
         attribution=PATRINAT,
         legend=False,
     ),
+    # --- Population and sensitive sites (BD TOPO) -----------------------
+    LayerSource(
+        id="residential_areas",
+        theme="population",
+        title=QT_TRANSLATE_NOOP("Layers", "Residential areas"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Residential areas of the BD TOPO (towns, villages, hamlets): the "
+            "open category keeps its distances from them; drawn from "
+            "1:250,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="BDTOPO_V3:zone_d_habitation",
+        crs="EPSG:4326",
+        min_scale=250_000,
+        vector_style=STYLE_RESIDENTIAL,
+    ),
+    LayerSource(
+        id="sensitive_sites",
+        theme="population",
+        title=QT_TRANSLATE_NOOP("Layers", "Activity or interest areas"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Areas of the BD TOPO such as hospitals, prisons, military sites, "
+            "schools or industrial sites, with their kind as label; drawn "
+            "from 1:100,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="BDTOPO_V3:zone_d_activite_ou_d_interet",
+        crs="EPSG:4326",
+        min_scale=100_000,
+        vector_style=STYLE_SENSITIVE_SITES,
+        label_field="nature",
+    ),
     # --- Obstacles and buildings (BD TOPO) ------------------------------
     LayerSource(
         id="power_lines",
@@ -560,6 +636,22 @@ CATALOG: tuple[LayerSource, ...] = (
         crs="EPSG:4326",
         min_scale=1_000_000,
         vector_style=STYLE_OUTLINE,
+    ),
+    LayerSource(
+        id="runways",
+        theme="obstacles",
+        title=QT_TRANSLATE_NOOP("Layers", "Aerodrome runways"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Runways of the BD TOPO, which give the approach axis of the "
+            "aircraft; drawn from 1:1,000,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="BDTOPO_V3:piste_d_aerodrome",
+        crs="EPSG:4326",
+        min_scale=1_000_000,
+        vector_style=STYLE_RUNWAY,
     ),
     # --- RTK and geodesy -------------------------------------------------
     LayerSource(
@@ -829,6 +921,26 @@ CATALOG: tuple[LayerSource, ...] = (
         min_scale=250_000,
         vector_style=STYLE_ADMIN_COMMUNE,
         label_field="nom_officiel",
+    ),
+    LayerSource(
+        id="rpg",
+        theme="cadastre",
+        title=QT_TRANSLATE_NOOP("Layers", "Agricultural parcel register"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Agricultural parcels declared for the CAP, latest edition, with "
+            "their crop: whom to ask before taking off from a field; drawn "
+            "from 1:25,000.",
+        ),
+        # The latest edition: no year in the title (asked for), as the
+        # LATEST address follows the new editions.
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="RPG.LATEST:parcelles_graphiques",
+        crs="EPSG:2154",
+        min_scale=25_000,
+        vector_style=STYLE_RPG,
+        attribution="ASP – IGN",
     ),
     # --- Relief ----------------------------------------------------------
     LayerSource(

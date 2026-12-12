@@ -18,7 +18,7 @@ base maps, relief, obstacles, RTK and geodesy, cadastre.
 
 The layers go into the **Télépilote FR** group at the top of the layer
 tree, in one sub-group per theme: *Regulation*, *Protected areas*,
-*Obstacles and buildings*,
+*Population and sensitive sites*, *Obstacles and buildings*,
 *RTK and geodesy*, *Cadastre and administrative boundaries*, *Relief* and *Base maps*, from the top down,
 so that the regulation and the obstacles stay visible above the base maps.
 The page lists the themes in the same order.
@@ -66,6 +66,7 @@ heaviest are only drawn from a given scale (for instance buildings from
 | Drone restrictions (map) | DGAC – IGN, Géoplateforme (WMTS) | the map of the restrictions for the open category and model aircraft shown on the Géoportail |
 | Drone restrictions (objects) | DGAC – IGN, Géoplateforme (WFS) | the same restrictions as objects: the attribute `limite` gives the maximum height as text ("Vol interdit", "Hauteur maximale de vol de 30 m"…), `remarque` the context; drawn from 1:250,000 |
 | No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WFS, objects asked in Lambert-93) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed**; in purple, with the decree of each zone in the attributes; drawn from 1:5,000,000 |
+| Aeronautical and radio easements | Géoportail de l'urbanisme – IGN, Géoplateforme (WFS `wfs_sup:assiette_sup_s`, Lambert-93) | public utility easements limiting the height of obstacles, only the types T5 (aeronautical clearance around aerodromes), T7 (outside clearance) and PT2 (protection of radio stations against obstacles), asked filtered from the service; one colour per type, the text creating the easement in the attributes (`nomreg`, `urlreg`); drawn from 1:250,000 |
 
 ### Protected areas (PatriNat, Géoplateforme, WMTS)
 
@@ -92,6 +93,15 @@ whose source must be cited, and served by the IGN Géoplateforme. The
 INPN's own map service is not used: it was out of service in December
 2026.
 
+### Population and sensitive sites (BD TOPO, Géoplateforme, WFS)
+
+| Layer | Drawn from | Notes |
+| --- | --- | --- |
+| Residential areas | 1:250,000 | towns, villages and hamlets in light brown: the open category keeps its distances from them (150 m in A3) |
+| Activity or interest areas | 1:100,000 | hospitals, prisons, military sites, schools, industrial sites…, outlined in magenta red, their kind (`nature`) as label |
+
+None of them is ticked by default.
+
 ### Obstacles and buildings (BD TOPO, Géoplateforme, WFS)
 
 | Layer | Drawn from |
@@ -101,6 +111,7 @@ INPN's own map service is not used: it was out of service in December
 | Linear structures (walls, dams, ski lifts…) | 1:25,000 |
 | Buildings, with their height | 1:10,000 |
 | Aerodromes | 1:1,000,000 |
+| Aerodrome runways | 1:1,000,000 |
 
 ### RTK and geodesy
 
@@ -139,6 +150,7 @@ height gap in blue below (up to 1:6,000,000), in metres.
 | Departments | the same, thinner lines; every scale |
 | Intermunicipalities (EPCI) | the same, dashed lines; drawn from 1:1,000,000 |
 | Municipalities | the same, thin lines; drawn from 1:250,000 |
+| Agricultural parcel register | the parcels declared for the CAP (RPG), latest edition, light green, with their crop in the attributes: whom to ask before taking off from a field; WFS, Lambert-93; drawn from 1:25,000 |
 
 None of the administrative boundaries is ticked by default. They are drawn
 without fill, so that they can be stacked over the map; click a boundary

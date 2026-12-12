@@ -633,6 +633,21 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Fault reported</source>
         <translation>Panne signalée</translation>
     </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="131"/>
+        <source>T5 – aeronautical clearance</source>
+        <translation>T5 – dégagement aéronautique</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="133"/>
+        <source>T7 – aeronautical, outside clearance</source>
+        <translation>T7 – aéronautique, hors dégagement</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="136"/>
+        <source>PT2 – radio stations, obstacles</source>
+        <translation>PT2 – stations radioélectriques, obstacles</translation>
+    </message>
 </context>
 <context>
     <name>Layers</name>
@@ -990,6 +1005,61 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../core/layer_catalog.py" line="919"/>
         <source>Hillshade of the LiDAR HD height model (surface minus terrain): the height of buildings, hedges and trees above the ground, where available; drawn from 1:25,000.</source>
         <translation>Estompage du modèle de hauteur LiDAR HD (surface moins terrain) : la hauteur des bâtiments, haies et arbres au-dessus du sol, là où il est disponible ; affiché à partir du 1:25 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="102"/>
+        <source>Population and sensitive sites</source>
+        <translation>Population et sites sensibles</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="341"/>
+        <source>Aeronautical and radio easements</source>
+        <translation>Servitudes aéronautiques et radioélectriques</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="344"/>
+        <source>Public utility easements limiting the height of obstacles: aeronautical clearance around aerodromes (T5, T7) and protection of radio stations (PT2); drawn from 1:250,000.</source>
+        <translation>Servitudes d&apos;utilité publique qui limitent la hauteur des obstacles : dégagement aéronautique autour des aérodromes (T5, T7) et protection des stations radioélectriques (PT2) ; affichées à partir du 1:250 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="530"/>
+        <source>Residential areas</source>
+        <translation>Zones d&apos;habitation</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="533"/>
+        <source>Residential areas of the BD TOPO (towns, villages, hamlets): the open category keeps its distances from them; drawn from 1:250,000.</source>
+        <translation>Zones d&apos;habitation de la BD TOPO (villes, villages, hameaux) : la catégorie Ouverte garde ses distances avec elles ; affichées à partir du 1:250 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="547"/>
+        <source>Activity or interest areas</source>
+        <translation>Zones d&apos;activité ou d&apos;intérêt</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="550"/>
+        <source>Areas of the BD TOPO such as hospitals, prisons, military sites, schools or industrial sites, with their kind as label; drawn from 1:100,000.</source>
+        <translation>Zones de la BD TOPO comme les hôpitaux, prisons, sites militaires, établissements d&apos;enseignement ou sites industriels, avec leur nature en étiquette ; affichées à partir du 1:100 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="643"/>
+        <source>Aerodrome runways</source>
+        <translation>Pistes d&apos;aérodrome</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="646"/>
+        <source>Runways of the BD TOPO, which give the approach axis of the aircraft; drawn from 1:1,000,000.</source>
+        <translation>Pistes de la BD TOPO, qui donnent l&apos;axe d&apos;approche des aéronefs ; affichées à partir du 1:1 000 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="928"/>
+        <source>Agricultural parcel register</source>
+        <translation>Registre parcellaire graphique</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="931"/>
+        <source>Agricultural parcels declared for the CAP, latest edition, with their crop: whom to ask before taking off from a field; drawn from 1:25,000.</source>
+        <translation>Parcelles agricoles déclarées pour la PAC, dernière édition, avec leur culture : à qui demander avant de décoller d&apos;un champ ; affichées à partir du 1:25 000.</translation>
     </message>
 </context>
 <context>

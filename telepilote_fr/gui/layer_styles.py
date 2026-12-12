@@ -125,6 +125,37 @@ _ADMIN_BOUNDARIES = {
 }
 
 
+def easement_label(code: str) -> str:
+    """Legend text of a public utility easement type."""
+    return {
+        "t5": QCoreApplication.translate("LayerStyles", "T5 – aeronautical clearance"),
+        "t7": QCoreApplication.translate(
+            "LayerStyles", "T7 – aeronautical, outside clearance"
+        ),
+        "pt2": QCoreApplication.translate(
+            "LayerStyles", "PT2 – radio stations, obstacles"
+        ),
+    }.get(code, code)
+
+
+#: Colours (fill, outline) by easement type: orange for the aeronautical
+#: easements (height limits, as the drone restrictions), blue for the radio
+#: ones.
+_EASEMENT_COLOURS = {
+    "t5": ("253,141,60,50", "230,85,13,255"),
+    "t7": ("254,217,118,40", "204,153,0,255"),
+    "pt2": ("116,169,207,40", "33,113,181,255"),
+}
+
+
+def _easements_renderer():
+    categories = [
+        QgsRendererCategory(code, _fill(*colours), easement_label(code))
+        for code, colours in _EASEMENT_COLOURS.items()
+    ]
+    return QgsCategorizedSymbolRenderer("suptype", categories)
+
+
 def _single(symbol):
     return QgsSingleSymbolRenderer(symbol)
 
@@ -374,6 +405,20 @@ def renderer_for(style: str):
         # No aerial data capture: purple, a colour of its own among the
         # regulation layers (red, orange, yellow are flight restrictions).
         return _single(_fill("150,40,150,60", "150,40,150,255", "0.5"))
+    if style == catalog.STYLE_EASEMENTS:
+        return _easements_renderer()
+    if style == catalog.STYLE_RESIDENTIAL:
+        # Light brown, the colour of built-up areas on maps.
+        return _single(_fill("200,140,90,45", "170,100,50,200", "0.3"))
+    if style == catalog.STYLE_SENSITIVE_SITES:
+        # Magenta-red outline: places to keep away from or to warn.
+        return _single(_fill("200,30,90,30", "200,30,90,230", "0.5"))
+    if style == catalog.STYLE_RUNWAY:
+        # Dark grey, as runways on aeronautical charts.
+        return _single(_fill("70,70,70,200", "40,40,40,255", "0.2"))
+    if style == catalog.STYLE_RPG:
+        # Light green parcels.
+        return _single(_fill("110,170,60,25", "90,140,40,200", "0.25"))
     boundary = _ADMIN_BOUNDARIES.get(style)
     if boundary is not None:
         colour, width, dashed = boundary
