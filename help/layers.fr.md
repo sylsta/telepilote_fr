@@ -49,9 +49,9 @@ couches par défaut*). Les couches par défaut, cochées la première fois,
 sont l'ensemble habituel pour un vol : zones géographiques UAS, ZICAD,
 restrictions drones (objets), parcs nationaux, réserves naturelles
 nationales, zones Natura 2000 oiseaux, lignes électriques, constructions
-ponctuelles, bases RTK Centipède, parcelles cadastrales (objets),
-estompage et OpenStreetMap. Elles sont en tête de leur thème
-dans la page.
+ponctuelles, bases RTK Centipède, données géodésiques publiques (carte),
+parcelles cadastrales (objets), estompage et OpenStreetMap. Elles sont en
+tête de leur thème dans la page.
 
 Les objets (WFS) ne sont demandés que pour l'emprise de la carte (sauf
 les stations RGP et les repères du réseau de base, téléchargés en une
@@ -110,6 +110,7 @@ de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
 
 | Couche | Source | Remarques |
 | --- | --- | --- |
+| Données géodésiques publiques (carte) | IGN, Géoplateforme (WMS vecteur, couche `GEODESIE_DATA`) | les données géodésiques publiques dessinées en image par le service, à toutes les échelles ; pour cliquer sur un repère et lire ses attributs, utilisez les couches ci-dessous ; emportée hors ligne en tuiles, comme les autres couches images |
 | Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 ; le réseau de base (environ 3 000 repères) est téléchargé en une fois, comme les stations RGP ; le réseau de détail est lu par le lecteur WFS de GDAL (le service déclare une géométrie générique, que le lecteur WFS de QGIS prenait parfois pour une table) |
 | Repères de nivellement (NGF) | IGN, Géoplateforme (WFS) | repères à l'altitude connue précisément ; affichés à partir du 1:50 000 ; lus par le lecteur WFS de GDAL, comme le réseau de détail |
 | Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | les 512 stations (métropole et outre-mer) sont téléchargées en une fois, quelle que soit l'emprise de la carte : le service déclare leur géométrie comme générique, ce que le lecteur WFS de QGIS peut prendre pour une table sans géométrie |

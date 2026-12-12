@@ -285,8 +285,8 @@ def test_reference_point_symbols_differ():
 
     seen = set()
     for source in catalog.CATALOG:
-        if source.theme != "geodesy":
-            continue
+        if source.theme != "geodesy" or source.kind != catalog.WFS:
+            continue  # the public geodetic data (map) is an image
         # Keep the renderer in a variable: it owns the symbol, and a
         # temporary renderer would be deleted (with its symbol) before
         # symbolLayer() is called, which crashes QGIS.

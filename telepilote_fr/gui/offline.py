@@ -165,7 +165,8 @@ class DownloadTask(QgsTask):
                 return self._cancel()
             source = catalog.BY_ID[layer_plan.id]
             try:
-                if layer_plan.kind == catalog.WMTS:
+                if layer_plan.kind in (catalog.WMTS, catalog.WMS):
+                    # A WMS is cut into Web Mercator tiles too.
                     ok, reason = self._download_tiles(source, layer_plan)
                 else:
                     ok, reason = self._download_objects(source)
@@ -315,7 +316,7 @@ def go_offline(project, area: offline.Area) -> SwitchReport:
         if not is_offline(layer):
             online = [layer.source(), layer.providerType()]
             layer.setCustomProperty(ONLINE_SOURCE_PROPERTY, json.dumps(online))
-        if source.kind == catalog.WMTS:
+        if source.kind in (catalog.WMTS, catalog.WMS):
             _set_raster_source(layer, str(path), "gdal")
         else:
             _set_vector_source(layer, f"{path}|layername={layer_id}", "ogr")

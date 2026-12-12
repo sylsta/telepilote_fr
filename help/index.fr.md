@@ -23,7 +23,7 @@ Sa page **Couches** ajoute au projet, en un clic, les
 [couches](layers.md) utiles pour préparer un vol : zones géographiques UAS
 du SIA, restrictions drones, zones interdites à la captation aérienne
 (ZICAD), espaces protégés, fonds IGN, photographies aériennes et relief,
-obstacles de la BD TOPO, repères géodésiques et de nivellement, stations
+obstacles de la BD TOPO, données géodésiques publiques, repères géodésiques et de nivellement, stations
 RGP, bases RTK Centipède, cadastre.
 
 Sa page **Vent** donne la prévision du vent au point de décollage, heure

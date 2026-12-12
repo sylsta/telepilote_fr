@@ -46,8 +46,8 @@ layer (*Select all*), none (*Select none*), or the default layers again
 are the usual set for a flight: UAS geographical zones, ZICAD, drone
 restrictions (objects), national parks, national nature reserves, Natura
 2000 bird areas, power lines, point structures, Centipède RTK bases,
-cadastral parcels (objects), hillshade and OpenStreetMap. They
-come first in their theme on the page.
+public geodetic data (map), cadastral parcels (objects), hillshade and
+OpenStreetMap. They come first in their theme on the page.
 
 The objects (WFS) are only requested for the extent of the map (except
 the RGP stations and the base network marks, downloaded at once), and the
@@ -104,6 +104,7 @@ INPN's own map service is not used: it was out of service in December
 
 | Layer | Source | Notes |
 | --- | --- | --- |
+| Public geodetic data (map) | IGN, Géoplateforme (vector WMS, layer `GEODESIE_DATA`) | the public geodetic data drawn as an image by the service, at every scale; to click on a mark and read its attributes, use the layers below; taken offline as tiles, like the other image layers |
 | Geodetic marks (detail network, base network) | IGN, Géoplateforme (WFS) | marks of known coordinates; detail network drawn from 1:100,000; the base network (about 3,000 marks) is downloaded at once, like the RGP stations; the detail network is read by the WFS reader of GDAL (the service declares a generic geometry, which QGIS's own WFS reader sometimes took for a table) |
 | Levelling benchmarks (NGF) | IGN, Géoplateforme (WFS) | marks of precisely known altitude; drawn from 1:50,000; read by the WFS reader of GDAL, as the detail network |
 | Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | the 512 stations (metropolitan France and overseas) are downloaded at once, whatever the extent of the map: the service declares their geometry as generic, which QGIS's WFS reader may take for a table without geometry |

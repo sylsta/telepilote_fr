@@ -48,7 +48,7 @@ old they are when they are older than 28 days (in the warning colour).
 
 | Layers | Kept for offline use |
 | --- | --- |
-| Image layers (maps, photographs, relief, regulation, protected areas, cadastral map) | their tiles from zoom 8 (a whole region) to zoom 16, zoom 17 for the Plan IGN and the cadastral map (16 for an area of more than 10 km a side); aerial photographs up to zoom 18 (about 0.6 m per pixel) for an area of up to 10 km a side, zoom 17 beyond unless *Aerial photographs up to zoom 18* is ticked; only the zoom levels at which the layer is drawn |
+| Image layers (maps, photographs, relief, regulation, protected areas, cadastral map, public geodetic data) | their tiles (a WMS layer, such as the public geodetic data, is asked tile by tile in the same grid) from zoom 8 (a whole region) to zoom 16, zoom 17 for the Plan IGN and the cadastral map (16 for an area of more than 10 km a side); aerial photographs up to zoom 18 (about 0.6 m per pixel) for an area of up to 10 km a side, zoom 17 beyond unless *Aerial photographs up to zoom 18* is ticked; only the zoom levels at which the layer is drawn |
 | Objects (WFS) | the objects of the area |
 | UAS zones of the SIA | already a local file: nothing to download |
 | OpenStreetMap | never: its tile usage policy forbids bulk downloading; it stays online. For a base map in the field, add and tick the Plan IGN (or the aerial photographs) before preparing the area |

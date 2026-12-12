@@ -18,7 +18,7 @@ import urllib.request
 import pytest
 
 from telepilote_fr.core import layer_catalog as catalog
-from telepilote_fr.core import wind
+from telepilote_fr.core import offline, wind
 from telepilote_fr.gui import layer_loader
 
 pytestmark = pytest.mark.skipif(
@@ -40,6 +40,24 @@ def test_service_answers(qgis_app, source, tmp_path):
         # geometry (generic geometry type, see LayerSource.geometry_type):
         # nothing would be drawn.
         assert layer.isSpatial(), f"{source.id}: no geometry"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [s for s in catalog.CATALOG if s.kind == catalog.WMS],
+    ids=lambda s: s.id,
+)
+def test_wms_tile_for_offline(source):
+    """A WMS layer is taken offline tile by tile (GetMap of each tile's
+    bounds): one tile over Montpellier at zoom 14 must come back as an
+    image, not as a service exception."""
+    x, y = offline.lonlat_to_mercator(3.88, 43.61)
+    x0, _, y0, _ = offline.tile_range(offline.Box(x, y, x, y), 14)
+    url = offline.tile_url(source, 14, x0, y0)
+    request = urllib.request.Request(url, headers={"User-Agent": "telepilote_fr-ci"})
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+        assert response.headers.get_content_type().startswith("image/")
+        assert response.read(8) == b"\x89PNG\r\n\x1a\n"
 
 
 def test_open_meteo_wind_forecast():

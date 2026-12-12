@@ -67,6 +67,9 @@ WMTS, WMS, WFS, SIA, XYZ = "wmts", "wms", "wfs", "sia", "xyz"
 #: Services.
 GEOPF_WMTS = "https://data.geopf.fr/wmts"
 GEOPF_WMS = "https://data.geopf.fr/wms-r"
+#: WMS of the Géoplateforme drawn from vector data ("wms-v"), distinct from
+#: the raster one above. QGIS adds the request parameters itself.
+GEOPF_WMS_VECTOR = "https://data.geopf.fr/wms-v/wms"
 GEOPF_WFS = "https://data.geopf.fr/wfs/ows"
 CENTIPEDE_WFS = "https://map.centipede-rtk.org/index.php/lizmap/service/cent/centipede"
 
@@ -534,6 +537,23 @@ CATALOG: tuple[LayerSource, ...] = (
         vector_style=STYLE_RTK_BASE,
         licence=ODBL,
         attribution="Centipède RTK",
+        flight_prep=True,
+    ),
+    LayerSource(
+        id="geodesy_map",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Public geodetic data (map)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Public geodetic data of the IGN, drawn as an image by the "
+            "Géoplateforme (WMS); the marks one by one are in the layers below.",
+        ),
+        kind=WMS,
+        url=GEOPF_WMS_VECTOR,
+        # Its only style is "default-style-GEODESIE_DATA": no STYLES value
+        # asks for it (see qgis_uri).
+        layer="GEODESIE_DATA",
+        crs="EPSG:3857",
         flight_prep=True,
     ),
     LayerSource(

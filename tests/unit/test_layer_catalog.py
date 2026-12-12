@@ -38,6 +38,7 @@ def test_flight_preparation_set():
         "power_lines",
         "point_structures",
         "centipede",
+        "geodesy_map",
         "cadastre_parcels",
         "shading",
         "osm",
@@ -109,6 +110,21 @@ def test_wmts_uri():
     assert unquote(pairs["url"]) == (
         "https://data.geopf.fr/wmts?SERVICE=WMTS&VERSION=1.0.0&REQUEST=GetCapabilities"
     )
+
+
+def test_geodesy_map_uri():
+    # The public geodetic data, drawn by the vector WMS of the Géoplateforme.
+    uri, provider = catalog.qgis_uri(catalog.BY_ID["geodesy_map"])
+    assert provider == "wms"
+    pairs = dict(pair.split("=", 1) for pair in uri.split("&"))
+    assert pairs == {
+        "crs": "EPSG:3857",
+        "dpiMode": "7",
+        "format": "image/png",
+        "layers": "GEODESIE_DATA",
+        "styles": "",
+        "url": "https://data.geopf.fr/wms-v/wms",
+    }
 
 
 def test_wfs_uri():
@@ -224,7 +240,11 @@ def test_protected_areas():
 
 
 def test_reference_points_have_their_own_style():
-    styles = [s.vector_style for s in catalog.CATALOG if s.theme == "geodesy"]
+    styles = [
+        s.vector_style
+        for s in catalog.CATALOG
+        if s.theme == "geodesy" and s.kind == catalog.WFS
+    ]
     assert len(styles) == len(set(styles)) == 5
 
 
@@ -271,6 +291,7 @@ def test_visibility_scales_of_the_other_layers():
         "levelling": 50_000,
         "rgp": 0,
         "centipede": 0,
+        "geodesy_map": 0,
         "cadastre_map": 25_000,
         "cadastre_parcels": 5_000,
     }

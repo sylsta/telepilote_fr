@@ -180,6 +180,45 @@ def test_tile_url():
         offline.tile_url(catalog.BY_ID["power_lines"], 1, 0, 0)
 
 
+def test_tile_bounds():
+    half = offline.HALF_WORLD
+    assert offline.tile_bounds(0, 0, 0) == pytest.approx((-half, -half, half, half))
+    # Zoom 1: the top left quarter.
+    assert offline.tile_bounds(1, 0, 0) == pytest.approx(
+        (-offline.HALF_WORLD, 0, 0, offline.HALF_WORLD)
+    )
+    # The tile found by tile_range holds the point it was found for.
+    x, y = offline.lonlat_to_mercator(3.88, 43.61)
+    box = offline.Box(x, y, x, y)
+    x, _, y, _ = offline.tile_range(box, 15)
+    xmin, ymin, xmax, ymax = offline.tile_bounds(15, x, y)
+    assert xmin <= box.xmin < xmax and ymin < box.ymin <= ymax
+
+
+def test_wms_tile_url():
+    # A WMS layer is downloaded as Web Mercator tiles, one GetMap each.
+    url = offline.tile_url(catalog.BY_ID["geodesy_map"], 1, 0, 0)
+    base, query = url.split("?")
+    assert base == catalog.GEOPF_WMS_VECTOR
+    params = dict(pair.split("=", 1) for pair in query.split("&"))
+    half = f"{offline.HALF_WORLD:.2f}"
+    assert params == {
+        "SERVICE": "WMS",
+        "VERSION": "1.3.0",
+        "REQUEST": "GetMap",
+        "LAYERS": "GEODESIE_DATA",
+        "STYLES": "",
+        "CRS": "EPSG:3857",
+        "BBOX": f"-{half},0.00,0.00,{half}",
+        "WIDTH": "256",
+        "HEIGHT": "256",
+        "FORMAT": "image/png",
+        "TRANSPARENT": "TRUE",
+    }
+    plan = offline.plan(["geodesy_map"], MISSION)
+    assert plan.layers[0].tiles > 0 and not plan.excluded
+
+
 # --- MBTiles ----------------------------------------------------------
 
 

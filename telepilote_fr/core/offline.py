@@ -378,14 +378,17 @@ def plan(ids: Iterable[str], box: Box, force_z18: bool = False) -> AreaPlan:
 
 
 def tile_url(source: catalog.LayerSource, z: int, x: int, y: int) -> str:
-    """WMTS GetTile address (KVP) of one tile of ``source``.
+    """Address of one tile of ``source``: WMTS GetTile (KVP), or WMS GetMap
+    of the tile's bounds (:func:`_getmap_url`).
 
     On the Géoplateforme the tile matrices of a ``PM_a_b`` set are named by
     their zoom level ("6", "7"...), and TILEROW counts from the top, as
     :func:`tile_range` does.
     """
+    if source.kind == catalog.WMS:
+        return _getmap_url(source, z, x, y)
     if source.kind != catalog.WMTS:
-        raise ValueError(f"Not a WMTS layer: {source.id}")
+        raise ValueError(f"Not a WMTS or WMS layer: {source.id}")
     params = [
         ("SERVICE", "WMTS"),
         ("REQUEST", "GetTile"),
@@ -397,6 +400,42 @@ def tile_url(source: catalog.LayerSource, z: int, x: int, y: int) -> str:
         ("TILEROW", str(y)),
         ("TILECOL", str(x)),
         ("FORMAT", source.fmt),
+    ]
+    return source.url + "?" + "&".join(f"{k}={v}" for k, v in params)
+
+
+def tile_bounds(z: int, x: int, y: int) -> tuple[float, float, float, float]:
+    """``(xmin, ymin, xmax, ymax)`` in EPSG:3857 of the XYZ tile ``z/x/y``
+    (rows counted from the top, as :func:`tile_range` does).
+    """
+    size = 2 * HALF_WORLD / 2**z
+    xmin = -HALF_WORLD + x * size
+    ymax = HALF_WORLD - y * size
+    return xmin, ymax - size, xmin + size, ymax
+
+
+def _getmap_url(source: catalog.LayerSource, z: int, x: int, y: int) -> str:
+    """WMS 1.3.0 GetMap address of one 256 × 256 tile of ``source``.
+
+    A WMS has no tiles of its own: the area is cut into the tiles of the
+    Web Mercator pyramid, each asked as one image of its bounds, so that it
+    goes into the same MBTiles file as a WMTS layer. In EPSG:3857 the axis
+    order of WMS 1.3.0 is east, north: the BBOX is xmin, ymin, xmax, ymax.
+    Labels drawn by the service may be cut at the edges of the tiles.
+    """
+    bbox = ",".join(f"{value:.2f}" for value in tile_bounds(z, x, y))
+    params = [
+        ("SERVICE", "WMS"),
+        ("VERSION", "1.3.0"),
+        ("REQUEST", "GetMap"),
+        ("LAYERS", source.layer),
+        ("STYLES", "" if source.style == "normal" else source.style),
+        ("CRS", "EPSG:3857"),
+        ("BBOX", bbox),
+        ("WIDTH", "256"),
+        ("HEIGHT", "256"),
+        ("FORMAT", source.fmt),
+        ("TRANSPARENT", "TRUE"),
     ]
     return source.url + "?" + "&".join(f"{k}={v}" for k, v in params)
 

@@ -21,7 +21,7 @@ Its **Layers** page adds to the project, in one click, the
 [layers](layers.md) useful to prepare a flight: UAS geographical zones of
 the SIA, drone restrictions, no aerial data capture zones (ZICAD),
 protected areas, IGN base maps, aerial photographs and relief, obstacles of
-the BD TOPO, geodetic marks and levelling benchmarks, RGP stations,
+the BD TOPO, public geodetic data, geodetic marks and levelling benchmarks, RGP stations,
 Centipède RTK bases, cadastre.
 
 Its **Wind** page gives the forecast of the wind at the take-off point,
