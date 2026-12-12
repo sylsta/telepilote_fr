@@ -87,9 +87,10 @@ def test_page_lists_themes_in_layer_tree_order(page):
     assert titles == [
         "Regulation",
         "Protected areas",
+        "Population and sensitive sites",
         "Obstacles and buildings",
-        "Geodesy and RTK",
-        "Cadastre",
+        "RTK and geodesy",
+        "Cadastre and administrative boundaries",
         "Relief",
         "Base maps",
     ]
