@@ -2,412 +2,34 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="fr_FR" sourcelanguage="en">
 <context>
-    <name>Layers</name>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="86"/>
-        <source>Open data of the INPN (source to be cited)</source>
-        <translation>Données ouvertes de l'INPN (source à citer)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="95"/>
-        <source>Regulation</source>
-        <translation>Réglementation</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="96"/>
-        <source>Protected areas</source>
-        <translation>Espaces protégés</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="97"/>
-        <source>Obstacles and buildings</source>
-        <translation>Obstacles et bâtiments</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="98"/>
-        <source>Geodesy and RTK</source>
-        <translation>Géodésie et RTK</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="99"/>
-        <source>Cadastre</source>
-        <translation>Cadastre</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="100"/>
-        <source>Relief</source>
-        <translation>Relief</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="101"/>
-        <source>Base maps</source>
-        <translation>Fonds de carte</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="207"/>
-        <source>UAS geographical zones (SIA)</source>
-        <translation>Zones géographiques UAS (SIA)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="208"/>
-        <source>Official UAS geographical zones of the SIA (ED-269), with their restriction, reasons and vertical limits. Imported from the ZIP file published every 28 days by the SIA.</source>
-        <translation>Zones géographiques UAS officielles du SIA (ED-269), avec leur restriction, leurs motifs et leurs limites verticales. Importées du fichier ZIP publié tous les 28 jours par le SIA.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="217"/>
-        <source>Free download from the SIA</source>
-        <translation>Téléchargement gratuit auprès du SIA</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="224"/>
-        <source>No aerial data capture zones (ZICAD)</source>
-        <translation>Zones interdites à la captation aérienne de données (ZICAD)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="225"/>
-        <source>Zones where capturing data from an aircraft (photos, video, sensors) is forbidden without a derogation, even where flying is allowed.</source>
-        <translation>Zones où la captation de données depuis un aéronef (photos, vidéo, capteurs) est interdite sans dérogation, même là où le vol est permis.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="243"/>
-        <source>Drone restrictions (objects)</source>
-        <translation>Restrictions drones (objets)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="244"/>
-        <source>The same restrictions as objects, with the maximum height as text ("limite") and remarks; drawn from 1:250,000.</source>
-        <translation>Les mêmes restrictions en objets, avec la hauteur maximale en texte (« limite ») et des remarques ; affichées à partir du 1:250 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="262"/>
-        <source>Drone restrictions (map)</source>
-        <translation>Restrictions drones (carte)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="263"/>
-        <source>Restrictions for the open category and model aircraft (DGAC), as shown on the Géoportail.</source>
-        <translation>Restrictions pour la catégorie Ouverte et l'aéromodélisme (DGAC), telles qu'affichées sur le Géoportail.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="285"/>
-        <source>National parks</source>
-        <translation>Parcs nationaux</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="286"/>
-        <source>National parks: in their core, flying is often forbidden or subject to an authorisation of the park.</source>
-        <translation>Parcs nationaux : dans leur cœur, le vol est souvent interdit ou soumis à une autorisation du parc.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="304"/>
-        <source>National nature reserves</source>
-        <translation>Réserves naturelles nationales</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="305"/>
-        <source>National nature reserves: each one has its own rules, often restrictive for drones (overflight, disturbance).</source>
-        <translation>Réserves naturelles nationales : chacune a ses propres règles, souvent restrictives pour les drones (survol, dérangement).</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="323"/>
-        <source>Natura 2000 – bird areas (SPA)</source>
-        <translation>Natura 2000 – zones de protection spéciale (oiseaux)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="324"/>
-        <source>Natura 2000 special protection areas (Birds directive): avoid disturbing the birds; an impact assessment may be required.</source>
-        <translation>Zones de protection spéciale Natura 2000 (directive Oiseaux) : évitez de déranger les oiseaux ; une évaluation des incidences peut être demandée.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="342"/>
-        <source>Integral reserves of national parks</source>
-        <translation>Réserves intégrales de parcs nationaux</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="343"/>
-        <source>Integral reserves inside the core of the national parks: the strictest protection.</source>
-        <translation>Réserves intégrales dans le cœur des parcs nationaux : la protection la plus stricte.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="360"/>
-        <source>Regional nature reserves</source>
-        <translation>Réserves naturelles régionales</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="361"/>
-        <source>Regional nature reserves: each one has its own rules.</source>
-        <translation>Réserves naturelles régionales : chacune a ses propres règles.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="377"/>
-        <source>Nature reserves of Corsica</source>
-        <translation>Réserves naturelles de Corse</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="378"/>
-        <source>Nature reserves of Corsica: each one has its own rules.</source>
-        <translation>Réserves naturelles de Corse : chacune a ses propres règles.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="394"/>
-        <source>Biotope protection orders</source>
-        <translation>Arrêtés de protection de biotope</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="395"/>
-        <source>Biotope protection orders (prefectoral): they may forbid overflight or the disturbance of the species.</source>
-        <translation>Arrêtés préfectoraux de protection de biotope : ils peuvent interdire le survol ou le dérangement des espèces.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="412"/>
-        <source>National hunting and wildlife reserves</source>
-        <translation>Réserves nationales de chasse et de faune sauvage</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="413"/>
-        <source>National hunting and wildlife reserves: avoid disturbing the wildlife.</source>
-        <translation>Réserves nationales de chasse et de faune sauvage : évitez de déranger la faune.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="429"/>
-        <source>Regional nature parks</source>
-        <translation>Parcs naturels régionaux</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="430"/>
-        <source>Regional nature parks: for information, the charter of the park may set local rules.</source>
-        <translation>Parcs naturels régionaux : pour information, la charte du parc peut fixer des règles locales.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="448"/>
-        <source>Power lines</source>
-        <translation>Lignes électriques</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="449"/>
-        <source>Power lines of the BD TOPO; drawn from 1:50,000.</source>
-        <translation>Lignes électriques de la BD TOPO ; affichées à partir du 1:50 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="463"/>
-        <source>Point structures (antennas, pylons, wind turbines…)</source>
-        <translation>Constructions ponctuelles (antennes, pylônes, éoliennes…)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="466"/>
-        <source>Point structures of the BD TOPO; drawn from 1:25,000.</source>
-        <translation>Constructions ponctuelles de la BD TOPO ; affichées à partir du 1:25 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="480"/>
-        <source>Linear structures</source>
-        <translation>Constructions linéaires</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="481"/>
-        <source>Linear structures of the BD TOPO (walls, dams, ski lifts…); drawn from 1:25,000.</source>
-        <translation>Constructions linéaires de la BD TOPO (murs, barrages, remontées mécaniques…) ; affichées à partir du 1:25 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="496"/>
-        <source>Buildings</source>
-        <translation>Bâtiments</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="497"/>
-        <source>Buildings of the BD TOPO, with their height; drawn from 1:10,000.</source>
-        <translation>Bâtiments de la BD TOPO, avec leur hauteur ; affichés à partir du 1:10 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="511"/>
-        <source>Aerodromes</source>
-        <translation>Aérodromes</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="512"/>
-        <source>Aerodromes of the BD TOPO; drawn from 1:1,000,000.</source>
-        <translation>Aérodromes de la BD TOPO ; affichés à partir du 1:1 000 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="526"/>
-        <source>Centipède RTK bases</source>
-        <translation>Bases RTK Centipède</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="527"/>
-        <source>GNSS base stations of the collaborative Centipède RTK network, with their mount point (caster.centipede.fr:2101).</source>
-        <translation>Bases GNSS du réseau collaboratif Centipède RTK, avec leur point de montage (caster.centipede.fr:2101).</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="545"/>
-        <source>Public geodetic data (map)</source>
-        <translation>Données géodésiques publiques (carte)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="546"/>
-        <source>Public geodetic data of the IGN, drawn as an image by the Géoplateforme (WMS); the marks one by one are in the layers below.</source>
-        <translation>Données géodésiques publiques de l'IGN, dessinées en image par la Géoplateforme (WMS) ; les repères un par un sont dans les couches ci-dessous.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="562"/>
-        <source>Geodetic marks (detail network)</source>
-        <translation>Repères géodésiques (réseau de détail)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="563"/>
-        <source>Marks of the French geodetic detail network (RDF) of the IGN; drawn from 1:100,000.</source>
-        <translation>Repères du réseau de détail français (RDF) de l'IGN ; affichés à partir du 1:100 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="584"/>
-        <source>Geodetic marks (base network)</source>
-        <translation>Repères géodésiques (réseau de base)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="585"/>
-        <source>Marks of the French geodetic base network (RBF) of the IGN.</source>
-        <translation>Repères du réseau de base français (RBF) de l'IGN.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="601"/>
-        <source>Levelling benchmarks (NGF)</source>
-        <translation>Repères de nivellement (NGF)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="602"/>
-        <source>Levelling benchmarks of the IGN, with a precisely known altitude; drawn from 1:50,000.</source>
-        <translation>Repères de nivellement de l'IGN, à l'altitude connue précisément ; affichés à partir du 1:50 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="621"/>
-        <source>Permanent GNSS stations (RGP)</source>
-        <translation>Stations GNSS permanentes (RGP)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="622"/>
-        <source>Permanent GNSS stations of the IGN's RGP network.</source>
-        <translation>Stations GNSS permanentes du réseau RGP de l'IGN.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="639"/>
-        <source>Cadastral parcels (objects)</source>
-        <translation>Parcelles cadastrales (objets)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="640"/>
-        <source>The parcels as objects, with their section and number; drawn from 1:5,000.</source>
-        <translation>Les parcelles en objets, avec leur section et leur numéro ; affichées à partir du 1:5 000.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="656"/>
-        <source>Cadastral parcels (map)</source>
-        <translation>Parcelles cadastrales (carte)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="657"/>
-        <source>Cadastral parcels of the Parcellaire Express (PCI), as tiles.</source>
-        <translation>Parcelles cadastrales du Parcellaire Express (PCI), en tuiles.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="670"/>
-        <source>Hillshade</source>
-        <translation>Estompage</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="671"/>
-        <source>High-resolution hillshade computed from the IGN's DTM.</source>
-        <translation>Estompage haute résolution calculé à partir du MNT de l'IGN.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="686"/>
-        <source>Contour lines</source>
-        <translation>Courbes de niveau</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="687"/>
-        <source>Contour lines of the IGN.</source>
-        <translation>Courbes de niveau de l'IGN.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="697"/>
-        <source>Terrain relief HD (LiDAR HD DTM)</source>
-        <translation>Relief du terrain HD (MNT LiDAR HD)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="698"/>
-        <source>Hillshade of the LiDAR HD terrain model, where available.</source>
-        <translation>Estompage du modèle de terrain LiDAR HD, là où il est disponible.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="712"/>
-        <source>Above-ground relief HD (LiDAR HD DSM)</source>
-        <translation>Relief du sursol HD (MNS LiDAR HD)</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="713"/>
-        <source>Hillshade of the LiDAR HD surface model: buildings, trees and other things above the ground, where available.</source>
-        <translation>Estompage du modèle de surface LiDAR HD : bâtiments, arbres et autres éléments au-dessus du sol, là où il est disponible.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="730"/>
-        <source>OpenStreetMap</source>
-        <translation>OpenStreetMap</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="731"/>
-        <source>The standard map of OpenStreetMap: paths, tracks, buildings and names often more detailed than elsewhere. Not taken offline (tile usage policy of OpenStreetMap).</source>
-        <translation>La carte standard d'OpenStreetMap : chemins, pistes, bâtiments et noms souvent plus détaillés qu'ailleurs. Non emportée hors ligne (règles d'usage des tuiles d'OpenStreetMap).</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="748"/>
-        <source>Plan IGN</source>
-        <translation>Plan IGN</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="749"/>
-        <source>The IGN's general base map.</source>
-        <translation>Le fond de carte général de l'IGN.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="758"/>
-        <source>Aerial photographs</source>
-        <translation>Photographies aériennes</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="759"/>
-        <source>The latest orthophotos of the IGN (BD ORTHO).</source>
-        <translation>Les dernières orthophotos de l'IGN (BD ORTHO).</translation>
-    </message>
-</context>
-<context>
     <name>AboutPage</name>
     <message>
-        <location filename="../../gui/about_page.py" line="46"/>
-        <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight, offline areas for the field, and the team's drone inventory, shared with Nextcloud.</source>
+        <location filename="../../gui/about_page.py" line="41"/>
+        <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight, offline areas for the field, and the team&apos;s drone inventory, shared with Nextcloud.</source>
         <translation>Préparer des vols de drone en France avec QGIS : les couches utiles pour préparer un vol, des zones hors ligne pour le terrain, et l'inventaire des drones de l'équipe, partagé avec Nextcloud.</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="55"/>
+        <location filename="../../gui/about_page.py" line="41"/>
         <source>Unofficial tool.</source>
         <translation>Outil non officiel.</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="57"/>
-        <source>It shows official open data but grants no authorisation. Checking the regulations in force, including the UAS geographical zones, remains the remote pilot's responsibility.</source>
+        <location filename="../../gui/about_page.py" line="41"/>
+        <source>It shows official open data but grants no authorisation. Checking the regulations in force, including the UAS geographical zones, remains the remote pilot&apos;s responsibility.</source>
         <translation>Il affiche des données ouvertes officielles mais ne donne aucune autorisation. Vérifier la réglementation en vigueur, y compris les zones géographiques UAS, reste de la responsabilité du télépilote.</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="67"/>
+        <location filename="../../gui/about_page.py" line="41"/>
         <source>Documentation</source>
         <translation>Documentation</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="69"/>
+        <location filename="../../gui/about_page.py" line="41"/>
         <source>Source code</source>
         <translation>Code source</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="73"/>
+        <location filename="../../gui/about_page.py" line="41"/>
         <source>Free software under the GNU GPL v3 or later. Sylvain Théry - CNRS - UMR 5281 ART-Dev.</source>
         <translation>Logiciel libre sous licence GNU GPL v3 ou ultérieure. Sylvain Théry - CNRS - UMR 5281 ART-Dev.</translation>
     </message>
@@ -435,17 +57,17 @@
         <translation>par ex. DJI</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="101"/>
-        <source>The models of FlyPath's drone list are offered: choose one to write the model exactly as FlyPath names it, or type another.</source>
+        <location filename="../../gui/drone_dialog.py" line="100"/>
+        <source>The models of FlyPath&apos;s drone list are offered: choose one to write the model exactly as FlyPath names it, or type another.</source>
         <translation>Les modèles de la liste de drones de FlyPath sont proposés : choisissez-en un pour écrire le modèle exactement comme FlyPath le nomme, ou saisissez-en un autre.</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="106"/>
+        <location filename="../../gui/drone_dialog.py" line="100"/>
         <source>Type the model, e.g. Mavic 3 Enterprise</source>
         <translation>Saisissez le modèle, par ex. Mavic 3 Enterprise</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="116"/>
+        <location filename="../../gui/drone_dialog.py" line="115"/>
         <source>Class marking on the drone (CE label), C0 to C6</source>
         <translation>Mention de classe sur le drone (étiquette CE), C0 à C6</translation>
     </message>
@@ -455,7 +77,7 @@
         <translation>Non renseigné</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="127"/>
+        <location filename="../../gui/drone_dialog.py" line="126"/>
         <source>Maximum take-off mass, in grams, as declared by the maker</source>
         <translation>Masse maximale au décollage, en grammes, déclarée par le fabricant</translation>
     </message>
@@ -490,7 +112,7 @@
         <translation>FRA…</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="146"/>
+        <location filename="../../gui/drone_dialog.py" line="145"/>
         <source>Operator registration number given by AlphaTango (FRA and 13 characters), written on every drone of the operator</source>
         <translation>Numéro d'enregistrement d'exploitant UAS délivré par AlphaTango (FRA et 13 caractères), apposé sur tous les drones de l'exploitant</translation>
     </message>
@@ -500,17 +122,17 @@
         <translation>UAS-FR-…</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="158"/>
+        <location filename="../../gui/drone_dialog.py" line="157"/>
         <source>Registration of the drone on AlphaTango, from 800 g or with an electronic signalling device</source>
         <translation>Enregistrement du drone sur AlphaTango, à partir de 800 g ou avec un dispositif de signalement électronique</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="170"/>
+        <location filename="../../gui/drone_dialog.py" line="169"/>
         <source>French electronic signalling device, required from 800 g</source>
         <translation>Dispositif de signalement électronique français, obligatoire à partir de 800 g</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="174"/>
+        <location filename="../../gui/drone_dialog.py" line="173"/>
         <source>Identifier of the signalling device, as declared on AlphaTango</source>
         <translation>Identifiant du dispositif de signalement, tel que déclaré sur AlphaTango</translation>
     </message>
@@ -545,7 +167,7 @@
         <translation>Enregistrements</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="188"/>
+        <location filename="../../gui/drone_dialog.py" line="186"/>
         <source>These numbers can be left out when exporting the card for people outside the team.</source>
         <translation>Ces numéros peuvent être omis à l'export de la fiche pour des personnes extérieures à l'équipe.</translation>
     </message>
@@ -560,7 +182,7 @@
         <translation>Bibliothèque</translation>
     </message>
     <message>
-        <location filename="../../gui/drone_dialog.py" line="214"/>
+        <location filename="../../gui/drone_dialog.py" line="213"/>
         <source>A drone with this name already exists in this library.</source>
         <translation>Un drone portant ce nom existe déjà dans cette bibliothèque.</translation>
     </message>
@@ -583,67 +205,67 @@
         <translation>Filtrer…</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="149"/>
+        <location filename="../../gui/drones_page.py" line="148"/>
         <source>Search the names, models, classes, serial numbers, registrations and notes</source>
         <translation>Chercher dans les noms, modèles, classes, numéros de série, enregistrements et notes</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="161"/>
+        <location filename="../../gui/drones_page.py" line="965"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="162"/>
+        <location filename="../../gui/drones_page.py" line="967"/>
         <source>Model</source>
         <translation>Modèle</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="163"/>
+        <location filename="../../gui/drones_page.py" line="968"/>
         <source>Class</source>
         <translation>Classe</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="164"/>
+        <location filename="../../gui/drones_page.py" line="970"/>
         <source>Serial number</source>
         <translation>Numéro de série</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="165"/>
+        <location filename="../../gui/drones_page.py" line="972"/>
         <source>AlphaTango registration</source>
         <translation>Enregistrement AlphaTango</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="166"/>
+        <location filename="../../gui/drones_page.py" line="159"/>
         <source>Library</source>
         <translation>Bibliothèque</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="167"/>
+        <location filename="../../gui/drones_page.py" line="159"/>
         <source>Modified</source>
         <translation>Modifié</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="168"/>
+        <location filename="../../gui/drones_page.py" line="159"/>
         <source>Modified by</source>
         <translation>Modifié par</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="184"/>
+        <location filename="../../gui/drones_page.py" line="183"/>
         <source>No drone yet</source>
         <translation>Aucun drone pour l'instant</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="185"/>
-        <source>Describe your team's drones here: model, class, mass, serial number, operator number, AlphaTango registration and electronic signalling device. In a team library, everyone sees the same list.</source>
+        <location filename="../../gui/drones_page.py" line="183"/>
+        <source>Describe your team&apos;s drones here: model, class, mass, serial number, operator number, AlphaTango registration and electronic signalling device. In a team library, everyone sees the same list.</source>
         <translation>Décrivez ici les drones de votre équipe : modèle, classe, masse, numéro de série, numéro d'exploitant, enregistrement AlphaTango et dispositif de signalement électronique. Dans une bibliothèque d'équipe, tout le monde voit la même liste.</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="191"/>
+        <location filename="../../gui/drones_page.py" line="183"/>
         <source>Add a drone…</source>
         <translation>Ajouter un drone…</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="197"/>
+        <location filename="../../gui/drones_page.py" line="329"/>
         <source>Edit…</source>
         <translation>Modifier…</translation>
     </message>
@@ -653,12 +275,12 @@
         <translation>Modifier le drone sélectionné</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="204"/>
+        <location filename="../../gui/drones_page.py" line="202"/>
         <source>Resolve the conflict: choose which version to keep</source>
         <translation>Résoudre le conflit : choisir la version à garder</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="205"/>
+        <location filename="../../gui/drones_page.py" line="202"/>
         <source>Resolve…</source>
         <translation>Résoudre…</translation>
     </message>
@@ -693,17 +315,17 @@
         <translation>Autres actions</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="246"/>
-        <source>Open the folder of the selected drone's library</source>
+        <location filename="../../gui/drones_page.py" line="245"/>
+        <source>Open the folder of the selected drone&apos;s library</source>
         <translation>Ouvrir le dossier de la bibliothèque du drone sélectionné</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="249"/>
+        <location filename="../../gui/drones_page.py" line="248"/>
         <source>Settings: libraries and user name</source>
         <translation>Réglages : bibliothèques et nom d'utilisateur</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="331"/>
+        <location filename="../../gui/drones_page.py" line="329"/>
         <source>Resolve the conflict…</source>
         <translation>Résoudre le conflit…</translation>
     </message>
@@ -748,7 +370,7 @@
         <translation>conflit</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="459"/>
+        <location filename="../../gui/drones_page.py" line="458"/>
         <source>Synchronisation conflict: resolve it</source>
         <translation>Conflit de synchronisation : à résoudre</translation>
     </message>
@@ -758,57 +380,57 @@
         <translation>Certaines informations sont à vérifier</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="526"/>
+        <location filename="../../gui/drones_page.py" line="525"/>
         <source>Select a drone, or add one with New drone…</source>
         <translation>Sélectionnez un drone, ou ajoutez-en un avec Nouveau drone…</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="530"/>
+        <location filename="../../gui/drones_page.py" line="529"/>
         <source>This file cannot be read:</source>
         <translation>Ce fichier ne peut pas être lu :</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="539"/>
+        <location filename="../../gui/drones_page.py" line="535"/>
         <source>Conflict copy of {} created by the synchronisation of the folder: two versions were saved at the same time. Use Resolve… to keep one, the other or both.</source>
         <translation>Copie de conflit de {} créée par la synchronisation du dossier : deux versions ont été enregistrées en même temps. Utilisez Résoudre… pour garder l'une, l'autre ou les deux.</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="554"/>
+        <location filename="../../gui/drones_page.py" line="969"/>
         <source>Take-off mass</source>
         <translation>Masse au décollage</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="556"/>
+        <location filename="../../gui/drones_page.py" line="971"/>
         <source>Operator number</source>
         <translation>Numéro d'exploitant</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="558"/>
+        <location filename="../../gui/drones_page.py" line="973"/>
         <source>Signalling device</source>
         <translation>Dispositif de signalement</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="591"/>
+        <location filename="../../gui/drones_page.py" line="587"/>
         <source>Modified {} by {} · library {}</source>
         <translation>Modifié {} par {} · bibliothèque {}</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="620"/>
+        <location filename="../../gui/drones_page.py" line="619"/>
         <source>Library:</source>
         <translation>Bibliothèque :</translation>
     </message>
     <message>
         <location filename="../../gui/drones_page.py" line="630"/>
-        <source>'{}' was deleted from the library since you opened it. Save it again?</source>
+        <source>&apos;{}&apos; was deleted from the library since you opened it. Save it again?</source>
         <translation>« {} » a été supprimé de la bibliothèque depuis que vous l'avez ouvert. L'enregistrer de nouveau ?</translation>
     </message>
     <message>
         <location filename="../../gui/drones_page.py" line="635"/>
-        <source>'{}' was changed by {} on {} since you opened it. Overwrite their changes with yours?</source>
+        <source>&apos;{}&apos; was changed by {} on {} since you opened it. Overwrite their changes with yours?</source>
         <translation>« {} » a été modifié par {} le {} depuis que vous l'avez ouvert. Écraser ses modifications avec les vôtres ?</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="640"/>
+        <location filename="../../gui/drones_page.py" line="638"/>
         <source>someone else</source>
         <translation>quelqu'un d'autre</translation>
     </message>
@@ -818,33 +440,33 @@
         <translation>Drone modifié</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="653"/>
-        <source>Could not save drone '{}': {}</source>
+        <location filename="../../gui/drones_page.py" line="652"/>
+        <source>Could not save drone &apos;{}&apos;: {}</source>
         <translation>Impossible d'enregistrer le drone « {} » : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="723"/>
-        <source>Drone '{}' added to library {}.</source>
+        <location filename="../../gui/drones_page.py" line="722"/>
+        <source>Drone &apos;{}&apos; added to library {}.</source>
         <translation>Drone « {} » ajouté à la bibliothèque {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="778"/>
+        <location filename="../../gui/drones_page.py" line="776"/>
         <source>Duplicate drone</source>
         <translation>Dupliquer le drone</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="779"/>
+        <location filename="../../gui/drones_page.py" line="776"/>
         <source>Name of the copy:</source>
         <translation>Nom de la copie :</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="801"/>
+        <location filename="../../gui/drones_page.py" line="800"/>
         <source>Copy to library</source>
         <translation>Copier vers une bibliothèque</translation>
     </message>
     <message>
         <location filename="../../gui/drones_page.py" line="820"/>
-        <source>Delete '{}'? This cannot be undone.</source>
+        <source>Delete &apos;{}&apos;? This cannot be undone.</source>
         <translation>Supprimer « {} » ? Cette action est irréversible.</translation>
     </message>
     <message>
@@ -863,12 +485,12 @@
         <translation>Supprimer le drone</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="852"/>
+        <location filename="../../gui/drones_page.py" line="850"/>
         <source>Import drones</source>
         <translation>Importer des drones</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="854"/>
+        <location filename="../../gui/drones_page.py" line="890"/>
         <source>Télépilote FR drones (*.json)</source>
         <translation>Drones Télépilote FR (*.json)</translation>
     </message>
@@ -878,17 +500,17 @@
         <translation>Importer dans la bibliothèque</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="869"/>
+        <location filename="../../gui/drones_page.py" line="868"/>
         <source>Could not import {}: {}</source>
         <translation>Impossible d'importer {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="883"/>
+        <location filename="../../gui/drones_page.py" line="890"/>
         <source>Export drone</source>
         <translation>Exporter le drone</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="884"/>
+        <location filename="../../gui/drones_page.py" line="882"/>
         <source>Include the serial number, the operator number, the AlphaTango registration and the signalling identifier?
 
 Answer No to share the card outside your team.</source>
@@ -897,13 +519,13 @@ Answer No to share the card outside your team.</source>
 Répondez Non pour partager la fiche hors de votre équipe.</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_page.py" line="908"/>
+        <location filename="../../gui/drones_page.py" line="907"/>
         <source>Drone exported to {}</source>
         <translation>Drone exporté vers {}</translation>
     </message>
     <message>
         <location filename="../../gui/drones_page.py" line="927"/>
-        <source>Two versions of '{}' were saved at the same time.
+        <source>Two versions of &apos;{}&apos; were saved at the same time.
 Original: modified on {} by {}.
 This version: modified on {} by {}.</source>
         <translation>Deux versions de « {} » ont été enregistrées en même temps.
@@ -954,7 +576,7 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>LayerLoader</name>
     <message>
-        <location filename="../../gui/layer_loader.py" line="318"/>
+        <location filename="../../gui/layer_loader.py" line="314"/>
         <source>the service did not answer</source>
         <translation>le service n'a pas répondu</translation>
     </message>
@@ -982,14 +604,282 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Autre</translation>
     </message>
     <message>
-        <location filename="../../gui/layer_styles.py" line="91"/>
+        <location filename="../../gui/layer_styles.py" line="86"/>
         <source>Flight prohibited</source>
         <translation>Vol interdit</translation>
     </message>
     <message>
-        <location filename="../../gui/layer_styles.py" line="98"/>
-        <source>Maximum height (see "limite")</source>
+        <location filename="../../gui/layer_styles.py" line="93"/>
+        <source>Maximum height (see &quot;limite&quot;)</source>
         <translation>Hauteur maximale (voir « limite »)</translation>
+    </message>
+</context>
+<context>
+    <name>Layers</name>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="86"/>
+        <source>Open data of the INPN (source to be cited)</source>
+        <translation>Données ouvertes de l'INPN (source à citer)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="94"/>
+        <source>Regulation</source>
+        <translation>Réglementation</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="94"/>
+        <source>Protected areas</source>
+        <translation>Espaces protégés</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="94"/>
+        <source>Obstacles and buildings</source>
+        <translation>Obstacles et bâtiments</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="94"/>
+        <source>Geodesy and RTK</source>
+        <translation>Géodésie et RTK</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="94"/>
+        <source>Cadastre</source>
+        <translation>Cadastre</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="94"/>
+        <source>Relief</source>
+        <translation>Relief</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="94"/>
+        <source>Base maps</source>
+        <translation>Fonds de carte</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>UAS geographical zones (SIA)</source>
+        <translation>Zones géographiques UAS (SIA)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Free download from the SIA</source>
+        <translation>Téléchargement gratuit auprès du SIA</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>No aerial data capture zones (ZICAD)</source>
+        <translation>Zones interdites à la captation aérienne de données (ZICAD)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Drone restrictions (objects)</source>
+        <translation>Restrictions drones (objets)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Drone restrictions (map)</source>
+        <translation>Restrictions drones (carte)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>National parks</source>
+        <translation>Parcs nationaux</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>National nature reserves</source>
+        <translation>Réserves naturelles nationales</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Natura 2000 – bird areas (SPA)</source>
+        <translation>Natura 2000 – zones de protection spéciale (oiseaux)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Integral reserves of national parks</source>
+        <translation>Réserves intégrales de parcs nationaux</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Regional nature reserves</source>
+        <translation>Réserves naturelles régionales</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Nature reserves of Corsica</source>
+        <translation>Réserves naturelles de Corse</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Biotope protection orders</source>
+        <translation>Arrêtés de protection de biotope</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>National hunting and wildlife reserves</source>
+        <translation>Réserves nationales de chasse et de faune sauvage</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Regional nature parks</source>
+        <translation>Parcs naturels régionaux</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Power lines</source>
+        <translation>Lignes électriques</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Power lines of the BD TOPO; drawn from 1:50,000.</source>
+        <translation>Lignes électriques de la BD TOPO ; affichées à partir du 1:50 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Point structures (antennas, pylons, wind turbines…)</source>
+        <translation>Constructions ponctuelles (antennes, pylônes, éoliennes…)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Point structures of the BD TOPO; drawn from 1:25,000.</source>
+        <translation>Constructions ponctuelles de la BD TOPO ; affichées à partir du 1:25 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Linear structures</source>
+        <translation>Constructions linéaires</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Buildings</source>
+        <translation>Bâtiments</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Aerodromes</source>
+        <translation>Aérodromes</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Aerodromes of the BD TOPO; drawn from 1:1,000,000.</source>
+        <translation>Aérodromes de la BD TOPO ; affichés à partir du 1:1 000 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Centipède RTK bases</source>
+        <translation>Bases RTK Centipède</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Public geodetic data (map)</source>
+        <translation>Données géodésiques publiques (carte)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Geodetic marks (detail network)</source>
+        <translation>Repères géodésiques (réseau de détail)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Geodetic marks (base network)</source>
+        <translation>Repères géodésiques (réseau de base)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Marks of the French geodetic base network (RBF) of the IGN.</source>
+        <translation>Repères du réseau de base français (RBF) de l'IGN.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Levelling benchmarks (NGF)</source>
+        <translation>Repères de nivellement (NGF)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Permanent GNSS stations (RGP)</source>
+        <translation>Stations GNSS permanentes (RGP)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Permanent GNSS stations of the IGN&apos;s RGP network.</source>
+        <translation>Stations GNSS permanentes du réseau RGP de l'IGN.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Cadastral parcels (objects)</source>
+        <translation>Parcelles cadastrales (objets)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Cadastral parcels (map)</source>
+        <translation>Parcelles cadastrales (carte)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Cadastral parcels of the Parcellaire Express (PCI), as tiles.</source>
+        <translation>Parcelles cadastrales du Parcellaire Express (PCI), en tuiles.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Hillshade</source>
+        <translation>Estompage</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>High-resolution hillshade computed from the IGN&apos;s DTM.</source>
+        <translation>Estompage haute résolution calculé à partir du MNT de l'IGN.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Contour lines</source>
+        <translation>Courbes de niveau</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Contour lines of the IGN.</source>
+        <translation>Courbes de niveau de l'IGN.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Terrain relief HD (LiDAR HD DTM)</source>
+        <translation>Relief du terrain HD (MNT LiDAR HD)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Hillshade of the LiDAR HD terrain model, where available.</source>
+        <translation>Estompage du modèle de terrain LiDAR HD, là où il est disponible.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Above-ground relief HD (LiDAR HD DSM)</source>
+        <translation>Relief du sursol HD (MNS LiDAR HD)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>OpenStreetMap</source>
+        <translation>OpenStreetMap</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Plan IGN</source>
+        <translation>Plan IGN</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>The IGN&apos;s general base map.</source>
+        <translation>Le fond de carte général de l'IGN.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>Aerial photographs</source>
+        <translation>Photographies aériennes</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="202"/>
+        <source>The latest orthophotos of the IGN (BD ORTHO).</source>
+        <translation>Les dernières orthophotos de l'IGN (BD ORTHO).</translation>
     </message>
 </context>
 <context>
@@ -1000,17 +890,17 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Cochez les couches, puis Ajouter au projet.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="134"/>
+        <location filename="../../gui/layers_page.py" line="133"/>
         <source>Layers useful to prepare a flight in France. They go into a Télépilote FR group of the project. Hover a layer for its source and licence.</source>
         <translation>Couches utiles pour préparer un vol en France. Elles vont dans un groupe Télépilote FR du projet. Survolez une couche pour sa source et sa licence.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="142"/>
+        <location filename="../../gui/layers_page.py" line="141"/>
         <source>For geo-awareness only: the official sources prevail.</source>
         <translation>Pour la géovigilance uniquement : les sources officielles font foi.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="145"/>
+        <location filename="../../gui/layers_page.py" line="144"/>
         <source>For geo-awareness only: the official sources (AIP, NOTAM, orders) prevail, and the remote pilot remains responsible.</source>
         <translation>Pour la géovigilance uniquement : les sources officielles (AIP, NOTAM, arrêtés) font foi, et le télépilote reste responsable.</translation>
     </message>
@@ -1020,7 +910,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Importer le jeu du SIA…</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="180"/>
+        <location filename="../../gui/layers_page.py" line="179"/>
         <source>Read the ZIP file of the UAS geographical zones downloaded from the SIA</source>
         <translation>Lire le fichier ZIP des zones géographiques UAS téléchargé auprès du SIA</translation>
     </message>
@@ -1030,7 +920,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Page de téléchargement du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="187"/>
+        <location filename="../../gui/layers_page.py" line="186"/>
         <source>Open the page of the SIA where the dataset is downloaded (free)</source>
         <translation>Ouvrir la page du SIA où se télécharge le jeu de données (gratuit)</translation>
     </message>
@@ -1040,12 +930,12 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Tout sélectionner</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="197"/>
+        <location filename="../../gui/layers_page.py" line="196"/>
         <source>Select none</source>
         <translation>Tout désélectionner</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="200"/>
+        <location filename="../../gui/layers_page.py" line="199"/>
         <source>Select the default layers</source>
         <translation>Sélectionner les couches par défaut</translation>
     </message>
@@ -1075,22 +965,22 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Cochez au moins une couche.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="337"/>
+        <location filename="../../gui/layers_page.py" line="336"/>
         <source>Layers added: {}.</source>
         <translation>Couches ajoutées : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="343"/>
+        <location filename="../../gui/layers_page.py" line="342"/>
         <source>Already in the project: {}.</source>
         <translation>Déjà dans le projet : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="350"/>
+        <location filename="../../gui/layers_page.py" line="349"/>
         <source>Could not add {}: {}</source>
         <translation>Impossible d'ajouter {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="356"/>
+        <location filename="../../gui/layers_page.py" line="355"/>
         <source>No UAS zones dataset imported yet: download it from the SIA (free), then click Import the SIA dataset…</source>
         <translation>Aucun jeu de zones UAS importé : téléchargez-le auprès du SIA (gratuit), puis cliquez sur Importer le jeu du SIA…</translation>
     </message>
@@ -1100,27 +990,27 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Les zones UAS importées sont périmées : téléchargez le jeu du cycle en cours auprès du SIA et importez-le.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="381"/>
+        <location filename="../../gui/layers_page.py" line="379"/>
         <source>UAS geographical zones of the SIA</source>
         <translation>Zones géographiques UAS du SIA</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="383"/>
+        <location filename="../../gui/layers_page.py" line="379"/>
         <source>SIA dataset (*.zip *.json)</source>
         <translation>Jeu de données du SIA (*.zip *.json)</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="392"/>
+        <location filename="../../gui/layers_page.py" line="391"/>
         <source>Could not import {}: {}</source>
         <translation>Impossible d'importer {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="398"/>
+        <location filename="../../gui/layers_page.py" line="397"/>
         <source>UAS zones of the cycle starting {} imported: {} zones ({} volumes), valid until {}.</source>
         <translation>Zones UAS du cycle commençant le {} importées : {} zones ({} volumes), valables jusqu'au {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="412"/>
+        <location filename="../../gui/layers_page.py" line="411"/>
         <source>{} volumes without a readable geometry were skipped.</source>
         <translation>{} volumes sans géométrie lisible ont été ignorés.</translation>
     </message>
@@ -1147,11 +1037,6 @@ Cette version : modifiée le {} par {}.</translation>
 </context>
 <context>
     <name>Messages</name>
-    <message>
-        <location filename="../../gui/messages.py" line="35"/>
-        <source>{} file(s) of library {} are not downloaded by Nextcloud (virtual files) and are not listed. In the Nextcloud client, make this folder always available offline.</source>
-        <translation>{} fichier(s) de la bibliothèque {} ne sont pas téléchargés par Nextcloud (fichiers virtuels) et ne sont pas listés. Dans le client Nextcloud, rendez ce dossier toujours disponible hors ligne.</translation>
-    </message>
     <message>
         <location filename="../../gui/messages.py" line="45"/>
         <source>{} ({} not downloaded)</source>
@@ -1188,12 +1073,12 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>sans classe</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="114"/>
+        <location filename="../../gui/messages.py" line="135"/>
         <source>Not specified</source>
         <translation>Non renseigné</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="118"/>
+        <location filename="../../gui/messages.py" line="116"/>
         <source>No class (bought before 2024, or privately built)</source>
         <translation>Sans classe (acheté avant 2024, ou construit à titre privé)</translation>
     </message>
@@ -1213,7 +1098,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>aucune</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="138"/>
+        <location filename="../../gui/messages.py" line="136"/>
         <source>Built into the drone</source>
         <translation>Intégré au drone</translation>
     </message>
@@ -1228,50 +1113,20 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Aucun</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="148"/>
-        <source>No operator registration number: it is required from 250 g (and below, for a drone with a camera that is not a toy).</source>
-        <translation>Pas de numéro d'exploitant : il est obligatoire à partir de 250 g (et en dessous, pour un drone avec caméra qui n'est pas un jouet).</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="153"/>
-        <source>The operator registration number usually reads FRA followed by 13 characters.</source>
-        <translation>Le numéro d'exploitant s'écrit normalement FRA suivi de 13 caractères.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="158"/>
-        <source>No AlphaTango registration (UAS-FR-…): it is required from 800 g, or for a drone fitted with an electronic signalling device.</source>
-        <translation>Pas d'enregistrement AlphaTango (UAS-FR-…) : il est obligatoire à partir de 800 g, ou pour un drone équipé d'un dispositif de signalement électronique.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="163"/>
-        <source>The AlphaTango registration usually reads UAS-FR- followed by digits.</source>
-        <translation>L'enregistrement AlphaTango s'écrit normalement UAS-FR- suivi de chiffres.</translation>
-    </message>
-    <message>
         <location filename="../../gui/messages.py" line="167"/>
         <source>From 800 g, France requires an electronic signalling device.</source>
         <translation>À partir de 800 g, la France impose un dispositif de signalement électronique.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="170"/>
-        <source>The identifier of the added beacon is missing (it is declared on AlphaTango).</source>
-        <translation>L'identifiant de la balise ajoutée manque (il est déclaré sur AlphaTango).</translation>
     </message>
     <message>
         <location filename="../../gui/messages.py" line="175"/>
         <source>The mass does not fit the class marking: check both.</source>
         <translation>La masse ne correspond pas à la classe : vérifiez les deux.</translation>
     </message>
-    <message>
-        <location filename="../../gui/messages.py" line="184"/>
-        <source>Indicative reminders, based on the French rules known to this version: only the official texts count.</source>
-        <translation>Rappels indicatifs, fondés sur les règles françaises connues de cette version : seuls les textes officiels font foi.</translation>
-    </message>
 </context>
 <context>
     <name>Offline</name>
     <message>
-        <location filename="../../gui/offline.py" line="142"/>
+        <location filename="../../gui/offline.py" line="141"/>
         <source>Télépilote FR: offline area {}</source>
         <translation>Télépilote FR : zone hors ligne {}</translation>
     </message>
@@ -1309,7 +1164,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Repasser en ligne</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="157"/>
+        <location filename="../../gui/offline_page.py" line="156"/>
         <source>Point the layers of the project to their services again</source>
         <translation>Faire pointer de nouveau les couches du projet vers leurs services</translation>
     </message>
@@ -1319,12 +1174,12 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Préparer une zone</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="168"/>
+        <location filename="../../gui/offline_page.py" line="167"/>
         <source>The visible layers of the project, for the area outlined on the map.</source>
         <translation>Les couches visibles du projet, pour la zone entourée sur la carte.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="173"/>
+        <location filename="../../gui/offline_page.py" line="172"/>
         <source>Download the online layers of the project for an area, to use them in the field without network. The visible layers of the project are taken: add them from the Layers tab, untick in the layer tree those you do not need. The area is outlined on the map while this tab is shown.</source>
         <translation>Téléchargez les couches en ligne du projet pour une zone, pour les utiliser sur le terrain sans réseau. Ce sont les couches visibles du projet qui sont emportées : ajoutez-les depuis l'onglet Couches, décochez dans l'arbre des couches celles dont vous n'avez pas besoin. La zone est entourée sur la carte tant que cet onglet est affiché.</translation>
     </message>
@@ -1344,7 +1199,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Mission FlyPath</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="186"/>
+        <location filename="../../gui/offline_page.py" line="185"/>
         <source>Extent to prepare, plus a margin of {} m around it. Drawn rectangle: drag it on the map (Draw). Map view: the whole map window, often much larger than the flight area. FlyPath mission: the layers of the mission shown by FlyPath.</source>
         <translation>Emprise à préparer, plus une marge de {} m autour. Rectangle tracé : tracez-le sur la carte (Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
     </message>
@@ -1354,12 +1209,12 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Tracer</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="195"/>
+        <location filename="../../gui/offline_page.py" line="194"/>
         <source>Drag a rectangle on the map around the flight area</source>
         <translation>Tracez à la souris un rectangle autour de la zone de vol</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="215"/>
+        <location filename="../../gui/offline_page.py" line="214"/>
         <source>Area {}</source>
         <translation>Zone {}</translation>
     </message>
@@ -1369,7 +1224,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Photographies aériennes jusqu'au zoom 18</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="219"/>
+        <location filename="../../gui/offline_page.py" line="218"/>
         <source>Zoom 18 (about 0.6 m per pixel) is used anyway for areas of up to {} km a side; beyond, zoom 17 unless this is ticked. Each zoom level multiplies the volume by four.</source>
         <translation>Le zoom 18 (environ 0,6 m par pixel) est utilisé de toute façon pour les zones jusqu'à {} km de côté ; au-delà, zoom 17 sauf si cette case est cochée. Chaque niveau de zoom multiplie le volume par quatre.</translation>
     </message>
@@ -1384,7 +1239,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Annuler le téléchargement</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="232"/>
+        <location filename="../../gui/offline_page.py" line="231"/>
         <source>Stop the download: the files already downloaded are removed</source>
         <translation>Arrêter le téléchargement : les fichiers déjà téléchargés sont supprimés</translation>
     </message>
@@ -1414,7 +1269,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Utiliser hors ligne</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="258"/>
+        <location filename="../../gui/offline_page.py" line="257"/>
         <source>Point the layers of the project to the files of this area</source>
         <translation>Faire pointer les couches du projet vers les fichiers de cette zone</translation>
     </message>
@@ -1424,7 +1279,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="261"/>
+        <location filename="../../gui/offline_page.py" line="688"/>
         <source>Delete the files of this area</source>
         <translation>Supprimer les fichiers de cette zone</translation>
     </message>
@@ -1479,27 +1334,27 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Pas de fond de carte hors ligne : OpenStreetMap reste en ligne, cochez le Plan IGN pour en emporter un.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="458"/>
+        <location filename="../../gui/offline_page.py" line="457"/>
         <source>{}: {} tiles (zoom {} to {}), {}</source>
         <translation>{} : {} tuiles (zoom {} à {}), {}</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="468"/>
+        <location filename="../../gui/offline_page.py" line="467"/>
         <source>{}: objects of the area, about {}</source>
         <translation>{} : objets de la zone, environ {}</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="474"/>
+        <location filename="../../gui/offline_page.py" line="473"/>
         <source>{}: not taken offline (stays online)</source>
         <translation>{} : non emportée hors ligne (reste en ligne)</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="503"/>
+        <location filename="../../gui/offline_page.py" line="751"/>
         <source>Offline area</source>
         <translation>Zone hors ligne</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="504"/>
+        <location filename="../../gui/offline_page.py" line="501"/>
         <source>About {} to download, above the limit of {} set in the settings. Zoom in, choose a smaller area, or untick the aerial photographs at zoom 18.</source>
         <translation>Environ {} à télécharger, au-delà de la limite de {} fixée dans les réglages. Zoomez, choisissez une zone plus petite, ou décochez les photographies aériennes au zoom 18.</translation>
     </message>
@@ -1524,17 +1379,17 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Zone hors ligne annulée.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="584"/>
+        <location filename="../../gui/offline_page.py" line="583"/>
         <source>Nothing could be downloaded for the offline area.</source>
         <translation>Rien n'a pu être téléchargé pour la zone hors ligne.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="590"/>
+        <location filename="../../gui/offline_page.py" line="589"/>
         <source>Offline area {} ready: {} layers.</source>
         <translation>Zone hors ligne {} prête : {} couches.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="598"/>
+        <location filename="../../gui/offline_page.py" line="597"/>
         <source>Not downloaded: {} ({}).</source>
         <translation>Non téléchargée : {} ({}).</translation>
     </message>
@@ -1554,7 +1409,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>{} jours</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="635"/>
+        <location filename="../../gui/offline_page.py" line="633"/>
         <source>Prepared {} days ago: the regulatory layers may have changed. Prepare it again before an important flight.</source>
         <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer. Préparez-la de nouveau avant un vol important.</translation>
     </message>
@@ -1574,27 +1429,27 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="689"/>
+        <location filename="../../gui/offline_page.py" line="688"/>
         <source>Go back online first: the project uses this area</source>
         <translation>Repassez d'abord en ligne : le projet utilise cette zone</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="702"/>
+        <location filename="../../gui/offline_page.py" line="701"/>
         <source>Layers offline ({}): {}.</source>
         <translation>Couches hors ligne ({}) : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="710"/>
+        <location filename="../../gui/offline_page.py" line="709"/>
         <source>Not in this area, still online: {}.</source>
         <translation>Absentes de cette zone, toujours en ligne : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="718"/>
+        <location filename="../../gui/offline_page.py" line="717"/>
         <source>This area was prepared {} days ago: the regulatory layers may have changed since.</source>
         <translation>Cette zone a été préparée il y a {} jours : les couches réglementaires ont pu changer depuis.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="733"/>
+        <location filename="../../gui/offline_page.py" line="732"/>
         <source>Layers online again: {}.</source>
         <translation>Couches de nouveau en ligne : {}.</translation>
     </message>
@@ -1604,7 +1459,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Supprimer la zone {} et ses fichiers ({}) ?</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="759"/>
+        <location filename="../../gui/offline_page.py" line="758"/>
         <source>Could not delete the area {}.</source>
         <translation>Impossible de supprimer la zone {}.</translation>
     </message>
@@ -1617,27 +1472,27 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Bibliothèques</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="113"/>
+        <location filename="../../gui/settings_page.py" line="112"/>
         <source>Drones are stored in libraries. The personal library is in your QGIS profile. A team library is a folder shared by your team, for instance a Nextcloud folder: everyone who adds it here sees and edits the same drones.</source>
         <translation>Les drones sont rangés dans des bibliothèques. La bibliothèque personnelle est dans votre profil QGIS. Une bibliothèque d'équipe est un dossier partagé par votre équipe, par exemple un dossier Nextcloud : toutes les personnes qui l'ajoutent ici voient et modifient les mêmes drones.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="124"/>
+        <location filename="../../gui/settings_page.py" line="122"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="125"/>
+        <location filename="../../gui/settings_page.py" line="122"/>
         <source>Description</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="126"/>
+        <location filename="../../gui/settings_page.py" line="122"/>
         <source>Folder</source>
         <translation>Dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="127"/>
+        <location filename="../../gui/settings_page.py" line="122"/>
         <source>Status</source>
         <translation>État</translation>
     </message>
@@ -1652,7 +1507,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Ajouter depuis Nextcloud…</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="158"/>
+        <location filename="../../gui/settings_page.py" line="157"/>
         <source>Choose the team folder among the folders synchronised by the Nextcloud desktop client</source>
         <translation>Choisir le dossier d'équipe parmi les dossiers synchronisés par le client de bureau Nextcloud</translation>
     </message>
@@ -1662,7 +1517,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Retirer</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="165"/>
+        <location filename="../../gui/settings_page.py" line="164"/>
         <source>Removes the library from the list; no file is deleted</source>
         <translation>Retire la bibliothèque de la liste ; aucun fichier n'est supprimé</translation>
     </message>
@@ -1672,7 +1527,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Utiliser le nouveau dossier</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="169"/>
+        <location filename="../../gui/settings_page.py" line="168"/>
         <source>The folder of this library moved: use the folder where it was found in your Nextcloud</source>
         <translation>Le dossier de cette bibliothèque a été déplacé : utiliser le dossier où elle a été trouvée dans votre Nextcloud</translation>
     </message>
@@ -1697,8 +1552,8 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Utilisateur</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="209"/>
-        <source>Written as "modified by" in the files you save, so that your colleagues know who changed what. Leave empty to use your login name.</source>
+        <location filename="../../gui/settings_page.py" line="208"/>
+        <source>Written as &quot;modified by&quot; in the files you save, so that your colleagues know who changed what. Leave empty to use your login name.</source>
         <translation>Inscrit comme « modifié par » dans les fichiers que vous enregistrez, pour que vos collègues sachent qui a modifié quoi. Laissez vide pour utiliser votre identifiant de connexion.</translation>
     </message>
     <message>
@@ -1727,7 +1582,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Refuser au-delà de</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="235"/>
+        <location filename="../../gui/settings_page.py" line="234"/>
         <source>Estimated volume of the layers downloaded for an area. The aerial photographs weigh the most: shrink the area rather than raising these limits.</source>
         <translation>Volume estimé des couches téléchargées pour une zone. Les photographies aériennes pèsent le plus : réduisez la zone plutôt que de relever ces limites.</translation>
     </message>
@@ -1752,12 +1607,12 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>aucune</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="257"/>
-        <source>Values above it are highlighted. Indicative: the limit is the one of the drone's manual.</source>
+        <location filename="../../gui/settings_page.py" line="256"/>
+        <source>Values above it are highlighted. Indicative: the limit is the one of the drone&apos;s manual.</source>
         <translation>Les valeurs au-delà sont mises en évidence. Indicatif : la limite est celle du manuel du drone.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="264"/>
+        <location filename="../../gui/settings_page.py" line="263"/>
         <source>Open-Meteo API key, for a professional use (subscription). Kept encrypted in the QGIS authentication database.</source>
         <translation>Clé d'API Open-Meteo, pour un usage professionnel (abonnement). Conservée chiffrée dans la base d'authentification de QGIS.</translation>
     </message>
@@ -1777,12 +1632,12 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Clé d'API</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="278"/>
+        <location filename="../../gui/settings_page.py" line="277"/>
         <source>The free Open-Meteo service is for non-commercial use only. For a professional use, take an Open-Meteo subscription and enter its key here.</source>
         <translation>Le service gratuit d'Open-Meteo est réservé à un usage non commercial. Pour un usage professionnel, prenez un abonnement Open-Meteo et saisissez sa clé ici.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="336"/>
+        <location filename="../../gui/settings_page.py" line="481"/>
         <source>Personal</source>
         <translation>Personnelle</translation>
     </message>
@@ -1792,42 +1647,42 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Partagé avec toute l'équipe : le modifier ici le modifie pour toutes les personnes qui utilisent cette bibliothèque</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="382"/>
+        <location filename="../../gui/settings_page.py" line="381"/>
         <source>QGIS profile</source>
         <translation>profil QGIS</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="383"/>
+        <location filename="../../gui/settings_page.py" line="381"/>
         <source>Personal library, on this computer only</source>
         <translation>Bibliothèque personnelle, sur cet ordinateur seulement</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="390"/>
+        <location filename="../../gui/settings_page.py" line="389"/>
         <source>moved: found in {}</source>
         <translation>déplacée : trouvée dans {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="391"/>
+        <location filename="../../gui/settings_page.py" line="389"/>
         <source>The folder of this library moved. Select it and click Use the new folder.</source>
         <translation>Le dossier de cette bibliothèque a été déplacé. Sélectionnez-la et cliquez sur Utiliser le nouveau dossier.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="399"/>
+        <location filename="../../gui/settings_page.py" line="398"/>
         <source>not found</source>
         <translation>introuvable</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="400"/>
+        <location filename="../../gui/settings_page.py" line="398"/>
         <source>The folder does not exist on this computer.</source>
         <translation>Le dossier n'existe pas sur cet ordinateur.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="405"/>
+        <location filename="../../gui/settings_page.py" line="404"/>
         <source>local folder, not shared</source>
         <translation>dossier local, non partagé</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="406"/>
+        <location filename="../../gui/settings_page.py" line="404"/>
         <source>This folder is not synchronised by the Nextcloud desktop client: your colleagues will not see its content. Choose a folder inside your Nextcloud folder (Add from Nextcloud…), unless it is shared another way (network drive...).</source>
         <translation>Ce dossier n'est pas synchronisé par le client de bureau Nextcloud : vos collègues ne verront pas son contenu. Choisissez un dossier dans votre dossier Nextcloud (Ajouter depuis Nextcloud…), sauf s'il est partagé autrement (lecteur réseau…).</translation>
     </message>
@@ -1867,47 +1722,47 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Synchronisé par le client de bureau Nextcloud.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="436"/>
+        <location filename="../../gui/settings_page.py" line="434"/>
         <source>Two versions of the library identity were saved at the same time (Nextcloud conflict copy). The main file is used; you can delete {} in the library folder.</source>
         <translation>Deux versions de l'identité de la bibliothèque ont été enregistrées en même temps (copie de conflit Nextcloud). Le fichier principal est utilisé ; vous pouvez supprimer {} dans le dossier de la bibliothèque.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="445"/>
+        <location filename="../../gui/settings_page.py" line="443"/>
         <source>Files of this library may be missing on this computer, for instance in the field without network. In the Nextcloud client, make this folder always available offline, and resume the synchronisation if it is paused.</source>
         <translation>Des fichiers de cette bibliothèque peuvent manquer sur cet ordinateur, par exemple sur le terrain sans réseau. Dans le client Nextcloud, rendez ce dossier toujours disponible hors ligne, et reprenez la synchronisation si elle est en pause.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="511"/>
+        <location filename="../../gui/settings_page.py" line="580"/>
         <source>Team library</source>
         <translation>Bibliothèque d'équipe</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="512"/>
+        <location filename="../../gui/settings_page.py" line="509"/>
         <source>No folder synchronised by the Nextcloud desktop client was found on this computer. Install and configure the client, or use Add a team library… to choose the folder by hand.</source>
         <translation>Aucun dossier synchronisé par le client de bureau Nextcloud n'a été trouvé sur cet ordinateur. Installez et configurez le client, ou utilisez Ajouter une bibliothèque d'équipe… pour choisir le dossier à la main.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="528"/>
+        <location filename="../../gui/settings_page.py" line="525"/>
         <source>Nextcloud folder:</source>
         <translation>Dossier Nextcloud :</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="538"/>
+        <location filename="../../gui/settings_page.py" line="536"/>
         <source>Choose or create the team folder inside your Nextcloud folder</source>
         <translation>Choisissez ou créez le dossier d'équipe dans votre dossier Nextcloud</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="552"/>
+        <location filename="../../gui/settings_page.py" line="551"/>
         <source>Folder of the team library</source>
         <translation>Dossier de la bibliothèque d'équipe</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="561"/>
+        <location filename="../../gui/settings_page.py" line="558"/>
         <source>This folder is already in the list.</source>
         <translation>Ce dossier est déjà dans la liste.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="583"/>
+        <location filename="../../gui/settings_page.py" line="580"/>
         <source>Name of the library:</source>
         <translation>Nom de la bibliothèque :</translation>
     </message>
@@ -1917,55 +1772,138 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>{} — créée par {} — {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="696"/>
-        <source>Could not write the identity of library '{}': {}</source>
+        <location filename="../../gui/settings_page.py" line="695"/>
+        <source>Could not write the identity of library &apos;{}&apos;: {}</source>
         <translation>Impossible d'écrire l'identité de la bibliothèque « {} » : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="712"/>
+        <location filename="../../gui/settings_page.py" line="710"/>
         <source>Library changed</source>
         <translation>Bibliothèque modifiée</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="713"/>
-        <source>The library '{}' was renamed or described by {} since this page was opened. Replace their change with yours?</source>
+        <location filename="../../gui/settings_page.py" line="710"/>
+        <source>The library &apos;{}&apos; was renamed or described by {} since this page was opened. Replace their change with yours?</source>
         <translation>La bibliothèque « {} » a été renommée ou décrite par {} depuis l'ouverture de cette page. Remplacer sa modification par la vôtre ?</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="716"/>
+        <location filename="../../gui/settings_page.py" line="710"/>
         <source>someone else</source>
         <translation>quelqu'un d'autre</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="746"/>
+        <location filename="../../gui/settings_page.py" line="745"/>
         <source>Key saved (encrypted)</source>
         <translation>Clé enregistrée (chiffrée)</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="748"/>
+        <location filename="../../gui/settings_page.py" line="745"/>
         <source>No key: non-commercial use</source>
         <translation>Pas de clé : usage non commercial</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="773"/>
+        <location filename="../../gui/settings_page.py" line="772"/>
         <source>The Open-Meteo key could not be saved: set a master password for the QGIS authentication database first.</source>
         <translation>La clé Open-Meteo n'a pas pu être enregistrée : définissez d'abord un mot de passe principal pour la base d'authentification de QGIS.</translation>
     </message>
 </context>
 <context>
+    <name>TelepiloteFrPlugin</name>
+    <message>
+        <location filename="../../plugin_main.py" line="156"/>
+        <source>Layers</source>
+        <translation>Couches</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="156"/>
+        <source>Layers useful to prepare a flight</source>
+        <translation>Couches utiles pour préparer un vol</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="163"/>
+        <source>Wind</source>
+        <translation>Vent</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="163"/>
+        <source>Wind forecast at the take-off point</source>
+        <translation>Prévision du vent au point de décollage</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="170"/>
+        <source>Offline</source>
+        <translation>Hors ligne</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="170"/>
+        <source>Layers of an area for use without network</source>
+        <translation>Couches d'une zone pour un usage sans réseau</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="176"/>
+        <source>Drones</source>
+        <translation>Drones</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="176"/>
+        <source>The team&apos;s drone inventory</source>
+        <translation>L'inventaire des drones de l'équipe</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="182"/>
+        <source>About</source>
+        <translation>À propos</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="193"/>
+        <source>Show or hide the Télépilote FR panel</source>
+        <translation>Afficher ou masquer le panneau Télépilote FR</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="195"/>
+        <source>Settings…</source>
+        <translation>Réglages…</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="202"/>
+        <source>Help</source>
+        <translation>Aide</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="345"/>
+        <source>Team library found in your Nextcloud: {}.</source>
+        <translation>Bibliothèque d'équipe trouvée dans votre Nextcloud : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="352"/>
+        <source>The folder of library {} moved.</source>
+        <translation>Le dossier de la bibliothèque {} a été déplacé.</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="358"/>
+        <source>Open the settings</source>
+        <translation>Ouvrir les réglages</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="394"/>
+        <source>The drone information of {} could not be shown: {}</source>
+        <translation>Les informations de {} sur les drones n'ont pas pu être affichées : {}</translation>
+    </message>
+</context>
+<context>
     <name>WindPage</name>
     <message>
-        <location filename="../../gui/wind_page.py" line="140"/>
+        <location filename="../../gui/wind_page.py" line="138"/>
         <source>Free Open-Meteo service: non-commercial use only. For a professional use, enter an Open-Meteo API key in the settings.</source>
         <translation>Service gratuit d'Open-Meteo : usage non commercial uniquement. Pour un usage professionnel, saisissez une clé d'API Open-Meteo dans les réglages.</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="147"/>
+        <location filename="../../gui/wind_page.py" line="146"/>
         <source>Forecast for a model cell of 1.5 to 2.5 km, not a measurement: the anemometer on site prevails.</source>
         <translation>Prévision pour une maille de modèle de 1,5 à 2,5 km, pas une mesure : l'anémomètre sur place fait foi.</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="153"/>
+        <location filename="../../gui/wind_page.py" line="152"/>
         <source>The wind forecast is turned off in the settings.</source>
         <translation>La prévision du vent est désactivée dans les réglages.</translation>
     </message>
@@ -1995,7 +1933,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Mission FlyPath</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="163"/>
+        <location filename="../../gui/wind_page.py" line="162"/>
         <source>Forecast at the centre of the mission shown by FlyPath</source>
         <translation>Prévision au centre de la mission affichée par FlyPath</translation>
     </message>
@@ -2005,37 +1943,37 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Actualiser</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="171"/>
+        <location filename="../../gui/wind_page.py" line="170"/>
         <source>Ask Open-Meteo for the forecast at the point (one request)</source>
         <translation>Demander à Open-Meteo la prévision au point (une requête)</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="177"/>
+        <location filename="../../gui/wind_page.py" line="175"/>
         <source>Hour</source>
         <translation>Heure</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="178"/>
+        <location filename="../../gui/wind_page.py" line="175"/>
         <source>10 m</source>
         <translation>10 m</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="179"/>
+        <location filename="../../gui/wind_page.py" line="175"/>
         <source>80 m</source>
         <translation>80 m</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="180"/>
+        <location filename="../../gui/wind_page.py" line="175"/>
         <source>120 m</source>
         <translation>120 m</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="181"/>
+        <location filename="../../gui/wind_page.py" line="175"/>
         <source>Gusts</source>
         <translation>Rafales</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="182"/>
+        <location filename="../../gui/wind_page.py" line="175"/>
         <source>Direction</source>
         <translation>Direction</translation>
     </message>
@@ -2045,7 +1983,7 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Rafales à 10 m</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="187"/>
+        <location filename="../../gui/wind_page.py" line="186"/>
         <source>Where the wind comes from, at 10 m; the arrow shows where it goes</source>
         <translation>D'où vient le vent, à 10 m ; la flèche montre où il va</translation>
     </message>
@@ -2055,12 +1993,12 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Vitesses en km/h, heure locale du point</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="203"/>
+        <location filename="../../gui/wind_page.py" line="202"/>
         <source>Data: {} (CC BY 4.0), Météo-France models</source>
         <translation>Données : {} (CC BY 4.0), modèles Météo-France</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="289"/>
+        <location filename="../../gui/wind_page.py" line="288"/>
         <source>FlyPath shows no mission in the project.</source>
         <translation>FlyPath n'affiche aucune mission dans le projet.</translation>
     </message>
@@ -2070,27 +2008,27 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Point : centre de la carte</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="325"/>
+        <location filename="../../gui/wind_page.py" line="324"/>
         <source>Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}</source>
         <translation>Point : {lat:.4f}° {ns}, {lon:.4f}° {ew}</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="327"/>
+        <location filename="../../gui/wind_page.py" line="324"/>
         <source>N</source>
         <translation>N</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="327"/>
+        <location filename="../../gui/wind_page.py" line="324"/>
         <source>S</source>
         <translation>S</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="329"/>
+        <location filename="../../gui/wind_page.py" line="324"/>
         <source>E</source>
         <translation>E</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="329"/>
+        <location filename="../../gui/wind_page.py" line="324"/>
         <source>W</source>
         <translation>O</translation>
     </message>
@@ -2120,17 +2058,17 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>La précédente reste affichée.</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="391"/>
+        <location filename="../../gui/wind_page.py" line="390"/>
         <source>No forecast yet: choose a point and click Refresh.</source>
         <translation>Pas encore de prévision : choisissez un point et cliquez sur Actualiser.</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="415"/>
+        <location filename="../../gui/wind_page.py" line="414"/>
         <source>Above the indicative limit of {} km/h</source>
         <translation>Au-delà de la limite indicative de {} km/h</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="419"/>
+        <location filename="../../gui/wind_page.py" line="418"/>
         <source>At 120 m: from {}</source>
         <translation>À 120 m : du {}</translation>
     </message>
@@ -2150,97 +2088,14 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Reçue à {} ({})</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="438"/>
+        <location filename="../../gui/wind_page.py" line="437"/>
         <source>altitude of the cell {} m</source>
         <translation>altitude de la maille {} m</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="443"/>
+        <location filename="../../gui/wind_page.py" line="442"/>
         <source>Old forecast: refresh it before flying.</source>
         <translation>Prévision ancienne : actualisez-la avant de voler.</translation>
-    </message>
-</context>
-<context>
-    <name>TelepiloteFrPlugin</name>
-    <message>
-        <location filename="../../plugin_main.py" line="158"/>
-        <source>Layers</source>
-        <translation>Couches</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="159"/>
-        <source>Layers useful to prepare a flight</source>
-        <translation>Couches utiles pour préparer un vol</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="165"/>
-        <source>Wind</source>
-        <translation>Vent</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="166"/>
-        <source>Wind forecast at the take-off point</source>
-        <translation>Prévision du vent au point de décollage</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="172"/>
-        <source>Offline</source>
-        <translation>Hors ligne</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="173"/>
-        <source>Layers of an area for use without network</source>
-        <translation>Couches d'une zone pour un usage sans réseau</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="178"/>
-        <source>Drones</source>
-        <translation>Drones</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="179"/>
-        <source>The team's drone inventory</source>
-        <translation>L'inventaire des drones de l'équipe</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="182"/>
-        <source>About</source>
-        <translation>À propos</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="193"/>
-        <source>Show or hide the Télépilote FR panel</source>
-        <translation>Afficher ou masquer le panneau Télépilote FR</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="197"/>
-        <source>Settings…</source>
-        <translation>Réglages…</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="204"/>
-        <source>Help</source>
-        <translation>Aide</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="346"/>
-        <source>Team library found in your Nextcloud: {}.</source>
-        <translation>Bibliothèque d'équipe trouvée dans votre Nextcloud : {}.</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="353"/>
-        <source>The folder of library {} moved.</source>
-        <translation>Le dossier de la bibliothèque {} a été déplacé.</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="358"/>
-        <source>Open the settings</source>
-        <translation>Ouvrir les réglages</translation>
-    </message>
-    <message>
-        <location filename="../../plugin_main.py" line="395"/>
-        <source>The drone information of {} could not be shown: {}</source>
-        <translation>Les informations de {} sur les drones n'ont pas pu être affichées : {}</translation>
     </message>
 </context>
 </TS>
