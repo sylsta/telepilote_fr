@@ -46,7 +46,7 @@ layer (*Select all*), none (*Select none*), or the default layers again
 are the usual set for a flight: UAS geographical zones, ZICAD, drone
 restrictions (objects), national parks, national nature reserves, Natura
 2000 bird areas, power lines, point structures, Centipède RTK bases,
-cadastral parcels (objects), hillshade, OpenStreetMap and Plan IGN. They
+cadastral parcels (objects), hillshade and OpenStreetMap. They
 come first in their theme on the page.
 
 The objects (WFS) are only requested for the extent of the map (except
@@ -125,7 +125,7 @@ RGP stations and green hexagons with a white dot for the Centipède bases.
 
 | Layer | Drawn from | Notes |
 | --- | --- | --- |
-| OpenStreetMap | every scale | the default base map, above the Plan IGN (untick it to see the Plan IGN); © OpenStreetMap contributors, data under the ODbL; never taken offline, its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) forbidding bulk downloading |
+| OpenStreetMap | every scale | the default base map (the only one ticked by default: base maps hide each other); © OpenStreetMap contributors, data under the ODbL; never taken offline, its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) forbidding bulk downloading |
 | Plan IGN | every scale | general base map |
 | Aerial photographs | every scale | latest orthophotos (BD ORTHO) |
 | Hillshade | 1:5,000,000 | computed from the IGN's terrain model (no tiles beyond) |

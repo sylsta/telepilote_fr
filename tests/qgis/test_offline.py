@@ -417,3 +417,27 @@ def test_drawn_rectangle_and_outline(qgis_app, personal_root, project):
     finally:
         destroy(page)
         destroy(canvas)
+
+
+def test_warns_when_no_base_map_is_taken(qgis_app, personal_root, project):
+    canvas = QgsMapCanvas()
+    page = OfflinePage(project=project, canvas=canvas, task_manager=False)
+    try:
+        page.extent_combo.setCurrentIndex(page.extent_combo.findData("map"))
+        canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+        b = _box()
+        canvas.setExtent(QgsRectangle(b.xmin, b.ymin, b.xmax, b.ymax))
+        osm = _points_layer("OpenStreetMap")
+        osm.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "osm")
+        lines = _points_layer("Power lines")
+        lines.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "power_lines")
+        project.addMapLayers([osm, lines])
+        assert page.last_plan.excluded == ["osm"]
+        assert "Plan IGN" in page.estimate_label.text()
+        plan_ign = _points_layer("Plan IGN")
+        plan_ign.setCustomProperty(layer_loader.LAYER_ID_PROPERTY, "plan_ign")
+        project.addMapLayer(plan_ign)
+        assert "Plan IGN" not in page.estimate_label.text()
+    finally:
+        destroy(page)
+        destroy(canvas)

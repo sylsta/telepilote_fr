@@ -731,7 +731,6 @@ CATALOG: tuple[LayerSource, ...] = (
         url=GEOPF_WMTS,
         layer="GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2",
         tile_matrix_set="PM_0_19",
-        flight_prep=True,
     ),
     LayerSource(
         id="orthophotos",

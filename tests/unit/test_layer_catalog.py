@@ -41,7 +41,6 @@ def test_flight_preparation_set():
         "cadastre_parcels",
         "shading",
         "osm",
-        "plan_ign",
     ]
 
 
@@ -84,10 +83,12 @@ def test_default_layers_head_their_theme():
 
 
 def test_openstreetmap_xyz():
-    # The default base map, first of its theme (drawn above the Plan IGN).
+    # The default base map, first of its theme; the only base map ticked by
+    # default (base maps are opaque: a second one would only be hidden).
     source = catalog.BY_ID["osm"]
     assert [s.id for s in catalog.by_theme()[-1][2]][0] == "osm"
     assert source.flight_prep and not source.legend
+    assert [s.id for s in catalog.by_theme()[-1][2] if s.flight_prep] == ["osm"]
     assert source.attribution == "© OpenStreetMap contributors"
     uri, provider = catalog.qgis_uri(source)
     assert provider == "wms"

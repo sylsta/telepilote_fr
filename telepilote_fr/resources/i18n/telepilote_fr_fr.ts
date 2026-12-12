@@ -359,12 +359,12 @@
         <translation>Le fond de carte général de l'IGN.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="739"/>
+        <location filename="../../core/layer_catalog.py" line="738"/>
         <source>Aerial photographs</source>
         <translation>Photographies aériennes</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="740"/>
+        <location filename="../../core/layer_catalog.py" line="739"/>
         <source>The latest orthophotos of the IGN (BD ORTHO).</source>
         <translation>Les dernières orthophotos de l'IGN (BD ORTHO).</translation>
     </message>
@@ -1464,132 +1464,137 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Téléchargement volumineux.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="448"/>
+        <location filename="../../gui/offline_page.py" line="438"/>
+        <source>No base map offline: OpenStreetMap stays online, tick the Plan IGN to take one.</source>
+        <translation>Pas de fond de carte hors ligne : OpenStreetMap reste en ligne, cochez le Plan IGN pour en emporter un.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="458"/>
         <source>{}: {} tiles (zoom {} to {}), {}</source>
         <translation>{} : {} tuiles (zoom {} à {}), {}</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="458"/>
+        <location filename="../../gui/offline_page.py" line="468"/>
         <source>{}: objects of the area, about {}</source>
         <translation>{} : objets de la zone, environ {}</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="464"/>
+        <location filename="../../gui/offline_page.py" line="474"/>
         <source>{}: not taken offline (stays online)</source>
         <translation>{} : non emportée hors ligne (reste en ligne)</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="493"/>
+        <location filename="../../gui/offline_page.py" line="503"/>
         <source>Offline area</source>
         <translation>Zone hors ligne</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="494"/>
+        <location filename="../../gui/offline_page.py" line="504"/>
         <source>About {} to download, above the limit of {} set in the settings. Zoom in, choose a smaller area, or untick the aerial photographs at zoom 18.</source>
         <translation>Environ {} à télécharger, au-delà de la limite de {} fixée dans les réglages. Zoomez, choisissez une zone plus petite, ou décochez les photographies aériennes au zoom 18.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="502"/>
+        <location filename="../../gui/offline_page.py" line="512"/>
         <source>About {} to download (about {} min). Continue?</source>
         <translation>Environ {} à télécharger (environ {} min). Continuer ?</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="524"/>
+        <location filename="../../gui/offline_page.py" line="534"/>
         <source>Downloading {}…</source>
         <translation>Téléchargement de {}…</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="548"/>
+        <location filename="../../gui/offline_page.py" line="558"/>
         <source>Cancelling the download…</source>
         <translation>Annulation du téléchargement…</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="571"/>
+        <location filename="../../gui/offline_page.py" line="581"/>
         <source>Offline area cancelled.</source>
         <translation>Zone hors ligne annulée.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="574"/>
+        <location filename="../../gui/offline_page.py" line="584"/>
         <source>Nothing could be downloaded for the offline area.</source>
         <translation>Rien n'a pu être téléchargé pour la zone hors ligne.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="580"/>
+        <location filename="../../gui/offline_page.py" line="590"/>
         <source>Offline area {} ready: {} layers.</source>
         <translation>Zone hors ligne {} prête : {} couches.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="588"/>
+        <location filename="../../gui/offline_page.py" line="598"/>
         <source>Not downloaded: {} ({}).</source>
         <translation>Non téléchargée : {} ({}).</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="613"/>
+        <location filename="../../gui/offline_page.py" line="623"/>
         <source>{} layers</source>
         <translation>{} couches</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="617"/>
+        <location filename="../../gui/offline_page.py" line="627"/>
         <source>in use</source>
         <translation>utilisée</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="621"/>
+        <location filename="../../gui/offline_page.py" line="631"/>
         <source>{} days old</source>
         <translation>{} jours</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="625"/>
+        <location filename="../../gui/offline_page.py" line="635"/>
         <source>Prepared {} days ago: the regulatory layers may have changed. Prepare it again before an important flight.</source>
         <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer. Préparez-la de nouveau avant un vol important.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="659"/>
+        <location filename="../../gui/offline_page.py" line="669"/>
         <source>The project uses the online services.</source>
         <translation>Le projet utilise les services en ligne.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="661"/>
+        <location filename="../../gui/offline_page.py" line="671"/>
         <source>Project offline: {} (prepared {}).</source>
         <translation>Projet hors ligne : {} (préparée le {}).</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="665"/>
+        <location filename="../../gui/offline_page.py" line="675"/>
         <source>Prepared {} days ago: the regulatory layers may have changed.</source>
         <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="679"/>
+        <location filename="../../gui/offline_page.py" line="689"/>
         <source>Go back online first: the project uses this area</source>
         <translation>Repassez d'abord en ligne : le projet utilise cette zone</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="692"/>
+        <location filename="../../gui/offline_page.py" line="702"/>
         <source>Layers offline ({}): {}.</source>
         <translation>Couches hors ligne ({}) : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="700"/>
+        <location filename="../../gui/offline_page.py" line="710"/>
         <source>Not in this area, still online: {}.</source>
         <translation>Absentes de cette zone, toujours en ligne : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="708"/>
+        <location filename="../../gui/offline_page.py" line="718"/>
         <source>This area was prepared {} days ago: the regulatory layers may have changed since.</source>
         <translation>Cette zone a été préparée il y a {} jours : les couches réglementaires ont pu changer depuis.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="723"/>
+        <location filename="../../gui/offline_page.py" line="733"/>
         <source>Layers online again: {}.</source>
         <translation>Couches de nouveau en ligne : {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="738"/>
+        <location filename="../../gui/offline_page.py" line="748"/>
         <source>Delete the area {} and its files ({})?</source>
         <translation>Supprimer la zone {} et ses fichiers ({}) ?</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="749"/>
+        <location filename="../../gui/offline_page.py" line="759"/>
         <source>Could not delete the area {}.</source>
         <translation>Impossible de supprimer la zone {}.</translation>
     </message>

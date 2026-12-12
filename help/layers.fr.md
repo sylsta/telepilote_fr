@@ -50,7 +50,7 @@ sont l'ensemble habituel pour un vol : zones géographiques UAS, ZICAD,
 restrictions drones (objets), parcs nationaux, réserves naturelles
 nationales, zones Natura 2000 oiseaux, lignes électriques, constructions
 ponctuelles, bases RTK Centipède, parcelles cadastrales (objets),
-estompage, OpenStreetMap et Plan IGN. Elles sont en tête de leur thème
+estompage et OpenStreetMap. Elles sont en tête de leur thème
 dans la page.
 
 Les objets (WFS) ne sont demandés que pour l'emprise de la carte (sauf
@@ -132,7 +132,7 @@ Centipède.
 
 | Couche | Affichée à partir du | Remarques |
 | --- | --- | --- |
-| OpenStreetMap | toutes échelles | le fond de carte par défaut, au-dessus du Plan IGN (décochez-le pour voir le Plan IGN) ; © les contributeurs d'OpenStreetMap, données sous ODbL ; jamais emporté hors ligne, ses [règles d'usage des tuiles](https://operations.osmfoundation.org/policies/tiles/) interdisant le téléchargement en masse |
+| OpenStreetMap | toutes échelles | le fond de carte par défaut (le seul coché par défaut : les fonds se masquent l'un l'autre) ; © les contributeurs d'OpenStreetMap, données sous ODbL ; jamais emporté hors ligne, ses [règles d'usage des tuiles](https://operations.osmfoundation.org/policies/tiles/) interdisant le téléchargement en masse |
 | Plan IGN | toutes échelles | fond de carte général |
 | Photographies aériennes | toutes échelles | dernières orthophotos (BD ORTHO) |
 | Estompage | 1:5 000 000 | calculé à partir du modèle de terrain de l'IGN (pas de tuiles au-delà) |

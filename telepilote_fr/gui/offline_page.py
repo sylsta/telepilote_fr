@@ -429,6 +429,16 @@ class OfflinePage(QWidget):
                 text += " " + self.tr("Too large: zoom in or choose a smaller area.")
             elif status == offline.PLAN_WARN:
                 text += " " + self.tr("Large download.")
+            # OpenStreetMap, the default base map, is never taken offline:
+            # without another base map, the field would have none.
+            base_taken = any(
+                catalog.BY_ID[lp.id].theme == "base" for lp in self.last_plan.layers
+            )
+            if "osm" in self.last_plan.excluded and not base_taken:
+                text += " " + self.tr(
+                    "No base map offline: OpenStreetMap stays online, tick the "
+                    "Plan IGN to take one."
+                )
         if self._task is None:
             self.estimate_label.setText(text)
             self.estimate_label.setToolTip(details)
