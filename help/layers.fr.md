@@ -159,6 +159,7 @@ population.
 | OpenStreetMap | toutes échelles | le fond de carte par défaut (le seul coché par défaut : les fonds se masquent l'un l'autre) ; © les contributeurs d'OpenStreetMap, données sous ODbL ; jamais emporté hors ligne, ses [règles d'usage des tuiles](https://operations.osmfoundation.org/policies/tiles/) interdisant le téléchargement en masse |
 | Plan IGN | toutes échelles | fond de carte général |
 | Photographies aériennes | toutes échelles | dernières orthophotos (BD ORTHO) |
+| CORINE Land Cover - 2018 | toutes échelles | occupation du sol en 2018 (territoires artificialisés, agricoles, forêts et milieux semi-naturels, zones humides, surfaces en eau) ; non cochée par défaut ; sa légende (les classes) est repliée, dépliez-la avec la flèche |
 | Estompage | 1:5 000 000 | calculé à partir du modèle de terrain de l'IGN (pas de tuiles au-delà) |
 | Courbes de niveau (carte) | 1:100 000 | illisibles à plus petite échelle |
 | Courbes de niveau (objets) | 1:25 000 par défaut, réglable dans les [réglages](settings.md) | les mêmes courbes en objets (WFS, demandées en Lambert-93, pour l'emprise de la carte), en traits bruns fins avec leur altitude écrite le long ; pour lire l'altitude d'une courbe en cliquant dessus |

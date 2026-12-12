@@ -952,6 +952,27 @@ CATALOG: tuple[LayerSource, ...] = (
         fmt="image/jpeg",
         tile_matrix_set="PM_0_19",
     ),
+    LayerSource(
+        id="clc18",
+        theme="base",
+        title=QT_TRANSLATE_NOOP("Layers", "CORINE Land Cover - 2018"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Land cover in 2018 (CORINE Land Cover: artificial, agricultural, "
+            "forest and natural areas, wetlands, water), as tiles.",
+        ),
+        kind=WMTS,
+        url=GEOPF_WMTS,
+        layer="LANDCOVER.CLC18",
+        # The style name of the service, with its spaces (encoded in the
+        # tile addresses of the offline download, see offline.tile_url).
+        style="CORINE Land Cover",
+        tile_matrix_set="PM_0_16",
+        # European Copernicus programme, French part produced by the SDES.
+        attribution="Copernicus (EEA) – SDES – IGN Géoplateforme",
+        # Not ticked by default; its legend (the classes) is folded, as for
+        # every image layer (layer_loader).
+    ),
 )
 
 #: Entries by identifier.

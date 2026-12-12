@@ -303,11 +303,12 @@ def test_reference_point_symbols_differ():
 
 
 def test_image_legends_are_folded(page, project):
-    page.set_checked(["contours", "power_lines"])
+    page.set_checked(["contours", "clc18", "power_lines"])
     page.add_checked()
     root = project.layerTreeRoot()
     layers = layer_loader.layer_ids_in(project)
     assert not root.findLayer(layers["contours"].id()).isExpanded()
+    assert not root.findLayer(layers["clc18"].id()).isExpanded()
     assert root.findLayer(layers["power_lines"].id()).isExpanded()
 
 

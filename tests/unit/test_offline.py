@@ -180,6 +180,16 @@ def test_tile_url():
         offline.tile_url(catalog.BY_ID["power_lines"], 1, 0, 0)
 
 
+def test_tile_url_encodes_the_style():
+    # CORINE Land Cover: a style name with spaces.
+    url = offline.tile_url(catalog.BY_ID["clc18"], 10, 524, 373)
+    params = dict(pair.split("=", 1) for pair in url.split("?")[1].split("&"))
+    assert params["STYLE"] == "CORINE%20Land%20Cover"
+    assert params["LAYER"] == "LANDCOVER.CLC18"
+    assert params["TILEMATRIXSET"] == "PM_0_16"
+    assert " " not in url
+
+
 def test_tile_bounds():
     half = offline.HALF_WORLD
     assert offline.tile_bounds(0, 0, 0) == pytest.approx((-half, -half, half, half))

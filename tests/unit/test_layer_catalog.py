@@ -143,6 +143,19 @@ def test_administrative_boundaries():
         assert "srsname='EPSG:2154'" in uri
 
 
+def test_corine_land_cover():
+    # Last of the base maps, not ticked; a real legend (folded when loaded).
+    source = catalog.BY_ID["clc18"]
+    assert [s.id for s in catalog.by_theme()[-1][2]][-1] == "clc18"
+    assert not source.flight_prep and source.legend
+    uri, provider = catalog.qgis_uri(source)
+    pairs = dict(pair.split("=", 1) for pair in uri.split("&"))
+    assert provider == "wms"
+    assert pairs["layers"] == "LANDCOVER.CLC18"
+    assert pairs["styles"] == "CORINE Land Cover"
+    assert pairs["tileMatrixSet"] == "PM_0_16"
+
+
 def test_openstreetmap_xyz():
     # The default base map, first of its theme; the only base map ticked by
     # default (base maps are opaque: a second one would only be hidden).
@@ -338,6 +351,7 @@ def test_visibility_scales_of_base_maps_and_relief():
         "osm": 0,
         "plan_ign": 0,
         "orthophotos": 0,
+        "clc18": 0,
         "shading": 5_000_000,
         "contours": 100_000,
         "contour_lines": 25_000,

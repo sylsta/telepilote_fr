@@ -971,6 +971,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Municipalities (Admin Express), with their name; drawn from 1:250,000.</source>
         <translation>Communes (Admin Express), avec leur nom ; affichées à partir du 1:250 000.</translation>
     </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="958"/>
+        <source>CORINE Land Cover - 2018</source>
+        <translation>CORINE Land Cover - 2018</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="961"/>
+        <source>Land cover in 2018 (CORINE Land Cover: artificial, agricultural, forest and natural areas, wetlands, water), as tiles.</source>
+        <translation>Occupation du sol en 2018 (CORINE Land Cover : territoires artificialisés, agricoles, forêts et milieux semi-naturels, zones humides, surfaces en eau), en tuiles.</translation>
+    </message>
 </context>
 <context>
     <name>LayersPage</name>

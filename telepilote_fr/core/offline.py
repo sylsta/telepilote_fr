@@ -58,6 +58,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from telepilote_fr.core import layer_catalog as catalog
 from telepilote_fr.core.item import now_iso, slugify
@@ -420,7 +421,8 @@ def tile_url(source: catalog.LayerSource, z: int, x: int, y: int) -> str:
         ("REQUEST", "GetTile"),
         ("VERSION", "1.0.0"),
         ("LAYER", source.layer),
-        ("STYLE", source.style),
+        # Some style names hold spaces ("CORINE Land Cover").
+        ("STYLE", quote(source.style)),
         ("TILEMATRIXSET", source.tile_matrix_set),
         ("TILEMATRIX", str(z)),
         ("TILEROW", str(y)),

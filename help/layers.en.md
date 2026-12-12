@@ -152,6 +152,7 @@ population.
 | OpenStreetMap | every scale | the default base map (the only one ticked by default: base maps hide each other); © OpenStreetMap contributors, data under the ODbL; never taken offline, its [tile usage policy](https://operations.osmfoundation.org/policies/tiles/) forbidding bulk downloading |
 | Plan IGN | every scale | general base map |
 | Aerial photographs | every scale | latest orthophotos (BD ORTHO) |
+| CORINE Land Cover - 2018 | every scale | land cover in 2018 (artificial, agricultural, forest and natural areas, wetlands, water); not ticked by default; its legend (the classes) is folded, unfold it with the arrow |
 | Hillshade | 1:5,000,000 | computed from the IGN's terrain model (no tiles beyond) |
 | Contour lines (map) | 1:100,000 | unreadable at smaller scales |
 | Contour lines (objects) | 1:25,000 by default, set in the [settings](settings.md) | the same lines as objects (WFS, asked in Lambert-93, for the extent of the map), thin brown lines with their altitude written along them; to read the altitude of a line by clicking on it |
