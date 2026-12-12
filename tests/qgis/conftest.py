@@ -7,8 +7,13 @@ QGIS 3 and QGIS 4 Docker images), with real Qt widgets.
 """
 
 import pytest
-from qgis.core import QgsProject, QgsSettings
-from qgis.gui import QgsLayerTreeMapCanvasBridge, QgsMapCanvas, QgsMessageBar
+from qgis.core import QgsLayerTreeModel, QgsProject, QgsSettings
+from qgis.gui import (
+    QgsLayerTreeMapCanvasBridge,
+    QgsLayerTreeView,
+    QgsMapCanvas,
+    QgsMessageBar,
+)
 from qgis.PyQt.QtCore import QObject, pyqtSignal
 from qgis.PyQt.QtWidgets import QMainWindow, QMenu
 from qgis.testing import start_app
@@ -53,6 +58,12 @@ class FakeIface(QObject):
         self.bridge = QgsLayerTreeMapCanvasBridge(
             QgsProject.instance().layerTreeRoot(), self.canvas, self.window
         )
+        # The layer tree panel (info icons of the catalogue layers).
+        self.tree_model = QgsLayerTreeModel(
+            QgsProject.instance().layerTreeRoot(), self.window
+        )
+        self.tree_view = QgsLayerTreeView(self.window)
+        self.tree_view.setModel(self.tree_model)
 
     def mainWindow(self):  # noqa: N802
         return self.window
@@ -103,6 +114,9 @@ class FakeIface(QObject):
 
     def mapCanvas(self):  # noqa: N802
         return self.canvas
+
+    def layerTreeView(self):  # noqa: N802
+        return self.tree_view
 
 
 @pytest.fixture

@@ -33,6 +33,11 @@
         <source>Free software under the GNU GPL v3 or later. Sylvain Théry - CNRS - UMR 5281 ART-Dev.</source>
         <translation>Logiciel libre sous licence GNU GPL v3 ou ultérieure. Sylvain Théry - CNRS - UMR 5281 ART-Dev.</translation>
     </message>
+    <message>
+        <location filename="../../gui/about_page.py" line="103"/>
+        <source>Sources of the data</source>
+        <translation>Sources des données</translation>
+    </message>
 </context>
 <context>
     <name>DroneDialog</name>
@@ -580,6 +585,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>the service did not answer</source>
         <translation>le service n'a pas répondu</translation>
     </message>
+    <message>
+        <location filename="../../gui/layer_loader.py" line="153"/>
+        <source>Page of the source</source>
+        <translation>Page de la source</translation>
+    </message>
 </context>
 <context>
     <name>LayerStyles</name>
@@ -1061,6 +1071,116 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Agricultural parcels declared for the CAP, latest edition, with their crop: whom to ask before taking off from a field; drawn from 1:25,000.</source>
         <translation>Parcelles agricoles déclarées pour la PAC, dernière édition, avec leur culture : à qui demander avant de décoller d&apos;un champ ; affichées à partir du 1:25 000.</translation>
     </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="269"/>
+        <source>Official UAS geographical zones of the SIA (ED-269), with their restriction, reasons and vertical limits. Imported from the ZIP file published every 28 days by the SIA.</source>
+        <translation>Zones géographiques UAS officielles du SIA (ED-269), avec leur restriction, leurs motifs et leurs limites verticales. Importées du fichier ZIP publié tous les 28 jours par le SIA.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="286"/>
+        <source>Zones where capturing data from an aircraft (photos, video, sensors) is forbidden without a derogation, even where flying is allowed.</source>
+        <translation>Zones où la captation de données depuis un aéronef (photos, vidéo, capteurs) est interdite sans dérogation, même là où le vol est permis.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="307"/>
+        <source>The same restrictions as objects, with the maximum height as text (&quot;limite&quot;) and remarks; drawn from 1:250,000.</source>
+        <translation>Les mêmes restrictions en objets, avec la hauteur maximale en texte (« limite ») et des remarques ; affichées à partir du 1:250 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="326"/>
+        <source>Restrictions for the open category and model aircraft (DGAC), as shown on the Géoportail.</source>
+        <translation>Restrictions pour la catégorie Ouverte et l&apos;aéromodélisme (DGAC), telles qu&apos;affichées sur le Géoportail.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="368"/>
+        <source>National parks: in their core, flying is often forbidden or subject to an authorisation of the park.</source>
+        <translation>Parcs nationaux : dans leur cœur, le vol est souvent interdit ou soumis à une autorisation du parc.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="387"/>
+        <source>National nature reserves: each one has its own rules, often restrictive for drones (overflight, disturbance).</source>
+        <translation>Réserves naturelles nationales : chacune a ses propres règles, souvent restrictives pour les drones (survol, dérangement).</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="406"/>
+        <source>Natura 2000 special protection areas (Birds directive): avoid disturbing the birds; an impact assessment may be required.</source>
+        <translation>Zones de protection spéciale Natura 2000 (directive Oiseaux) : évitez de déranger les oiseaux ; une évaluation des incidences peut être demandée.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="425"/>
+        <source>Integral reserves inside the core of the national parks: the strictest protection.</source>
+        <translation>Réserves intégrales dans le cœur des parcs nationaux : la protection la plus stricte.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="443"/>
+        <source>Regional nature reserves: each one has its own rules.</source>
+        <translation>Réserves naturelles régionales : chacune a ses propres règles.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="460"/>
+        <source>Nature reserves of Corsica: each one has its own rules.</source>
+        <translation>Réserves naturelles de Corse : chacune a ses propres règles.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="477"/>
+        <source>Biotope protection orders (prefectoral): they may forbid overflight or the disturbance of the species.</source>
+        <translation>Arrêtés préfectoraux de protection de biotope : ils peuvent interdire le survol ou le dérangement des espèces.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="495"/>
+        <source>National hunting and wildlife reserves: avoid disturbing the wildlife.</source>
+        <translation>Réserves nationales de chasse et de faune sauvage : évitez de déranger la faune.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="512"/>
+        <source>Regional nature parks: for information, the charter of the park may set local rules.</source>
+        <translation>Parcs naturels régionaux : pour information, la charte du parc peut fixer des règles locales.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="599"/>
+        <source>Linear structures of the BD TOPO (walls, dams, ski lifts…); drawn from 1:25,000.</source>
+        <translation>Constructions linéaires de la BD TOPO (murs, barrages, remontées mécaniques…) ; affichées à partir du 1:25 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="615"/>
+        <source>Buildings of the BD TOPO, with their height; drawn from 1:10,000.</source>
+        <translation>Bâtiments de la BD TOPO, avec leur hauteur ; affichés à partir du 1:10 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="661"/>
+        <source>GNSS base stations of the collaborative Centipède RTK network, with their mount point (caster.centipede.fr:2101).</source>
+        <translation>Bases GNSS du réseau collaboratif Centipède RTK, avec leur point de montage (caster.centipede.fr:2101).</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="752"/>
+        <source>Public geodetic data of the IGN, drawn as an image by the Géoplateforme (WMS); the marks one by one are in the layers below.</source>
+        <translation>Données géodésiques publiques de l&apos;IGN, dessinées en image par la Géoplateforme (WMS) ; les repères un par un sont dans les couches ci-dessous.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="769"/>
+        <source>Marks of the French geodetic detail network (RDF) of the IGN; drawn from 1:100,000.</source>
+        <translation>Repères du réseau de détail français (RDF) de l&apos;IGN ; affichés à partir du 1:100 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="808"/>
+        <source>Levelling benchmarks of the IGN, with a precisely known altitude; drawn from 1:50,000.</source>
+        <translation>Repères de nivellement de l&apos;IGN, à l&apos;altitude connue précisément ; affichés à partir du 1:50 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="828"/>
+        <source>The parcels as objects, with their section and number; drawn from 1:5,000.</source>
+        <translation>Les parcelles en objets, avec leur section et leur numéro ; affichées à partir du 1:5 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="1012"/>
+        <source>Hillshade of the LiDAR HD surface model: buildings, trees and other things above the ground, where available.</source>
+        <translation>Estompage du modèle de surface LiDAR HD : bâtiments, arbres et autres éléments au-dessus du sol, là où il est disponible.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="1050"/>
+        <source>The standard map of OpenStreetMap: paths, tracks, buildings and names often more detailed than elsewhere. Not taken offline (tile usage policy of OpenStreetMap).</source>
+        <translation>La carte standard d&apos;OpenStreetMap : chemins, pistes, bâtiments et noms souvent plus détaillés qu&apos;ailleurs. Non emportée hors ligne (règles d&apos;usage des tuiles d&apos;OpenStreetMap).</translation>
+    </message>
 </context>
 <context>
     <name>LayersPage</name>
@@ -1214,6 +1334,31 @@ Cette version : modifiée le {} par {}.</translation>
         <source>UAS zones: cycle of {} outdated since {}: import the current one.</source>
         <translation>Zones UAS : cycle du {} périmé depuis le {} : importez le cycle en cours.</translation>
     </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="125"/>
+        <source>Layers useful to prepare a flight in France. They go into a Télépilote FR group of the project. Hover a layer for its source and licence; click its info icon for the page of the source.</source>
+        <translation>Couches utiles pour préparer un vol en France. Elles vont dans un groupe Télépilote FR du projet. Survolez une couche pour sa source et sa licence ; cliquez sur son icône d&apos;information pour la page de la source.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="186"/>
+        <source>Update…</source>
+        <translation>Mettre à jour…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="188"/>
+        <source>Import the UAS zones of the SIA on the Download page</source>
+        <translation>Importer les zones UAS du SIA dans l&apos;onglet Téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="372"/>
+        <source>No UAS zones dataset imported yet: download it from the SIA (free), then import it on the Download page.</source>
+        <translation>Aucun jeu de zones UAS importé : téléchargez-le sur le site du SIA (gratuit), puis importez-le dans l&apos;onglet Téléchargement.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="383"/>
+        <source>The imported UAS zones are outdated: download the dataset of the current cycle from the SIA and import it on the Download page.</source>
+        <translation>Les zones UAS importées sont périmées : téléchargez le jeu du cycle en cours sur le site du SIA et importez-le dans l&apos;onglet Téléchargement.</translation>
+    </message>
 </context>
 <context>
     <name>Messages</name>
@@ -1301,6 +1446,41 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/messages.py" line="175"/>
         <source>The mass does not fit the class marking: check both.</source>
         <translation>La masse ne correspond pas à la classe : vérifiez les deux.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="35"/>
+        <source>{} file(s) of library {} are not downloaded by Nextcloud (virtual files) and are not listed. In the Nextcloud client, make this folder always available offline.</source>
+        <translation>{} fichier(s) de la bibliothèque {} ne sont pas téléchargés par Nextcloud (fichiers virtuels) et ne sont pas listés. Dans le client Nextcloud, rendez ce dossier toujours disponible hors ligne.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="148"/>
+        <source>No operator registration number: it is required from 250 g (and below, for a drone with a camera that is not a toy).</source>
+        <translation>Pas de numéro d&apos;exploitant : il est obligatoire à partir de 250 g (et en dessous, pour un drone avec caméra qui n&apos;est pas un jouet).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="153"/>
+        <source>The operator registration number usually reads FRA followed by 13 characters.</source>
+        <translation>Le numéro d&apos;exploitant s&apos;écrit normalement FRA suivi de 13 caractères.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="158"/>
+        <source>No AlphaTango registration (UAS-FR-…): it is required from 800 g, or for a drone fitted with an electronic signalling device.</source>
+        <translation>Pas d&apos;enregistrement AlphaTango (UAS-FR-…) : il est obligatoire à partir de 800 g, ou pour un drone équipé d&apos;un dispositif de signalement électronique.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="163"/>
+        <source>The AlphaTango registration usually reads UAS-FR- followed by digits.</source>
+        <translation>L&apos;enregistrement AlphaTango s&apos;écrit normalement UAS-FR- suivi de chiffres.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="170"/>
+        <source>The identifier of the added beacon is missing (it is declared on AlphaTango).</source>
+        <translation>L&apos;identifiant de la balise ajoutée manque (il est déclaré sur AlphaTango).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="184"/>
+        <source>Indicative reminders, based on the French rules known to this version: only the official texts count.</source>
+        <translation>Rappels indicatifs, fondés sur les règles françaises connues de cette version : seuls les textes officiels font foi.</translation>
     </message>
 </context>
 <context>
@@ -2114,6 +2294,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The drone information of {} could not be shown: {}</source>
         <translation>Les informations de {} sur les drones n'ont pas pu être affichées : {}</translation>
     </message>
+    <message>
+        <location filename="../../plugin_main.py" line="172"/>
+        <source>Download</source>
+        <translation>Téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../../plugin_main.py" line="173"/>
+        <source>Data to keep and process: UAS zones of the SIA…</source>
+        <translation>Données à garder et à traiter : zones UAS du SIA…</translation>
+    </message>
 </context>
 <context>
     <name>WindPage</name>
@@ -2321,6 +2511,115 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="442"/>
         <source>Old forecast: refresh it before flying.</source>
         <translation>Prévision ancienne : actualisez-la avant de voler.</translation>
+    </message>
+</context>
+<context>
+    <name>DownloadPage</name>
+    <message>
+        <location filename="../../gui/download_page.py" line="69"/>
+        <source>Data to keep and process.</source>
+        <translation>Données à garder et à traiter.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="71"/>
+        <source>Source data for your own work, kept in your personal library. The map layers for the field are on the Offline page.</source>
+        <translation>Données sources pour votre propre travail, gardées dans votre bibliothèque personnelle. Les couches de cartes pour le terrain sont dans l&apos;onglet Hors ligne.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="77"/>
+        <source>UAS geographical zones (SIA)</source>
+        <translation>Zones géographiques UAS (SIA)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="80"/>
+        <source>The SIA publishes them every 28 days (AIRAC cycle): download the ZIP file from its page (free), then import it.</source>
+        <translation>Le SIA les publie tous les 28 jours (cycle AIRAC) : téléchargez le fichier ZIP sur sa page (gratuit), puis importez-le.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="85"/>
+        <source>Import the SIA dataset…</source>
+        <translation>Importer le jeu du SIA…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="87"/>
+        <source>Read the ZIP file of the UAS geographical zones downloaded from the SIA</source>
+        <translation>Lire le fichier ZIP des zones géographiques UAS téléchargé auprès du SIA</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="92"/>
+        <source>SIA download page</source>
+        <translation>Page de téléchargement du SIA</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="94"/>
+        <source>Open the page of the SIA where the dataset is downloaded (free)</source>
+        <translation>Ouvrir la page du SIA où se télécharge le jeu de données (gratuit)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="126"/>
+        <source>UAS geographical zones of the SIA</source>
+        <translation>Zones géographiques UAS du SIA</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="128"/>
+        <source>SIA dataset (*.zip *.json)</source>
+        <translation>Jeu de données du SIA (*.zip *.json)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="138"/>
+        <source>Could not import {}: {}</source>
+        <translation>Impossible d&apos;importer {} : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="144"/>
+        <source>UAS zones of the cycle starting {} imported: {} zones ({} volumes), valid until {}.</source>
+        <translation>Zones UAS du cycle commençant le {} importées : {} zones ({} volumes), valables jusqu&apos;au {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="158"/>
+        <source>{} volumes without a readable geometry were skipped.</source>
+        <translation>{} volumes sans géométrie lisible ont été ignorés.</translation>
+    </message>
+</context>
+<context>
+    <name>SiaFiles</name>
+    <message>
+        <location filename="../../gui/sia_files.py" line="42"/>
+        <source>UAS zones of the SIA: none imported yet.</source>
+        <translation>Zones UAS du SIA : aucun jeu importé.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/sia_files.py" line="51"/>
+        <source>UAS zones: cycle of {}, valid until {}.</source>
+        <translation>Zones UAS : cycle du {}, valable jusqu&apos;au {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/sia_files.py" line="55"/>
+        <source>UAS zones: next cycle, in force from {}.</source>
+        <translation>Zones UAS : prochain cycle, en vigueur à partir du {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/sia_files.py" line="59"/>
+        <source>UAS zones: cycle of {} outdated since {}: import the current one.</source>
+        <translation>Zones UAS : cycle du {} périmé depuis le {} : importez le cycle en cours.</translation>
+    </message>
+</context>
+<context>
+    <name>SourceIndicators</name>
+    <message>
+        <location filename="../../gui/source_indicators.py" line="44"/>
+        <source>Source: {}</source>
+        <translation>Source : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/source_indicators.py" line="47"/>
+        <source>Licence: {}</source>
+        <translation>Licence : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/source_indicators.py" line="50"/>
+        <source>Click to open the page of the source.</source>
+        <translation>Cliquez pour ouvrir la page de la source.</translation>
     </message>
 </context>
 </TS>

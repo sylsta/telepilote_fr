@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The Layers page: ticks, adding to the project, SIA import.
+"""The Layers page: ticks, adding to the project, info icons; the SIA
+import of the Download page; the info icons of the QGIS layer tree.
 
 The online layers are replaced by memory layers (``fake_factory``): these
 tests never use the network. tests/qgis/test_layer_services.py checks the
@@ -18,8 +19,10 @@ from qt_helpers import destroy
 from sia_data import NAME, raw_dataset
 
 from telepilote_fr.core import layer_catalog as catalog
+from telepilote_fr.gui import download_page as download_module
 from telepilote_fr.gui import layer_loader
 from telepilote_fr.gui import layers_page as page_module
+from telepilote_fr.gui.download_page import DownloadPage
 from telepilote_fr.gui.layers_page import KEY_CHECKED, LayersPage, sia_folder
 
 
@@ -123,14 +126,25 @@ def test_add_layers_in_theme_subgroups(page, project):
     ]
 
 
-def test_sia_missing_then_imported(page, project, tmp_path):
+@pytest.fixture
+def downloads(personal_root, project):
+    widget = DownloadPage(project=project)
+    yield widget
+    destroy(widget)
+
+
+def test_sia_missing_then_imported(page, downloads, project, tmp_path):
+    # Imported on the Download page; the Layers page shows the cycle too.
+    downloads.siaImported.connect(page.refresh_sia_status)
     page.set_checked(["sia_uas_zones"])
     report = page.add_checked()
     assert report.sia_missing and not report.added
     assert "none imported" in page.sia_label.text()
+    assert "none imported" in downloads.sia_label.text()
 
-    target = page.import_sia(str(_zip(tmp_path)))
+    target = downloads.import_sia(str(_zip(tmp_path)))
     assert target.parent == sia_folder()
+    assert "2026-11-26" in downloads.sia_label.text()
     assert "2026-11-26" in page.sia_label.text()
     report = page.add_checked()
     layer = layer_loader.layer_ids_in(project)["sia_uas_zones"]
@@ -143,21 +157,21 @@ def test_sia_missing_then_imported(page, project, tmp_path):
     newer["title"] = "UASZoneVersion 2099-01-01"
     path = tmp_path / "UASZones_2099-01-01_209901011200.json"
     path.write_text(json.dumps(newer), encoding="utf-8")
-    page.import_sia(str(path))
+    downloads.import_sia(str(path))
     # 2099 is in the future: the cycle in force stays the 2026 one.
     assert "2026-11-26" in layer.name()
 
 
-def test_invalid_import_is_reported(page, tmp_path, monkeypatch):
+def test_invalid_import_is_reported(downloads, tmp_path, monkeypatch):
     logged = []
     monkeypatch.setattr(
-        page_module.PlgLogger,
+        download_module.PlgLogger,
         "log",
         staticmethod(lambda message, *a, **k: logged.append(message)),
     )
     bad = tmp_path / "bad.zip"
     bad.write_text("x", encoding="utf-8")
-    assert page.import_sia(str(bad)) is None
+    assert downloads.import_sia(str(bad)) is None
     assert any("Could not import" in message for message in logged)
 
 
@@ -503,3 +517,66 @@ def test_easements_one_colour_per_type():
     assert renderer.classAttribute() == "suptype"
     values = [category.value() for category in renderer.categories()]
     assert values == list(catalog.EASEMENT_TYPES)
+
+
+def test_info_icons_of_the_page(page, monkeypatch):
+    # Each layer with a page of its source has an info icon; a click on
+    # it opens that page, a click on the name does not.
+    opened = []
+    monkeypatch.setattr(
+        page_module.source_indicators, "open_url", lambda url: opened.append(url)
+    )
+    item = page._items["power_lines"]
+    assert not item.icon(page_module.INFO_COLUMN).isNull()
+    assert page._items["shading"].icon(page_module.INFO_COLUMN).isNull()
+    page._on_item_clicked(item, 0)
+    assert opened == []
+    page._on_item_clicked(item, page_module.INFO_COLUMN)
+    assert opened == [catalog.PAGE_BD_TOPO]
+
+
+def test_source_page_in_the_layer_metadata(page, project):
+    page.set_checked(["power_lines"])
+    page.add_checked()
+    layer = layer_loader.layer_ids_in(project)["power_lines"]
+    assert [link.url for link in layer.metadata().links()] == [catalog.PAGE_BD_TOPO]
+
+
+def test_info_icons_in_the_qgis_layer_tree(page, project):
+    from qgis.core import QgsLayerTreeModel
+    from qgis.gui import QgsLayerTreeView
+
+    from telepilote_fr.gui.source_indicators import SourceIndicators
+
+    view = QgsLayerTreeView()
+    model = QgsLayerTreeModel(project.layerTreeRoot())
+    view.setModel(model)
+    indicators = SourceIndicators(view, project)
+    try:
+        page.set_checked(["power_lines", "shading"])
+        page.add_checked()
+        # Only the layer with a page of its source has an icon.
+        assert indicators.indicator_count() == 1
+        node = project.layerTreeRoot().findLayer(
+            layer_loader.layer_ids_in(project)["power_lines"].id()
+        )
+        assert len(view.indicators(node)) == 1
+        # A layer of the user (not from the catalogue): no icon.
+        project.addMapLayer(QgsVectorLayer("Point?crs=EPSG:4326", "mine", "memory"))
+        assert indicators.indicator_count() == 1
+        indicators.unload()
+        assert view.indicators(node) == []
+    finally:
+        destroy(view)
+
+
+def test_about_page_lists_the_sources():
+    from telepilote_fr.gui.about_page import AboutPage
+
+    about = AboutPage()
+    try:
+        text = about.browser.toHtml()
+        assert catalog.PAGE_BD_TOPO in text and catalog.PAGE_SIA in text
+        assert "Sources of the data" in text
+    finally:
+        destroy(about)

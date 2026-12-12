@@ -59,10 +59,12 @@ from telepilote_fr.core.library_info import discover_libraries, find_moved
 from telepilote_fr.core.nextcloud import read_sync_folders
 from telepilote_fr.gui.about_page import AboutPage
 from telepilote_fr.gui.dock import TelepiloteDock
+from telepilote_fr.gui.download_page import DownloadPage
 from telepilote_fr.gui.drones_page import DronesPage
 from telepilote_fr.gui.layers_page import LayersPage
 from telepilote_fr.gui.offline_page import OfflinePage
 from telepilote_fr.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
+from telepilote_fr.gui.source_indicators import SourceIndicators
 from telepilote_fr.gui.wind_page import WindPage
 from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.compat import QAction, qenum
@@ -151,15 +153,33 @@ class TelepiloteFrPlugin:
 
         self.dock = TelepiloteDock(main_window)
         self.dock.setWindowIcon(icon)
-        # Layers first: the page used at each flight preparation.
+        # Pages in the order of a flight preparation: the layers, the data
+        # to get (UAS zones of the SIA…), the areas for the field, then the
+        # wind of the day.
+        self.download_page = DownloadPage()
         self.layers_page = LayersPage(
             canvas=self.iface.mapCanvas(),
             bridge=self.iface.layerTreeCanvasBridge(),
+            open_downloads=lambda: self.dock.show_page(self.download_page),
         )
         self.dock.add_page(
             self.layers_page,
             self.tr("Layers"),
             self.tr("Layers useful to prepare a flight"),
+        )
+        self.dock.add_page(
+            self.download_page,
+            self.tr("Download"),
+            self.tr("Data to keep and process: UAS zones of the SIA…"),
+        )
+        # The Layers page shows the cycle of the UAS zones imported here.
+        self.download_page.siaImported.connect(self.layers_page.refresh_sia_status)
+        # Offline areas: prepared before leaving, used in the field.
+        self.offline_page = OfflinePage(canvas=self.iface.mapCanvas())
+        self.dock.add_page(
+            self.offline_page,
+            self.tr("Offline"),
+            self.tr("Layers of an area for use without network"),
         )
         # Wind at the take-off point: "can I fly at that hour?".
         self.wind_page = WindPage(canvas=self.iface.mapCanvas())
@@ -168,13 +188,8 @@ class TelepiloteFrPlugin:
             self.tr("Wind"),
             self.tr("Wind forecast at the take-off point"),
         )
-        # Offline areas next: prepared before leaving, used in the field.
-        self.offline_page = OfflinePage(canvas=self.iface.mapCanvas())
-        self.dock.add_page(
-            self.offline_page,
-            self.tr("Offline"),
-            self.tr("Layers of an area for use without network"),
-        )
+        # Info icons next to the catalogue layers in the QGIS layer tree.
+        self.source_indicators = SourceIndicators(self.iface.layerTreeView())
         self.drones_page = DronesPage(settings_opener=self.open_settings)
         self.dock.add_page(
             self.drones_page,
@@ -235,6 +250,9 @@ class TelepiloteFrPlugin:
         if getattr(self, "wind_page", None) is not None:
             self.wind_page.shutdown()  # marker and map tool off the map
             self.wind_page = None
+        if getattr(self, "source_indicators", None) is not None:
+            self.source_indicators.unload()
+            self.source_indicators = None
         if getattr(self, "offline_page", None) is not None:
             # A download still running is cancelled: its end would call a
             # page about to be destroyed.

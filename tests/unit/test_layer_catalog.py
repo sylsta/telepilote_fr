@@ -462,3 +462,21 @@ def test_labels():
         "sensitive_sites": "nature",
         "contour_lines": "altitude",
     }
+
+
+def test_pages_of_the_sources():
+    # Every page is a checked https address of a catalogue layer; the
+    # layers without a reliable page of their own have none.
+    assert set(catalog.INFO_URLS) <= set(catalog.BY_ID)
+    assert all(url.startswith("https://") for url in catalog.INFO_URLS.values())
+    without = [s.id for s in catalog.CATALOG if not catalog.info_url(s)]
+    assert without == ["shading", "contours", "contour_lines"]
+    assert catalog.info_url(catalog.BY_ID["buildings"]) == catalog.PAGE_BD_TOPO
+    # The About page: one entry per page, its layers in catalogue order.
+    pages = dict(catalog.sources())
+    assert len(pages) == len(set(catalog.INFO_URLS.values()))
+    assert [s.id for s in pages[catalog.PAGE_CENTIPEDE]] == [
+        "centipede",
+        "centipede_range",
+        "centipede_control",
+    ]

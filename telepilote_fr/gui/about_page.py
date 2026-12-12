@@ -6,12 +6,17 @@ The limits matter as much as the features: Télépilote FR shows official
 open data to help prepare a flight, but it is not an official tool and
 grants no authorisation. The page says so in plain words, and links to the
 documentation (in the language of QGIS) and to the source code.
+
+It also lists the sources of the data, made from the catalogue
+(core/layer_catalog.sources): each page of a producer, with the layers it
+describes, so the list never lags behind the catalogue.
 """
 
 from __future__ import annotations
 
 import html
 
+from qgis.PyQt.QtCore import QCoreApplication
 from qgis.PyQt.QtWidgets import QTextBrowser, QVBoxLayout, QWidget
 
 from telepilote_fr.__about__ import (
@@ -20,6 +25,8 @@ from telepilote_fr.__about__ import (
     __uri_repository__,
     __version__,
 )
+from telepilote_fr.core import layer_catalog as catalog
+from telepilote_fr.gui import layer_loader
 
 
 class AboutPage(QWidget):
@@ -68,6 +75,7 @@ class AboutPage(QWidget):
                     esc(__uri_repository__),
                     esc(self.tr("Source code")),
                 ),
+                self.sources_html(),
                 "<p><small>{}</small></p>".format(
                     esc(
                         self.tr(
@@ -77,4 +85,20 @@ class AboutPage(QWidget):
                     )
                 ),
             ]
+        )
+
+    def sources_html(self) -> str:
+        """ "Sources of the data": each page with the layers it describes."""
+        esc = html.escape
+        items = []
+        for url, sources in catalog.sources():
+            titles = ", ".join(layer_loader.title_of(s) for s in sources)
+            producer = QCoreApplication.translate(
+                catalog.CONTEXT, sources[0].attribution
+            )
+            items.append(
+                f'<li><a href="{esc(url)}">{esc(producer)}</a>: {esc(titles)}</li>'
+            )
+        return "<h4>{}</h4><ul>{}</ul>".format(
+            esc(self.tr("Sources of the data")), "".join(items)
         )

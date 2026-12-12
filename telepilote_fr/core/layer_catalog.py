@@ -1110,6 +1110,91 @@ CATALOG: tuple[LayerSource, ...] = (
 #: Entries by identifier.
 BY_ID: dict[str, LayerSource] = {source.id: source for source in CATALOG}
 
+# ----------------------------------------------------------------------
+# Pages of the sources
+# ----------------------------------------------------------------------
+#: Pages describing the data, opened from the info icon of a layer (Layers
+#: page, QGIS layer tree) and listed in the About page. Every address was
+#: checked by hand; a layer whose producer has no reliable page of its own
+#: (the hillshade, the contour lines) has none rather than a wrong one.
+#: The IGN products: their dataset page on cartes.gouv.fr, where the old
+#: geoservices.ign.fr product pages redirect.
+CARTES_GOUV = "https://cartes.gouv.fr/rechercher-une-donnee/dataset/"
+PAGE_SIA = (
+    "https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-"
+    "disposition/donnees-zones-geographiques-uas.html"
+)
+PAGE_DRONE_RESTRICTIONS = (
+    "https://www.geoportail.gouv.fr/donnees/"
+    "restrictions-uas-categorie-ouverte-et-aeromodelisme"
+)
+PAGE_ZICAD = (
+    "https://www.data.gouv.fr/datasets/"
+    "zones-interdites-a-la-captation-aerienne-des-donnees-zicad"
+)
+PAGE_GPU = "https://www.geoportail-urbanisme.gouv.fr/"
+PAGE_INPN = "https://inpn.mnhn.fr/"
+PAGE_BD_TOPO = CARTES_GOUV + "IGNF_BD-TOPO"
+PAGE_CENTIPEDE = "https://centipede-rtk.org/"
+PAGE_RGP = "https://rgp.ign.fr/"
+PAGE_GEODESY = "https://geodesie.ign.fr/"
+PAGE_PARCELLAIRE = CARTES_GOUV + "IGNF_PARCELLAIRE-EXPRESS-PCI"
+PAGE_ADMIN_EXPRESS = CARTES_GOUV + "IGNF_ADMIN-EXPRESS"
+PAGE_RPG = CARTES_GOUV + "IGNF_RPG"
+PAGE_MNT_LIDAR = CARTES_GOUV + "IGNF_MNT-LIDAR-HD"
+PAGE_MNS_LIDAR = CARTES_GOUV + "IGNF_MNS-LIDAR-HD"
+PAGE_MNH_LIDAR = CARTES_GOUV + "IGNF_MNH-LIDAR-HD"
+PAGE_OSM = "https://www.openstreetmap.org/copyright"
+PAGE_PLAN_IGN = CARTES_GOUV + "IGNF_PLAN-IGN"
+PAGE_BD_ORTHO = CARTES_GOUV + "IGNF_BD-ORTHO"
+PAGE_CLC = "https://land.copernicus.eu/en/products/corine-land-cover"
+
+#: Page of the source, by catalogue id.
+INFO_URLS: dict[str, str] = {
+    "sia_uas_zones": PAGE_SIA,
+    "zicad": PAGE_ZICAD,
+    "drone_restrictions_objects": PAGE_DRONE_RESTRICTIONS,
+    "drone_restrictions_map": PAGE_DRONE_RESTRICTIONS,
+    "easements": PAGE_GPU,
+    **{s.id: PAGE_INPN for s in CATALOG if s.theme == "protected"},
+    **{s.id: PAGE_BD_TOPO for s in CATALOG if s.layer.startswith("BDTOPO_V3:")},
+    "centipede": PAGE_CENTIPEDE,
+    "centipede_range": PAGE_CENTIPEDE,
+    "centipede_control": PAGE_CENTIPEDE,
+    "rgp": PAGE_RGP,
+    "geodesy_map": PAGE_GEODESY,
+    "geodesy_rdf": PAGE_GEODESY,
+    "geodesy_rbf": PAGE_GEODESY,
+    "levelling": PAGE_GEODESY,
+    "cadastre_parcels": PAGE_PARCELLAIRE,
+    "cadastre_map": PAGE_PARCELLAIRE,
+    **{s.id: PAGE_ADMIN_EXPRESS for s in CATALOG if s.id.startswith("admin_")},
+    "rpg": PAGE_RPG,
+    "lidar_dtm": PAGE_MNT_LIDAR,
+    "lidar_dsm": PAGE_MNS_LIDAR,
+    "lidar_chm": PAGE_MNH_LIDAR,
+    "osm": PAGE_OSM,
+    "plan_ign": PAGE_PLAN_IGN,
+    "orthophotos": PAGE_BD_ORTHO,
+    "clc18": PAGE_CLC,
+}
+
+
+def info_url(source: LayerSource) -> str:
+    """Page of the source of ``source`` ("" when there is none)."""
+    return INFO_URLS.get(source.id, "")
+
+
+def sources() -> list[tuple[str, list[LayerSource]]]:
+    """``[(page, [entries]), ...]``: the pages of the sources, each with the
+    catalogue entries it describes, in catalogue order (About page)."""
+    pages: dict[str, list[LayerSource]] = {}
+    for source in CATALOG:
+        url = info_url(source)
+        if url:
+            pages.setdefault(url, []).append(source)
+    return list(pages.items())
+
 
 def by_theme() -> list[tuple[str, str, list[LayerSource]]]:
     """``[(theme key, theme title, [entries]), ...]`` in page order."""

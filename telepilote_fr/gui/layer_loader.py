@@ -31,6 +31,7 @@ from datetime import date
 from pathlib import Path
 
 from qgis.core import (
+    QgsAbstractMetadataBase,
     QgsCoordinateReferenceSystem,
     QgsLayerMetadata,
     QgsLayerTreeLayer,
@@ -142,6 +143,19 @@ def _describe(layer, source: catalog.LayerSource) -> None:
     )
     metadata.setRights([source.attribution])
     metadata.setLicenses([QCoreApplication.translate(catalog.CONTEXT, source.licence)])
+    url = catalog.info_url(source)
+    if url:
+        # Shown in the layer properties (Metadata, Links), next to the
+        # licence; the same page as the info icon of the layer tree.
+        metadata.setLinks(
+            [
+                QgsAbstractMetadataBase.Link(
+                    QCoreApplication.translate("LayerLoader", "Page of the source"),
+                    "WWW:LINK",
+                    url,
+                )
+            ]
+        )
     layer.setMetadata(metadata)
 
 

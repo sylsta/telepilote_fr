@@ -17,6 +17,13 @@ fonds, relief, obstacles, RTK et géodésie, cadastre.
    cochées sont mémorisées.
 2. Cliquez sur **Ajouter au projet**.
 
+L'icône d'information à droite d'une couche ouvre la page de sa source (la
+page du jeu de données chez son producteur) dans votre navigateur. Une fois
+ajoutée, chaque couche a aussi cette icône à droite de son nom dans l'arbre
+des couches de QGIS, et la page est dans ses propriétés (*Métadonnées*,
+*Liens*). L'onglet *À propos* liste toutes les sources. L'estompage et les
+courbes de niveau n'en ont pas : leur producteur n'a pas de page dédiée.
+
 Les couches vont dans le groupe **Télépilote FR** en haut de l'arbre des
 couches, dans un sous-groupe par thème : *Réglementation*, *Espaces
 protégés*, *Population et sites sensibles*, *Obstacles et bâtiments*, *RTK et géodésie*, *Cadastre et Limites administratives*, *Relief* et *Fonds de carte*,
@@ -189,31 +196,10 @@ adresse, d'où la limitation des objets à l'emprise de la carte.
 
 ## Zones géographiques UAS du SIA
 
-Le SIA publie les zones géographiques UAS **gratuitement, tous les 28
-jours** (cycle AIRAC), sous forme d'un fichier ZIP dans sa boutique :
-*Produits numériques en libre disposition > Données zones géographiques
-UAS*. Chaque fichier fait référence pendant 28 jours ; à l'approche d'un
-changement de cycle, le cycle en cours et le suivant sont proposés. La
-boutique ne se prête pas à un téléchargement automatique fiable : le
-fichier se télécharge à la main.
-
-1. Cliquez sur **Page de téléchargement du SIA**, choisissez le jeu en
-   vigueur (ses dates sont indiquées) et téléchargez le fichier ZIP
-   (gratuit ; la boutique peut demander de valider une commande à 0 €).
-2. Cliquez sur **Importer le jeu du SIA…** et choisissez le fichier ZIP
-   (ou le fichier JSON qu'il contient).
-
-Télépilote FR convertit les zones (les cercles deviennent des polygones, un
-objet par volume) dans votre bibliothèque personnelle (dossier `sia`). La
-ligne au-dessus des boutons indique le cycle importé et jusqu'à quand il est
-en vigueur ; elle devient un avertissement une fois le cycle terminé. Si le
-projet affiche déjà les zones, la couche passe au nouveau cycle quand c'est
-celui en vigueur.
-
-Limites du jeu de données, selon le SIA : pas d'horaires d'activation
-(seulement « permanente » oui ou non), ni NOTAM ni suppléments AIP ; les
-zones publiées sans limites latérales sont figurées par des cercles. Il
-sert uniquement à la géovigilance.
+Les zones UAS viennent d'un fichier du SIA, importé dans l'onglet
+**Téléchargement** : voir [Téléchargement](download.md). La ligne sous la
+liste des couches indique le cycle importé et jusqu'à quand il est en
+vigueur ; **Mettre à jour…** ouvre l'onglet Téléchargement.
 
 ## Travailler hors ligne
 

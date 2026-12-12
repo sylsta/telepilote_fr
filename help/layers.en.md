@@ -16,6 +16,13 @@ base maps, relief, obstacles, RTK and geodesy, cadastre.
    the scale from which it is drawn). The ticks are remembered.
 2. Click **Add to project**.
 
+The info icon at the right of a layer opens the page of its source (the
+producer's page of the dataset) in your web browser. Once added, each layer
+also has this icon at the right of its name in the QGIS layer tree, and the
+page is in its properties (*Metadata*, *Links*). The *About* tab lists all
+the sources. The hillshade and the contour lines have none: their producer
+has no page of its own for them.
+
 The layers go into the **Télépilote FR** group at the top of the layer
 tree, in one sub-group per theme: *Regulation*, *Protected areas*,
 *Population and sensitive sites*, *Obstacles and buildings*,
@@ -182,28 +189,10 @@ objects are limited to the extent of the map.
 
 ## UAS geographical zones of the SIA
 
-The SIA publishes the UAS geographical zones **for free, every 28 days**
-(AIRAC cycle), as a ZIP file in its shop: *Produits numériques en libre
-disposition > Données zones géographiques UAS*. Each file is the reference
-for 28 days; near a change of cycle, the current and the next ones are both
-offered. The shop cannot be used by a program reliably, so the file is
-downloaded by hand:
-
-1. Click **SIA download page**, choose the dataset in force (its dates
-   are shown), and download the ZIP file (free; the shop may ask you to
-   validate a free order).
-2. Click **Import the SIA dataset…** and choose the ZIP file (or the JSON
-   file it contains).
-
-Télépilote FR converts the zones (circles become polygons, one object per
-volume) into your personal library (`sia` folder). The line above the
-buttons shows the cycle imported and until when it is in force; it turns
-into a warning once the cycle is over. If the project already shows the
-zones, the layer switches to the new cycle when it is the one in force.
-
-Limits of the dataset, as stated by the SIA: no activation times (only
-"permanent" yes or no), no NOTAM nor AIP supplements; zones published
-without lateral limits are drawn as circles. It is for geo-awareness only.
+The UAS zones come from a file of the SIA, imported in the **Download**
+tab: see [Download](download.md). The line under the list of layers shows
+the cycle imported and until when it is in force; **Update…** opens the
+Download tab.
 
 ## Working offline
 
