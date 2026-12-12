@@ -911,6 +911,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Gap between the declared position of each Centipède base and the position it broadcasts, horizontally and in height.</source>
         <translation>Écart entre la position déclarée de chaque base Centipède et la position qu&apos;elle diffuse, horizontalement et en hauteur.</translation>
     </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="571"/>
+        <source>Centipède RTK bases: range</source>
+        <translation>Bases RTK Centipède : portée</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="574"/>
+        <source>Circle of the range set in the settings (50 km by default) around each Centipède base, active or off.</source>
+        <translation>Cercle de la portée choisie dans les réglages (50 km par défaut) autour de chaque base Centipède, active ou éteinte.</translation>
+    </message>
 </context>
 <context>
     <name>LayersPage</name>
@@ -1835,6 +1845,26 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/settings_page.py" line="772"/>
         <source>The Open-Meteo key could not be saved: set a master password for the QGIS authentication database first.</source>
         <translation>La clé Open-Meteo n'a pas pu être enregistrée : définissez d'abord un mot de passe principal pour la base d'authentification de QGIS.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="249"/>
+        <source>Centipède RTK</source>
+        <translation>Centipède RTK</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="253"/>
+        <source>km</source>
+        <translation>km</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="256"/>
+        <source>Radius of the circle drawn around each base. 50 km is the range of the Centipède map; the RTK precision drops with the distance (about 1 cm per 10 km): 20 to 30 km is safer for centimetre work.</source>
+        <translation>Rayon du cercle dessiné autour de chaque base. 50 km est la portée de la carte Centipède ; la précision RTK baisse avec la distance (environ 1 cm par 10 km) : 20 à 30 km est plus prudent pour un travail centimétrique.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="263"/>
+        <source>Range of the bases</source>
+        <translation>Portée des bases</translation>
     </message>
 </context>
 <context>

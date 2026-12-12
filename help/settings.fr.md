@@ -136,6 +136,15 @@ est posée ; au-delà de **Refuser au-delà de** (1 000 Mo par défaut), le
 téléchargement est refusé. Les photographies aériennes pèsent le plus :
 réduisez la zone plutôt que de relever ces limites.
 
+## Centipède RTK
+
+*Portée des bases* (50 km par défaut, de 5 à 100 km) est le rayon du cercle
+dessiné autour de chaque base Centipède par la couche *Bases RTK Centipède :
+portée*. 50 km est la portée affichée par la carte Centipède ; la précision
+RTK baisse avec la distance à la base (environ 1 cm par 10 km) : 20 à 30 km
+est plus prudent pour un travail centimétrique. Les cercles sont redessinés
+aussitôt avec la nouvelle valeur, sans recharger la couche.
+
 ## Vent (Open-Meteo)
 
 - **Afficher la prévision du vent** : activé par défaut ; désactivé,

@@ -42,6 +42,7 @@ KEY_OFFLINE_WARN_MB = f"{__slug__}/offline/warn_mb"
 KEY_OFFLINE_MAX_MB = f"{__slug__}/offline/max_mb"
 KEY_WIND_ENABLED = f"{__slug__}/wind/enabled"
 KEY_WIND_LIMIT = f"{__slug__}/wind/limit_kmh"
+KEY_RTK_RANGE = f"{__slug__}/layers/rtk_range_km"
 KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
 #: Key of the Open-Meteo API key in QGIS's authentication database
 #: (encrypted with the master password), never in the plain settings.
@@ -249,6 +250,35 @@ def wind_limit_kmh() -> int:
 
 def set_wind_limit_kmh(limit: int) -> None:
     QgsSettings().setValue(KEY_WIND_LIMIT, max(0, int(limit)))
+
+
+def rtk_range_km() -> int:
+    """Range drawn around the Centipède bases, km (layer centipede_range)."""
+    from telepilote_fr.core import layer_catalog as catalog
+
+    value = QgsSettings().value(KEY_RTK_RANGE, catalog.DEFAULT_RTK_RANGE_KM, type=int)
+    return value if value > 0 else catalog.DEFAULT_RTK_RANGE_KM
+
+
+def set_rtk_range_km(km: int) -> None:
+    """Save the range and publish it at once (:func:`sync_rtk_range`)."""
+    QgsSettings().setValue(KEY_RTK_RANGE, max(1, int(km)))
+    sync_rtk_range()
+
+
+def sync_rtk_range() -> None:
+    """Copy the range into the QGIS global variable read by the style of
+    the range layer: the circles follow at their next drawing, without
+    touching the layer (layer_loader.repaint_range redraws them at once).
+    Called at start and when the settings are saved.
+    """
+    from qgis.core import QgsExpressionContextUtils
+
+    from telepilote_fr.core import layer_catalog as catalog
+
+    QgsExpressionContextUtils.setGlobalVariable(
+        catalog.RTK_RANGE_VARIABLE, rtk_range_km()
+    )
 
 
 def has_open_meteo_key() -> bool:

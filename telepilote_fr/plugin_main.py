@@ -145,6 +145,9 @@ class TelepiloteFrPlugin:
         """Create the panel, the menu entries and the toolbar button."""
         icon = QIcon(str(ICON_PATH))
         main_window = self.iface.mainWindow()
+        # The range of the Centipède bases, read by the style of the range
+        # layer through a global variable.
+        preferences.sync_rtk_range()
 
         self.dock = TelepiloteDock(main_window)
         self.dock.setWindowIcon(icon)

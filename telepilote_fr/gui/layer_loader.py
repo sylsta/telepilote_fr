@@ -360,6 +360,14 @@ def frame_france(canvas) -> None:
     canvas.refresh()
 
 
+def repaint_range(project=None) -> None:
+    """Redraw the range circles of the Centipède bases (new range in the
+    settings): only that layer, without asking the service again."""
+    layer = layer_ids_in(project or QgsProject.instance()).get("centipede_range")
+    if layer is not None:
+        layer.triggerRepaint()
+
+
 def replace_sia_source(project, path: Path, effective: date) -> bool:
     """Point the UAS zones layer of ``project`` to a newly imported file.
 

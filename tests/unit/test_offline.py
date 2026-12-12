@@ -312,3 +312,18 @@ def test_area_size_and_delete(tmp_path):
     assert offline.delete_area(tmp_path, area)
     assert not folder.exists()
     assert [a.name for a in offline.areas(tmp_path)] == []
+
+
+def test_object_box_grows_by_the_range_of_the_bases():
+    bases = catalog.BY_ID["centipede"]
+    rings = catalog.BY_ID["centipede_range"]
+    # Other layers: the area itself.
+    assert offline.object_box(bases, MISSION, 50) == MISSION
+    # The range: grown by at least 50 km on the ground on each side (in
+    # Web Mercator, about 50 / cos(44°) = 70 km at Montpellier).
+    grown = offline.object_box(rings, MISSION, 50)
+    assert grown.xmin < MISSION.xmin - 69_000
+    assert grown.ymax > MISSION.ymax + 69_000
+    assert grown.xmax - MISSION.xmax == pytest.approx(MISSION.xmin - grown.xmin)
+    smaller = offline.object_box(rings, MISSION, 20)
+    assert smaller.xmin > grown.xmin

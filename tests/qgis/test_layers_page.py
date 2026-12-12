@@ -290,6 +290,7 @@ def test_reference_point_symbols_differ():
         if source.vector_style in (
             catalog.STYLE_RTK_BASE,
             catalog.STYLE_ANTENNA_CONTROL,
+            catalog.STYLE_RTK_RANGE,
         ):
             continue  # one symbol per class: see the two tests below
         # Keep the renderer in a variable: it owns the symbol, and a
@@ -361,3 +362,56 @@ def test_position_control_by_horizontal_gap(qgis_app):
     assert [rule.settings().fieldName for rule in children][0] == "mount_point"
     assert len(children) == 3
     assert all(rule.settings().isExpression for rule in children[1:])
+
+
+def test_range_circles_of_the_bases(qgis_app):
+    from qgis.core import (
+        QgsCoordinateReferenceSystem,
+        QgsCoordinateTransform,
+        QgsExpression,
+        QgsExpressionContext,
+        QgsExpressionContextUtils,
+        QgsFeature,
+        QgsGeometry,
+        QgsPointXY,
+        QgsProject,
+        QgsVectorLayer,
+    )
+
+    from telepilote_fr.gui import layer_styles
+
+    renderer = layer_styles.renderer_for(catalog.STYLE_RTK_RANGE)
+    rules = renderer.rootRule().children()
+    assert len(rules) == 2  # active, off
+    assert rules[0].symbol().symbolLayer(0).layerType() == "GeometryGenerator"
+
+    # The circle has the range on the ground: about 2 x 30 km wide in
+    # Lambert-93 at Montpellier (the range given by the global variable).
+    QgsExpressionContextUtils.setGlobalVariable(catalog.RTK_RANGE_VARIABLE, 30)
+    try:
+        layer = QgsVectorLayer("Point?crs=EPSG:4326&field=mp:string", "b", "memory")
+        feature = QgsFeature(layer.fields())
+        feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(3.88, 43.61)))
+        context = QgsExpressionContext(
+            QgsExpressionContextUtils.globalProjectLayerScopes(layer)
+        )
+        context.setFeature(feature)
+        circle = QgsExpression(layer_styles.RANGE_EXPRESSION).evaluate(context)
+        circle = QgsGeometry(circle)
+        circle.transform(
+            QgsCoordinateTransform(
+                layer.crs(),
+                QgsCoordinateReferenceSystem("EPSG:2154"),
+                QgsProject.instance(),
+            )
+        )
+        width = circle.boundingBox().width()
+        assert 59_000 < width < 61_000, width
+    finally:
+        QgsExpressionContextUtils.removeGlobalVariable(catalog.RTK_RANGE_VARIABLE)
+
+    # The mount point along the circle.
+    layer_styles.apply_labels(layer, "mp", catalog.STYLE_RTK_RANGE)
+    settings = layer.labeling().settings()
+    assert settings.geometryGeneratorEnabled
+    assert settings.geometryGenerator == layer_styles.RANGE_EXPRESSION

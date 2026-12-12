@@ -55,6 +55,7 @@ from qgis.PyQt.QtNetwork import QNetworkRequest
 from telepilote_fr.core import layer_catalog as catalog
 from telepilote_fr.core import offline
 from telepilote_fr.gui import layer_loader
+from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.compat import qenum
 
 #: Custom property of a layer switched offline: JSON ``[source, provider]``
@@ -137,6 +138,7 @@ class DownloadTask(QgsTask):
         layer_factory=None,
         transform_context: QgsCoordinateTransformContext | None = None,
         pause: float = 1.0 / offline.REQUESTS_PER_SECOND,
+        rtk_range_km: float | None = None,
     ):
         super().__init__(
             QCoreApplication.translate(
@@ -152,6 +154,10 @@ class DownloadTask(QgsTask):
         self._layer_factory = layer_factory or _catalogue_layer
         self._context = transform_context or QgsProject.instance().transformContext()
         self._pause = pause
+        # Read here, in the main thread (QgsSettings), for run().
+        self._rtk_range_km = (
+            preferences.rtk_range_km() if rtk_range_km is None else rtk_range_km
+        )
         self._done_requests = 0
         self._total_requests = max(1, sum(lp.requests for lp in area_plan.layers))
         self._last_request = 0.0
@@ -242,7 +248,7 @@ class DownloadTask(QgsTask):
         transform = QgsCoordinateTransform(
             QgsCoordinateReferenceSystem(WEB_MERCATOR), layer.crs(), self._context
         )
-        box = self.plan.box
+        box = offline.object_box(source, self.plan.box, self._rtk_range_km)
         extent = transform.transformBoundingBox(
             QgsRectangle(box.xmin, box.ymin, box.xmax, box.ymax)
         )

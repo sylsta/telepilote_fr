@@ -377,6 +377,32 @@ def plan(ids: Iterable[str], box: Box, force_z18: bool = False) -> AreaPlan:
     return result
 
 
+def object_box(
+    source: catalog.LayerSource,
+    box: Box,
+    range_km: float = catalog.DEFAULT_RTK_RANGE_KM,
+) -> Box:
+    """Extent of the objects of ``source`` taken offline for ``box``.
+
+    The area itself, except for the range of the Centipède bases: a base
+    up to ``range_km`` outside the area has its circle on it, so the area
+    is grown by the range. In Web Mercator a distance on the ground is
+    stretched by 1 / cos(latitude), taken at the pole-most edge of the
+    area (the larger stretch: the margin is never too short).
+    """
+    if source.vector_style != catalog.STYLE_RTK_RANGE:
+        return box
+    _, south, _, north = box.lonlat_bounds()
+    latitude = min(85.0, max(abs(south), abs(north)) + 1.0)
+    margin = range_km * 1000 / math.cos(math.radians(latitude))
+    return Box(
+        max(-HALF_WORLD, box.xmin - margin),
+        max(-HALF_WORLD, box.ymin - margin),
+        min(HALF_WORLD, box.xmax + margin),
+        min(HALF_WORLD, box.ymax + margin),
+    )
+
+
 def tile_url(source: catalog.LayerSource, z: int, x: int, y: int) -> str:
     """Address of one tile of ``source``: WMTS GetTile (KVP), or WMS GetMap
     of the tile's bounds (:func:`_getmap_url`).

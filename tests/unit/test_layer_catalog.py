@@ -41,6 +41,7 @@ def test_flight_preparation_set():
         "power_lines",
         "point_structures",
         "centipede",
+        "centipede_range",
         "centipede_control",
         "geodesy_map",
         "cadastre_parcels",
@@ -132,12 +133,34 @@ def test_geodesy_map_uri():
 
 
 def test_wfs_uri():
-    uri, provider = catalog.qgis_uri(catalog.BY_ID["centipede"])
+    uri, provider = catalog.qgis_uri(catalog.BY_ID["centipede_control"])
     assert provider == "WFS"
-    assert "typename='basesrtk'" in uri
+    assert "typename='antenna_position_control_2'" in uri
     assert "version='1.0.0'" in uri
     assert "restrictToRequestBBOX='1'" in uri
-    assert f"url='{catalog.CENTIPEDE_WFS}'" in uri
+    assert f"url='{catalog.CENTIPEDE_CONTROL_WFS}'" in uri
+
+
+def test_centipede_bases_downloaded_whole():
+    # The bases and their range: one GeoJSON of all the bases (WFS 1.0.0:
+    # TYPENAME, not TYPENAMES), so that a base outside the map still has
+    # its circle drawn on it.
+    for layer_id in ("centipede", "centipede_range"):
+        uri, provider = catalog.qgis_uri(catalog.BY_ID[layer_id])
+        assert provider == "ogr"
+        address, option = uri.split("|")
+        assert option == "geometrytype=Point"
+        base, query = address.split("?")
+        assert base == catalog.CENTIPEDE_WFS
+        params = dict(pair.split("=", 1) for pair in query.split("&"))
+        assert params == {
+            "SERVICE": "WFS",
+            "VERSION": "1.0.0",
+            "REQUEST": "GetFeature",
+            "TYPENAME": "basesrtk",
+            "SRSNAME": "EPSG:4326",
+            "OUTPUTFORMAT": "application/json",
+        }
 
 
 def test_wfs_downloaded_whole_as_geojson():
@@ -165,7 +188,7 @@ def test_layers_downloaded_whole():
     whole = sorted(
         s.id for s in catalog.CATALOG if s.geometry_type and s.download_whole
     )
-    assert whole == ["geodesy_rbf", "rgp"]
+    assert whole == ["centipede", "centipede_range", "geodesy_rbf", "rgp"]
     assert all(catalog.BY_ID[i].kind == catalog.WFS for i in whole)
 
 
@@ -249,7 +272,7 @@ def test_reference_points_have_their_own_style():
         for s in catalog.CATALOG
         if s.theme == "geodesy" and s.kind == catalog.WFS
     ]
-    assert len(styles) == len(set(styles)) == 6
+    assert len(styles) == len(set(styles)) == 7
 
 
 def test_visibility_scales_of_base_maps_and_relief():
@@ -295,6 +318,7 @@ def test_visibility_scales_of_the_other_layers():
         "levelling": 50_000,
         "rgp": 0,
         "centipede": 0,
+        "centipede_range": 0,
         "centipede_control": 0,
         "geodesy_map": 0,
         "cadastre_map": 25_000,
@@ -308,6 +332,7 @@ def test_labels():
     labelled = {s.id: s.label_field for s in catalog.CATALOG if s.label_field}
     assert labelled == {
         "centipede": "mp",
+        "centipede_range": "mp",
         "centipede_control": "mount_point",
         "cadastre_parcels": "numero",
     }

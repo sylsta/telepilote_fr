@@ -64,7 +64,7 @@ from telepilote_fr.core.library_info import (
     save_info,
 )
 from telepilote_fr.core.nextcloud import library_status, read_sync_folders
-from telepilote_fr.gui import style
+from telepilote_fr.gui import layer_loader, style
 from telepilote_fr.gui.dialogs import ask_yes_no, inform
 from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.compat import qenum
@@ -242,6 +242,26 @@ class SettingsPage(QgsOptionsPageWidget):
         offline_layout.addLayout(offline_form)
         offline_layout.addWidget(offline_help)
 
+        # --- Centipède RTK -----------------------------------------------
+        # Range drawn around each base by the layer "Centipède RTK bases:
+        # range" (a style computing the circles: a new value is drawn at
+        # once, preferences.sync_rtk_range).
+        rtk_box = QGroupBox(self.tr("Centipède RTK"))
+        self.rtk_range_spin = QSpinBox()
+        self.rtk_range_spin.setRange(5, 100)
+        self.rtk_range_spin.setSingleStep(5)
+        self.rtk_range_spin.setSuffix(" " + self.tr("km"))
+        self.rtk_range_spin.setToolTip(
+            self.tr(
+                "Radius of the circle drawn around each base. 50 km is the "
+                "range of the Centipède map; the RTK precision drops with the "
+                "distance (about 1 cm per 10 km): 20 to 30 km is safer for "
+                "centimetre work."
+            )
+        )
+        rtk_form = QFormLayout(rtk_box)
+        rtk_form.addRow(self.tr("Range of the bases"), self.rtk_range_spin)
+
         # --- Wind (Open-Meteo) ------------------------------------------
         # The free Open-Meteo service is for non-commercial use only: a
         # professional use needs an Open-Meteo API key, kept encrypted in
@@ -290,6 +310,7 @@ class SettingsPage(QgsOptionsPageWidget):
         layout.addWidget(libraries_box, 1)
         layout.addWidget(user_box)
         layout.addWidget(offline_box)
+        layout.addWidget(rtk_box)
         layout.addWidget(wind_box)
         layout.addStretch()
 
@@ -734,6 +755,7 @@ class SettingsPage(QgsOptionsPageWidget):
         self.offline_max_spin.setValue(limit // 2**20)
         self.wind_check.setChecked(preferences.wind_enabled())
         self.wind_limit_spin.setValue(preferences.wind_limit_kmh())
+        self.rtk_range_spin.setValue(preferences.rtk_range_km())
         self._show_wind_key()
         self._refresh_found()
         self._update_buttons()
@@ -766,6 +788,9 @@ class SettingsPage(QgsOptionsPageWidget):
         )
         preferences.set_wind_enabled(self.wind_check.isChecked())
         preferences.set_wind_limit_kmh(self.wind_limit_spin.value())
+        if self.rtk_range_spin.value() != preferences.rtk_range_km():
+            preferences.set_rtk_range_km(self.rtk_range_spin.value())
+            layer_loader.repaint_range()
         # An empty field keeps the saved key (it is never shown back).
         key = self.wind_key_edit.text().strip()
         if key and not preferences.set_open_meteo_key(key):

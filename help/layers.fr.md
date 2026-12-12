@@ -49,9 +49,10 @@ couches par défaut*). Les couches par défaut, cochées la première fois,
 sont l'ensemble habituel pour un vol : zones géographiques UAS, ZICAD,
 restrictions drones (objets), parcs nationaux, réserves naturelles
 nationales, zones Natura 2000 oiseaux, lignes électriques, constructions
-ponctuelles, bases RTK Centipède et leur contrôle de position, données
-géodésiques publiques (carte), parcelles cadastrales (objets), estompage
-et OpenStreetMap. Elles sont en tête de leur thème dans la page.
+ponctuelles, bases RTK Centipède, leur portée et leur contrôle de
+position, données géodésiques publiques (carte), parcelles cadastrales
+(objets), estompage et OpenStreetMap. Elles sont en tête de leur thème dans
+la page.
 
 Les objets (WFS) ne sont demandés que pour l'emprise de la carte (sauf
 les stations RGP et les repères du réseau de base, téléchargés en une
@@ -114,7 +115,8 @@ de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
 | Repères géodésiques (réseau de détail, réseau de base) | IGN, Géoplateforme (WFS) | repères aux coordonnées connues ; réseau de détail affiché à partir du 1:100 000 ; le réseau de base (environ 3 000 repères) est téléchargé en une fois, comme les stations RGP ; le réseau de détail est lu par le lecteur WFS de GDAL (le service déclare une géométrie générique, que le lecteur WFS de QGIS prenait parfois pour une table) |
 | Repères de nivellement (NGF) | IGN, Géoplateforme (WFS) | repères à l'altitude connue précisément ; affichés à partir du 1:50 000 ; lus par le lecteur WFS de GDAL, comme le réseau de détail |
 | Stations GNSS permanentes (RGP) | IGN, Géoplateforme (WFS) | les 512 stations (métropole et outre-mer) sont téléchargées en une fois, quelle que soit l'emprise de la carte : le service déclare leur géométrie comme générique, ce que le lecteur WFS de QGIS peut prendre pour une table sans géométrie |
-| Bases RTK Centipède | Centipède RTK (WFS) | bases du réseau collaboratif Centipède, avec leur point de montage sur le caster `caster.centipede.fr:2101` ; licence ODbL |
+| Bases RTK Centipède | Centipède RTK (WFS) | bases du réseau collaboratif Centipède, avec leur point de montage sur le caster `caster.centipede.fr:2101` ; les quelque 2 000 bases sont téléchargées en une fois (un GeoJSON d'environ 1 Mo) ; licence ODbL |
+| Bases RTK Centipède : portée | Centipède RTK (WFS) | un cercle autour de chaque base, de la portée choisie dans les [réglages](settings.md) (50 km par défaut, comme le « Buffer 50km » de la carte Centipède) ; calculé par QGIS à l'affichage, à partir des bases : une nouvelle portée est dessinée aussitôt ; hors ligne, les bases jusqu'à la portée autour de la zone sont gardées |
 | Bases RTK Centipède : contrôle de position | Centipède RTK (WFS, « Antenna Position control ») | écart entre la position déclarée de chaque base et celle qu'elle diffuse : une base loin de sa position déclarée donne un fix RTK faux ; licence ODbL |
 
 Chaque type de point a son symbole : petits triangles bleus pour le réseau
@@ -123,7 +125,10 @@ de base, losanges bruns pour les repères de nivellement et étoiles
 rouges pour les stations RGP. Les bases Centipède sont dessinées comme sur la carte
 Centipède : un cercle coloré selon l'état de la base (vert : active, jaune :
 en cours de vérification, rouge : éteinte, noir : panne signalée), avec son
-point de montage en étiquette jusqu'au 1:5 000 000. Le contrôle de position
+point de montage en étiquette jusqu'au 1:5 000 000. Les cercles de portée
+sont très légers, verts autour des bases actives, ocre au contour orange
+autour des bases éteintes, avec le point de montage le long du cercle
+jusqu'au 1:2 500 000. Le contrôle de position
 est dessiné comme sur la carte de contrôle Centipède : un cercle coloré
 selon l'écart horizontal (vert sous 1 cm, jaune jusqu'à 10 cm, orange
 jusqu'à 1 m, rouge au-delà), avec le point de montage à droite (jusqu'au

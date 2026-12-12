@@ -127,6 +127,15 @@ confirm above** (250 MB by default) you are asked whether to go on, above
 photographs weigh the most: shrink the area rather than raising these
 limits.
 
+## Centipède RTK
+
+*Range of the bases* (50 km by default, 5 to 100 km) is the radius of the
+circle drawn around each Centipède base by the layer *Centipède RTK bases:
+range*. 50 km is the range shown on the Centipède map; the RTK precision
+drops with the distance to the base (about 1 cm per 10 km), so 20 to 30 km
+is safer for centimetre work. The circles are drawn again at once with the
+new value: the layer is not reloaded.
+
 ## Wind (Open-Meteo)
 
 - **Show the wind forecast**: on by default; off, the [Wind](wind.md) tab

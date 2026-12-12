@@ -125,6 +125,15 @@ STYLE_LEVELLING = "levelling"
 STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
 STYLE_ANTENNA_CONTROL = "antenna_control"
+STYLE_RTK_RANGE = "rtk_range"
+
+#: Range drawn around each Centipède base, in km, by default (the "Buffer
+#: 50km" of the Centipède map); set in the settings.
+DEFAULT_RTK_RANGE_KM = 50
+#: QGIS global expression variable holding the range in km: the style of
+#: the range layer reads it, so that a new value is drawn at once, without
+#: touching the layer (preferences.set_rtk_range_km).
+RTK_RANGE_VARIABLE = "telepilote_fr_rtk_range_km"
 
 
 @dataclass(frozen=True)
@@ -542,7 +551,8 @@ CATALOG: tuple[LayerSource, ...] = (
         kind=WFS,
         url=CENTIPEDE_WFS,
         layer="basesrtk",
-        crs="EPSG:3857",
+        # GeoJSON has no CRS: asked (and read) in WGS 84.
+        crs="EPSG:4326",
         wfs_version="1.0.0",
         vector_style=STYLE_RTK_BASE,
         # The mount point, as on the Centipède map.
@@ -550,6 +560,34 @@ CATALOG: tuple[LayerSource, ...] = (
         licence=ODBL,
         attribution="Centipède RTK",
         flight_prep=True,
+        # About 2,000 bases worldwide, one GeoJSON of about 1 MB: downloaded
+        # whole, so that the range of a base just outside the map is still
+        # drawn on it (centipede_range).
+        geometry_type="Point",
+    ),
+    LayerSource(
+        id="centipede_range",
+        theme="geodesy",
+        title=QT_TRANSLATE_NOOP("Layers", "Centipède RTK bases: range"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Circle of the range set in the settings (50 km by default) around "
+            "each Centipède base, active or off.",
+        ),
+        kind=WFS,
+        url=CENTIPEDE_WFS,
+        layer="basesrtk",
+        crs="EPSG:4326",
+        wfs_version="1.0.0",
+        # The bases themselves, drawn as circles computed by the style
+        # (geometry generator, see gui/layer_styles.py): nothing is
+        # computed in advance, a new range is drawn at once.
+        vector_style=STYLE_RTK_RANGE,
+        label_field="mp",
+        licence=ODBL,
+        attribution="Centipède RTK",
+        flight_prep=True,
+        geometry_type="Point",
     ),
     LayerSource(
         id="centipede_control",
@@ -908,11 +946,13 @@ def qgis_uri(source: LayerSource) -> tuple[str, str]:
         options = f"|geometrytype={source.geometry_type}|uniqueGeometryType=yes"
         return f"WFS:{source.url}?{query}{options}", "ogr"
     if source.kind == WFS and source.geometry_type:
+        # WFS 2.0 names the feature type TYPENAMES, WFS 1.x TYPENAME.
+        typename = "TYPENAME" if source.wfs_version.startswith("1.") else "TYPENAMES"
         params = [
             ("SERVICE", "WFS"),
             ("VERSION", source.wfs_version),
             ("REQUEST", "GetFeature"),
-            ("TYPENAMES", source.layer),
+            (typename, source.layer),
             ("SRSNAME", source.crs),
             ("OUTPUTFORMAT", "application/json"),
         ]

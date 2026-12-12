@@ -27,6 +27,7 @@ from qgis.core import (
     QgsCategorizedSymbolRenderer,
     QgsFeatureRequest,
     QgsFillSymbol,
+    QgsGeometryGeneratorSymbolLayer,
     QgsLineSymbol,
     QgsMarkerSymbol,
     QgsPalLayerSettings,
@@ -219,6 +220,49 @@ def _antenna_control_renderer():
     return QgsRuleBasedRenderer(root)
 
 
+#: Circle of the range around a Centipède base, in the layer's CRS. The
+#: buffer is made in Web Mercator, where a distance on the ground is
+#: stretched by 1 / cos(latitude): the radius is divided by that cosine, so
+#: that the circle has the range on the ground (about 1 % off over 50 km),
+#: in metropolitan France as overseas. The range comes from the global
+#: variable set by the settings, 50 km when missing.
+RANGE_EXPRESSION = (
+    f"with_variable('r', coalesce(@{catalog.RTK_RANGE_VARIABLE}, "
+    f"{catalog.DEFAULT_RTK_RANGE_KM}) * 1000, "
+    "with_variable('lat', y(transform($geometry, @layer_crs, 'EPSG:4326')), "
+    "transform(buffer(transform($geometry, @layer_crs, 'EPSG:3857'), "
+    "@r / cos(radians(@lat)), 36), 'EPSG:3857', @layer_crs)))"
+)
+
+#: Range circles, as the "Buffer 50km" of the Centipède map (GetStyles):
+#: (filter, fill, outline, outline width in mm). Very light fills, so that
+#: overlapping circles stay readable; active bases in green, bases off in
+#: ochre with an orange outline.
+_RTK_RANGE_STATES = (
+    ("\"ping\" = 'active'", "102,214,21,26", "35,35,35,26", "0.26"),
+    ("\"ping\" = 'eteinte'", "202,177,16,7", "255,128,9,38", "0.53"),
+)
+
+
+def _rtk_range_renderer():
+    """The range circle of each base, active or off (no point drawn)."""
+    root = QgsRuleBasedRenderer.Rule(None)
+    labels = rtk_base_state_labels()
+    for (expression, fill, outline, width), label in zip(
+        _RTK_RANGE_STATES, (labels[1], labels[0]), strict=True
+    ):
+        circle = QgsGeometryGeneratorSymbolLayer.create(
+            {"geometryModifier": RANGE_EXPRESSION}
+        )
+        circle.setSymbolType(Qgis.SymbolType.Fill)
+        circle.setSubSymbol(_fill(fill, outline, width))
+        # A marker symbol (the layer has points) whose only layer draws
+        # the circle instead of the point.
+        symbol = QgsMarkerSymbol([circle])
+        root.appendChild(QgsRuleBasedRenderer.Rule(symbol, 0, 0, expression, label))
+    return QgsRuleBasedRenderer(root)
+
+
 def _rtk_base_renderer():
     """One rule per state of the base, as on the Centipède map.
 
@@ -303,6 +347,8 @@ def renderer_for(style: str):
         return _rtk_base_renderer()
     if style == catalog.STYLE_ANTENNA_CONTROL:
         return _antenna_control_renderer()
+    if style == catalog.STYLE_RTK_RANGE:
+        return _rtk_range_renderer()
     if style == catalog.STYLE_OUTLINE:
         # A very light tint (10 %) rather than no fill: on the map the
         # objects stay see-through, and their legend symbol in the layer
@@ -322,6 +368,10 @@ RTK_BASE_LABEL_MIN_SCALE = 5_000_000
 #: Labels of the position control, as on the Centipède map: the mount
 #: point up to 1:2,500,000, the gaps up to 1:6,000,000.
 CONTROL_NAME_MIN_SCALE = 2_500_000
+
+#: Labels of the range circles (mount point along the circle), as on the
+#: Centipède map.
+RANGE_LABEL_MIN_SCALE = 2_500_000
 CONTROL_GAP_MIN_SCALE = 6_000_000
 
 #: Gap labels of the position control: (expression, colour, quadrant).
@@ -375,6 +425,25 @@ def _control_labeling(field: str):
     return QgsRuleBasedLabeling(root)
 
 
+def _range_labeling(field: str):
+    """The mount point written along the range circle, as on the Centipède
+    map: the label geometry is the circle of the style (same expression)."""
+    text = QgsTextFormat()
+    text.setSize(8)
+    text.setColor(QColor(45, 45, 45, 180))
+    settings = QgsPalLayerSettings()
+    settings.fieldName = field
+    settings.geometryGeneratorEnabled = True
+    settings.geometryGenerator = RANGE_EXPRESSION
+    settings.geometryGeneratorType = Qgis.GeometryType.Polygon
+    settings.placement = Qgis.LabelPlacement.PerimeterCurved
+    settings.scaleVisibility = True
+    settings.minimumScale = RANGE_LABEL_MIN_SCALE
+    settings.maximumScale = 0
+    settings.setFormat(text)
+    return QgsVectorLayerSimpleLabeling(settings)
+
+
 def _halo(text) -> None:
     """A white halo around ``text``, readable on any map."""
     buffer = QgsTextBufferSettings()
@@ -399,6 +468,8 @@ def labeling_for(field: str, style: str = ""):
     """
     if style == catalog.STYLE_ANTENNA_CONTROL:
         return _control_labeling(field)
+    if style == catalog.STYLE_RTK_RANGE:
+        return _range_labeling(field)
     text = QgsTextFormat()
     text.setSize(8)
     settings = QgsPalLayerSettings()
