@@ -12,7 +12,8 @@ does (gui/offline.py gives the helpers), and given back with a margin
 (:meth:`AreaPicker.area_box`) or in Lambert-93 (:meth:`AreaPicker.box_l93`).
 ``changed`` is emitted whenever the area may have changed: another choice,
 a new rectangle, the map moved (for the map view). Used by the Download
-page; the Offline page has its own copy for now.
+and Offline pages; the outline on the map includes the margin of the page
+(``margin_m``), the area that is really taken.
 """
 
 from __future__ import annotations
@@ -44,13 +45,25 @@ class AreaPicker(QWidget):
 
     changed = pyqtSignal()
 
-    def __init__(self, canvas=None, project=None, colour=(0, 120, 200), parent=None):
+    def __init__(
+        self,
+        canvas=None,
+        project=None,
+        colour=(0, 120, 200),
+        margin_m: float = 0,
+        tooltip: str = "",
+        parent=None,
+    ):
         """
         :param canvas: the map canvas (drawing, map view, outline).
         :param project: the project (the current one by default).
         :param colour: RGB of the outline on the map.
+        :param margin_m: margin added around the area on the ground (the
+            default of :meth:`area_box` and :meth:`box_l93`, and outlined).
+        :param tooltip: tooltip of the combo box (a generic one by default).
         """
         super().__init__(parent)
+        self.margin_m = margin_m
         self._canvas = canvas
         self._project = project
         self._drawn_box: offline.Box | None = None
@@ -63,7 +76,8 @@ class AreaPicker(QWidget):
         self.combo.addItem(self.tr("Map view"), EXTENT_MAP)
         self.combo.addItem(self.tr("FlyPath mission"), EXTENT_FLYPATH)
         self.combo.setToolTip(
-            self.tr(
+            tooltip
+            or self.tr(
                 "Drawn rectangle: drag it on the map (Draw). Map view: the whole "
                 "map window. FlyPath mission: the layers of the mission shown "
                 "by FlyPath."
@@ -108,12 +122,14 @@ class AreaPicker(QWidget):
             return self._drawn_box
         return offline_gui.canvas_box(self._canvas, self.project())
 
-    def area_box(self, margin_m: float = 0) -> offline.Box | None:
-        """The area grown by ``margin_m`` metres on the ground."""
+    def area_box(self, margin_m: float | None = None) -> offline.Box | None:
+        """The area grown by ``margin_m`` metres on the ground (by default
+        the margin of the picker)."""
+        margin = self.margin_m if margin_m is None else margin_m
         box = self.box()
-        return box.buffered(margin_m) if box and margin_m else box
+        return box.buffered(margin) if box and margin else box
 
-    def box_l93(self, margin_m: float = 0):
+    def box_l93(self, margin_m: float | None = None):
         """The area in Lambert-93, ``(xmin, ymin, xmax, ymax)``, or None."""
         box = self.area_box(margin_m)
         if box is None:
@@ -198,7 +214,7 @@ class AreaPicker(QWidget):
     def _show_outline(self) -> None:
         if self.rubber_band is None:
             return
-        box = self.box() if self._outline_wanted else None
+        box = self.area_box() if self._outline_wanted else None
         if box is None:
             self.rubber_band.hide()
             return

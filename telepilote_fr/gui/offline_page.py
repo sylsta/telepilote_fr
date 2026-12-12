@@ -50,19 +50,14 @@ from __future__ import annotations
 from datetime import date
 
 from qgis.core import (
-    Qgis,
     QgsApplication,
-    QgsCoordinateReferenceSystem,
-    QgsGeometry,
     QgsProject,
     QgsRectangle,
 )
-from qgis.gui import QgsMapToolExtent, QgsRubberBand
 from qgis.PyQt.QtCore import QCoreApplication, QUrl
-from qgis.PyQt.QtGui import QColor, QDesktopServices
+from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -77,8 +72,9 @@ from qgis.PyQt.QtWidgets import (
 
 from telepilote_fr.core import layer_catalog as catalog
 from telepilote_fr.core import offline
-from telepilote_fr.gui import dialogs, layer_loader, style
+from telepilote_fr.gui import area_picker, dialogs, layer_loader, style
 from telepilote_fr.gui import offline as offline_gui
+from telepilote_fr.gui.area_picker import AreaPicker
 from telepilote_fr.gui.list_view import (
     PATH_ROLE,
     STATE_CONFLICT,
@@ -89,8 +85,12 @@ from telepilote_fr.gui.list_view import (
 from telepilote_fr.toolbelt import preferences
 from telepilote_fr.toolbelt.log_handler import INFO, SUCCESS, WARNING, PlgLogger
 
-#: Choices of the extent.
-EXTENT_MAP, EXTENT_DRAWN, EXTENT_FLYPATH = "map", "drawn", "flypath"
+#: Choices of the extent (gui/area_picker.py).
+EXTENT_MAP, EXTENT_DRAWN, EXTENT_FLYPATH = (
+    area_picker.EXTENT_MAP,
+    area_picker.EXTENT_DRAWN,
+    area_picker.EXTENT_FLYPATH,
+)
 
 
 def _megabytes(size: int) -> str:
@@ -122,8 +122,8 @@ class OfflinePage(QWidget):
         # Bound methods of this widget (not lambdas): Qt drops these
         # connections by itself when the widget is destroyed, whereas a
         # lambda would keep calling a deleted widget.
-        if canvas is not None:
-            canvas.extentsChanged.connect(self.refresh_estimate)
+        # The area: another choice, a new rectangle, the map moved.
+        self.picker.changed.connect(self.refresh_estimate)
         # The layers taken are the visible ones of the layer tree: follow
         # the tree itself. (Not the project's layersAdded: it is emitted
         # before the new layer is put in the tree, so the layer would not
@@ -178,38 +178,20 @@ class OfflinePage(QWidget):
                 "map while this tab is shown."
             )
         )
-        self.extent_combo = QComboBox()
-        self.extent_combo.addItem(self.tr("Drawn rectangle"), EXTENT_DRAWN)
-        self.extent_combo.addItem(self.tr("Map view"), EXTENT_MAP)
-        self.extent_combo.addItem(self.tr("FlyPath mission"), EXTENT_FLYPATH)
-        self.extent_combo.setToolTip(
-            self.tr(
+        # The area (drawn rectangle, map view, FlyPath mission), outlined
+        # with its margin while the page is shown (gui/area_picker.py).
+        self.picker = AreaPicker(
+            canvas=self._canvas,
+            project=self._project,
+            colour=(230, 120, 0),
+            margin_m=offline.DEFAULT_MARGIN_M,
+            tooltip=self.tr(
                 "Extent to prepare, plus a margin of {} m around it. Drawn "
                 "rectangle: drag it on the map (Draw). Map view: the whole map "
                 "window, often much larger than the flight area. FlyPath "
                 "mission: the layers of the mission shown by FlyPath."
-            ).format(offline.DEFAULT_MARGIN_M)
+            ).format(offline.DEFAULT_MARGIN_M),
         )
-        self.draw_button = QPushButton(self.tr("Draw"))
-        self.draw_button.setToolTip(
-            self.tr("Drag a rectangle on the map around the flight area")
-        )
-        extent_row = QHBoxLayout()
-        extent_row.addWidget(self.extent_combo, 1)
-        extent_row.addWidget(self.draw_button)
-        # Rectangle drawn by the user (Web Mercator), and the map tool used
-        # to draw it, with the tool it replaced (given back once drawn).
-        self._drawn_box: offline.Box | None = None
-        self._draw_tool = None
-        self._previous_tool = None
-        # Outline of the area on the map, shown while the page is visible.
-        self.rubber_band = None
-        if self._canvas is not None:
-            self.rubber_band = QgsRubberBand(self._canvas, Qgis.GeometryType.Polygon)
-            self.rubber_band.setStrokeColor(QColor(230, 120, 0))
-            self.rubber_band.setFillColor(QColor(230, 120, 0, 30))
-            self.rubber_band.setWidth(2)
-            self.rubber_band.hide()
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText(
             self.tr("Area {}").format(date.today().isoformat())
@@ -237,7 +219,7 @@ class OfflinePage(QWidget):
         self.progress_bar.setVisible(False)
         self.cancel_button.setVisible(False)
         form = QFormLayout()
-        form.addRow(self.tr("Area"), extent_row)
+        form.addRow(self.tr("Area"), self.picker)
         form.addRow(self.tr("Name"), self.name_edit)
         prepare_layout = QVBoxLayout(prepare_box)
         prepare_layout.addWidget(intro)
@@ -275,8 +257,6 @@ class OfflinePage(QWidget):
         layout.addWidget(prepare_box)
         layout.addWidget(areas_box, 1)
 
-        self.extent_combo.currentIndexChanged.connect(lambda *_: self._extent_changed())
-        self.draw_button.clicked.connect(lambda: self.start_drawing())
         self.photo_check.toggled.connect(lambda *_: self.refresh_estimate())
         self.prepare_button.clicked.connect(lambda: self.prepare())
         self.cancel_button.clicked.connect(lambda: self.cancel_download())
@@ -290,16 +270,30 @@ class OfflinePage(QWidget):
     # ------------------------------------------------------------------
     # Estimate
     # ------------------------------------------------------------------
+    # -- The area (gui/area_picker.py) ------------------------------------
+    @property
+    def extent_combo(self):
+        return self.picker.combo
+
+    @property
+    def draw_button(self):
+        return self.picker.draw_button
+
+    @property
+    def rubber_band(self):
+        return self.picker.rubber_band
+
     def area_box(self) -> offline.Box | None:
         """Chosen extent, margin included (None if there is none)."""
-        choice = self.extent_combo.currentData()
-        if choice == EXTENT_FLYPATH:
-            box = offline_gui.flypath_box(self.project())
-        elif choice == EXTENT_DRAWN:
-            box = self._drawn_box
-        else:
-            box = offline_gui.canvas_box(self._canvas, self.project())
-        return box.buffered(offline.DEFAULT_MARGIN_M) if box else None
+        return self.picker.area_box()
+
+    def set_drawn_extent(self, rect: QgsRectangle, crs) -> None:
+        """Use ``rect`` (in ``crs``) as the drawn area."""
+        self.picker.set_drawn_extent(rect, crs)
+
+    def start_drawing(self) -> None:
+        """Let the user drag the rectangle of the area on the map."""
+        self.picker.start_drawing()
 
     def layer_ids(self) -> list[str]:
         """Visible catalogue layers of the project, in catalogue order.
@@ -316,77 +310,14 @@ class OfflinePage(QWidget):
                 visible.add(layer_id)
         return [s.id for s in catalog.CATALOG if s.id in visible]
 
-    # -- Drawn rectangle -------------------------------------------------
-    def _extent_changed(self) -> None:
-        self._update_draw_button()
-        if (
-            self.extent_combo.currentData() == EXTENT_DRAWN
-            and self._drawn_box is None
-            and self.isVisible()
-        ):
-            self.start_drawing()  # nothing drawn yet: draw it now
-        self.refresh_estimate()
-
-    def _update_draw_button(self) -> None:
-        self.draw_button.setEnabled(
-            self._canvas is not None
-            and self.extent_combo.currentData() == EXTENT_DRAWN
-            and self._task is None
-        )
-
-    def start_drawing(self) -> None:
-        """Let the user drag the rectangle of the area on the map."""
-        if self._canvas is None:
-            return
-        if self._draw_tool is None:
-            self._draw_tool = QgsMapToolExtent(self._canvas)
-            self._draw_tool.extentChanged.connect(self._extent_drawn)
-        current = self._canvas.mapTool()
-        if current is not self._draw_tool:
-            self._previous_tool = current
-        self._canvas.setMapTool(self._draw_tool)
-
-    def _extent_drawn(self, rect) -> None:
-        """The rectangle was drawn (map tool), in the map CRS."""
-        crs = self._canvas.mapSettings().destinationCrs()
-        self.set_drawn_extent(rect, crs)
-        if self._previous_tool is not None:
-            self._canvas.setMapTool(self._previous_tool)
-        else:
-            self._canvas.unsetMapTool(self._draw_tool)
-
-    def set_drawn_extent(self, rect: QgsRectangle, crs) -> None:
-        """Use ``rect`` (in ``crs``) as the drawn area."""
-        self._drawn_box = offline_gui.to_box(rect, crs, self.project())
-        index = self.extent_combo.findData(EXTENT_DRAWN)
-        self.extent_combo.blockSignals(True)
-        self.extent_combo.setCurrentIndex(index)
-        self.extent_combo.blockSignals(False)
-        self._update_draw_button()
-        self.refresh_estimate()
-
-    # -- Outline on the map ----------------------------------------------
-    def _show_outline(self, box: offline.Box | None) -> None:
-        if self.rubber_band is None:
-            return
-        if box is None or not self.isVisible():
-            self.rubber_band.hide()
-            return
-        rect = QgsRectangle(box.xmin, box.ymin, box.xmax, box.ymax)
-        self.rubber_band.setToGeometry(
-            QgsGeometry.fromRect(rect),
-            QgsCoordinateReferenceSystem(offline_gui.WEB_MERCATOR),
-        )
-        self.rubber_band.show()
-
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
+        self.picker.set_outline_visible(True)
         self.refresh_estimate()
 
     def hideEvent(self, event):  # noqa: N802 - Qt override
         super().hideEvent(event)
-        if self.rubber_band is not None:
-            self.rubber_band.hide()
+        self.picker.set_outline_visible(False)
 
     def refresh_estimate(self, *_args) -> offline.AreaPlan | None:
         """Plan the area and show the estimate (or why there is none)."""
@@ -445,7 +376,6 @@ class OfflinePage(QWidget):
         self.prepare_button.setEnabled(
             self.last_plan is not None and self._task is None
         )
-        self._show_outline(box)
         return self.last_plan
 
     def _details(self, area_plan: offline.AreaPlan) -> str:
@@ -543,9 +473,8 @@ class OfflinePage(QWidget):
         self.cancel_button.setVisible(running)
         self.cancel_button.setEnabled(running)
         self.progress_bar.setValue(0)
-        for widget in (self.extent_combo, self.name_edit, self.photo_check):
+        for widget in (self.picker, self.name_edit, self.photo_check):
             widget.setEnabled(not running)
-        self._update_draw_button()
 
     def _show_progress(self, value: float) -> None:
         self.progress_bar.setValue(int(value))
@@ -562,13 +491,7 @@ class OfflinePage(QWidget):
         """The plugin is unloaded: cancel a running download, and forget it
         (its end must not reach this page any more); remove the outline and
         the drawing tool from the map."""
-        if self.rubber_band is not None and self._canvas is not None:
-            self.rubber_band.reset(Qgis.GeometryType.Polygon)
-            self._canvas.scene().removeItem(self.rubber_band)
-            self.rubber_band = None
-        if self._draw_tool is not None and self._canvas is not None:
-            self._canvas.unsetMapTool(self._draw_tool)
-            self._draw_tool = None
+        self.picker.shutdown()
         task, self._task = self._task, None
         if task is not None:
             task._on_done = None
