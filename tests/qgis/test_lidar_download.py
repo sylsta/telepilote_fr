@@ -171,7 +171,10 @@ def test_task_bd_topo_into_one_geopackage(qgis_app, tmp_path):
     assert record.files == {"bdtopo": ["bdtopo/bdtopo.gpkg"]}
     assert [title for title, _ in task.result.failed] == ["Aerodrome runways"]
     gpkg = record.path(lidar.BD_TOPO_FILE)
-    tables = QgsVectorLayer(str(gpkg), "x", "ogr").dataProvider().subLayers()
+    # Keep the layer in a variable: a temporary one would be deleted (with
+    # its provider) before subLayers() is called.
+    whole = QgsVectorLayer(str(gpkg), "x", "ogr")
+    tables = whole.dataProvider().subLayers()
     assert len(tables) == len(lidar.BD_TOPO_IDS) - 1
     buildings = QgsVectorLayer(f"{gpkg}|layername=buildings", "b", "ogr")
     assert buildings.isValid() and buildings.featureCount() == 1
