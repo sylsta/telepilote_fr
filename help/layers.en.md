@@ -19,7 +19,7 @@ base maps, relief, obstacles, RTK and geodesy, cadastre.
 The layers go into the **Télépilote FR** group at the top of the layer
 tree, in one sub-group per theme: *Regulation*, *Protected areas*,
 *Obstacles and buildings*,
-*RTK and geodesy*, *Cadastre*, *Relief* and *Base maps*, from the top down,
+*RTK and geodesy*, *Cadastre and administrative boundaries*, *Relief* and *Base maps*, from the top down,
 so that the regulation and the obstacles stay visible above the base maps.
 The page lists the themes in the same order.
 A sub-group is created with its first layer; you can rename or move it,
@@ -129,12 +129,21 @@ yellow up to 10 cm, orange up to 1 m, red beyond), with the mount point to
 the right (up to 1:2,500,000), the horizontal gap in red above and the
 height gap in blue below (up to 1:6,000,000), in metres.
 
-### Cadastre (Parcellaire Express, Géoplateforme)
+### Cadastre and administrative boundaries (Parcellaire Express, Admin Express, Géoplateforme)
 
 | Layer | Notes |
 | --- | --- |
 | Cadastral parcels (map) | tiles; drawn from 1:25,000 (unreadable below) |
 | Cadastral parcels (objects) | parcels with their section and number; drawn from 1:5,000, labelled with their number (field `numero`) |
+| Regions | Admin Express (WFS, Lambert-93), latest edition; boundaries as thick violet grey lines, name inside; every scale |
+| Departments | the same, thinner lines; every scale |
+| Intermunicipalities (EPCI) | the same, dashed lines; drawn from 1:1,000,000 |
+| Municipalities | the same, thin lines; drawn from 1:250,000 |
+
+None of the administrative boundaries is ticked by default. They are drawn
+without fill, so that they can be stacked over the map; click a boundary
+to read its codes (INSEE, SIREN) and, for the municipalities, the
+population.
 
 ### Relief and base maps (IGN, Géoplateforme, WMTS; OpenStreetMap)
 

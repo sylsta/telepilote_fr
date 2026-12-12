@@ -19,7 +19,7 @@ fonds, relief, obstacles, RTK et géodésie, cadastre.
 
 Les couches vont dans le groupe **Télépilote FR** en haut de l'arbre des
 couches, dans un sous-groupe par thème : *Réglementation*, *Espaces
-protégés*, *Obstacles et bâtiments*, *RTK et géodésie*, *Cadastre*, *Relief* et *Fonds de carte*,
+protégés*, *Obstacles et bâtiments*, *RTK et géodésie*, *Cadastre et Limites administratives*, *Relief* et *Fonds de carte*,
 de haut en bas, pour que la réglementation et les obstacles restent
 visibles au-dessus des fonds. La page présente les thèmes dans le même
 ordre. Un sous-groupe est créé avec sa première
@@ -136,12 +136,21 @@ jusqu'à 1 m, rouge au-delà), avec le point de montage à droite (jusqu'au
 1:2 500 000), l'écart horizontal en rouge au-dessus et l'écart en hauteur
 en bleu en dessous (jusqu'au 1:6 000 000), en mètres.
 
-### Cadastre (Parcellaire Express, Géoplateforme)
+### Cadastre et Limites administratives (Parcellaire Express, Admin Express, Géoplateforme)
 
 | Couche | Remarques |
 | --- | --- |
 | Parcelles cadastrales (carte) | tuiles ; affichées à partir du 1:25 000 (illisibles en dessous) |
 | Parcelles cadastrales (objets) | parcelles avec leur section et leur numéro ; affichées à partir du 1:5 000, avec leur numéro (champ `numero`) en étiquette |
+| Régions | Admin Express (WFS, Lambert-93), dernière édition ; limites en traits épais gris violet, nom à l'intérieur ; toutes échelles |
+| Départements | de même, traits plus fins ; toutes échelles |
+| Intercommunalités (EPCI) | de même, traits tiretés ; affichées à partir du 1:1 000 000 |
+| Communes | de même, traits fins ; affichées à partir du 1:250 000 |
+
+Aucune limite administrative n'est cochée par défaut. Elles sont dessinées
+sans remplissage, pour pouvoir être superposées à la carte ; cliquez sur
+une limite pour lire ses codes (INSEE, SIREN) et, pour les communes, la
+population.
 
 ### Relief et fonds de carte (IGN, Géoplateforme, WMTS ; OpenStreetMap)
 

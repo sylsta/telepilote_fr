@@ -122,6 +122,27 @@ def test_zicad_and_contour_objects():
     assert not catalog.BY_ID["contour_lines"].flight_prep
 
 
+def test_administrative_boundaries():
+    # Admin Express of the Géoplateforme, with the cadastre, none ticked.
+    titles = dict(catalog.THEMES)
+    assert titles["cadastre"] == "Cadastre and administrative boundaries"
+    theme = [s for s in catalog.CATALOG if s.theme == "cadastre"]
+    assert [s.id for s in theme] == [
+        "cadastre_parcels",
+        "cadastre_map",
+        "admin_regions",
+        "admin_departements",
+        "admin_epci",
+        "admin_communes",
+    ]
+    for source in theme[2:]:
+        assert not source.flight_prep
+        uri, provider = catalog.qgis_uri(source)
+        assert provider == "WFS"
+        assert "typename='LIMITES_ADMINISTRATIVES_EXPRESS.LATEST:" in uri
+        assert "srsname='EPSG:2154'" in uri
+
+
 def test_openstreetmap_xyz():
     # The default base map, first of its theme; the only base map ticked by
     # default (base maps are opaque: a second one would only be hidden).
@@ -358,6 +379,10 @@ def test_visibility_scales_of_the_other_layers():
         "geodesy_map": 0,
         "cadastre_map": 25_000,
         "cadastre_parcels": 5_000,
+        "admin_regions": 0,
+        "admin_departements": 0,
+        "admin_epci": 1_000_000,
+        "admin_communes": 250_000,
     }
 
 
@@ -370,5 +395,9 @@ def test_labels():
         "centipede_range": "mp",
         "centipede_control": "mount_point",
         "cadastre_parcels": "numero",
+        "admin_regions": "nom_officiel",
+        "admin_departements": "nom_officiel",
+        "admin_epci": "nom_officiel",
+        "admin_communes": "nom_officiel",
         "contour_lines": "altitude",
     }

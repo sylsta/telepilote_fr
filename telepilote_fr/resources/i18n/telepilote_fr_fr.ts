@@ -663,8 +663,8 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="94"/>
-        <source>Cadastre</source>
-        <translation>Cadastre</translation>
+        <source>Cadastre and administrative boundaries</source>
+        <translation>Cadastre et Limites administratives</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="94"/>
@@ -930,6 +930,46 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../core/layer_catalog.py" line="780"/>
         <source>Contour lines of the IGN as objects, with their altitude written along them; drawn from 1:25,000 by default (settings).</source>
         <translation>Courbes de niveau de l&apos;IGN en objets, avec leur altitude écrite le long ; affichées à partir du 1:25 000 par défaut (réglages).</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="768"/>
+        <source>Regions</source>
+        <translation>Régions</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="771"/>
+        <source>Regions of France (Admin Express), with their name.</source>
+        <translation>Régions de France (Admin Express), avec leur nom.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="787"/>
+        <source>Departments</source>
+        <translation>Départements</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="790"/>
+        <source>Departments (Admin Express), with their name.</source>
+        <translation>Départements (Admin Express), avec leur nom.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="803"/>
+        <source>Intermunicipalities (EPCI)</source>
+        <translation>Intercommunalités (EPCI)</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="806"/>
+        <source>Intermunicipal bodies (EPCI: metropolises, urban and community councils…), with their name; drawn from 1:1,000,000.</source>
+        <translation>Intercommunalités (EPCI : métropoles, communautés urbaines, d&apos;agglomération et de communes…), avec leur nom ; affichées à partir du 1:1 000 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="820"/>
+        <source>Municipalities</source>
+        <translation>Communes</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="823"/>
+        <source>Municipalities (Admin Express), with their name; drawn from 1:250,000.</source>
+        <translation>Communes (Admin Express), avec leur nom ; affichées à partir du 1:250 000.</translation>
     </message>
 </context>
 <context>

@@ -113,6 +113,18 @@ def _drone_restrictions_renderer():
     return QgsRuleBasedRenderer(root)
 
 
+#: Administrative boundaries: (colour, width in mm, dashed), heavier from
+#: the municipalities up to the regions, in a violet grey distinct from the
+#: cadastre (grey) and the regulation (warm colours). No fill: the layers
+#: are stacked, and a fill would hide the map.
+_ADMIN_BOUNDARIES = {
+    catalog.STYLE_ADMIN_REGION: ("90,60,120,255", "1.2", False),
+    catalog.STYLE_ADMIN_DEPARTEMENT: ("90,60,120,230", "0.8", False),
+    catalog.STYLE_ADMIN_EPCI: ("90,60,120,200", "0.5", True),
+    catalog.STYLE_ADMIN_COMMUNE: ("90,60,120,180", "0.3", False),
+}
+
+
 def _single(symbol):
     return QgsSingleSymbolRenderer(symbol)
 
@@ -362,6 +374,19 @@ def renderer_for(style: str):
         # No aerial data capture: purple, a colour of its own among the
         # regulation layers (red, orange, yellow are flight restrictions).
         return _single(_fill("150,40,150,60", "150,40,150,255", "0.5"))
+    boundary = _ADMIN_BOUNDARIES.get(style)
+    if boundary is not None:
+        colour, width, dashed = boundary
+        symbol = QgsFillSymbol.createSimple(
+            {
+                "style": "no",
+                "outline_color": colour,
+                "outline_width": width,
+                "outline_width_unit": "MM",
+                "outline_style": "dash" if dashed else "solid",
+            }
+        )
+        return _single(symbol)
     if style == catalog.STYLE_CONTOUR:
         # Thin brown lines, the usual colour of contours on maps.
         return _single(

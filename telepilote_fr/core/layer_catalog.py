@@ -101,7 +101,7 @@ THEMES: tuple[tuple[str, str], ...] = (
     ("protected", QT_TRANSLATE_NOOP("Layers", "Protected areas")),
     ("obstacles", QT_TRANSLATE_NOOP("Layers", "Obstacles and buildings")),
     ("geodesy", QT_TRANSLATE_NOOP("Layers", "RTK and geodesy")),
-    ("cadastre", QT_TRANSLATE_NOOP("Layers", "Cadastre")),
+    ("cadastre", QT_TRANSLATE_NOOP("Layers", "Cadastre and administrative boundaries")),
     ("relief", QT_TRANSLATE_NOOP("Layers", "Relief")),
     ("base", QT_TRANSLATE_NOOP("Layers", "Base maps")),
 )
@@ -124,6 +124,10 @@ STYLE_GEODESY_RBF = "geodesy_rbf"
 STYLE_LEVELLING = "levelling"
 STYLE_ZICAD = "zicad"
 STYLE_CONTOUR = "contour"
+STYLE_ADMIN_REGION = "admin_region"
+STYLE_ADMIN_DEPARTEMENT = "admin_departement"
+STYLE_ADMIN_EPCI = "admin_epci"
+STYLE_ADMIN_COMMUNE = "admin_commune"
 STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
 STYLE_ANTENNA_CONTROL = "antenna_control"
@@ -648,7 +652,7 @@ CATALOG: tuple[LayerSource, ...] = (
         # recognise (the layer came in as a table): downloaded whole.
         geometry_type="Point",
     ),
-    # --- Cadastre --------------------------------------------------------
+    # --- Cadastre and administrative boundaries --------------------------
     LayerSource(
         id="geodesy_map",
         theme="geodesy",
@@ -757,6 +761,74 @@ CATALOG: tuple[LayerSource, ...] = (
         layer="CADASTRALPARCELS.PARCELLAIRE_EXPRESS",
         tile_matrix_set="PM_0_19",
         min_scale=25_000,
+    ),
+    LayerSource(
+        id="admin_regions",
+        theme="cadastre",
+        title=QT_TRANSLATE_NOOP("Layers", "Regions"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Regions of France (Admin Express), with their name.",
+        ),
+        # Admin Express of the IGN, latest edition: boundaries drawn as
+        # lines of decreasing weight from regions to municipalities, the
+        # name written inside. None ticked by default.
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="LIMITES_ADMINISTRATIVES_EXPRESS.LATEST:region",
+        crs="EPSG:2154",
+        min_scale=0,
+        vector_style=STYLE_ADMIN_REGION,
+        label_field="nom_officiel",
+    ),
+    LayerSource(
+        id="admin_departements",
+        theme="cadastre",
+        title=QT_TRANSLATE_NOOP("Layers", "Departments"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Departments (Admin Express), with their name.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="LIMITES_ADMINISTRATIVES_EXPRESS.LATEST:departement",
+        crs="EPSG:2154",
+        min_scale=0,
+        vector_style=STYLE_ADMIN_DEPARTEMENT,
+        label_field="nom_officiel",
+    ),
+    LayerSource(
+        id="admin_epci",
+        theme="cadastre",
+        title=QT_TRANSLATE_NOOP("Layers", "Intermunicipalities (EPCI)"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Intermunicipal bodies (EPCI: metropolises, urban and community "
+            "councils…), with their name; drawn from 1:1,000,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="LIMITES_ADMINISTRATIVES_EXPRESS.LATEST:epci",
+        crs="EPSG:2154",
+        min_scale=1_000_000,
+        vector_style=STYLE_ADMIN_EPCI,
+        label_field="nom_officiel",
+    ),
+    LayerSource(
+        id="admin_communes",
+        theme="cadastre",
+        title=QT_TRANSLATE_NOOP("Layers", "Municipalities"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Municipalities (Admin Express), with their name; drawn from 1:250,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="LIMITES_ADMINISTRATIVES_EXPRESS.LATEST:commune",
+        crs="EPSG:2154",
+        min_scale=250_000,
+        vector_style=STYLE_ADMIN_COMMUNE,
+        label_field="nom_officiel",
     ),
     # --- Relief ----------------------------------------------------------
     LayerSource(

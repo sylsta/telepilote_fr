@@ -473,3 +473,23 @@ def test_range_circles_scale_is_a_setting(page, project):
         assert layer.minimumScale() == 5_000_000
     finally:
         QgsSettings().remove(preferences.KEY_RANGE_MIN_SCALE)
+
+
+def test_administrative_boundaries_have_no_fill():
+    from qgis.PyQt.QtCore import Qt
+
+    from telepilote_fr.gui import layer_styles
+
+    widths = []
+    for style in (
+        catalog.STYLE_ADMIN_REGION,
+        catalog.STYLE_ADMIN_DEPARTEMENT,
+        catalog.STYLE_ADMIN_EPCI,
+        catalog.STYLE_ADMIN_COMMUNE,
+    ):
+        renderer = layer_styles.renderer_for(style)
+        fill = renderer.symbol().symbolLayer(0)
+        assert fill.brushStyle() == Qt.BrushStyle.NoBrush
+        widths.append(fill.strokeWidth())
+    # Heavier from the municipalities up to the regions.
+    assert widths == sorted(widths, reverse=True)
