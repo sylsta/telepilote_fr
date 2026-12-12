@@ -24,7 +24,7 @@ changelog=0.1.0 (2026-12-11):
     - Added: interface and documentation in English and French
     - Added: for testers, `make profile` in the source repository (scripts/qgis_profile.py) creates a lean QGIS profile: Télépilote FR, FlyPath and FlyPath Plus enabled, the toolbars a pilot does not need hidden
 
-tags=drone,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning,télépilote,drone pilot,uas zones,zones géographiques uas,restrictions drones,flight preparation,préparation de vol,protected areas,espaces protégés,offline,hors ligne,zicad,sia,géoplateforme,flypath,ed-269,natura 2000,airspace,gnss,drone inventory,nextcloud,géovigilance
+tags=drone,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning,télépilote,drone pilot,uas zones,zones géographiques uas,restrictions drones,flight preparation,préparation de vol,protected areas,espaces protégés,offline,hors ligne,zicad,sia,géoplateforme,flypath,ed-269,natura 2000,airspace,gnss,drone inventory,nextcloud,géovigilance,wind,vent
 homepage=https://telepilote-fr.readthedocs.io/
 repository=https://github.com/sylsta/telepilote_fr
 tracker=https://github.com/sylsta/telepilote_fr/issues
