@@ -18,11 +18,16 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 - **Zone check**: for a take-off point or the extent of a flight, the UAS
   geographical zones and drone restrictions that apply, with their maximum
   heights and the authorisations they require, in one list.
-- **Wind**: forecasts of the mean wind and of the gusts at 10 m and 100 m
-  above the ground (Météo-France AROME model, 1.3 km, updated every hour),
-  for the hour of the flight. It will need a free Météo-France API key, and
-  will be shown as what it is: a forecast for a 1.3 km cell, not a
+- **Wind at the take-off point**: the forecast hour by hour of the wind at
+  10 m, 80 m and 120 m above the ground, of its direction and of the gusts,
+  for a point of the map or a FlyPath mission (Météo-France models through
+  [Open-Meteo](https://open-meteo.com), CC BY 4.0). On by default, with a
+  clear warning: the free Open-Meteo service is for non-commercial use
+  only; a professional use needs an Open-Meteo API key, to enter in the
+  settings. Shown as what it is: a forecast for a grid cell, not a
   measurement on site.
+- **Wind map of an area**: wind forecast grids of the Météo-France AROME
+  model (1.3 km) on the map, with a free Météo-France API key.
 
 ## Ideas
 
