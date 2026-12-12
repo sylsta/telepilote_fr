@@ -21,7 +21,7 @@ panel automatically again.
 | Tab | Content |
 | --- | --- |
 | Layers | the [layers](layers.md) useful to prepare a flight, added to the project in one click |
-| Download | [data to keep and process](download.md): the UAS geographical zones of the SIA |
+| Download | [data to keep and process](download.md): the UAS geographical zones of the SIA, the LiDAR HD models of an area |
 | Offline | [offline areas](offline.md): the layers of an area downloaded for the field, the project switched to them and back |
 | Wind | the [wind forecast](wind.md) at the take-off point, hour by hour, at 10, 80 and 120 m |
 | Drones | the team's [drone inventory](drones.md) |

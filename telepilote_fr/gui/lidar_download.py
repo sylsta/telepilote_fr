@@ -1,0 +1,204 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Download the LiDAR HD elevation models of an area, in the background.
+
+:class:`LidarDownloadTask` (a QgsTask) reads the tile index of the area
+(core/lidar.py), downloads each tile of each product asked (GeoTIFF,
+0.5 m), one request at a time at the pace of the services, then assembles
+the tiles of each product into a virtual raster (VRT) with GDAL, so that
+the area is one layer per product. Its description is written
+(``download.json``) only at the end: a download cancelled or failed
+leaves nothing behind.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from qgis.core import QgsTask
+from qgis.PyQt.QtCore import QCoreApplication
+
+from telepilote_fr.core import lidar, offline
+from telepilote_fr.gui.offline import http_get
+
+#: Content types accepted for the tile index (GeoJSON).
+JSON_KINDS = ("application/json", "application/geo+json", "application/vnd.geo+json")
+
+
+def fetch_json(url: str):
+    """The JSON of ``url``, or None (network error, not JSON)."""
+    data = http_get(url, JSON_KINDS)
+    if data is None:
+        return None
+    try:
+        return json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+
+
+def build_vrt(path: Path, files: list[Path]) -> bool:
+    """Assemble ``files`` into the virtual raster ``path`` (GDAL)."""
+    from osgeo import gdal  # shipped with QGIS
+
+    dataset = gdal.BuildVRT(str(path), [str(f) for f in files])
+    if dataset is None:
+        return False
+    dataset = None  # written when closed
+    return path.is_file()
+
+
+@dataclass
+class LidarResult:
+    """What a :class:`LidarDownloadTask` did (read in its ``finished``)."""
+
+    download: lidar.Download | None = None
+    cancelled: bool = False
+    #: The tile index could not be read (network, service).
+    index_failed: bool = False
+    #: ``(file name, reason)`` of the tiles not downloaded.
+    failed: list[tuple[str, str]] = field(default_factory=list)
+
+
+class LidarDownloadTask(QgsTask):
+    """Download the LiDAR HD models of an area.
+
+    :param name: name of the download, given by the user.
+    :param folder: new folder (core.lidar.new_download_folder).
+    :param box_l93: the area, ``(xmin, ymin, xmax, ymax)`` in Lambert-93.
+    :param products: products asked, among core.lidar.PRODUCTS.
+    :param on_done: ``on_done(LidarResult)``, called in the main thread.
+    :param fetch: ``fetch(url) -> bytes | None`` for the tiles (images;
+        :func:`http_get` by default, the tests give their own).
+    :param fetch_index: ``fetch_index(url) -> dict | None`` for the index.
+    :param pause: seconds between two requests; 0 in the tests.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        folder: Path,
+        box_l93,
+        products,
+        on_done: Callable[[LidarResult], None] | None = None,
+        fetch: Callable[[str], bytes | None] | None = None,
+        fetch_index: Callable[[str], object] | None = None,
+        pause: float = 1.0 / offline.REQUESTS_PER_SECOND,
+    ):
+        super().__init__(
+            QCoreApplication.translate(
+                "LidarDownload", "Télépilote FR: LiDAR HD {}"
+            ).format(name)
+        )
+        self.name = name
+        self.folder = Path(folder)
+        self.box_l93 = tuple(box_l93)
+        self.products = tuple(p for p in lidar.PRODUCTS if p in set(products))
+        self.result = LidarResult()
+        self._on_done = on_done
+        self._fetch = fetch or http_get
+        self._fetch_index = fetch_index or fetch_json
+        self._pause = pause
+        self._last_request = 0.0
+
+    # -- QgsTask --------------------------------------------------------
+    def run(self) -> bool:
+        tiles = self._read_index()
+        if tiles is None:
+            self.result.index_failed = True
+            return False
+        if self.isCanceled():
+            return self._cancel()
+        published = {t.name for t in tiles}
+        record = lidar.Download(
+            name=self.name,
+            folder=self.folder,
+            box_l93=self.box_l93,
+            missing=[n for n in lidar.tile_names(*self.box_l93) if n not in published],
+        )
+        jobs = [
+            (product, tile)
+            for product in self.products
+            for tile in tiles
+            if product in tile.urls
+        ]
+        for done, (product, tile) in enumerate(jobs, start=1):
+            if self.isCanceled():
+                return self._cancel()
+            url = tile.urls[product]
+            name = lidar.file_name(url, f"{tile.name}_{product}.tif")
+            data = self._get(url)
+            self.setProgress(100.0 * done / max(1, len(jobs)))
+            if not data:
+                self.result.failed.append(
+                    (
+                        name,
+                        QCoreApplication.translate(
+                            "LidarDownload", "the service did not answer"
+                        ),
+                    )
+                )
+                continue
+            target = self.folder / product / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            record.files.setdefault(product, []).append(f"{product}/{name}")
+        if self.isCanceled():
+            return self._cancel()
+        if not record.files:
+            shutil.rmtree(self.folder, ignore_errors=True)
+            return False
+        for product, files in record.files.items():
+            vrt = f"{product}.vrt"
+            if build_vrt(self.folder / vrt, [self.folder / f for f in files]):
+                record.vrts[product] = vrt
+        lidar.write_download(record)
+        self.result.download = lidar.read_download(self.folder)
+        return True
+
+    def finished(self, result: bool) -> None:  # noqa: ARG002 - QgsTask API
+        if self._on_done is not None:
+            self._on_done(self.result)
+
+    # -- helpers ----------------------------------------------------------
+    def _read_index(self) -> list[lidar.Tile] | None:
+        """Every published tile of the area (the index pages beyond
+        core.lidar.MAX_INDEX_FEATURES)."""
+        tiles: list[lidar.Tile] = []
+        start = 0
+        while True:
+            data = self._fetch_index(lidar.index_url(self.box_l93, start))
+            self._wait()
+            if not isinstance(data, dict):
+                return None
+            page = lidar.parse_index(data)
+            tiles.extend(page)
+            count = len(data.get("features") or [])
+            if count < lidar.MAX_INDEX_FEATURES or self.isCanceled():
+                break
+            start += count
+        unique = {t.name: t for t in tiles}
+        return [unique[n] for n in sorted(unique)]
+
+    def _get(self, url: str) -> bytes | None:
+        data = self._fetch(url)
+        self._wait()
+        return data
+
+    def _wait(self) -> None:
+        """Keep the pace of the services between two requests."""
+        if self._pause:
+            wait = self._last_request + self._pause - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            self._last_request = time.monotonic()
+
+    def _cancel(self) -> bool:
+        """A cancelled download leaves nothing."""
+        self.result.cancelled = True
+        shutil.rmtree(self.folder, ignore_errors=True)
+        return False

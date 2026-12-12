@@ -40,6 +40,8 @@ KEY_ANNOUNCED = f"{__slug__}/announced_libraries"
 KEY_SORT = f"{__slug__}/sort"
 KEY_OFFLINE_WARN_MB = f"{__slug__}/offline/warn_mb"
 KEY_OFFLINE_MAX_MB = f"{__slug__}/offline/max_mb"
+KEY_DOWNLOAD_WARN_MB = f"{__slug__}/downloads/warn_mb"
+KEY_DOWNLOAD_MAX_MB = f"{__slug__}/downloads/max_mb"
 KEY_WIND_ENABLED = f"{__slug__}/wind/enabled"
 KEY_WIND_LIMIT = f"{__slug__}/wind/limit_kmh"
 KEY_RTK_RANGE = f"{__slug__}/layers/rtk_range_km"
@@ -228,6 +230,27 @@ def set_offline_thresholds(warn_mb: int, limit_mb: int) -> None:
     settings = QgsSettings()
     settings.setValue(KEY_OFFLINE_WARN_MB, int(warn_mb))
     settings.setValue(KEY_OFFLINE_MAX_MB, max(int(warn_mb), int(limit_mb)))
+
+
+def download_thresholds() -> tuple[int, int]:
+    """``(warn, limit)`` in bytes for a download of the Download page
+    (LiDAR HD tiles): above ``warn`` the user confirms, above ``limit`` it
+    is refused (defaults: core.lidar.WARN_BYTES and MAX_BYTES, 1 and
+    5 GiB). Stored in MiB; the limit is never below the warning."""
+    from telepilote_fr.core import lidar  # light, pure Python
+
+    settings = QgsSettings()
+    warn = settings.value(KEY_DOWNLOAD_WARN_MB, lidar.WARN_BYTES // 2**20, type=int)
+    limit = settings.value(KEY_DOWNLOAD_MAX_MB, lidar.MAX_BYTES // 2**20, type=int)
+    warn = max(1, warn)
+    return warn * 2**20, max(warn, limit) * 2**20
+
+
+def set_download_thresholds(warn_mb: int, limit_mb: int) -> None:
+    """Remember the thresholds of the Download page, in MiB."""
+    settings = QgsSettings()
+    settings.setValue(KEY_DOWNLOAD_WARN_MB, int(warn_mb))
+    settings.setValue(KEY_DOWNLOAD_MAX_MB, max(int(warn_mb), int(limit_mb)))
 
 
 # ----------------------------------------------------------------------

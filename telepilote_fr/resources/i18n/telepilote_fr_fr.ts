@@ -2211,6 +2211,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The range circles are drawn from this scale. At 1:3,000,000 a circle of 50 km is about 3 cm across with France on screen; at smaller scales the circles overlap into a patch.</source>
         <translation>Les cercles de portée sont dessinés à partir de cette échelle. Au 1:3 000 000, un cercle de 50 km mesure environ 3 cm avec la France à l&apos;écran ; à plus petite échelle, les cercles se superposent en une tache.</translation>
     </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="248"/>
+        <source>Downloads</source>
+        <translation>Téléchargements</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="259"/>
+        <source>Estimated volume of a download of the Download page. A LiDAR HD tile of 1 km² weighs about 16 MB per model.</source>
+        <translation>Volume estimé d&apos;un téléchargement de l&apos;onglet Téléchargement. Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.</translation>
+    </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>
@@ -2580,6 +2590,206 @@ Cette version : modifiée le {} par {}.</translation>
         <source>{} volumes without a readable geometry were skipped.</source>
         <translation>{} volumes sans géométrie lisible ont été ignorés.</translation>
     </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="89"/>
+        <source>Terrain (MNT)</source>
+        <translation>Terrain (MNT)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="90"/>
+        <source>Surface (MNS)</source>
+        <translation>Surface (MNS)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="91"/>
+        <source>Height (MNH)</source>
+        <translation>Hauteur (MNH)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="98"/>
+        <source>{} MB</source>
+        <translation>{} Mo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="171"/>
+        <source>LiDAR HD elevation models (IGN)</source>
+        <translation>Modèles d&apos;altitude LiDAR HD (IGN)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="173"/>
+        <source>Models of the LiDAR HD programme at 0.5 m, in tiles of 1 km² (Lambert-93): terrain (ground only), surface (with buildings and trees), height (surface minus terrain). Published progressively: some areas have no tiles yet.</source>
+        <translation>Modèles du programme LiDAR HD au pas de 50 cm, en dalles de 1 km² (Lambert-93) : terrain (sol seul), surface (avec bâtiments et arbres), hauteur (surface moins terrain). Publiés progressivement : certaines zones n&apos;ont pas encore de dalles.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="183"/>
+        <source>LiDAR {}</source>
+        <translation>LiDAR {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="192"/>
+        <source>Add to the project when done</source>
+        <translation>Ajouter au projet à la fin</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="195"/>
+        <source>Download</source>
+        <translation>Téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="198"/>
+        <source>Cancel the download</source>
+        <translation>Annuler le téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="200"/>
+        <source>Stop the download: the files already downloaded are removed</source>
+        <translation>Arrêter le téléchargement : les fichiers déjà téléchargés sont supprimés</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="208"/>
+        <source>Area</source>
+        <translation>Zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="209"/>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="219"/>
+        <source>Downloads</source>
+        <translation>Téléchargements</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="223"/>
+        <source>Nothing downloaded yet.</source>
+        <translation>Rien de téléchargé pour le moment.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="224"/>
+        <source>Add to project</source>
+        <translation>Ajouter au projet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="225"/>
+        <source>Add the models of this download</source>
+        <translation>Ajouter les modèles de ce téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="226"/>
+        <source>Open folder</source>
+        <translation>Ouvrir le dossier</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="227"/>
+        <source>Show the files of this download</source>
+        <translation>Afficher les fichiers de ce téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="228"/>
+        <source>Delete</source>
+        <translation>Supprimer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="229"/>
+        <source>Delete the files of this download</source>
+        <translation>Supprimer les fichiers de ce téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="343"/>
+        <source>Choose the area on the map.</source>
+        <translation>Choisissez la zone sur la carte.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="350"/>
+        <source>Tick at least one model.</source>
+        <translation>Cochez au moins un modèle.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="352"/>
+        <source>{} tiles of 1 km², {} files, about {} at most (some tiles may not be published yet).</source>
+        <translation>{} dalles de 1 km², {} fichiers, environ {} au plus (certaines dalles ne sont peut-être pas encore publiées).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="361"/>
+        <source>Above the limit of {} set in the settings: choose a smaller area or fewer models.</source>
+        <translation>Au-delà de la limite de {} fixée dans les réglages : choisissez une zone plus petite ou moins de modèles.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="394"/>
+        <source>About {} to download at most. Continue?</source>
+        <translation>Environ {} à télécharger au plus. Continuer ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="398"/>
+        <source>LiDAR HD</source>
+        <translation>LiDAR HD</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="411"/>
+        <source>Downloading {}…</source>
+        <translation>Téléchargement de {}…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="433"/>
+        <source>Cancelling the download…</source>
+        <translation>Annulation du téléchargement…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="441"/>
+        <source>LiDAR HD download cancelled.</source>
+        <translation>Téléchargement LiDAR HD annulé.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="444"/>
+        <source>The LiDAR HD tile index could not be read: try again later.</source>
+        <translation>Le tableau d&apos;assemblage LiDAR HD n&apos;a pas pu être lu : réessayez plus tard.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="450"/>
+        <source>No LiDAR HD tile downloaded: the area may not be published yet.</source>
+        <translation>Aucune dalle LiDAR HD téléchargée : la zone n&apos;est peut-être pas encore publiée.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="459"/>
+        <source>LiDAR HD {} ready: {} files.</source>
+        <translation>LiDAR HD {} prêt : {} fichiers.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="465"/>
+        <source>{} tiles of the area are not published yet: {}.</source>
+        <translation>{} dalles de la zone ne sont pas encore publiées : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="475"/>
+        <source>Not downloaded: {} ({}).</source>
+        <translation>Non téléchargée : {} ({}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="501"/>
+        <source>{} files</source>
+        <translation>{} fichiers</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="510"/>
+        <source>Tiles not published yet: {}</source>
+        <translation>Dalles pas encore publiées : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="564"/>
+        <source>Added to the project: {}.</source>
+        <translation>Ajouté au projet : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="581"/>
+        <source>Delete the download {} and its files ({})?</source>
+        <translation>Supprimer le téléchargement {} et ses fichiers ({}) ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="590"/>
+        <source>Could not delete the download {}.</source>
+        <translation>Impossible de supprimer le téléchargement {}.</translation>
+    </message>
 </context>
 <context>
     <name>SiaFiles</name>
@@ -2620,6 +2830,52 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/source_indicators.py" line="50"/>
         <source>Click to open the page of the source.</source>
         <translation>Cliquez pour ouvrir la page de la source.</translation>
+    </message>
+</context>
+<context>
+    <name>AreaPicker</name>
+    <message>
+        <location filename="../../gui/area_picker.py" line="62"/>
+        <source>Drawn rectangle</source>
+        <translation>Rectangle tracé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="63"/>
+        <source>Map view</source>
+        <translation>Vue de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="64"/>
+        <source>FlyPath mission</source>
+        <translation>Mission FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="66"/>
+        <source>Drawn rectangle: drag it on the map (Draw). Map view: the whole map window. FlyPath mission: the layers of the mission shown by FlyPath.</source>
+        <translation>Rectangle tracé : tracez-le sur la carte (Tracer). Vue de la carte : toute la fenêtre de la carte. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="72"/>
+        <source>Draw</source>
+        <translation>Tracer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="73"/>
+        <source>Drag a rectangle on the map</source>
+        <translation>Tracez un rectangle sur la carte</translation>
+    </message>
+</context>
+<context>
+    <name>LidarDownload</name>
+    <message>
+        <location filename="../../gui/lidar_download.py" line="93"/>
+        <source>Télépilote FR: LiDAR HD {}</source>
+        <translation>Télépilote FR : LiDAR HD {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/lidar_download.py" line="140"/>
+        <source>the service did not answer</source>
+        <translation>le service n&apos;a pas répondu</translation>
     </message>
 </context>
 </TS>

@@ -23,7 +23,7 @@ replace plus jamais son panneau automatiquement.
 | Onglet | Contenu |
 | --- | --- |
 | Couches | les [couches](layers.md) utiles pour préparer un vol, ajoutées au projet en un clic |
-| Téléchargement | les [données à garder et à traiter](download.md) : les zones géographiques UAS du SIA |
+| Téléchargement | les [données à garder et à traiter](download.md) : les zones géographiques UAS du SIA, les modèles LiDAR HD d'une zone |
 | Hors ligne | les [zones hors ligne](offline.md) : les couches d'une zone téléchargées pour le terrain, le projet basculé vers elles et inversement |
 | Vent | la [prévision du vent](wind.md) au point de décollage, heure par heure, à 10, 80 et 120 m |
 | Drones | l'[inventaire des drones](drones.md) de l'équipe |

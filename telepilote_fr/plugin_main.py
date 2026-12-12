@@ -156,7 +156,7 @@ class TelepiloteFrPlugin:
         # Pages in the order of a flight preparation: the layers, the data
         # to get (UAS zones of the SIA…), the areas for the field, then the
         # wind of the day.
-        self.download_page = DownloadPage()
+        self.download_page = DownloadPage(canvas=self.iface.mapCanvas())
         self.layers_page = LayersPage(
             canvas=self.iface.mapCanvas(),
             bridge=self.iface.layerTreeCanvasBridge(),
@@ -250,6 +250,10 @@ class TelepiloteFrPlugin:
         if getattr(self, "wind_page", None) is not None:
             self.wind_page.shutdown()  # marker and map tool off the map
             self.wind_page = None
+        if getattr(self, "download_page", None) is not None:
+            # A LiDAR HD download still running is cancelled.
+            self.download_page.shutdown()
+            self.download_page = None
         if getattr(self, "source_indicators", None) is not None:
             self.source_indicators.unload()
             self.source_indicators = None

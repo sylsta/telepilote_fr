@@ -60,6 +60,22 @@ def test_wms_tile_for_offline(source):
         assert response.read(8) == b"\x89PNG\r\n\x1a\n"
 
 
+def test_lidar_hd_tile_index():
+    """The LiDAR HD tile index still answers with the address of each
+    model (Download page): one tile near Montpellier."""
+    from telepilote_fr.core import lidar
+
+    box = (771_200.0, 6_279_200.0, 771_800.0, 6_279_800.0)
+    request = urllib.request.Request(
+        lidar.index_url(box), headers={"User-Agent": "telepilote_fr-ci"}
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+        data = json.loads(response.read().decode("utf-8"))
+    tiles = lidar.parse_index(data)
+    assert [t.name for t in tiles] == ["0771_6280"]
+    assert set(tiles[0].urls) == set(lidar.PRODUCTS)
+
+
 def test_open_meteo_wind_forecast():
     """The free Open-Meteo service still answers the request of the Wind
     page with every variable (one request a week: fair use)."""

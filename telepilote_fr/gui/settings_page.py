@@ -242,6 +242,29 @@ class SettingsPage(QgsOptionsPageWidget):
         offline_layout.addLayout(offline_form)
         offline_layout.addWidget(offline_help)
 
+        # --- Downloads -----------------------------------------------------
+        # Thresholds of the Download page (LiDAR HD tiles): much heavier
+        # than the offline areas, hence their own limits.
+        download_box = QGroupBox(self.tr("Downloads"))
+        self.download_warn_spin = QSpinBox()
+        self.download_max_spin = QSpinBox()
+        for spin in (self.download_warn_spin, self.download_max_spin):
+            spin.setRange(10, 200_000)
+            spin.setSingleStep(500)
+            spin.setSuffix(" " + self.tr("MB"))
+        download_form = QFormLayout()
+        download_form.addRow(self.tr("Ask to confirm above"), self.download_warn_spin)
+        download_form.addRow(self.tr("Refuse above"), self.download_max_spin)
+        download_help = style.help_label(
+            self.tr(
+                "Estimated volume of a download of the Download page. A LiDAR "
+                "HD tile of 1 km² weighs about 16 MB per model."
+            )
+        )
+        download_layout = QVBoxLayout(download_box)
+        download_layout.addLayout(download_form)
+        download_layout.addWidget(download_help)
+
         # --- Centipède RTK -----------------------------------------------
         # Range drawn around each base by the layer "Centipède RTK bases:
         # range" (a style computing the circles: a new value is drawn at
@@ -343,6 +366,7 @@ class SettingsPage(QgsOptionsPageWidget):
         layout.addWidget(libraries_box, 1)
         layout.addWidget(user_box)
         layout.addWidget(offline_box)
+        layout.addWidget(download_box)
         layout.addWidget(rtk_box)
         layout.addWidget(contour_box)
         layout.addWidget(wind_box)
@@ -787,6 +811,9 @@ class SettingsPage(QgsOptionsPageWidget):
         warn, limit = preferences.offline_thresholds()
         self.offline_warn_spin.setValue(warn // 2**20)
         self.offline_max_spin.setValue(limit // 2**20)
+        warn, limit = preferences.download_thresholds()
+        self.download_warn_spin.setValue(warn // 2**20)
+        self.download_max_spin.setValue(limit // 2**20)
         self.wind_check.setChecked(preferences.wind_enabled())
         self.wind_limit_spin.setValue(preferences.wind_limit_kmh())
         self.rtk_range_spin.setValue(preferences.rtk_range_km())
@@ -821,6 +848,9 @@ class SettingsPage(QgsOptionsPageWidget):
         preferences.set_user_name(self.user_edit.text())
         preferences.set_offline_thresholds(
             self.offline_warn_spin.value(), self.offline_max_spin.value()
+        )
+        preferences.set_download_thresholds(
+            self.download_warn_spin.value(), self.download_max_spin.value()
         )
         preferences.set_wind_enabled(self.wind_check.isChecked())
         preferences.set_wind_limit_kmh(self.wind_limit_spin.value())

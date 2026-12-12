@@ -1,0 +1,155 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""LiDAR HD downloads of the Download page, without the network: the
+tile index and the tiles are given by the tests (small GeoTIFF files)."""
+
+import pytest
+from osgeo import gdal
+from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsRectangle
+from qt_helpers import destroy
+
+from telepilote_fr.core import lidar
+from telepilote_fr.gui.download_page import DOWNLOADS_GROUP, DownloadPage
+from telepilote_fr.gui.lidar_download import LidarDownloadTask
+from telepilote_fr.toolbelt import preferences
+
+# Two kilometres of the grid near Montpellier, in Lambert-93.
+BOX = (770_200.0, 6_279_200.0, 771_800.0, 6_279_800.0)
+
+
+def _geotiff(tmp_path, name: str, x_km: int, north_km: int) -> bytes:
+    """A 10 × 10 px GeoTIFF of one tile, as bytes."""
+    path = tmp_path / name
+    dataset = gdal.GetDriverByName("GTiff").Create(
+        str(path), 10, 10, 1, gdal.GDT_Float32
+    )
+    dataset.SetGeoTransform((x_km * 1000, 100, 0, north_km * 1000, 0, -100))
+    dataset.SetProjection(QgsCoordinateReferenceSystem("EPSG:2154").toWkt())
+    dataset.GetRasterBand(1).Fill(42.0)
+    dataset = None
+    return path.read_bytes()
+
+
+def _index(names):
+    """Answer of the tile index for ``names``, MNT and MNS only."""
+    features = []
+    for name in names:
+        props = {"coordonnees_nw": name.replace("_", "-")}
+        for product in ("mnt", "mns"):
+            props[f"url_{product}"] = (
+                f"https://wms/?REQUEST=GetMap&FILENAME={name}_{product.upper()}.tif"
+            )
+        features.append({"type": "Feature", "properties": props, "geometry": None})
+    return {"type": "FeatureCollection", "features": features}
+
+
+def _fetch(tmp_path):
+    def fetch(url):
+        name = url.split("FILENAME=")[1]
+        x, north = (int(v) for v in name.split("_")[:2])
+        return _geotiff(tmp_path, f"src_{name}", x, north)
+
+    return fetch
+
+
+def _run(task):
+    ok = task.run()
+    task.finished(ok)
+    return ok
+
+
+def test_task_downloads_the_tiles_and_builds_vrts(qgis_app, tmp_path):
+    # The grid has 0770_6280 and 0771_6280; only the first is published.
+    results = []
+    task = LidarDownloadTask(
+        "Montpellier",
+        tmp_path / "dl" / "montpellier",
+        BOX,
+        ["mnt", "mnh"],  # MNH not in the index: nothing for it
+        on_done=results.append,
+        fetch=_fetch(tmp_path),
+        fetch_index=lambda url: _index(["0770_6280"]),
+        pause=0,
+    )
+    assert _run(task)
+    record = results[0].download
+    assert record.files == {"mnt": ["mnt/0770_6280_MNT.tif"]}
+    assert record.missing == ["0771_6280"]
+    assert record.vrts == {"mnt": "mnt.vrt"}
+    assert record.path("mnt.vrt").is_file()
+
+
+def test_task_index_failed_or_cancelled(qgis_app, tmp_path):
+    folder = tmp_path / "dl" / "x"
+    task = LidarDownloadTask(
+        "x", folder, BOX, ["mnt"], fetch_index=lambda url: None, pause=0
+    )
+    assert not _run(task) and task.result.index_failed
+    task = LidarDownloadTask(
+        "x",
+        folder,
+        BOX,
+        ["mnt"],
+        fetch=_fetch(tmp_path),
+        fetch_index=lambda url: _index(["0770_6280"]),
+        pause=0,
+    )
+    task.cancel()
+    assert not _run(task) and task.result.cancelled
+    assert not folder.exists()  # a cancelled download leaves nothing
+
+
+@pytest.fixture
+def project():
+    project = QgsProject()
+    yield project
+    project.clear()
+
+
+@pytest.fixture
+def page(personal_root, project):
+    widget = DownloadPage(project=project, task_manager=False)
+    yield widget
+    widget.shutdown()
+    destroy(widget)
+
+
+def test_page_estimate_download_add_delete(page, project, tmp_path, monkeypatch):
+    assert "Choose the area" in page.estimate_label.text()
+    assert not page.download_lidar_button.isEnabled()
+    page.picker.set_drawn_extent(
+        QgsRectangle(*BOX), QgsCoordinateReferenceSystem("EPSG:2154")
+    )
+    estimate = page.refresh_estimate()
+    # The drawn box, through Web Mercator and back: 2 to 4 tiles.
+    assert 2 <= estimate.tiles <= 4 and estimate.products == ("mnt",)
+    assert page.download_lidar_button.isEnabled()
+    page.product_checks["mnt"].setChecked(False)
+    assert "at least one" in page.estimate_label.text()
+    page.product_checks["mns"].setChecked(True)
+
+    page.name_edit.setText("Montpellier")
+    task = page.download_lidar(confirm=lambda text: True)
+    assert task is not None and page.download_lidar_button.isHidden()
+    # The page started no task itself (task_manager=False): run it here.
+    monkeypatch.setattr(task, "_fetch", _fetch(tmp_path))
+    monkeypatch.setattr(task, "_fetch_index", lambda url: _index(["0770_6280"]))
+    task._pause = 0
+    assert _run(task)
+    # Added to the project (ticked by default), listed on the page.
+    group = project.layerTreeRoot().findGroup(DOWNLOADS_GROUP)
+    assert group is not None and len(group.findLayers()) == 1
+    assert page.downloads_tree.topLevelItemCount() == 1
+    assert page.selected_download().name == "Montpellier"
+    assert page.delete_download(confirm=lambda text: True)
+    assert lidar.downloads(preferences.personal_root()) == []
+
+
+def test_page_refuses_above_the_limit(page, monkeypatch):
+    monkeypatch.setattr(preferences, "download_thresholds", lambda: (1, 2))
+    page.picker.set_drawn_extent(
+        QgsRectangle(*BOX), QgsCoordinateReferenceSystem("EPSG:2154")
+    )
+    assert "Above the limit" in page.estimate_label.text()
+    assert not page.download_lidar_button.isEnabled()
+    assert page.download_lidar() is None

@@ -1,0 +1,300 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""LiDAR HD elevation models of an area: tiles, estimate, downloads.
+
+The IGN publishes the elevation models of the LiDAR HD programme (terrain
+MNT, surface MNS, height MNH, at 0.5 m) in tiles of 1 × 1 km in Lambert-93,
+on the kilometre grid. The tile index is a WFS layer of the Géoplateforme,
+``IGNF_LIDAR-HD_METADONNEE:metadata``: one object per tile, with
+``coordonnees_nw`` (the kilometres of its north-west corner, "0771-6280")
+and the address of each product (``url_mnt``, ``url_mns``, ``url_mnh``: a
+WMS GetMap of the tile as a 2000 × 2000 px GeoTIFF; ``url_npl``: the point
+cloud, a COPC LAZ file). A tile missing from the index is not published
+yet (the programme covers France progressively).
+
+This module is pure Python (no QGIS): the tile grid, the estimate, the
+address of the index request and the reading of its answer, the name of
+the files, and the description of a download kept on disk
+(``download.json`` in its folder of the personal library). The download
+itself runs in a QGIS task (gui/lidar_download.py).
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import shutil
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, urlparse
+
+from telepilote_fr.core.item import now_iso, slugify
+
+#: Products downloaded by tile, in the order of the page.
+PRODUCTS: tuple[str, ...] = ("mnt", "mns", "mnh")
+
+#: Field of the tile index holding the address of each product.
+URL_FIELDS = {product: f"url_{product}" for product in PRODUCTS}
+
+#: WFS of the Géoplateforme and layer of the LiDAR HD tile index.
+INDEX_WFS = "https://data.geopf.fr/wfs/ows"
+INDEX_LAYER = "IGNF_LIDAR-HD_METADONNEE:metadata"
+
+#: Side of a tile, in metres (Lambert-93).
+TILE_SIZE_M = 1_000
+
+#: Weight of one tile of one product, for the estimate: 2000 × 2000
+#: pixels of 32-bit floats, uncompressed, as the WMS GetMap returns it.
+TILE_BYTES = 2_000 * 2_000 * 4
+
+#: Most tiles asked from the index in one request (the WFS pages beyond).
+MAX_INDEX_FEATURES = 1_000
+
+#: Default thresholds of a download (bytes): above the first the user
+#: confirms, above the second it is refused (Settings > Downloads).
+WARN_BYTES = 1 * 2**30
+MAX_BYTES = 5 * 2**30
+
+#: Folder of the downloads in the personal library, and the description
+#: file of each download.
+DOWNLOADS_FOLDER = "downloads"
+RECORD_FILE = "download.json"
+RECORD_FORMAT = "telepilote_fr/lidar-download"
+RECORD_VERSION = 1
+
+#: Statuses of an estimate.
+PLAN_OK, PLAN_WARN, PLAN_TOO_BIG, PLAN_EMPTY = "ok", "warn", "too_big", "empty"
+
+
+# ----------------------------------------------------------------------
+# Tiles of an area
+# ----------------------------------------------------------------------
+def tile_names(xmin: float, ymin: float, xmax: float, ymax: float) -> list[str]:
+    """Names of the tiles covering a Lambert-93 rectangle, west to east and
+    north to south, as the IGN names them: the kilometres of the north-west
+    corner, ``"0771_6280"`` for the tile from x 771 to 772 km and y 6279 to
+    6280 km.
+    """
+    if xmax < xmin or ymax < ymin:
+        return []
+    size = TILE_SIZE_M
+    first_x = math.floor(xmin / size)
+    last_x = max(first_x, math.ceil(xmax / size) - 1)
+    # Rows by their northern edge (in km).
+    first_north = math.floor(ymin / size) + 1
+    last_north = max(first_north, math.ceil(ymax / size))
+    return [
+        f"{x:04d}_{north:04d}"
+        for north in range(last_north, first_north - 1, -1)
+        for x in range(first_x, last_x + 1)
+    ]
+
+
+@dataclass
+class Plan:
+    """Estimate of a download: tiles at most, bytes at most."""
+
+    tiles: int
+    products: tuple[str, ...]
+
+    @property
+    def files(self) -> int:
+        return self.tiles * len(self.products)
+
+    @property
+    def bytes(self) -> int:
+        return self.files * TILE_BYTES
+
+    def status(self, warn: int = WARN_BYTES, limit: int = MAX_BYTES) -> str:
+        """:data:`PLAN_EMPTY`, :data:`PLAN_OK`, :data:`PLAN_WARN` (ask) or
+        :data:`PLAN_TOO_BIG`."""
+        if not self.files:
+            return PLAN_EMPTY
+        if self.bytes > limit:
+            return PLAN_TOO_BIG
+        if self.bytes > warn:
+            return PLAN_WARN
+        return PLAN_OK
+
+
+def plan(box_l93, products) -> Plan:
+    """Estimate for a Lambert-93 box ``(xmin, ymin, xmax, ymax)``: every
+    tile of the grid counted, the published ones being known only once the
+    index is read (an upper bound)."""
+    wanted = tuple(p for p in PRODUCTS if p in set(products))
+    return Plan(len(tile_names(*box_l93)), wanted)
+
+
+# ----------------------------------------------------------------------
+# Tile index (WFS)
+# ----------------------------------------------------------------------
+def index_url(box_l93, start: int = 0) -> str:
+    """WFS GetFeature of the tiles of a Lambert-93 box, as GeoJSON.
+
+    The box is given in EPSG:2154, whose axis order is easting, northing;
+    ``start`` pages beyond :data:`MAX_INDEX_FEATURES` tiles.
+    """
+    xmin, ymin, xmax, ymax = box_l93
+    params = [
+        ("SERVICE", "WFS"),
+        ("VERSION", "2.0.0"),
+        ("REQUEST", "GetFeature"),
+        ("TYPENAMES", INDEX_LAYER),
+        ("SRSNAME", "EPSG:2154"),
+        ("BBOX", f"{xmin:.2f},{ymin:.2f},{xmax:.2f},{ymax:.2f},EPSG:2154"),
+        ("COUNT", str(MAX_INDEX_FEATURES)),
+        ("STARTINDEX", str(start)),
+        ("OUTPUTFORMAT", "application/json"),
+    ]
+    return INDEX_WFS + "?" + "&".join(f"{k}={v}" for k, v in params)
+
+
+@dataclass
+class Tile:
+    """One published tile: its name and the address of each product."""
+
+    name: str
+    urls: dict[str, str] = field(default_factory=dict)
+    points_url: str = ""
+
+
+def parse_index(data: Any) -> list[Tile]:
+    """Tiles of an index answer (a GeoJSON FeatureCollection), by name.
+
+    A feature without a usable name is skipped; a product without an
+    address is left out of its tile.
+    """
+    features = data.get("features") if isinstance(data, dict) else None
+    tiles: dict[str, Tile] = {}
+    for feature in features or []:
+        props = feature.get("properties") if isinstance(feature, dict) else None
+        if not isinstance(props, dict):
+            continue
+        name = str(props.get("coordonnees_nw") or "").replace("-", "_")
+        if not name:
+            continue
+        urls = {
+            product: str(props[name_field])
+            for product, name_field in URL_FIELDS.items()
+            if props.get(name_field)
+        }
+        tiles[name] = Tile(name, urls, str(props.get("url_npl") or ""))
+    return [tiles[name] for name in sorted(tiles)]
+
+
+def file_name(url: str, fallback: str) -> str:
+    """Name of the file of ``url``: its FILENAME parameter (the WMS
+    addresses of the index give one), or the last part of its path."""
+    parsed = urlparse(url)
+    query = {k.upper(): v for k, v in parse_qs(parsed.query).items()}
+    given = query.get("FILENAME")
+    name = given[0] if given else Path(parsed.path).name
+    name = Path(name).name  # never a path
+    return name or fallback
+
+
+# ----------------------------------------------------------------------
+# Downloads kept on disk
+# ----------------------------------------------------------------------
+@dataclass
+class Download:
+    """A download of the personal library (``download.json``)."""
+
+    name: str
+    folder: Path
+    box_l93: tuple[float, float, float, float] | None = None
+    created: str = ""
+    #: Files of each product, relative to the folder.
+    files: dict[str, list[str]] = field(default_factory=dict)
+    #: Virtual raster of each product (all its tiles), relative to the folder.
+    vrts: dict[str, str] = field(default_factory=dict)
+    #: Tiles of the grid not published (yet) in the index.
+    missing: list[str] = field(default_factory=list)
+
+    def path(self, relative: str) -> Path:
+        return self.folder / relative
+
+
+def downloads_root(personal_root: Path) -> Path:
+    return Path(personal_root) / DOWNLOADS_FOLDER
+
+
+def new_download_folder(personal_root: Path, name: str) -> Path:
+    """Folder for a new download named ``name`` (never overwrites)."""
+    root = downloads_root(personal_root)
+    base = slugify(name, fallback="lidar")
+    folder, n = root / base, 2
+    while folder.exists():
+        folder, n = root / f"{base}-{n}", n + 1
+    return folder
+
+
+def write_download(download: Download) -> Path:
+    data = {
+        "format": RECORD_FORMAT,
+        "version": RECORD_VERSION,
+        "name": download.name,
+        "created": download.created or now_iso(),
+        "source": "IGN – LiDAR HD",
+        "box_l93": list(download.box_l93) if download.box_l93 else None,
+        "files": {k: list(v) for k, v in download.files.items()},
+        "vrts": dict(download.vrts),
+        "missing": list(download.missing),
+    }
+    download.folder.mkdir(parents=True, exist_ok=True)
+    path = download.folder / RECORD_FILE
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    return path
+
+
+def read_download(folder: Path) -> Download | None:
+    """The download of ``folder``, or None if it holds no valid record."""
+    folder = Path(folder)
+    try:
+        data = json.loads((folder / RECORD_FILE).read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or data.get("format") != RECORD_FORMAT:
+        return None
+    box = data.get("box_l93")
+    try:
+        box = tuple(float(v) for v in box) if box else None
+    except (TypeError, ValueError):
+        box = None
+    files = data.get("files") if isinstance(data.get("files"), dict) else {}
+    vrts = data.get("vrts") if isinstance(data.get("vrts"), dict) else {}
+    return Download(
+        name=str(data.get("name") or folder.name),
+        folder=folder,
+        box_l93=box if box and len(box) == 4 else None,
+        created=str(data.get("created") or ""),
+        files={str(k): [str(f) for f in v] for k, v in files.items()},
+        vrts={str(k): str(v) for k, v in vrts.items()},
+        missing=[str(t) for t in data.get("missing") or []],
+    )
+
+
+def downloads(personal_root: Path) -> list[Download]:
+    """The downloads of the personal library, newest first."""
+    root = downloads_root(personal_root)
+    if not root.is_dir():
+        return []
+    found = [read_download(f) for f in root.iterdir() if f.is_dir()]
+    return sorted((d for d in found if d), key=lambda d: d.created, reverse=True)
+
+
+def download_size(download: Download) -> int:
+    """Bytes taken on disk by ``download``."""
+    return sum(f.stat().st_size for f in download.folder.rglob("*") if f.is_file())
+
+
+def delete_download(personal_root: Path, download: Download) -> bool:
+    """Delete the folder of ``download``: only a folder of the downloads of
+    the personal library holding a ``download.json``."""
+    root = downloads_root(personal_root).resolve()
+    folder = Path(download.folder).resolve()
+    if folder.parent != root or not (folder / RECORD_FILE).is_file():
+        return False
+    shutil.rmtree(folder)
+    return True

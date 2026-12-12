@@ -127,6 +127,13 @@ confirm above** (250 MB by default) you are asked whether to go on, above
 photographs weigh the most: shrink the area rather than raising these
 limits.
 
+## Downloads
+
+The same two limits for a download of the [Download](download.md) tab
+(LiDAR HD models): **Ask to confirm above** (1,024 MB by default) and
+**Refuse above** (5,120 MB by default). A LiDAR HD tile of 1 km² weighs
+about 16 MB per model.
+
 ## Centipède RTK
 
 *Range of the bases* (50 km by default, 5 to 100 km) is the radius of the

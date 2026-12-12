@@ -136,6 +136,13 @@ est posée ; au-delà de **Refuser au-delà de** (1 000 Mo par défaut), le
 téléchargement est refusé. Les photographies aériennes pèsent le plus :
 réduisez la zone plutôt que de relever ces limites.
 
+## Téléchargements
+
+Les deux mêmes limites pour un téléchargement de l'onglet
+[Téléchargement](download.md) (modèles LiDAR HD) : **Demander confirmation
+au-delà de** (1 024 Mo par défaut) et **Refuser au-delà de** (5 120 Mo par
+défaut). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.
+
 ## Centipède RTK
 
 *Portée des bases* (50 km par défaut, de 5 à 100 km) est le rayon du cercle

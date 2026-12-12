@@ -36,8 +36,40 @@ sert uniquement à la géovigilance.
 La même ligne, sous la liste des couches de l'onglet **Couches**, indique
 le cycle en vigueur pendant que vous choisissez les couches.
 
+## Modèles d'altitude LiDAR HD
+
+L'IGN publie les modèles du programme LiDAR HD au pas de 50 cm, en dalles
+de 1 × 1 km en Lambert-93 : **terrain** (MNT, le sol seul), **surface**
+(MNS, avec bâtiments et arbres) et **hauteur** (MNH, surface moins
+terrain). Ils sont publiés progressivement : certaines zones n'ont pas
+encore de dalles, et les zones interdites à la captation aérienne des
+données (ZICAD) n'ont pas de valeurs.
+
+1. Choisissez la **zone** : un rectangle tracé sur la carte (**Tracer**),
+   la vue de la carte, ou la mission FlyPath. Elle est entourée sur la
+   carte tant que l'onglet est affiché.
+2. Donnez-lui un **nom** et cochez les **modèles** voulus.
+3. L'estimation donne le nombre de dalles de la grille et le volume au
+   plus (16 Mo par dalle et par modèle). Elle est comparée aux limites des
+   [réglages](settings.md) : au-delà de la première, la question vous est
+   posée ; au-delà de la seconde, le téléchargement est refusé.
+4. Cliquez sur **Télécharger**. Les dalles sont téléchargées en arrière-plan,
+   une à la fois ; **Annuler le téléchargement** supprime ce qui était déjà
+   téléchargé.
+
+Les dalles de chaque modèle sont assemblées en un raster virtuel (`.vrt`),
+une couche par modèle, ajoutée au projet dans un groupe *Télépilote FR –
+LiDAR HD* si *Ajouter au projet à la fin* est coché. Les dalles pas encore
+publiées sont signalées.
+
+Les téléchargements sont listés sous le cadre, du plus récent au plus
+ancien, et gardés dans votre bibliothèque personnelle (dossier
+`downloads`) : **Ajouter au projet**, **Ouvrir le dossier**, **Supprimer**.
+
+Le tableau d'assemblage est la couche `IGNF_LIDAR-HD_METADONNEE:metadata`
+de la Géoplateforme ; les données sont sous Licence Ouverte 2.0 (Etalab).
+
 ## À venir
 
-Les données d'altitude et LiDAR HD d'une zone (modèles de terrain, de
-surface et de hauteur, nuages de points, RGE ALTI) seront ajoutées à cet
-onglet : voir la [feuille de route](roadmap.md).
+Les nuages de points LiDAR HD et le RGE ALTI d'une zone : voir la
+[feuille de route](roadmap.md).

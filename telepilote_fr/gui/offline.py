@@ -76,8 +76,11 @@ WEB_MERCATOR = "EPSG:3857"
 # ----------------------------------------------------------------------
 # Network
 # ----------------------------------------------------------------------
-def http_get(url: str) -> bytes | None:
+def http_get(url: str, kinds: tuple[str, ...] = ("image/",)) -> bytes | None:
     """Content of ``url`` if it is an image answered with HTTP 200.
+
+    ``kinds``: the accepted beginnings of the content type (images by
+    default; the LiDAR HD tile index is asked as JSON).
 
     QgsBlockingNetworkRequest goes through QGIS's network manager (proxy,
     SSL settings, user agent) and may be used from a background task.
@@ -93,7 +96,7 @@ def http_get(url: str) -> bytes | None:
         qenum(QNetworkRequest, "Attribute.HttpStatusCodeAttribute")
     )
     content_type = bytes(reply.rawHeader(b"Content-Type")).decode("latin-1")
-    if status != 200 or not content_type.lower().startswith("image/"):
+    if status != 200 or not content_type.lower().startswith(kinds):
         return None
     return bytes(reply.content())
 
