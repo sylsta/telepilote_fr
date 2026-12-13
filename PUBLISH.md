@@ -22,6 +22,17 @@ The release chain is triggered by pushing a tag `X.Y.Z` to GitLab Huma-Num
    This step runs on GitHub because the Huma-Num runners cannot reach
    plugins.qgis.org.
 
+### When the publication fails
+
+Fix the cause (for example the `OSGEO_USER` / `OSGEO_PASSWORD` secrets, which
+the workflow checks first), then publish the same tag again from GitHub:
+*Actions > Publish to plugins.qgis.org > Run workflow*, branch `main`, tag
+`X.Y.Z`. The workflow file of `main` is used and the zip is built from the
+tag, so a fix of the workflow pushed to `main` applies without moving the
+tag or making a new version. *Re-run jobs* on the failed run also works when
+only a secret was missing (secrets are read again), but it replays the
+workflow file of the tag.
+
 ## One-time configuration
 
 | Where | Name | Value |
