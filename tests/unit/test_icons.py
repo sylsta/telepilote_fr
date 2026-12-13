@@ -45,5 +45,5 @@ def test_metadata_uses_the_large_icon():
 
 
 def test_code_uses_the_small_icon():
-    source = (PLUGIN / "plugin_main.py").read_text(encoding="utf-8")
+    source = (PLUGIN / "Telepilot_FR_main.py").read_text(encoding="utf-8")
     assert '"icon-small.svg"' in source

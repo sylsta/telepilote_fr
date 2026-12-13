@@ -18,7 +18,7 @@ from Telepilot_FR.gui import drones_page as page_module
 from Telepilot_FR.gui.drone_dialog import DroneDialog
 from Telepilot_FR.gui.drones_page import COL_CLASS, DronesPage
 from Telepilot_FR.gui.list_view import SUBTITLE_ROLE
-from Telepilot_FR.plugin_main import TelepiloteFrPlugin
+from Telepilot_FR.Telepilot_FR_main import TelepiloteFrPlugin
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.events import events
 

@@ -17,7 +17,7 @@ The layout follows the Oslandia QGIS plugin template, as in
 | --- | --- |
 | `Telepilot_FR/__init__.py` | `classFactory`, the entry point called by QGIS |
 | `Telepilot_FR/__about__.py` | metadata read from `metadata.txt` |
-| `Telepilot_FR/plugin_main.py` | menus, toolbar, the panel and its placement next to FlyPath |
+| `Telepilot_FR/Telepilot_FR_main.py` | menus, toolbar, the panel and its placement next to FlyPath |
 | `Telepilot_FR/core/` | logic without Qt widgets (pure Python, unit tested) |
 | `Telepilot_FR/gui/` | the panel, its pages and dialogs |
 | `Telepilot_FR/toolbelt/` | logger, preferences (`QgsSettings`), Qt5/Qt6 compatibility |

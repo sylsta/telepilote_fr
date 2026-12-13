@@ -12,7 +12,7 @@ from qt_helpers import destroy
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.library_info import create_info, find_info
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPage
-from Telepilot_FR.plugin_main import TelepiloteFrPlugin
+from Telepilot_FR.Telepilot_FR_main import TelepiloteFrPlugin
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.events import events
 
@@ -90,11 +90,11 @@ def test_announce_new_team_library(
     shared.mkdir(parents=True)
     info = create_info(shared, "Drones lab", "", "Marie")
 
-    from Telepilot_FR import plugin_main
+    from Telepilot_FR import Telepilot_FR_main
     from Telepilot_FR.core.nextcloud import SyncFolder
 
     monkeypatch.setattr(
-        plugin_main,
+        Telepilot_FR_main,
         "read_sync_folders",
         lambda: [SyncFolder(Path(tmp_path / "Nextcloud"))],
     )

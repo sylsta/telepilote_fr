@@ -19,7 +19,7 @@ from qgis.PyQt.QtWidgets import QMainWindow, QMenu
 from qgis.testing import start_app
 from qt_helpers import destroy
 
-from Telepilot_FR.plugin_main import KEY_DOCK_PLACED
+from Telepilot_FR.Telepilot_FR_main import KEY_DOCK_PLACED
 from Telepilot_FR.toolbelt import preferences
 
 # One QgsApplication for the whole session, without GUI event loop.

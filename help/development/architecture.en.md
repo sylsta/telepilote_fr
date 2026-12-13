@@ -5,7 +5,7 @@ Telepilot_FR/
 ├── __init__.py           classFactory (QGIS entry point)
 ├── __about__.py          metadata read from metadata.txt
 ├── metadata.txt          name, version, QGIS range, changelog
-├── plugin_main.py        menus, toolbar button, the panel and its placement
+├── Telepilot_FR_main.py  menus, toolbar button, the panel and its placement
 ├── api.py                public interface for other plugins (stable)
 ├── core/                 logic without Qt widgets (unit tested without QGIS)
 │   ├── annotators.py     information added by other plugins to the drones

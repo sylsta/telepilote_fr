@@ -16,8 +16,8 @@ def classFactory(iface):  # noqa: N802 - name imposed by the QGIS plugin API
 
     :param iface: the QGIS interface (``QgisInterface``) given by QGIS.
     :return: the plugin instance.
-    :rtype: Telepilot_FR.plugin_main.TelepiloteFrPlugin
+    :rtype: Telepilot_FR.Telepilot_FR_main.TelepiloteFrPlugin
     """
-    from .plugin_main import TelepiloteFrPlugin
+    from .Telepilot_FR_main import TelepiloteFrPlugin
 
     return TelepiloteFrPlugin(iface)

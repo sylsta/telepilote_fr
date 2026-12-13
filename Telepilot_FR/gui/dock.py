@@ -8,7 +8,7 @@ feature adds a page with :meth:`TelepiloteDock.add_page`: the drone
 inventory, the layers, the regulatory memo...
 
 When FlyPath is installed, the panel is placed, the first time, as a tab
-next to FlyPath's panel (see :mod:`Telepilot_FR.plugin_main`), so that both
+next to FlyPath's panel (see :mod:`Telepilot_FR.Telepilot_FR_main`), so that both
 are side by side without Télépilote FR touching FlyPath's widgets.
 """
 

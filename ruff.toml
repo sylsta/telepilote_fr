@@ -22,6 +22,8 @@ ignore = ["N802"]
 # name (N999).
 "Telepilot_FR/**/__init__.py" = ["N999"]
 "Telepilot_FR/__init__.py" = ["N999"]
+# Main module named after the plugin folder (Telepilot_FR_main.py).
+"Telepilot_FR/Telepilot_FR_main.py" = ["N999"]
 
 [lint.isort]
 known-first-party = ["Telepilot_FR"]

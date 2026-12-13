@@ -2230,92 +2230,92 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>TelepiloteFrPlugin</name>
     <message>
-        <location filename="../../plugin_main.py" line="156"/>
+        <location filename="../../Telepilot_FR_main.py" line="156"/>
         <source>Layers</source>
         <translation>Couches</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="156"/>
+        <location filename="../../Telepilot_FR_main.py" line="156"/>
         <source>Layers useful to prepare a flight</source>
         <translation>Couches utiles pour préparer un vol</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="163"/>
+        <location filename="../../Telepilot_FR_main.py" line="163"/>
         <source>Wind</source>
         <translation>Vent</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="163"/>
+        <location filename="../../Telepilot_FR_main.py" line="163"/>
         <source>Wind forecast at the take-off point</source>
         <translation>Prévision du vent au point de décollage</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="170"/>
+        <location filename="../../Telepilot_FR_main.py" line="170"/>
         <source>Offline</source>
         <translation>Hors ligne</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="170"/>
+        <location filename="../../Telepilot_FR_main.py" line="170"/>
         <source>Layers of an area for use without network</source>
         <translation>Couches d'une zone pour un usage sans réseau</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="176"/>
+        <location filename="../../Telepilot_FR_main.py" line="176"/>
         <source>Drones</source>
         <translation>Drones</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="176"/>
+        <location filename="../../Telepilot_FR_main.py" line="176"/>
         <source>The team&apos;s drone inventory</source>
         <translation>L'inventaire des drones de l'équipe</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="182"/>
+        <location filename="../../Telepilot_FR_main.py" line="182"/>
         <source>About</source>
         <translation>À propos</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="193"/>
+        <location filename="../../Telepilot_FR_main.py" line="193"/>
         <source>Show or hide the Télépilote FR panel</source>
         <translation>Afficher ou masquer le panneau Télépilote FR</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="195"/>
+        <location filename="../../Telepilot_FR_main.py" line="195"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="202"/>
+        <location filename="../../Telepilot_FR_main.py" line="202"/>
         <source>Help</source>
         <translation>Aide</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="345"/>
+        <location filename="../../Telepilot_FR_main.py" line="345"/>
         <source>Team library found in your Nextcloud: {}.</source>
         <translation>Bibliothèque d'équipe trouvée dans votre Nextcloud : {}.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="352"/>
+        <location filename="../../Telepilot_FR_main.py" line="352"/>
         <source>The folder of library {} moved.</source>
         <translation>Le dossier de la bibliothèque {} a été déplacé.</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="358"/>
+        <location filename="../../Telepilot_FR_main.py" line="358"/>
         <source>Open the settings</source>
         <translation>Ouvrir les réglages</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="394"/>
+        <location filename="../../Telepilot_FR_main.py" line="394"/>
         <source>The drone information of {} could not be shown: {}</source>
         <translation>Les informations de {} sur les drones n'ont pas pu être affichées : {}</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="172"/>
+        <location filename="../../Telepilot_FR_main.py" line="172"/>
         <source>Download</source>
         <translation>Téléchargement</translation>
     </message>
     <message>
-        <location filename="../../plugin_main.py" line="173"/>
+        <location filename="../../Telepilot_FR_main.py" line="173"/>
         <source>Data to keep and process: UAS zones of the SIA…</source>
         <translation>Données à garder et à traiter : zones UAS du SIA…</translation>
     </message>
