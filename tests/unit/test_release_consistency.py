@@ -93,3 +93,24 @@ def test_metadata_layout_keeps_texts_apart():
     for key in ("tags", "description", "description[fr]", "changelog"):
         index = next(i for i, line in enumerate(lines) if line.startswith(f"{key}="))
         assert lines[index - 1] == "", f"a blank line must precede {key}="
+
+
+def test_metadata_changelog_is_nested_by_release_and_prefix():
+    # Same layout as the other plugins of the author: an empty "changelog=",
+    # releases indented with four spaces, prefixes and entries with eight.
+    releases = sc.parse_changelog(
+        "## 0.2.0 - 2026-12-20\n\nAdded: a\nFixed: b\nAdded: c\n\n"
+        "## 0.1.0 - 2026-12-12\n\nAdded: d\n"
+    )
+    assert sc.render_metadata_changelog(releases).split("\n") == [
+        "",
+        "    0.2.0 (2026-12-20)",
+        "        Added:",
+        "        - a",
+        "        - c",
+        "        Fixed:",
+        "        - b",
+        "    0.1.0 (2026-12-12)",
+        "        Added:",
+        "        - d",
+    ]

@@ -68,14 +68,36 @@ def parse_changelog(text: str) -> list[Release]:
 def render_metadata_changelog(releases: list[Release]) -> str:
     """Build the value of the ``changelog=`` key of ``metadata.txt``.
 
-    Continuation lines of a value in an INI file must be indented; four
-    spaces are used, as in the QGIS documentation examples.
+    The layout is the one of the other plugins of the author::
+
+        changelog=
+            0.2.0 (2026-12-20)
+                Added:
+                - first added entry
+                Fixed:
+                - first fixed entry
+
+    ``changelog=`` itself is left empty; each release is on a line indented
+    with four spaces, and its entries are grouped under their prefix
+    (``Added``, ``Changed``, ``Fixed``, ``Removed``, in the order they first
+    appear in CHANGELOG.md), indented with eight spaces. Continuation lines
+    of a value in an INI file only need to be indented: the plugin manager
+    shows them as they are written.
     """
-    out: list[str] = []
+    out: list[str] = [""]
     for release in releases:
-        out.append(f"{release.version} ({release.date}):")
-        out.extend(f"- {line}" for line in release.lines)
-    return "\n    ".join(out)
+        out.append(f"    {release.version} ({release.date})")
+        groups: dict[str, list[str]] = {}
+        for line in release.lines:
+            prefix, _, entry = line.partition(":")
+            if not entry:
+                # A line without a prefix is kept under "Changed".
+                prefix, entry = "Changed", line
+            groups.setdefault(prefix.strip(), []).append(entry.strip())
+        for prefix, entries in groups.items():
+            out.append(f"        {prefix}:")
+            out.extend(f"        - {entry}" for entry in entries)
+    return "\n".join(out)
 
 
 def read_metadata_value(text: str, key: str) -> str:
