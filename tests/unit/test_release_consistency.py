@@ -68,3 +68,28 @@ def test_metadata_has_french_description_and_about():
     assert general["description[fr]"].startswith("Préparer des vols de drone")
     assert "Outil non officiel" in general["about[fr]"]
     assert "Unofficial tool" in general["about"]
+
+
+def test_metadata_layout_keeps_texts_apart():
+    # Layout of metadata.txt, as in the other plugins of the author: the
+    # general fields first, then the tags, the English texts, their French
+    # translation and the changelog, each group after a blank line so that
+    # the multi-paragraph "about" values are easy to tell apart.
+    lines = sc.METADATA.read_text(encoding="utf-8").splitlines()
+    keys = [
+        line.split("=", 1)[0]
+        for line in lines
+        if line and not line[0].isspace() and "=" in line
+    ]
+    for later, earlier in (
+        ("tags", "category"),
+        ("description", "tags"),
+        ("description[fr]", "about"),
+        ("changelog", "about[fr]"),
+    ):
+        assert keys.index(earlier) < keys.index(later), (
+            f"{earlier} must come before {later}"
+        )
+    for key in ("tags", "description", "description[fr]", "changelog"):
+        index = next(i for i, line in enumerate(lines) if line.startswith(f"{key}="))
+        assert lines[index - 1] == "", f"a blank line must precede {key}="
