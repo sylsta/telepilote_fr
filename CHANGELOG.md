@@ -10,7 +10,7 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
-## 0.1.0 - 2026-12-12
+## 0.1.0 - 2026-12-13
 
 Added: "Télépilote FR" panel, next to the FlyPath panel when FlyPath is installed, on the right otherwise, with Plugins menu entries and a toolbar button; tabs Layers, Download, Offline, Wind, Drones, About
 Added: "Layers" page: the layers useful to prepare a flight in France, added in one click to a "Télépilote FR" group, one sub-group per theme: regulation (UAS geographical zones of the SIA, drone restrictions, ZICAD, aeronautical and radio easements), protected areas, population and sensitive sites, obstacles and aerodromes, RTK and geodesy (Centipède bases, their range and position control, RGP stations, geodetic marks), cadastre and administrative boundaries, relief (including LiDAR HD and contour lines), base maps (OpenStreetMap, Plan IGN, aerial photographs, CORINE Land Cover)
