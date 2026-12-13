@@ -60,7 +60,7 @@ def test_profile_links_checkouts_and_copies_the_other_plugins(tree):
     assert enabled["Telepilot_FR"] == "true"
     assert enabled["FlyPath-main"] == "true"
     # FlyPath Plus is missing but enabled, for when it gets installed.
-    assert enabled["flypath_plus"] == "true"
+    assert enabled["FlyPath_Plus"] == "true"
     assert enabled["processing"] == "true"
     assert enabled["MetaSearch"] == "false"
 

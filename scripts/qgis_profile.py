@@ -62,7 +62,7 @@ from pathlib import Path
 #: depends on how it was installed (a clone or the zip of a fork may use
 #: another one), so it is also recognised by the ``name=`` of its
 #: ``metadata.txt`` (see :func:`is_wanted`).
-WANTED_PLUGINS = ("Telepilot_FR", "FlyPath", "flypath_plus")
+WANTED_PLUGINS = ("Telepilot_FR", "FlyPath", "FlyPath_Plus")
 
 #: ``name=`` values of the wanted plugins, lower case.
 WANTED_NAMES = {"télépilote fr", "flypath", "flypath plus"}
