@@ -55,3 +55,16 @@ def test_parse_changelog_ignores_introduction():
     assert [(r.version, r.date, r.lines) for r in releases] == [
         ("1.0.0", "2026-01-02", ["Added: a", "Fixed: b"])
     ]
+
+
+def test_metadata_has_french_description_and_about():
+    # QGIS's plugin manager shows description[fr] and about[fr] to French
+    # users of the installed plugin: both exist, with the same warning.
+    import configparser
+
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.read(sc.METADATA, encoding="utf-8")
+    general = parser["general"]
+    assert general["description[fr]"].startswith("Préparer des vols de drone")
+    assert "Outil non officiel" in general["about[fr]"]
+    assert "Unofficial tool" in general["about"]

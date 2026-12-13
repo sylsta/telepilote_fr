@@ -137,7 +137,10 @@ pages concerned, in English *and* French.
 1. Add a `## X.Y.Z - YYYY-MM-DD` section to `CHANGELOG.md` with `Added:`,
    `Changed:`, `Fixed:` or `Removed:` lines, then run `make changelog`, which
    updates `metadata.txt` and `CITATION.cff`. A unit test fails if they
-   disagree.
+   disagree. When `description` or `about` change, update their French
+   versions, `description[fr]` and `about[fr]`: QGIS's plugin manager shows
+   them to French users once the plugin is installed (plugins.qgis.org and
+   the list of the plugins not installed stay in English).
 2. Commit, push, wait for a green pipeline, then tag `X.Y.Z` and push the tag.
 3. The CI builds the zip (`make zip`), creates the GitLab release and copies
    the tag to GitHub, where a workflow publishes the plugin to
