@@ -1,5 +1,23 @@
 # Télépilote FR
 
+[![QGIS.org](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fplugins.qgis.org%2Fplugins%2FTelepilot_FR%2Fjson&query=%24.latest_version&label=QGIS.org&color=4c1&logo=qgis&logoColor=white)](https://plugins.qgis.org/plugins/Telepilot_FR/)
+[![Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fplugins.qgis.org%2Fplugins%2FTelepilot_FR%2Fjson&query=%24.downloads&label=Downloads&color=4c1)](https://plugins.qgis.org/plugins/Telepilot_FR/#plugin-versions)
+[![QGIS minimum version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fplugins.qgis.org%2Fplugins%2FTelepilot_FR%2Fjson&query=%24.versions%5B0%5D.qgis_min&label=QGIS&prefix=%E2%89%A5%20&color=589632)](https://plugins.qgis.org/plugins/Telepilot_FR/#plugin-versions)
+[![QGIS 3 and 4](https://img.shields.io/badge/QGIS-3%20%7C%204-589632?logo=qgis&logoColor=white)](https://qgis.org/)
+[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](https://plugins.qgis.org/plugins/Telepilot_FR/)
+![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+[![CI](https://img.shields.io/gitlab/pipeline-status/sthery%2Ftelepilote_fr?gitlab_url=https%3A%2F%2Fgitlab.huma-num.fr&branch=main&logo=gitlab&label=CI)](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/pipelines?ref=main)
+[![Online services](https://img.shields.io/github/actions/workflow/status/sylsta/telepilote_fr/services.yml?branch=main&label=online%20services&logo=github)](https://github.com/sylsta/telepilote_fr/actions/workflows/services.yml)
+[![Documentation](https://img.shields.io/readthedocs/telepilote-fr?label=docs&logo=readthedocs&logoColor=white)](https://telepilote-fr.readthedocs.io/)
+[![Last commit](https://img.shields.io/github/last-commit/sylsta/telepilote_fr/main)](https://github.com/sylsta/telepilote_fr/commits/main)
+
+<!-- The first three badges read the plugin page of plugins.qgis.org: they
+show an error until the first version is approved there. "Online services"
+is the weekly check of the online layers (.github/workflows/services.yml,
+see PUBLISH.md); "status: experimental" goes with experimental=True in
+metadata.txt and is removed with it. -->
+
 QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
 
 - A **Télépilote FR panel**, placed next to the
@@ -44,6 +62,10 @@ What may come next: [ROADMAP.md](ROADMAP.md).
 [`help/`](help/index.en.md).
 
 ## Development
+
+[![Interface languages](https://img.shields.io/badge/interface-English%20%7C%20Fran%C3%A7ais-informational)](Telepilot_FR/resources/i18n/)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://pre-commit.com/)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the layout, the development
 setup, the tests and the release process, and [PUBLISH.md](PUBLISH.md) for

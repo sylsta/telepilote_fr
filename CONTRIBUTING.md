@@ -137,10 +137,13 @@ pages concerned, in English *and* French.
 1. Add a `## X.Y.Z - YYYY-MM-DD` section to `CHANGELOG.md` with `Added:`,
    `Changed:`, `Fixed:` or `Removed:` lines, then run `make changelog`, which
    updates `metadata.txt` and `CITATION.cff`. A unit test fails if they
-   disagree. When `description` or `about` change, update their French
-   versions, `description[fr]` and `about[fr]`: QGIS's plugin manager shows
-   them to French users once the plugin is installed (plugins.qgis.org and
-   the list of the plugins not installed stay in English).
+   disagree. `description` and `about` exist three times in `metadata.txt`:
+   the plain keys, in French then English, shown by plugins.qgis.org and for
+   the plugins not installed yet, and `description[en]`/`about[en]`,
+   `description[fr]`/`about[fr]`, which QGIS's plugin manager shows in the
+   language of QGIS once the plugin is installed: change the three together.
+   When `experimental` changes in `metadata.txt`, add or remove the
+   "status: experimental" badge of `README.md` (a unit test checks it).
 2. Commit, push, wait for a green pipeline, then tag `X.Y.Z` and push the tag.
 3. The CI builds the zip (`make zip`), creates the GitLab release and copies
    the tag to GitHub, where a workflow publishes the plugin to

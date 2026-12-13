@@ -114,3 +114,16 @@ def test_metadata_changelog_is_nested_by_release_and_prefix():
         "        Added:",
         "        - d",
     ]
+
+
+def test_readme_experimental_badge_follows_metadata():
+    # The "status: experimental" badge of README.md goes with
+    # experimental=True in metadata.txt: it is removed when the plugin
+    # stops being experimental, and comes back if it becomes so again.
+    import configparser
+
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.read(sc.METADATA, encoding="utf-8")
+    experimental = parser["general"].getboolean("experimental")
+    readme = (sc.ROOT / "README.md").read_text(encoding="utf-8")
+    assert ("badge/status-experimental" in readme) == experimental
