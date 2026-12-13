@@ -12,7 +12,7 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
 - The team's **drone inventory**: model, class, mass, serial number,
   operator number, AlphaTango registration and electronic signalling
   device, with reminders of the French rules, kept in these libraries.
-- A **public interface** (`telepilote_fr.api`) for other plugins: libraries,
+- A **public interface** (`Telepilot_FR.api`) for other plugins: libraries,
   drones, signals, and their own information shown on each drone.
 - The **layers** useful to prepare a flight, added to the project in one
   click: UAS geographical zones of the SIA (imported from its ED-269 file),

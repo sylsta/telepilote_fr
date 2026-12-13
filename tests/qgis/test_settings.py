@@ -9,12 +9,12 @@ from pathlib import Path
 
 from qt_helpers import destroy
 
-from telepilote_fr.core.library import Library
-from telepilote_fr.core.library_info import create_info, find_info
-from telepilote_fr.gui.settings_page import PAGE_OBJECT_NAME, SettingsPage
-from telepilote_fr.plugin_main import TelepiloteFrPlugin
-from telepilote_fr.toolbelt import preferences
-from telepilote_fr.toolbelt.events import events
+from Telepilot_FR.core.library import Library
+from Telepilot_FR.core.library_info import create_info, find_info
+from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPage
+from Telepilot_FR.plugin_main import TelepiloteFrPlugin
+from Telepilot_FR.toolbelt import preferences
+from Telepilot_FR.toolbelt.events import events
 
 
 def test_preferences_roundtrip(qgis_app, personal_root, tmp_path):
@@ -90,8 +90,8 @@ def test_announce_new_team_library(
     shared.mkdir(parents=True)
     info = create_info(shared, "Drones lab", "", "Marie")
 
-    from telepilote_fr import plugin_main
-    from telepilote_fr.core.nextcloud import SyncFolder
+    from Telepilot_FR import plugin_main
+    from Telepilot_FR.core.nextcloud import SyncFolder
 
     monkeypatch.setattr(
         plugin_main,

@@ -9,8 +9,8 @@ from datetime import date
 
 import pytest
 
-from telepilote_fr.core import layer_catalog as catalog
-from telepilote_fr.core import offline
+from Telepilot_FR.core import layer_catalog as catalog
+from Telepilot_FR.core import offline
 
 
 def _square(lon, lat, side_m):

@@ -6,7 +6,7 @@ from urllib.parse import unquote
 
 import pytest
 
-from telepilote_fr.core import layer_catalog as catalog
+from Telepilot_FR.core import layer_catalog as catalog
 
 
 def test_entries_are_consistent():

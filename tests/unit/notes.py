@@ -8,7 +8,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from telepilote_fr.core.item import ItemFormatError, new_id, now_iso
+from Telepilot_FR.core.item import ItemFormatError, new_id, now_iso
 
 
 @dataclass

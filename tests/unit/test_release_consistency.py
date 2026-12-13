@@ -43,7 +43,7 @@ def test_citation_matches_changelog():
 
 def test_about_reads_metadata():
     # __about__ must expose the same version as metadata.txt.
-    from telepilote_fr import __about__
+    from Telepilot_FR import __about__
 
     assert __about__.__version__ == _latest().version
     assert __about__.__title__ == "Télépilote FR"

@@ -6,7 +6,7 @@ modules can import them without importing conftest a second time)."""
 from qgis.PyQt import sip
 from qgis.PyQt.QtCore import QCoreApplication, QEvent
 
-from telepilote_fr.toolbelt.compat import qenum
+from Telepilot_FR.toolbelt.compat import qenum
 
 
 def destroy(widget):

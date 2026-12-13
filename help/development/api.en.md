@@ -1,7 +1,7 @@
 # Interface for other plugins
 
 Other QGIS plugins can use the libraries and the drone inventory of
-Télépilote FR through **`telepilote_fr.api`**, and only through it: the
+Télépilote FR through **`Telepilot_FR.api`**, and only through it: the
 other modules may change from one version to the next. `api.API_VERSION`
 grows when something is added.
 
@@ -15,7 +15,7 @@ plugin_dependencies=Télépilote FR
 ## Libraries
 
 ```python
-from telepilote_fr import api
+from Telepilot_FR import api
 
 for library in api.libraries():  # personal first, then team ones
     if library.available():  # a team folder may be missing
@@ -56,7 +56,7 @@ api.show_drones(drone_id)  # show the Drones page on it
 
 Refer to a drone by its `id`: names and files change. `api.drones()` reads
 the folders: call it once per refresh. The fields of a drone are described
-in the docstring of `telepilote_fr.core.drone` (`name`, `manufacturer`,
+in the docstring of `Telepilot_FR.core.drone` (`name`, `manufacturer`,
 `model`, `class_mark`, `mass_g`, `serial`, `operator_number`,
 `registration`, `signalling`, `signalling_id`, `notes`...).
 

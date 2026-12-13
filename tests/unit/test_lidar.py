@@ -4,7 +4,7 @@
 
 from urllib.parse import parse_qs, urlparse
 
-from telepilote_fr.core import lidar
+from Telepilot_FR.core import lidar
 
 # Answer of the tile index for two tiles near Montpellier (as returned by
 # the Géoplateforme, addresses shortened to what is read).
@@ -158,7 +158,7 @@ def test_rge_alti():
 
 
 def test_bd_topo_estimate():
-    from telepilote_fr.core import layer_catalog as catalog
+    from Telepilot_FR.core import layer_catalog as catalog
 
     box = (770_500, 6_278_500, 772_500, 6_280_500)  # 9 km² of grid
     estimate = lidar.plan(box, ["bdtopo"])

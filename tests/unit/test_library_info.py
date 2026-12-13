@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from telepilote_fr.core.item_store import ItemChangedError
-from telepilote_fr.core.library_info import (
+from Telepilot_FR.core.item_store import ItemChangedError
+from Telepilot_FR.core.library_info import (
     FILE_NAME,
     FORMAT_ID,
     LibraryInfo,
@@ -121,7 +121,7 @@ def test_identity_conflicts(tmp_path):
 
 def test_item_folders_of_other_plugins_are_skipped(tmp_path):
     """A plugin storing its items in the libraries registers its folder."""
-    from telepilote_fr.core import library
+    from Telepilot_FR.core import library
 
     for folder, name in (
         (tmp_path / "Lab", "Lab"),

@@ -16,5 +16,12 @@ select = [
 # Qt method names (camelCase overrides such as closeEvent) are imposed by Qt.
 ignore = ["N802"]
 
+[lint.per-file-ignores]
+# The plugin folder, Telepilot_FR, is the identifier of the plugin for QGIS
+# and plugins.qgis.org; its capital letters are wanted, not a PEP 8 module
+# name (N999).
+"Telepilot_FR/**/__init__.py" = ["N999"]
+"Telepilot_FR/__init__.py" = ["N999"]
+
 [lint.isort]
-known-first-party = ["telepilote_fr"]
+known-first-party = ["Telepilot_FR"]

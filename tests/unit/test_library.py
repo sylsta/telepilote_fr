@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from telepilote_fr.core import library
-from telepilote_fr.core.item import new_id, slugify, stable_id, valid_id
-from telepilote_fr.core.item_store import ItemStore
-from telepilote_fr.core.library import Library
+from Telepilot_FR.core import library
+from Telepilot_FR.core.item import new_id, slugify, stable_id, valid_id
+from Telepilot_FR.core.item_store import ItemStore
+from Telepilot_FR.core.library import Library
 
 
 def test_library_folders(tmp_path):

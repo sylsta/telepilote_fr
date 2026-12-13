@@ -5,7 +5,7 @@ The release chain is triggered by pushing a tag `X.Y.Z` to GitLab Huma-Num
 [CONTRIBUTING.md](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/blob/main/CONTRIBUTING.md)):
 
 1. **GitLab** (`.gitlab-ci.yml`): lint, unit tests and QGIS 3 / QGIS 4 tests,
-   then the `package` job builds `dist/telepilote_fr-X.Y.Z.zip` (translations
+   then the `package` job builds `dist/Telepilot_FR-X.Y.Z.zip` (translations
    compiled) and checks that the tag equals the version of `metadata.txt`.
    The `package` and `release:gitlab` jobs only run for a version tag
    (`X.Y.Z`): a push to `main`, or any other tag, runs the tests (and the
@@ -71,5 +71,5 @@ locally: a broken link fails the build.
 
 ```bash
 make zip
-OSGEO_USER=... OSGEO_PASSWORD=... python3 scripts/upload_plugin.py dist/telepilote_fr-X.Y.Z.zip
+OSGEO_USER=... OSGEO_PASSWORD=... python3 scripts/upload_plugin.py dist/Telepilot_FR-X.Y.Z.zip
 ```

@@ -9,7 +9,7 @@ from datetime import date
 
 import pytest
 
-from telepilote_fr.core import sia
+from Telepilot_FR.core import sia
 
 #: A small dataset in the shape published by the SIA (two zones: a polygon
 #: zone with two volumes, and a circle).

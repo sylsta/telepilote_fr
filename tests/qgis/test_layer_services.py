@@ -17,9 +17,9 @@ import urllib.request
 
 import pytest
 
-from telepilote_fr.core import layer_catalog as catalog
-from telepilote_fr.core import offline, wind
-from telepilote_fr.gui import layer_loader
+from Telepilot_FR.core import layer_catalog as catalog
+from Telepilot_FR.core import offline, wind
+from Telepilot_FR.gui import layer_loader
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("TELEPILOTE_NETWORK_TESTS") != "1",
@@ -63,7 +63,7 @@ def test_wms_tile_for_offline(source):
 def test_lidar_hd_tile_index():
     """The LiDAR HD tile index still answers with the address of each
     model (Download page): one tile near Montpellier."""
-    from telepilote_fr.core import lidar
+    from Telepilot_FR.core import lidar
 
     box = (771_200.0, 6_279_200.0, 771_800.0, 6_279_800.0)
     request = urllib.request.Request(
@@ -78,7 +78,7 @@ def test_lidar_hd_tile_index():
 
 def test_rge_alti_tile():
     """One RGE ALTI tile of the Download page comes back as a GeoTIFF."""
-    from telepilote_fr.core import lidar
+    from Telepilot_FR.core import lidar
 
     request = urllib.request.Request(
         lidar.rge_alti_url("0771_6280"), headers={"User-Agent": "telepilote_fr-ci"}

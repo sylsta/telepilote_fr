@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from telepilote_fr.core import wind
+from Telepilot_FR.core import wind
 
 #: An Open-Meteo answer as the service gives it (shortened to 3 hours).
 ANSWER = {

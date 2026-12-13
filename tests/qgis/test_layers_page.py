@@ -18,12 +18,12 @@ from qgis.PyQt.QtCore import QCoreApplication
 from qt_helpers import destroy
 from sia_data import NAME, raw_dataset
 
-from telepilote_fr.core import layer_catalog as catalog
-from telepilote_fr.gui import download_page as download_module
-from telepilote_fr.gui import layer_loader
-from telepilote_fr.gui import layers_page as page_module
-from telepilote_fr.gui.download_page import DownloadPage
-from telepilote_fr.gui.layers_page import KEY_CHECKED, LayersPage, sia_folder
+from Telepilot_FR.core import layer_catalog as catalog
+from Telepilot_FR.gui import download_page as download_module
+from Telepilot_FR.gui import layer_loader
+from Telepilot_FR.gui import layers_page as page_module
+from Telepilot_FR.gui.download_page import DownloadPage
+from Telepilot_FR.gui.layers_page import KEY_CHECKED, LayersPage, sia_folder
 
 
 def fake_factory(source, folder):
@@ -296,7 +296,7 @@ def test_layers_without_legend(page, project):
 
 
 def test_reference_point_symbols_differ():
-    from telepilote_fr.gui.layer_styles import renderer_for
+    from Telepilot_FR.gui.layer_styles import renderer_for
 
     seen = set()
     for source in catalog.CATALOG:
@@ -330,7 +330,7 @@ def test_image_legends_are_folded(page, project):
 def test_cadastral_parcels_are_labelled_with_their_number(qgis_app):
     from qgis.core import QgsVectorLayer
 
-    from telepilote_fr.gui import layer_styles
+    from Telepilot_FR.gui import layer_styles
 
     layer = QgsVectorLayer("Polygon?crs=EPSG:4326&field=numero:string", "p", "memory")
     layer_styles.apply_labels(layer, catalog.BY_ID["cadastre_parcels"].label_field)
@@ -341,7 +341,7 @@ def test_cadastral_parcels_are_labelled_with_their_number(qgis_app):
 def test_rtk_bases_by_state(qgis_app):
     from qgis.core import QgsVectorLayer
 
-    from telepilote_fr.gui import layer_styles
+    from Telepilot_FR.gui import layer_styles
 
     renderer = layer_styles.renderer_for(catalog.STYLE_RTK_BASE)
     rules = renderer.rootRule().children()
@@ -360,7 +360,7 @@ def test_rtk_bases_by_state(qgis_app):
 def test_position_control_by_horizontal_gap(qgis_app):
     from qgis.core import QgsVectorLayer
 
-    from telepilote_fr.gui import layer_styles
+    from Telepilot_FR.gui import layer_styles
 
     renderer = layer_styles.renderer_for(catalog.STYLE_ANTENNA_CONTROL)
     rules = renderer.rootRule().children()
@@ -394,7 +394,7 @@ def test_range_circles_of_the_bases(qgis_app):
         QgsVectorLayer,
     )
 
-    from telepilote_fr.gui import layer_styles
+    from Telepilot_FR.gui import layer_styles
 
     renderer = layer_styles.renderer_for(catalog.STYLE_RTK_RANGE)
     rules = renderer.rootRule().children()
@@ -434,7 +434,7 @@ def test_range_circles_of_the_bases(qgis_app):
 
 
 def test_contour_lines_scale_is_a_setting(page, project):
-    from telepilote_fr.toolbelt import preferences
+    from Telepilot_FR.toolbelt import preferences
 
     try:
         preferences.set_contour_min_scale(50_000)
@@ -453,7 +453,7 @@ def test_contour_lines_scale_is_a_setting(page, project):
 
 
 def test_range_circles_scale_is_a_setting(page, project):
-    from telepilote_fr.toolbelt import preferences
+    from Telepilot_FR.toolbelt import preferences
 
     try:
         page.set_checked(["centipede_range"])
@@ -471,7 +471,7 @@ def test_range_circles_scale_is_a_setting(page, project):
 def test_administrative_boundaries_have_no_fill():
     from qgis.PyQt.QtCore import Qt
 
-    from telepilote_fr.gui import layer_styles
+    from Telepilot_FR.gui import layer_styles
 
     widths = []
     for style in (
@@ -489,7 +489,7 @@ def test_administrative_boundaries_have_no_fill():
 
 
 def test_easements_one_colour_per_type():
-    from telepilote_fr.gui import layer_styles
+    from Telepilot_FR.gui import layer_styles
 
     renderer = layer_styles.renderer_for(catalog.STYLE_EASEMENTS)
     assert renderer.classAttribute() == "suptype"
@@ -524,7 +524,7 @@ def test_info_icons_in_the_qgis_layer_tree(page, project):
     from qgis.core import QgsLayerTreeModel
     from qgis.gui import QgsLayerTreeView
 
-    from telepilote_fr.gui.source_indicators import SourceIndicators
+    from Telepilot_FR.gui.source_indicators import SourceIndicators
 
     view = QgsLayerTreeView()
     model = QgsLayerTreeModel(project.layerTreeRoot())
@@ -549,7 +549,7 @@ def test_info_icons_in_the_qgis_layer_tree(page, project):
 
 
 def test_about_page_lists_the_sources():
-    from telepilote_fr.gui.about_page import AboutPage
+    from Telepilot_FR.gui.about_page import AboutPage
 
     about = AboutPage()
     try:

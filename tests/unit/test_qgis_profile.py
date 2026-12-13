@@ -37,10 +37,10 @@ def tree(tmp_path):
     base = tmp_path / "QGIS3"
     plugins = base / "profiles" / "default" / "python" / "plugins"
     _plugin(plugins / "FlyPath-main", "FlyPath")
-    _plugin(plugins / "telepilote_fr", "Télépilote FR")
+    _plugin(plugins / "Telepilot_FR", "Télépilote FR")
     _plugin(plugins / "other_plugin", "Other")
     checkout = tmp_path / "dev" / "telepilote_fr"
-    _plugin(checkout / "telepilote_fr", "Télépilote FR")
+    _plugin(checkout / "Telepilot_FR", "Télépilote FR")
     return base, checkout
 
 
@@ -51,13 +51,13 @@ def test_profile_links_checkouts_and_copies_the_other_plugins(tree):
     plugins = profile / "python" / "plugins"
 
     # The checkout wins over the copy of the default profile, and is linked.
-    assert (plugins / "telepilote_fr").is_symlink() or os.name == "nt"
+    assert (plugins / "Telepilot_FR").is_symlink() or os.name == "nt"
     # FlyPath is recognised by its metadata, whatever its folder name.
     assert (plugins / "FlyPath-main" / "metadata.txt").is_file()
     assert not (plugins / "other_plugin").exists()
 
     enabled = _settings(profile)["PythonPlugins"]
-    assert enabled["telepilote_fr"] == "true"
+    assert enabled["Telepilot_FR"] == "true"
     assert enabled["FlyPath-main"] == "true"
     # FlyPath Plus is missing but enabled, for when it gets installed.
     assert enabled["flypath_plus"] == "true"
@@ -96,9 +96,9 @@ def test_existing_and_default_profiles_are_protected(tree):
         qp.main(["--root", str(base), "--name", "default", "--force"])
     # --force removes the links, never the linked checkout.
     qp.main(["--root", str(base), "--force", "--from-profile", "none"])
-    assert (checkout / "telepilote_fr" / "metadata.txt").is_file()
+    assert (checkout / "Telepilot_FR" / "metadata.txt").is_file()
     plugins = base / "profiles" / "default" / "python" / "plugins"
-    assert (plugins / "telepilote_fr" / "metadata.txt").is_file()
+    assert (plugins / "Telepilot_FR" / "metadata.txt").is_file()
 
 
 def test_find_plugin_package(tmp_path):

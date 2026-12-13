@@ -11,9 +11,9 @@ from qgis.core import QgsCoordinateReferenceSystem, QgsPointXY, QgsProject, QgsR
 from qgis.gui import QgsMapCanvas
 from qt_helpers import destroy
 
-from telepilote_fr.core import offline, wind
-from telepilote_fr.gui.wind_page import WindPage
-from telepilote_fr.toolbelt import preferences
+from Telepilot_FR.core import offline, wind
+from Telepilot_FR.gui.wind_page import WindPage
+from Telepilot_FR.toolbelt import preferences
 
 LON, LAT = 3.88, 43.61
 

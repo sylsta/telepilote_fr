@@ -7,7 +7,7 @@
 (run with ``make changelog``) reads its newest ``## X.Y.Z - YYYY-MM-DD``
 section and:
 
-* sets ``version=`` in ``telepilote_fr/metadata.txt``;
+* sets ``version=`` in ``Telepilot_FR/metadata.txt``;
 * rewrites the ``changelog=`` block of ``metadata.txt``, which the QGIS plugin
   manager displays to users, from every section of ``CHANGELOG.md``;
 * sets ``version`` and ``date-released`` in ``CITATION.cff``.
@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CHANGELOG = ROOT / "CHANGELOG.md"
-METADATA = ROOT / "telepilote_fr" / "metadata.txt"
+METADATA = ROOT / "Telepilot_FR" / "metadata.txt"
 CITATION = ROOT / "CITATION.cff"
 
 #: ``## 1.2.3 - 2026-12-10`` (the dash may be a hyphen or an en dash).

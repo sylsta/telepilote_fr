@@ -19,8 +19,8 @@ from qgis.PyQt.QtWidgets import QMainWindow, QMenu
 from qgis.testing import start_app
 from qt_helpers import destroy
 
-from telepilote_fr.plugin_main import KEY_DOCK_PLACED
-from telepilote_fr.toolbelt import preferences
+from Telepilot_FR.plugin_main import KEY_DOCK_PLACED
+from Telepilot_FR.toolbelt import preferences
 
 # One QgsApplication for the whole session, without GUI event loop.
 # start_app (from QGIS itself) also registers the clean shutdown of QGIS

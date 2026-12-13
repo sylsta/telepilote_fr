@@ -16,7 +16,7 @@
 
 ## From a zip file
 
-Download `telepilote_fr-X.Y.Z.zip` from the
+Download `Telepilot_FR-X.Y.Z.zip` from the
 [releases page](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/releases),
 then use *Plugins > Manage and Install Plugins > Install from ZIP*.
 

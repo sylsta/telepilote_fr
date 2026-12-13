@@ -23,7 +23,7 @@ jobs:
 
       - name: Check that the tag matches metadata.txt
         run: |
-          VERSION=$(sed -n 's/^version=//p' telepilote_fr/metadata.txt)
+          VERSION=$(sed -n 's/^version=//p' Telepilot_FR/metadata.txt)
           test "${GITHUB_REF_NAME}" = "${VERSION}"
 
       - name: Build the plugin zip
@@ -35,4 +35,4 @@ jobs:
         env:
           OSGEO_USER: ${{ secrets.OSGEO_USER }}
           OSGEO_PASSWORD: ${{ secrets.OSGEO_PASSWORD }}
-        run: python3 scripts/upload_plugin.py "dist/telepilote_fr-${GITHUB_REF_NAME}.zip"
+        run: python3 scripts/upload_plugin.py "dist/Telepilot_FR-${GITHUB_REF_NAME}.zip"

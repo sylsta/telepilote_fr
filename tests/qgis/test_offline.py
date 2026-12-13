@@ -24,11 +24,11 @@ from qgis.PyQt.QtCore import QBuffer, QByteArray, QIODevice
 from qgis.PyQt.QtGui import QColor, QImage
 from qt_helpers import destroy
 
-from telepilote_fr.core import offline
-from telepilote_fr.gui import layer_loader
-from telepilote_fr.gui import offline as offline_gui
-from telepilote_fr.gui.offline_page import OfflinePage
-from telepilote_fr.toolbelt.compat import qenum
+from Telepilot_FR.core import offline
+from Telepilot_FR.gui import layer_loader
+from Telepilot_FR.gui import offline as offline_gui
+from Telepilot_FR.gui.offline_page import OfflinePage
+from Telepilot_FR.toolbelt.compat import qenum
 
 #: Take-off point near Montpellier, and a small area around it (the margin
 #: of 1 km is added by the page; the tests plan the box directly).
@@ -305,18 +305,18 @@ def test_too_large_area_is_refused(qgis_app, personal_root, project, monkeypatch
         canvas.setExtent(QgsRectangle(b.xmin, b.ymin, b.xmax, b.ymax))
         informed = []
         monkeypatch.setattr(
-            "telepilote_fr.gui.dialogs.inform", lambda *args: informed.append(args)
+            "Telepilot_FR.gui.dialogs.inform", lambda *args: informed.append(args)
         )
         # Thresholds below the estimate of one object layer (2 MB).
         monkeypatch.setattr(
-            "telepilote_fr.toolbelt.preferences.offline_thresholds",
+            "Telepilot_FR.toolbelt.preferences.offline_thresholds",
             lambda: (2**19, 2**20),
         )
         assert page.prepare(confirm=lambda text: True) is None
         assert informed
         # Between the two thresholds: asked, and "No" starts nothing.
         monkeypatch.setattr(
-            "telepilote_fr.toolbelt.preferences.offline_thresholds",
+            "Telepilot_FR.toolbelt.preferences.offline_thresholds",
             lambda: (2**20, 2**30),
         )
         assert page.prepare(confirm=lambda text: False) is None

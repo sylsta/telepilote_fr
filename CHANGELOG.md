@@ -22,7 +22,7 @@ Added: "Wind" page: hourly forecast of the wind at 10, 80 and 120 m, of the gust
 Added: "Drones" page: the team's drone inventory (model, class, mass, serial number, operator number, AlphaTango registration, electronic signalling), with indicative reminders of the French rules, import and export
 Added: libraries: a personal one and team libraries shared with Nextcloud, found automatically
 Added: settings in Settings > Options > Télépilote FR: libraries, user name, limits of the downloads, Centipède range and scales, contour lines scale, wind limit and Open-Meteo key
-Added: public interface `telepilote_fr.api` for other plugins
+Added: public interface `Telepilot_FR.api` for other plugins
 Added: interface and documentation in English and French
 Added: for testers, `make profile` in the source repository creates a lean QGIS profile with Télépilote FR, FlyPath and FlyPath Plus
 

@@ -9,7 +9,7 @@ manager entry is simply blank. These checks catch it earlier.
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-PLUGIN = Path(__file__).resolve().parents[2] / "telepilote_fr"
+PLUGIN = Path(__file__).resolve().parents[2] / "Telepilot_FR"
 IMAGES = PLUGIN / "resources" / "images"
 SVG = "{http://www.w3.org/2000/svg}svg"
 

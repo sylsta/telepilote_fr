@@ -1,7 +1,11 @@
 # Télépilote FR - development tasks.
 # Run "make help" for the list of targets.
 
-PLUGIN       := telepilote_fr
+PLUGIN       := Telepilot_FR
+# Base name of the translation files (telepilote_fr_fr.ts): it is the
+# __slug__ of __about__.py, which the plugin uses to find its .qm file, and
+# stays telepilote_fr although the plugin folder is now Telepilot_FR.
+I18N_NAME    := telepilote_fr
 PYTHON       ?= python3
 # pylupdate5/lrelease come with the Qt5 tools (Debian: pyqt5-dev-tools,
 # qttools5-dev-tools). The .ts/.qm formats are identical for Qt5 and Qt6, so
@@ -62,7 +66,7 @@ test-qgis:
 # before applying patches.
 i18n-update:
 	$(PYLUPDATE) -noobsolete $(PY_SOURCES) \
-		$(foreach l,$(LOCALES),-ts $(PLUGIN)/resources/i18n/$(PLUGIN)_$(l).ts)
+		$(foreach l,$(LOCALES),-ts $(PLUGIN)/resources/i18n/$(I18N_NAME)_$(l).ts)
 	@echo "Note: the .ts files now differ from the last commit; commit them,"
 	@echo "or run 'make i18n-reset' before applying patches with git am."
 

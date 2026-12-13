@@ -4,9 +4,9 @@
 
 import pytest
 
-from telepilote_fr.core import annotators
-from telepilote_fr.core.annotators import DroneAnnotation
-from telepilote_fr.core.drone import Drone
+from Telepilot_FR.core import annotators
+from Telepilot_FR.core.annotators import DroneAnnotation
+from Telepilot_FR.core.drone import Drone
 
 
 @pytest.fixture(autouse=True)

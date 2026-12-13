@@ -17,7 +17,7 @@
 
 ## Depuis un fichier zip
 
-Téléchargez `telepilote_fr-X.Y.Z.zip` sur la
+Téléchargez `Telepilot_FR-X.Y.Z.zip` sur la
 [page des versions](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/releases),
 puis utilisez *Extensions > Installer/Gérer les extensions > Installer depuis
 un ZIP*.

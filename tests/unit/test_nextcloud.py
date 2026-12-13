@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from telepilote_fr.core import nextcloud
-from telepilote_fr.core.item_store import ItemStore
-from telepilote_fr.core.nextcloud import (
+from Telepilot_FR.core import nextcloud
+from Telepilot_FR.core.item_store import ItemStore
+from Telepilot_FR.core.nextcloud import (
     SyncFolder,
     config_candidates,
     library_status,
@@ -114,7 +114,7 @@ def test_windows_online_only_files_are_skipped(tmp_path, monkeypatch):
     store = ItemStore(tmp_path, Note)
     path = store.save(Note(name="Cloud"))
     monkeypatch.setattr(
-        "telepilote_fr.core.item_store.is_online_only", lambda p: p == path
+        "Telepilot_FR.core.item_store.is_online_only", lambda p: p == path
     )
     monkeypatch.setattr(nextcloud, "is_online_only", lambda p: p == path)
     assert store.list_items() == []

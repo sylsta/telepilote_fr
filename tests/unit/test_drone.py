@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from telepilote_fr.core import drone as rules
-from telepilote_fr.core.drone import (
+from Telepilot_FR.core import drone as rules
+from Telepilot_FR.core.drone import (
     Drone,
     DroneFormatError,
     normalise_class,
@@ -15,7 +15,7 @@ from telepilote_fr.core.drone import (
     public_dict,
     reminders,
 )
-from telepilote_fr.core.library import Library
+from Telepilot_FR.core.library import Library
 
 
 def _full():

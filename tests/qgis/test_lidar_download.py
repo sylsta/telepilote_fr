@@ -8,10 +8,10 @@ from osgeo import gdal
 from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsRectangle
 from qt_helpers import destroy
 
-from telepilote_fr.core import lidar
-from telepilote_fr.gui.download_page import DownloadPage, downloads_group
-from telepilote_fr.gui.lidar_download import LidarDownloadTask
-from telepilote_fr.toolbelt import preferences
+from Telepilot_FR.core import lidar
+from Telepilot_FR.gui.download_page import DownloadPage, downloads_group
+from Telepilot_FR.gui.lidar_download import LidarDownloadTask
+from Telepilot_FR.toolbelt import preferences
 
 # Two kilometres of the grid near Montpellier, in Lambert-93.
 BOX = (770_200.0, 6_279_200.0, 771_800.0, 6_279_800.0)

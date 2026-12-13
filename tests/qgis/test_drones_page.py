@@ -10,17 +10,17 @@ import json
 import pytest
 from qt_helpers import destroy
 
-from telepilote_fr import api
-from telepilote_fr.core import annotators
-from telepilote_fr.core import drone as rules
-from telepilote_fr.core.drone_store import DroneStore
-from telepilote_fr.gui import drones_page as page_module
-from telepilote_fr.gui.drone_dialog import DroneDialog
-from telepilote_fr.gui.drones_page import COL_CLASS, DronesPage
-from telepilote_fr.gui.list_view import SUBTITLE_ROLE
-from telepilote_fr.plugin_main import TelepiloteFrPlugin
-from telepilote_fr.toolbelt import preferences
-from telepilote_fr.toolbelt.events import events
+from Telepilot_FR import api
+from Telepilot_FR.core import annotators
+from Telepilot_FR.core import drone as rules
+from Telepilot_FR.core.drone_store import DroneStore
+from Telepilot_FR.gui import drones_page as page_module
+from Telepilot_FR.gui.drone_dialog import DroneDialog
+from Telepilot_FR.gui.drones_page import COL_CLASS, DronesPage
+from Telepilot_FR.gui.list_view import SUBTITLE_ROLE
+from Telepilot_FR.plugin_main import TelepiloteFrPlugin
+from Telepilot_FR.toolbelt import preferences
+from Telepilot_FR.toolbelt.events import events
 
 FLYPATH_MODELS = (["DJI Mini 4 Pro", "DJI Matrice 4E"], "DJI Mini 4 Pro")
 

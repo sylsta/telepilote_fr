@@ -62,7 +62,7 @@ from pathlib import Path
 #: depends on how it was installed (a clone or the zip of a fork may use
 #: another one), so it is also recognised by the ``name=`` of its
 #: ``metadata.txt`` (see :func:`is_wanted`).
-WANTED_PLUGINS = ("telepilote_fr", "FlyPath", "flypath_plus")
+WANTED_PLUGINS = ("Telepilot_FR", "FlyPath", "flypath_plus")
 
 #: ``name=`` values of the wanted plugins, lower case.
 WANTED_NAMES = {"télépilote fr", "flypath", "flypath plus"}
@@ -147,7 +147,7 @@ def find_plugin_package(path: Path) -> Path:
 
     ``path`` is either the package itself (it holds ``metadata.txt``) or a
     repository whose direct sub-folder is the package, as in the Oslandia
-    template (``telepilote_fr/telepilote_fr/metadata.txt``): ``--dev .``
+    template (``telepilote_fr/Telepilot_FR/metadata.txt``): ``--dev .``
     therefore works from the root of this repository.
 
     :raises SystemExit: if no package, or more than one, is found.

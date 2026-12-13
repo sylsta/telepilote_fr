@@ -1,0 +1,60 @@
+[general]
+name=Télépilote FR
+version=0.1.0
+author=Sylvain Théry - CNRS - UMR 5281 ART-Dev
+email=sylvain.thery@cnrs.fr
+
+qgisMinimumVersion=3.34
+qgisMaximumVersion=4.99
+supportsQt6=True
+
+icon=resources/images/icon.svg
+tracker=https://github.com/sylsta/telepilote_fr/issues
+repository=https://github.com/sylsta/telepilote_fr
+homepage=https://telepilote-fr.readthedocs.io/
+category=Plugins
+experimental=True
+deprecated=False
+hasProcessingProvider=no
+server=False
+
+tags=drone,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning,télépilote,drone pilot,uas zones,zones géographiques uas,restrictions drones,flight preparation,préparation de vol,protected areas,espaces protégés,offline,hors ligne,zicad,sia,géoplateforme,flypath,ed-269,natura 2000,airspace,gnss,drone inventory,nextcloud,géovigilance,wind,vent,lidar,lidar hd,rge alti,bd topo,download,téléchargement
+
+description=Prepare drone flights in France: regulatory and field layers in one click, data downloads, offline areas, wind at the take-off point, team drone inventory
+about=Télépilote FR helps remote pilots prepare drone flights in France with QGIS. It adds to the project, in one click, the layers useful to prepare a flight: UAS geographical zones of the SIA, drone restrictions, ZICAD, aeronautical easements, protected areas, residential areas and sensitive sites, obstacles, Centipède RTK bases and their range, geodesy, cadastre, relief and base maps, each with a link to the page of its source.
+
+	It downloads data of an area to keep and process (LiDAR HD models and point clouds, RGE ALTI, BD TOPO) and the layers of an area for use in the field without network.
+
+	It gives the forecast of the wind at the take-off point, hour by hour at 10, 80 and 120 m (Météo-France models via Open-Meteo; its free service is for non-commercial use only).
+
+	It keeps the team's drone inventory in a personal library or in team folders shared with Nextcloud. It works on its own, and next to the FlyPath mission planner when it is installed.
+
+	Unofficial tool: it uses official open data but grants no authorisation. Checking the regulations in force remains the remote pilot's responsibility.
+
+description[fr]=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, vent au point de décollage, inventaire des drones de l'équipe
+about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de drone en France avec QGIS. Il ajoute au projet, en un clic, les couches utiles pour préparer un vol : zones géographiques UAS du SIA, restrictions drones, ZICAD, servitudes aéronautiques, espaces protégés, zones d'habitation et sites sensibles, obstacles, bases RTK Centipède et leur portée, géodésie, cadastre, relief et fonds de carte, chacune avec un lien vers la page de sa source.
+
+	Il télécharge les données d'une zone à garder et à traiter (modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO) et les couches d'une zone pour travailler sur le terrain sans réseau.
+
+	Il donne la prévision du vent au point de décollage, heure par heure à 10, 80 et 120 m (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial).
+
+	Il tient l'inventaire des drones de l'équipe dans une bibliothèque personnelle ou dans des dossiers d'équipe partagés avec Nextcloud. Il fonctionne seul, et à côté du planificateur de missions FlyPath quand il est installé.
+
+	Outil non officiel : il utilise des données ouvertes officielles mais ne donne aucune autorisation. Vérifier la réglementation en vigueur reste de la responsabilité du télépilote.
+
+changelog=
+    0.1.0 (2026-12-12)
+        Added:
+        - "Télépilote FR" panel, next to the FlyPath panel when FlyPath is installed, on the right otherwise, with Plugins menu entries and a toolbar button; tabs Layers, Download, Offline, Wind, Drones, About
+        - "Layers" page: the layers useful to prepare a flight in France, added in one click to a "Télépilote FR" group, one sub-group per theme: regulation (UAS geographical zones of the SIA, drone restrictions, ZICAD, aeronautical and radio easements), protected areas, population and sensitive sites, obstacles and aerodromes, RTK and geodesy (Centipède bases, their range and position control, RGP stations, geodetic marks), cadastre and administrative boundaries, relief (including LiDAR HD and contour lines), base maps (OpenStreetMap, Plan IGN, aerial photographs, CORINE Land Cover)
+        - layers ready to use: the usual set for a flight ticked by default, an empty project set to Lambert-93 and framed on metropolitan France, each layer drawn from a suited scale, styles and labels of their own (Centipède bases as on the Centipède maps, parcel numbers, altitudes of the contour lines…)
+        - page of the source of each layer: info icon in the Layers page and next to the layer in the QGIS layer tree, link in the layer metadata, list of the sources in the About page
+        - "Download" page: import of the UAS geographical zones of the SIA (the Layers page shows the cycle in force); LiDAR HD models and point clouds, RGE ALTI at 1 m or 5 m and BD TOPO of an area, with an estimate before downloading, one layer per model, kept in the personal library
+        - "Offline" page: the visible layers of the project downloaded for an area (drawn rectangle, map view or FlyPath mission) with an estimate and a cancellable download, then the project switched to these copies for the field and back
+        - "Wind" page: hourly forecast of the wind at 10, 80 and 120 m, of the gusts and of the direction at the take-off point (Météo-France models via Open-Meteo, free for non-commercial use only; API key for a professional use), values above an indicative limit highlighted
+        - "Drones" page: the team's drone inventory (model, class, mass, serial number, operator number, AlphaTango registration, electronic signalling), with indicative reminders of the French rules, import and export
+        - libraries: a personal one and team libraries shared with Nextcloud, found automatically
+        - settings in Settings > Options > Télépilote FR: libraries, user name, limits of the downloads, Centipède range and scales, contour lines scale, wind limit and Open-Meteo key
+        - public interface `Telepilot_FR.api` for other plugins
+        - interface and documentation in English and French
+        - for testers, `make profile` in the source repository creates a lean QGIS profile with Télépilote FR, FlyPath and FlyPath Plus

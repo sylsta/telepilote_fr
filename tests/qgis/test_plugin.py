@@ -6,9 +6,9 @@ from qgis.core import QgsSettings
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QDockWidget
 
-from telepilote_fr.__about__ import __title__
-from telepilote_fr.plugin_main import FLYPATH_DOCK, KEY_DOCK_PLACED, TelepiloteFrPlugin
-from telepilote_fr.toolbelt.compat import qenum
+from Telepilot_FR.__about__ import __title__
+from Telepilot_FR.plugin_main import FLYPATH_DOCK, KEY_DOCK_PLACED, TelepiloteFrPlugin
+from Telepilot_FR.toolbelt.compat import qenum
 
 
 def _flypath_dock(iface):

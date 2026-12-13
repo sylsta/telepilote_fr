@@ -4,7 +4,7 @@
 
 import types
 
-from telepilote_fr.core.flypath import drone_models
+from Telepilot_FR.core.flypath import drone_models
 
 
 class FakeCombo:

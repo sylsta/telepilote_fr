@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from telepilote_fr.core import dates as display
+from Telepilot_FR.core import dates as display
 
 # A fixed "now" in the middle of a local day, so that the calendar
 # comparisons do not depend on when the tests run. 12:00 local time.

@@ -15,13 +15,13 @@ The layout follows the Oslandia QGIS plugin template, as in
 
 | Path | Content |
 | --- | --- |
-| `telepilote_fr/__init__.py` | `classFactory`, the entry point called by QGIS |
-| `telepilote_fr/__about__.py` | metadata read from `metadata.txt` |
-| `telepilote_fr/plugin_main.py` | menus, toolbar, the panel and its placement next to FlyPath |
-| `telepilote_fr/core/` | logic without Qt widgets (pure Python, unit tested) |
-| `telepilote_fr/gui/` | the panel, its pages and dialogs |
-| `telepilote_fr/toolbelt/` | logger, preferences (`QgsSettings`), Qt5/Qt6 compatibility |
-| `telepilote_fr/resources/` | icons (`images/icon.svg`: plugin manager; `images/icon-small.svg`: toolbar, menus, panel) and translations (`i18n/*.ts`) |
+| `Telepilot_FR/__init__.py` | `classFactory`, the entry point called by QGIS |
+| `Telepilot_FR/__about__.py` | metadata read from `metadata.txt` |
+| `Telepilot_FR/plugin_main.py` | menus, toolbar, the panel and its placement next to FlyPath |
+| `Telepilot_FR/core/` | logic without Qt widgets (pure Python, unit tested) |
+| `Telepilot_FR/gui/` | the panel, its pages and dialogs |
+| `Telepilot_FR/toolbelt/` | logger, preferences (`QgsSettings`), Qt5/Qt6 compatibility |
+| `Telepilot_FR/resources/` | icons (`images/icon.svg`: plugin manager; `images/icon-small.svg`: toolbar, menus, panel) and translations (`i18n/*.ts`) |
 | `tests/unit/` | tests that run without QGIS |
 | `tests/qgis/` | tests that need QGIS (real Qt widgets) |
 | `help/` | documentation sources (MkDocs) |
@@ -92,7 +92,7 @@ The layout follows the Oslandia QGIS plugin template, as in
 
 ## Translations
 
-- Plugin interface: Qt Linguist `.ts` files in `telepilote_fr/resources/i18n/`.
+- Plugin interface: Qt Linguist `.ts` files in `Telepilot_FR/resources/i18n/`.
   1. `make i18n-update` refreshes the `.ts` files from the code.
   2. Translate them with Qt Linguist.
   3. `make i18n-compile` produces the `.qm` files (not committed; the
@@ -146,6 +146,6 @@ pages concerned, in English *and* French.
    the tag to GitHub, where a workflow publishes the plugin to
    plugins.qgis.org (see `PUBLISH.md`).
 
-Local packaging: `make zip` builds `dist/telepilote_fr-X.Y.Z.zip`,
+Local packaging: `make zip` builds `dist/Telepilot_FR-X.Y.Z.zip`,
 `make deploy` unzips it into a QGIS plugins folder, `make upload` sends it
 to plugins.qgis.org.

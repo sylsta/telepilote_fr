@@ -1,7 +1,7 @@
 # Architecture
 
 ```text
-telepilote_fr/
+Telepilot_FR/
 ├── __init__.py           classFactory (QGIS entry point)
 ├── __about__.py          metadata read from metadata.txt
 ├── metadata.txt          name, version, QGIS range, changelog
@@ -59,6 +59,13 @@ placement is attempted at `initGui` and again at `initializationCompleted`.
 Télépilote FR never touches FlyPath's own widgets.
 
 ## Translations
+
+The plugin folder (its identifier for QGIS and plugins.qgis.org) is
+`Telepilot_FR`; the internal identifier `__slug__` of `__about__.py` stays
+`telepilote_fr`: it names the settings group (`telepilote_fr/…`), the
+personal library (`<profile>/telepilote_fr`), the custom properties of
+layers and projects and the translation files, so that settings, libraries
+and projects made before the folder was renamed keep working.
 
 The interface is written in English; `resources/i18n/telepilote_fr_fr.ts`
 holds the French translation, compiled into `.qm` at packaging time. The

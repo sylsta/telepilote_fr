@@ -6,7 +6,7 @@
 Usage::
 
     export OSGEO_USER=... OSGEO_PASSWORD=...
-    python3 scripts/upload_plugin.py dist/telepilote_fr-0.1.0.zip
+    python3 scripts/upload_plugin.py dist/Telepilot_FR-0.1.0.zip
 
 plugins.qgis.org exposes an XML-RPC endpoint whose ``plugin.upload`` method
 takes the zip file, base64-encoded, and authenticates with the OSGeo user
