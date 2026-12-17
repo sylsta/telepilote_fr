@@ -38,6 +38,10 @@ def parse_iso(iso: str | None) -> datetime | None:
     """
     if not iso:
         return None
+    # A trailing "Z" (UTC, as written by many tools) is only read by
+    # fromisoformat from Python 3.11; QGIS on macOS bundles 3.9.
+    if isinstance(iso, str) and iso.endswith(("Z", "z")):
+        iso = iso[:-1] + "+00:00"
     try:
         moment = datetime.fromisoformat(iso)
     except (TypeError, ValueError):

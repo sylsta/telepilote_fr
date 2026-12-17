@@ -10,8 +10,6 @@ the list, the details and the dialogs always say the same thing.
 
 from __future__ import annotations
 
-from datetime import datetime
-
 from qgis.PyQt.QtCore import QCoreApplication, QLocale
 
 from Telepilot_FR.core import dates
@@ -54,10 +52,12 @@ def local_time(iso: str) -> str:
     Unparsable values (hand-edited files) are shown as they are rather than
     hidden: the user can still see something is odd.
     """
-    try:
-        return datetime.fromisoformat(iso).astimezone().strftime("%Y-%m-%d %H:%M")
-    except (TypeError, ValueError):
+    # parse_iso also reads a trailing "Z", which Python 3.9 (QGIS on macOS)
+    # does not; a value without offset is taken as UTC, as everywhere else.
+    moment = dates.parse_iso(iso)
+    if moment is None:
         return iso or ""
+    return moment.astimezone().strftime("%Y-%m-%d %H:%M")
 
 
 def relative_time(iso: str) -> str:

@@ -1,6 +1,11 @@
 # Ruff: linter and formatter (replaces black, isort and flake8).
-# Python 3.10 is the oldest interpreter bundled with QGIS 3.34 on all OSes.
-target-version = "py310"
+# Python 3.9 is the oldest interpreter the plugin meets: the official macOS
+# installer of QGIS (3.42.1 for instance) still bundles it, while Windows and
+# recent Linux builds have 3.12 or later. With py39, ruff reports syntax that
+# 3.9 cannot read; FA102 asks for "from __future__ import annotations" in every
+# module that writes "X | None" in its annotations (evaluated at import time
+# in 3.9 without it: TypeError: unsupported operand type(s) for |).
+target-version = "py39"
 line-length = 88
 
 [lint]
@@ -12,6 +17,7 @@ select = [
     "UP",      # pyupgrade
     "B",       # flake8-bugbear
     "SIM",     # flake8-simplify
+    "FA102",   # future import needed for X | Y annotations on Python 3.9
 ]
 # Qt method names (camelCase overrides such as closeEvent) are imposed by Qt.
 ignore = ["N802"]

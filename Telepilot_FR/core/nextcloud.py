@@ -232,7 +232,9 @@ def is_macos_file_provider(path: Path) -> bool:
     parts = Path(path).expanduser().parts
     return any(
         a == "CloudStorage" and b.startswith("Nextcloud")
-        for a, b in zip(parts, parts[1:], strict=False)
+        # No strict= argument: it only exists from Python 3.10 (QGIS on macOS
+        # bundles 3.9); the second sequence is one item shorter on purpose.
+        for a, b in zip(parts, parts[1:])
     )
 
 

@@ -7,8 +7,8 @@ authors:
     given-names: "Sylvain"
     email: "sylvain.thery@cnrs.fr"
     affiliation: "CNRS - UMR 5281 ART-Dev"
-version: "0.1.0"
-date-released: "2026-12-13"
+version: "0.1.1"
+date-released: "2026-12-17"
 license: GPL-3.0-or-later
 repository-code: "https://gitlab.huma-num.fr/sthery/telepilote_fr"
 url: "https://gitlab.huma-num.fr/sthery/telepilote_fr"

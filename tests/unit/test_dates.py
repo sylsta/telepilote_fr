@@ -43,3 +43,16 @@ def test_age_invalid_or_naive():
     # Naive values (hand-edited files) are read as UTC, never crash.
     naive = (NOW - timedelta(minutes=2)).astimezone(timezone.utc).replace(tzinfo=None)
     assert display.age(naive.isoformat(), now=NOW) == (display.AGE_MINUTES, 2)
+
+
+def test_parse_iso_reads_a_trailing_z_as_utc():
+    # fromisoformat only reads "Z" from Python 3.11; QGIS on macOS bundles
+    # Python 3.9, so parse_iso turns it into "+00:00" itself.
+    from datetime import datetime, timezone
+
+    from Telepilot_FR.core.dates import parse_iso
+
+    expected = datetime(2026, 12, 17, 13, 34, tzinfo=timezone.utc)
+    assert parse_iso("2026-12-17T13:34:00Z") == expected
+    assert parse_iso("2026-12-17T13:34:00z") == expected
+    assert parse_iso("2026-12-17T13:34:00+00:00") == expected

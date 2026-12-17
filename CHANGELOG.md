@@ -10,6 +10,11 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
+## 0.1.1 - 2026-12-17
+
+Fixed: the plugin did not load with Python 3.9, bundled with QGIS on macOS (TypeError: unsupported operand type(s) for |: 'type' and 'NoneType'); ruff now checks the code against Python 3.9
+Fixed: dates ending with "Z" (UTC) are read with Python 3.9 too, in the drone inventory and the messages
+
 ## 0.1.0 - 2026-12-13
 
 Added: "Télépilote FR" panel, next to the FlyPath panel when FlyPath is installed, on the right otherwise, with Plugins menu entries and a toolbar button; tabs Layers, Download, Offline, Wind, Drones, About

@@ -9,6 +9,10 @@ notice right away (success of a save, failure of a load...) are also *pushed*
 to the message bar above the map canvas.
 """
 
+# Annotations such as "int | None" are kept as strings: Python 3.9, bundled
+# with QGIS on macOS, cannot evaluate them.
+from __future__ import annotations
+
 from qgis.core import Qgis, QgsMessageLog
 
 from Telepilot_FR.__about__ import __title__
