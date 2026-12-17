@@ -119,8 +119,8 @@ pages concerned, in English *and* French.
   (`mkdocs-static-i18n`, suffix structure). Pages of the *Development*
   section are in English only; MkDocs shows them in English in the French
   site too.
-- `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md` and `PUBLISH.md` are
-  included in the site as they are (`pymdownx.snippets`): edit the files
+- `CHANGELOG.md`, `ROADMAP.md`, `CONTRIBUTING.md`, `PUBLISH.md` and
+  `PUBLISHING.md` are included in the site as they are (`pymdownx.snippets`): edit the files
   at the root.
 - `ROADMAP.md` lists what may come next, for users: it is updated in the
   same commit as the code, a feature leaving it for the changelog when it
@@ -133,6 +133,9 @@ pages concerned, in English *and* French.
   <http://127.0.0.1:8000> with live reload.
 
 ## Release process
+
+The step-by-step checklist for a new version is in
+[PUBLISHING.md](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/blob/main/PUBLISHING.md); the summary:
 
 1. Add a `## X.Y.Z - YYYY-MM-DD` section to `CHANGELOG.md` with `Added:`,
    `Changed:`, `Fixed:` or `Removed:` lines, then run `make changelog`, which

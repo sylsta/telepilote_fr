@@ -68,8 +68,8 @@ What may come next: [ROADMAP.md](ROADMAP.md).
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://pre-commit.com/)
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the layout, the development
-setup, the tests and the release process, and [PUBLISH.md](PUBLISH.md) for
-the publication chain.
+setup and the tests, [PUBLISHING.md](PUBLISHING.md) for the checklist of a
+new version, and [PUBLISH.md](PUBLISH.md) for the publication chain.
 
 - Main repository: <https://gitlab.huma-num.fr/sthery/telepilote_fr>
 - Mirror: <https://github.com/sylsta/telepilote_fr>

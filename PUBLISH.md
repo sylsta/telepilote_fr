@@ -1,8 +1,9 @@
 # Publishing Télépilote FR
 
-The release chain is triggered by pushing a tag `X.Y.Z` to GitLab Huma-Num
-(see the release process in
-[CONTRIBUTING.md](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/blob/main/CONTRIBUTING.md)):
+The release chain is triggered by pushing a tag `X.Y.Z` to GitLab Huma-Num.
+The checklist for making a new version is in [PUBLISHING.md](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/blob/main/PUBLISHING.md);
+this page explains the chain, its one-time configuration and what to do
+when it fails:
 
 1. **GitLab** (`.gitlab-ci.yml`): lint, unit tests and QGIS 3 / QGIS 4 tests,
    then the `package` job builds `dist/Telepilot_FR-X.Y.Z.zip` (translations
