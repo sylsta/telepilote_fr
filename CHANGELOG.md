@@ -15,6 +15,7 @@ the three files disagree on the version.
 Removed: the "Aeronautical and radio easements" layer: the Géoportail de l'urbanisme publishes no T5, T7 nor PT2 easement yet (checked in December 2026), and an empty layer would suggest that there is none; it comes back with the data (see the roadmap)
 Fixed: with Python 3.9 (QGIS on macOS), the Centipède bases and their range could not be styled (zip(strict=), new in Python 3.10)
 Changed: the CI checks that every module loads with Python 3.9, the version bundled with QGIS on macOS
+Changed: the Centipède RTK bases and their range are one layer, downloaded once: the circles of the range are a rule of its style, drawn from the scale of the settings, with a "Range" entry in the legend of the layer to hide or show them, shown there as a small circle; they are drawn with the range on the ground whatever the CRS of the map, and the bases just outside the map have their circle drawn too (QGIS 3.36 and later). The mount point is no longer written along the circles (it stays next to each base). A project made with an earlier version keeps its "Centipède RTK bases: range" layer: remove it
 
 ## 0.1.1 - 2026-12-17
 

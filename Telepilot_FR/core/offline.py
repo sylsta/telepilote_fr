@@ -392,7 +392,7 @@ def object_box(
     stretched by 1 / cos(latitude), taken at the pole-most edge of the
     area (the larger stretch: the margin is never too short).
     """
-    if source.vector_style != catalog.STYLE_RTK_RANGE:
+    if source.vector_style != catalog.STYLE_RTK_BASE:
         return box
     _, south, _, north = box.lonlat_bounds()
     latitude = min(85.0, max(abs(south), abs(north)) + 1.0)

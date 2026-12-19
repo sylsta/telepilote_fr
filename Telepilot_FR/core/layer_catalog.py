@@ -137,13 +137,12 @@ STYLE_RPG = "rpg"
 STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
 STYLE_ANTENNA_CONTROL = "antenna_control"
-STYLE_RTK_RANGE = "rtk_range"
 
 #: Range drawn around each Centipède base, in km, by default (the "Buffer
 #: 50km" of the Centipède map); set in the settings.
 DEFAULT_RTK_RANGE_KM = 50
 #: QGIS global expression variable holding the range in km: the style of
-#: the range layer reads it, so that a new value is drawn at once, without
+#: the bases reads it, so that a new value is drawn at once, without
 #: touching the layer (preferences.set_rtk_range_km).
 RTK_RANGE_VARIABLE = "telepilote_fr_rtk_range_km"
 
@@ -152,7 +151,8 @@ RTK_RANGE_VARIABLE = "telepilote_fr_rtk_range_km"
 DEFAULT_CONTOUR_MIN_SCALE = 25_000
 
 #: Scale denominator from which the range circles of the Centipède bases
-#: are drawn, by default; set in the settings (preferences.range_min_scale).
+#: are drawn, by default (a rule of the layer's style, see
+#: gui/layer_styles.py); set in the settings (preferences.range_min_scale).
 #: At 1:3,000,000 a circle of 50 km is about 33 mm across on screen, with
 #: metropolitan France on screen; beyond, the 2,000 or so circles overlap
 #: into an unreadable patch. No limit when zooming in: even when the
@@ -249,7 +249,7 @@ class LayerSource:
 #: first, so that they head their section of the page: the order of the
 #: entries is the order of the page (and of flight_prep_ids()). One
 #: exception, asked for: in "RTK and geodesy", the RGP stations come right
-#: after the three Centipède layers, before the public geodetic data.
+#: after the two Centipède layers, before the public geodetic data.
 CATALOG: tuple[LayerSource, ...] = (
     # --- Regulation ------------------------------------------------------
     LayerSource(
@@ -632,7 +632,10 @@ CATALOG: tuple[LayerSource, ...] = (
         description=QT_TRANSLATE_NOOP(
             "Layers",
             "GNSS base stations of the collaborative Centipède RTK network, "
-            "with their mount point (caster.centipede.fr:2101).",
+            "with their mount point (caster.centipede.fr:2101), and the "
+            "circle of their range (50 km by default, set in the settings), "
+            "drawn from 1:3,000,000 by default; the circles can be hidden in the "
+            "legend.",
         ),
         kind=WFS,
         url=CENTIPEDE_WFS,
@@ -648,33 +651,9 @@ CATALOG: tuple[LayerSource, ...] = (
         flight_prep=True,
         # About 2,000 bases worldwide, one GeoJSON of about 1 MB: downloaded
         # whole, so that the range of a base just outside the map is still
-        # drawn on it (centipede_range).
-        geometry_type="Point",
-    ),
-    LayerSource(
-        id="centipede_range",
-        theme="geodesy",
-        title=QT_TRANSLATE_NOOP("Layers", "Centipède RTK bases: range"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers",
-            "Circle of the range set in the settings (50 km by default) around "
-            "each Centipède base, active or off.",
-        ),
-        kind=WFS,
-        url=CENTIPEDE_WFS,
-        layer="basesrtk",
-        crs="EPSG:4326",
-        wfs_version="1.0.0",
-        # The bases themselves, drawn as circles computed by the style
-        # (geometry generator, see gui/layer_styles.py): nothing is
-        # computed in advance, a new range is drawn at once.
-        vector_style=STYLE_RTK_RANGE,
-        # The default; the scale is set in the settings.
-        min_scale=DEFAULT_RANGE_MIN_SCALE,
-        label_field="mp",
-        licence=ODBL,
-        attribution="Centipède RTK",
-        flight_prep=True,
+        # drawn on it. The circles of the range are drawn by the style (a
+        # rule with its own check box in the legend, see layer_styles):
+        # nothing is computed in advance, a new range is drawn at once.
         geometry_type="Point",
     ),
     LayerSource(
@@ -1128,7 +1107,6 @@ INFO_URLS: dict[str, str] = {
     **{s.id: PAGE_INPN for s in CATALOG if s.theme == "protected"},
     **{s.id: PAGE_BD_TOPO for s in CATALOG if s.layer.startswith("BDTOPO_V3:")},
     "centipede": PAGE_CENTIPEDE,
-    "centipede_range": PAGE_CENTIPEDE,
     "centipede_control": PAGE_CENTIPEDE,
     "rgp": PAGE_RGP,
     "geodesy_map": PAGE_GEODESY,

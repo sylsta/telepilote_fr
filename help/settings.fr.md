@@ -147,8 +147,8 @@ défaut). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle, une dall
 ## Centipède RTK
 
 *Portée des bases* (50 km par défaut, de 5 à 100 km) est le rayon du cercle
-dessiné autour de chaque base Centipède par la couche *Bases RTK Centipède :
-portée*. 50 km est la portée affichée par la carte Centipède ; la précision
+dessiné autour de chaque base Centipède par la couche *Bases RTK Centipède*
+(son entrée *Portée* dans la légende masque ou affiche les cercles). 50 km est la portée affichée par la carte Centipède ; la précision
 RTK baisse avec la distance à la base (environ 1 cm par 10 km) : 20 à 30 km
 est plus prudent pour un travail centimétrique. Les cercles sont redessinés
 aussitôt avec la nouvelle valeur, sans recharger la couche.

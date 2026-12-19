@@ -52,11 +52,11 @@ layer (*Select all*), none (*Select none*), or the default layers again
 (*Select the default layers*). The default layers, ticked the first time,
 are the usual set for a flight: UAS geographical zones, ZICAD, drone
 restrictions (objects), national parks, national nature reserves, Natura
-2000 bird areas, power lines, point structures, Centipède RTK bases, their
-range and their position control, public geodetic data (map), cadastral
+2000 bird areas, power lines, point structures, Centipède RTK bases (with
+their range) and their position control, public geodetic data (map), cadastral
 parcels (objects), hillshade and OpenStreetMap. They come first in their
 theme on the page, except in *RTK and geodesy*, where the RGP stations
-come right after the three Centipède layers.
+come right after the two Centipède layers.
 
 The objects (WFS) are only requested for the extent of the map (except
 the RGP stations and the base network marks, downloaded at once), and the
@@ -123,8 +123,7 @@ None of them is ticked by default.
 
 | Layer | Source | Notes |
 | --- | --- | --- |
-| Centipède RTK bases | Centipède RTK (WFS) | base stations of the collaborative Centipède network, with their mount point on the caster `caster.centipede.fr:2101`; the 2,000 or so bases are downloaded at once (one GeoJSON of about 1 MB); licence ODbL |
-| Centipède RTK bases: range | Centipède RTK (WFS) | a circle around each base, of the range set in the [settings](settings.md) (50 km by default, as the "Buffer 50km" of the Centipède map); computed by QGIS when drawing, from the bases: a new range is drawn at once; drawn from 1:3,000,000 by default (settings); offline, the bases up to the range around the area are kept |
+| Centipède RTK bases | Centipède RTK (WFS) | base stations of the collaborative Centipède network, with their mount point on the caster `caster.centipede.fr:2101`, and a circle around each base, of the range set in the [settings](settings.md) (50 km by default, as the "Buffer 50km" of the Centipède map); the 2,000 or so bases are downloaded at once (one GeoJSON of about 1 MB); the circles are computed by QGIS when drawing: a new range is drawn at once; they are drawn from 1:3,000,000 by default (settings), and their *Range* entry in the legend of the layer hides or shows them; offline, the bases up to the range around the area are kept; licence ODbL |
 | Centipède RTK bases: position control | Centipède RTK (WFS, "Antenna Position control") | gap between the position declared for each base and the position it broadcasts: a base far from its declared position gives a wrong RTK fix; licence ODbL |
 | Permanent GNSS stations (RGP) | IGN, Géoplateforme (WFS) | the 512 stations (metropolitan France and overseas) are downloaded at once, whatever the extent of the map: the service declares their geometry as generic, which QGIS's WFS reader may take for a table without geometry |
 | Public geodetic data (map) | IGN, Géoplateforme (vector WMS, layer `GEODESIE_DATA`) | the public geodetic data drawn as an image by the service, at every scale; to click on a mark and read its attributes, use the layers below; taken offline as tiles, like the other image layers |
@@ -138,8 +137,8 @@ the RGP stations. The Centipède bases are drawn as on the Centipède map: a
 circle coloured by the state of the base (green: active, yellow: being
 checked, red: off, black: fault reported), with its mount point as label
 up to 1:5,000,000. The range circles are very light, green around the
-active bases and ochre with an orange outline around the bases off, with
-the mount point along the circle up to 1:2,500,000. The position control
+active bases and ochre with an orange outline around the bases off; in the
+legend they are a small circle. The position control
 is drawn as on the Centipède control
 map: a circle coloured by the horizontal gap (green below 1 cm,
 yellow up to 10 cm, orange up to 1 m, red beyond), with the mount point to

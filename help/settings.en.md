@@ -137,8 +137,8 @@ about 16 MB per model; a point cloud tile, 500 MB to 2 GB (counted 1 GB).
 ## Centipède RTK
 
 *Range of the bases* (50 km by default, 5 to 100 km) is the radius of the
-circle drawn around each Centipède base by the layer *Centipède RTK bases:
-range*. 50 km is the range shown on the Centipède map; the RTK precision
+circle drawn around each Centipède base by the layer *Centipède RTK bases*
+(its *Range* entry in the legend hides or shows the circles). 50 km is the range shown on the Centipède map; the RTK precision
 drops with the distance to the base (about 1 cm per 10 km), so 20 to 30 km
 is safer for centimetre work. The circles are drawn again at once with the
 new value: the layer is not reloaded.

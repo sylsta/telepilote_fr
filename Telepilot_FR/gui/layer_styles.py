@@ -27,15 +27,16 @@ from qgis.core import (
     QgsCategorizedSymbolRenderer,
     QgsFeatureRequest,
     QgsFillSymbol,
-    QgsGeometryGeneratorSymbolLayer,
     QgsLineSymbol,
     QgsMarkerSymbol,
     QgsPalLayerSettings,
+    QgsProperty,
     QgsRendererCategory,
     QgsRuleBasedLabeling,
     QgsRuleBasedRenderer,
     QgsSimpleMarkerSymbolLayer,
     QgsSingleSymbolRenderer,
+    QgsSymbolLayer,
     QgsTextBackgroundSettings,
     QgsTextBufferSettings,
     QgsTextFormat,
@@ -232,58 +233,172 @@ def _antenna_control_renderer():
     return QgsRuleBasedRenderer(root)
 
 
-#: Circle of the range around a Centipède base, in the layer's CRS. The
-#: buffer is made in Web Mercator, where a distance on the ground is
-#: stretched by 1 / cos(latitude): the radius is divided by that cosine, so
-#: that the circle has the range on the ground (about 1 % off over 50 km),
-#: in metropolitan France as overseas. The range comes from the global
-#: variable set by the settings, 50 km when missing.
-RANGE_EXPRESSION = (
+#: Key of the rule of the range circles in the renderer of the Centipède
+#: bases (:func:`set_range_min_scale` finds it by this key).
+RANGE_RULE_KEY = "telepilote_fr_rtk_range"
+
+#: Diameter, in millimetres on the map, of the circle of the range around
+#: a Centipède base: the range on the ground, whatever the CRS of the map.
+#: The base is taken to Web Mercator, where a distance on the ground is
+#: stretched by 1 / cos(latitude), moved north by the range so stretched,
+#: and both points are taken to the CRS of the map: their distance is the
+#: radius in map units (about 1 % off over 50 km). Map units are turned
+#: into millimetres with the scale (a projected CRS in metres), or with the
+#: length of a degree at the centre of the map (a CRS in degrees, told by
+#: the radius itself: a range of at least 5 km is more than 5,000 metres
+#: but less than 2 degrees; @map_units would depend on the language). The
+#: range comes from the global variable set by the settings, 50 km when
+#: missing. Without a feature (the icon of the legend) the expression gives
+#: nothing and QGIS uses the fixed size of the symbol: a small circle.
+RANGE_SIZE_EXPRESSION = (
     f"with_variable('r', coalesce(@{catalog.RTK_RANGE_VARIABLE}, "
     f"{catalog.DEFAULT_RTK_RANGE_KM}) * 1000, "
+    "with_variable('p', transform($geometry, @layer_crs, 'EPSG:3857'), "
     "with_variable('lat', y(transform($geometry, @layer_crs, 'EPSG:4326')), "
-    "transform(buffer(transform($geometry, @layer_crs, 'EPSG:3857'), "
-    "@r / cos(radians(@lat)), 36), 'EPSG:3857', @layer_crs)))"
+    "with_variable('d', distance("
+    "transform(@p, 'EPSG:3857', @map_crs), "
+    "transform(translate(@p, 0, @r / cos(radians(@lat))), 'EPSG:3857', @map_crs)"
+    "), "
+    "2 * @d * 1000 / @map_scale * if(@d < 100, "
+    "111320 * cos(radians(y(@map_extent_center))), 1)))))"
 )
+
+#: Size of the circle in the legend, in millimetres (fixed size of the
+#: symbol, used when :data:`RANGE_SIZE_EXPRESSION` gives nothing).
+RANGE_LEGEND_SIZE = "3"
 
 #: Range circles, as the "Buffer 50km" of the Centipède map (GetStyles):
-#: (filter, fill, outline, outline width in mm). Very light fills, so that
-#: overlapping circles stay readable; active bases in green, bases off in
-#: ochre with an orange outline.
+#: (filter, fill, outline, outline width in mm), then the fill and outline
+#: of the legend icon. Very light on the map, so that overlapping circles
+#: stay readable; stronger in the legend, where a circle that light would
+#: not be seen. Active bases in green, bases off in ochre with an orange
+#: outline.
 _RTK_RANGE_STATES = (
-    ("\"ping\" = 'active'", "102,214,21,26", "35,35,35,26", "0.26"),
-    ("\"ping\" = 'eteinte'", "202,177,16,7", "255,128,9,38", "0.53"),
+    (
+        "\"ping\" = 'active'",
+        "102,214,21,26",
+        "35,35,35,26",
+        "0.26",
+        "102,214,21,90",
+        "60,120,20,255",
+    ),
+    (
+        "\"ping\" = 'eteinte'",
+        "202,177,16,7",
+        "255,128,9,38",
+        "0.53",
+        "202,177,16,60",
+        "255,128,9,255",
+    ),
 )
 
+#: How far around the map the bases are read, so that the circle of a base
+#: just outside it is drawn: the largest range of the settings (100 km),
+#: with the stretch of Web Mercator in metropolitan France (QGIS 3.36 and
+#: later; earlier versions read the bases on the map only).
+RANGE_EXTENT_BUFFER_M = 150_000
 
-def _rtk_range_renderer():
-    """The range circle of each base, active or off (no point drawn)."""
-    root = QgsRuleBasedRenderer.Rule(None)
+
+def _property_key(name: str):
+    """Key of a data-defined property of a symbol layer (QGIS 3.34 to 4)."""
+    scoped = getattr(QgsSymbolLayer, "Property", None)
+    if scoped is not None and hasattr(scoped, name):
+        return getattr(scoped, name)
+    return getattr(QgsSymbolLayer, f"Property{name}")
+
+
+def _when_feature(map_value: str, legend_value: str) -> QgsProperty:
+    """``map_value`` when a feature is drawn, ``legend_value`` for the icon
+    of the legend (no feature)."""
+    return QgsProperty.fromExpression(
+        f"if($geometry IS NULL, '{legend_value}', '{map_value}')"
+    )
+
+
+def _range_symbol(fill, outline, width, legend_fill, legend_outline):
+    """The circle of the range of a base (see :data:`RANGE_SIZE_EXPRESSION`)."""
+    circle = QgsSimpleMarkerSymbolLayer.create(
+        {
+            "name": "circle",
+            "color": legend_fill,
+            "outline_color": legend_outline,
+            "outline_width": width,
+            "size": RANGE_LEGEND_SIZE,
+        }
+    )
+    properties = circle.dataDefinedProperties()
+    properties.setProperty(
+        _property_key("Size"), QgsProperty.fromExpression(RANGE_SIZE_EXPRESSION)
+    )
+    properties.setProperty(_property_key("FillColor"), _when_feature(fill, legend_fill))
+    properties.setProperty(
+        _property_key("StrokeColor"), _when_feature(outline, legend_outline)
+    )
+    circle.setDataDefinedProperties(properties)
+    # Drawn first, under the points of the bases (symbol levels).
+    circle.setRenderingPass(0)
+    symbol = QgsMarkerSymbol([circle])
+    if hasattr(symbol, "setExtentBuffer"):
+        symbol.setExtentBuffer(RANGE_EXTENT_BUFFER_M)
+        symbol.setExtentBufferSizeUnit(Qgis.RenderUnit.MetersInMapUnits)
+    return symbol
+
+
+def range_label() -> str:
+    """Legend text of the range circles."""
+    return QCoreApplication.translate("LayerStyles", "Range")
+
+
+def _range_rule(min_scale: int):
+    """The rule of the range circles: one child per state of the base.
+
+    It has its own check box in the legend, to hide the circles and keep
+    the bases, and is drawn from ``min_scale`` (the settings).
+    """
+    rule = QgsRuleBasedRenderer.Rule(None, 0, min_scale, "", range_label())
+    rule.setRuleKey(RANGE_RULE_KEY)
     labels = rtk_base_state_labels()
-    # No zip(strict=): new in Python 3.10 (QGIS on macOS bundles 3.9).
-    for (expression, fill, outline, width), label in zip(
-        _RTK_RANGE_STATES, (labels[1], labels[0])
-    ):
-        circle = QgsGeometryGeneratorSymbolLayer.create(
-            {"geometryModifier": RANGE_EXPRESSION}
+    # Active, then off (the labels of rtk_base_state_labels: off first).
+    for state, label in zip(_RTK_RANGE_STATES, (labels[1], labels[0])):
+        expression, *colours = state
+        rule.appendChild(
+            QgsRuleBasedRenderer.Rule(_range_symbol(*colours), 0, 0, expression, label)
         )
-        circle.setSymbolType(Qgis.SymbolType.Fill)
-        circle.setSubSymbol(_fill(fill, outline, width))
-        # A marker symbol (the layer has points) whose only layer draws
-        # the circle instead of the point.
-        symbol = QgsMarkerSymbol([circle])
-        root.appendChild(QgsRuleBasedRenderer.Rule(symbol, 0, 0, expression, label))
-    return QgsRuleBasedRenderer(root)
+    return rule
 
 
-def _rtk_base_renderer():
-    """One rule per state of the base, as on the Centipède map.
+def range_rule_of(layer):
+    """The rule of the range circles of a layer of the Centipède bases, or
+    ``None`` (another renderer, or a layer of an earlier version)."""
+    renderer = layer.renderer() if layer is not None else None
+    if not isinstance(renderer, QgsRuleBasedRenderer):
+        return None
+    return renderer.rootRule().findRuleByKey(RANGE_RULE_KEY)
+
+
+def set_range_min_scale(layer, scale: int) -> bool:
+    """Draw the range circles of ``layer`` from the scale ``scale``.
+
+    :return: True if the layer has range circles.
+    """
+    rule = range_rule_of(layer)
+    if rule is None:
+        return False
+    rule.setMinimumScale(scale)
+    layer.triggerRepaint()
+    return True
+
+
+def _rtk_base_renderer(range_min_scale: int = catalog.DEFAULT_RANGE_MIN_SCALE):
+    """One rule per state of the base, as on the Centipède map, after the
+    rule of the range circles (:func:`_range_rule`), drawn under them.
 
     A base with a fault reported ("bug") may also match another rule: its
     black circle is drawn last, on top (feature order on "bug", see
     :func:`apply_style`).
     """
     root = QgsRuleBasedRenderer.Rule(None)
+    root.appendChild(_range_rule(range_min_scale))
     # No zip(strict=): new in Python 3.10 (QGIS on macOS bundles 3.9); the
     # QGIS test of this style checks that every state has its label.
     for (expression, fill, outline, width, size), label in zip(
@@ -298,8 +413,11 @@ def _rtk_base_renderer():
                 "size": size,
             }
         )
+        # Drawn after every circle (symbol levels).
+        symbol.symbolLayer(0).setRenderingPass(1)
         root.appendChild(QgsRuleBasedRenderer.Rule(symbol, 0, 0, expression, label))
     renderer = QgsRuleBasedRenderer(root)
+    renderer.setUsingSymbolLevels(True)
     # Bases with a fault last, so on top: false (and NULL) before true.
     renderer.setOrderBy(
         QgsFeatureRequest.OrderBy(
@@ -398,8 +516,6 @@ def renderer_for(style: str):
         return _rtk_base_renderer()
     if style == catalog.STYLE_ANTENNA_CONTROL:
         return _antenna_control_renderer()
-    if style == catalog.STYLE_RTK_RANGE:
-        return _rtk_range_renderer()
     if style == catalog.STYLE_OUTLINE:
         # A very light tint (10 %) rather than no fill: on the map the
         # objects stay see-through, and their legend symbol in the layer
@@ -420,9 +536,6 @@ RTK_BASE_LABEL_MIN_SCALE = 5_000_000
 #: point up to 1:2,500,000, the gaps up to 1:6,000,000.
 CONTROL_NAME_MIN_SCALE = 2_500_000
 
-#: Labels of the range circles (mount point along the circle), as on the
-#: Centipède map.
-RANGE_LABEL_MIN_SCALE = 2_500_000
 CONTROL_GAP_MIN_SCALE = 6_000_000
 
 #: Gap labels of the position control: (expression, colour, quadrant).
@@ -491,25 +604,6 @@ def _contour_labeling(field: str):
     return QgsVectorLayerSimpleLabeling(settings)
 
 
-def _range_labeling(field: str):
-    """The mount point written along the range circle, as on the Centipède
-    map: the label geometry is the circle of the style (same expression)."""
-    text = QgsTextFormat()
-    text.setSize(8)
-    text.setColor(QColor(45, 45, 45, 180))
-    settings = QgsPalLayerSettings()
-    settings.fieldName = field
-    settings.geometryGeneratorEnabled = True
-    settings.geometryGenerator = RANGE_EXPRESSION
-    settings.geometryGeneratorType = Qgis.GeometryType.Polygon
-    settings.placement = Qgis.LabelPlacement.PerimeterCurved
-    settings.scaleVisibility = True
-    settings.minimumScale = RANGE_LABEL_MIN_SCALE
-    settings.maximumScale = 0
-    settings.setFormat(text)
-    return QgsVectorLayerSimpleLabeling(settings)
-
-
 def _halo(text) -> None:
     """A white halo around ``text``, readable on any map."""
     buffer = QgsTextBufferSettings()
@@ -534,8 +628,6 @@ def labeling_for(field: str, style: str = ""):
     """
     if style == catalog.STYLE_ANTENNA_CONTROL:
         return _control_labeling(field)
-    if style == catalog.STYLE_RTK_RANGE:
-        return _range_labeling(field)
     if style == catalog.STYLE_CONTOUR:
         return _contour_labeling(field)
     text = QgsTextFormat()

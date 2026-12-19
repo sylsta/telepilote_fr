@@ -9,6 +9,7 @@ real services, on demand.
 """
 
 import json
+import types
 import zipfile
 
 import pytest
@@ -305,7 +306,6 @@ def test_reference_point_symbols_differ():
         if source.vector_style in (
             catalog.STYLE_RTK_BASE,
             catalog.STYLE_ANTENNA_CONTROL,
-            catalog.STYLE_RTK_RANGE,
         ):
             continue  # one symbol per class: see the two tests below
         # Keep the renderer in a variable: it owns the symbol, and a
@@ -344,7 +344,10 @@ def test_rtk_bases_by_state(qgis_app):
     from Telepilot_FR.gui import layer_styles
 
     renderer = layer_styles.renderer_for(catalog.STYLE_RTK_BASE)
-    rules = renderer.rootRule().children()
+    # The rule of the range circles first (drawn under the bases), then one
+    # rule per state of the base.
+    range_rule, *rules = renderer.rootRule().children()
+    assert range_rule.ruleKey() == layer_styles.RANGE_RULE_KEY
     assert [rule.label() for rule in rules] == layer_styles.rtk_base_state_labels()
     assert [rule.filterExpression() for rule in rules][0] == "\"ping\" = 'eteinte'"
     assert renderer.orderByEnabled()
@@ -381,56 +384,82 @@ def test_position_control_by_horizontal_gap(qgis_app):
 
 
 def test_range_circles_of_the_bases(qgis_app):
+    import math
+
     from qgis.core import (
         QgsCoordinateReferenceSystem,
-        QgsCoordinateTransform,
         QgsExpression,
         QgsExpressionContext,
         QgsExpressionContextUtils,
         QgsFeature,
         QgsGeometry,
+        QgsMapSettings,
         QgsPointXY,
-        QgsProject,
+        QgsRectangle,
         QgsVectorLayer,
     )
+    from qgis.PyQt.QtCore import QSize
 
     from Telepilot_FR.gui import layer_styles
 
-    renderer = layer_styles.renderer_for(catalog.STYLE_RTK_RANGE)
-    rules = renderer.rootRule().children()
-    assert len(rules) == 2  # active, off
-    assert rules[0].symbol().symbolLayer(0).layerType() == "GeometryGenerator"
+    renderer = layer_styles.renderer_for(catalog.STYLE_RTK_BASE)
+    assert renderer.usingSymbolLevels()
+    range_rule = layer_styles.range_rule_of(
+        types.SimpleNamespace(renderer=lambda: renderer)
+    )
+    assert range_rule.label() == layer_styles.range_label()
+    assert range_rule.minimumScale() == catalog.DEFAULT_RANGE_MIN_SCALE
+    assert range_rule.symbol() is None  # a check box in the legend, no icon
+    circles = range_rule.children()
+    assert len(circles) == 2  # active, off
+    circle = circles[0].symbol().symbolLayer(0)
+    assert circle.layerType() == "SimpleMarker"
+    assert circle.size() == float(layer_styles.RANGE_LEGEND_SIZE)
+    size = circle.dataDefinedProperties().property(layer_styles._property_key("Size"))
+    assert size.expressionString() == layer_styles.RANGE_SIZE_EXPRESSION
 
-    # The circle has the range on the ground: about 2 x 30 km wide in
-    # Lambert-93 at Montpellier (the range given by the global variable).
+    # The circle has the range on the ground (the global variable, 30 km),
+    # in a Lambert-93 map as in a Web Mercator one (where it is stretched
+    # by 1 / cos(latitude)), at Montpellier.
     QgsExpressionContextUtils.setGlobalVariable(catalog.RTK_RANGE_VARIABLE, 30)
     try:
         layer = QgsVectorLayer("Point?crs=EPSG:4326&field=mp:string", "b", "memory")
         feature = QgsFeature(layer.fields())
         feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(3.88, 43.61)))
-        context = QgsExpressionContext(
+        for crs, extent, stretch in (
+            ("EPSG:2154", QgsRectangle(700_000, 6_250_000, 830_000, 6_330_000), 1),
+            (
+                "EPSG:3857",
+                QgsRectangle(360_000, 5_340_000, 500_000, 5_460_000),
+                1 / math.cos(math.radians(43.61)),
+            ),
+            # Degrees: the length of a degree at the centre of the map.
+            ("EPSG:4326", QgsRectangle(3.0, 43.2, 4.8, 44.0), 1),
+        ):
+            settings = QgsMapSettings()
+            settings.setDestinationCrs(QgsCoordinateReferenceSystem(crs))
+            settings.setExtent(extent)
+            settings.setOutputSize(QSize(800, 600))
+            context = QgsExpressionContext(
+                QgsExpressionContextUtils.globalProjectLayerScopes(layer)
+            )
+            context.appendScope(QgsExpressionContextUtils.mapSettingsScope(settings))
+            context.setFeature(feature)
+            diameter = QgsExpression(layer_styles.RANGE_SIZE_EXPRESSION).evaluate(
+                context
+            )
+            expected = 2 * 30_000 * stretch * 1000 / settings.scale()
+            # QGIS computes the scale of a map in degrees approximately.
+            tolerance = 0.05 if crs == "EPSG:4326" else 0.02
+            assert diameter == pytest.approx(expected, rel=tolerance), crs
+
+        # No feature (the legend): nothing, so the fixed size of the symbol.
+        empty = QgsExpressionContext(
             QgsExpressionContextUtils.globalProjectLayerScopes(layer)
         )
-        context.setFeature(feature)
-        circle = QgsExpression(layer_styles.RANGE_EXPRESSION).evaluate(context)
-        circle = QgsGeometry(circle)
-        circle.transform(
-            QgsCoordinateTransform(
-                layer.crs(),
-                QgsCoordinateReferenceSystem("EPSG:2154"),
-                QgsProject.instance(),
-            )
-        )
-        width = circle.boundingBox().width()
-        assert 59_000 < width < 61_000, width
+        assert QgsExpression(layer_styles.RANGE_SIZE_EXPRESSION).evaluate(empty) is None
     finally:
         QgsExpressionContextUtils.removeGlobalVariable(catalog.RTK_RANGE_VARIABLE)
-
-    # The mount point along the circle.
-    layer_styles.apply_labels(layer, "mp", catalog.STYLE_RTK_RANGE)
-    settings = layer.labeling().settings()
-    assert settings.geometryGeneratorEnabled
-    assert settings.geometryGenerator == layer_styles.RANGE_EXPRESSION
 
 
 def test_contour_lines_scale_is_a_setting(page, project):
@@ -453,17 +482,21 @@ def test_contour_lines_scale_is_a_setting(page, project):
 
 
 def test_range_circles_scale_is_a_setting(page, project):
+    from Telepilot_FR.gui import layer_styles
     from Telepilot_FR.toolbelt import preferences
 
     try:
-        page.set_checked(["centipede_range"])
+        page.set_checked(["centipede"])
         page.add_checked()
-        layer = layer_loader.layer_ids_in(project)["centipede_range"]
-        assert layer.minimumScale() == catalog.DEFAULT_RANGE_MIN_SCALE
-        assert layer.maximumScale() == 0  # no limit when zooming in
+        layer = layer_loader.layer_ids_in(project)["centipede"]
+        # The circles, not the bases, follow the scale of the settings.
+        assert not layer.hasScaleBasedVisibility()
+        rule = layer_styles.range_rule_of(layer)
+        assert rule.minimumScale() == catalog.DEFAULT_RANGE_MIN_SCALE
+        assert rule.maximumScale() == 0  # no limit when zooming in
         preferences.set_range_min_scale(5_000_000)
         layer_loader.apply_min_scales(project)
-        assert layer.minimumScale() == 5_000_000
+        assert layer_styles.range_rule_of(layer).minimumScale() == 5_000_000
     finally:
         QgsSettings().remove(preferences.KEY_RANGE_MIN_SCALE)
 

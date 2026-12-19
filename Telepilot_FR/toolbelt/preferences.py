@@ -278,7 +278,7 @@ def set_wind_limit_kmh(limit: int) -> None:
 
 
 def rtk_range_km() -> int:
-    """Range drawn around the Centipède bases, km (layer centipede_range)."""
+    """Range drawn around the Centipède bases, km (style of the bases)."""
     from Telepilot_FR.core import layer_catalog as catalog
 
     value = QgsSettings().value(KEY_RTK_RANGE, catalog.DEFAULT_RTK_RANGE_KM, type=int)

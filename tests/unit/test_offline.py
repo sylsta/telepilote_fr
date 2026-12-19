@@ -327,12 +327,13 @@ def test_area_size_and_delete(tmp_path):
 
 
 def test_object_box_grows_by_the_range_of_the_bases():
-    bases = catalog.BY_ID["centipede"]
-    rings = catalog.BY_ID["centipede_range"]
+    rings = catalog.BY_ID["centipede"]
     # Other layers: the area itself.
-    assert offline.object_box(bases, MISSION, 50) == MISSION
-    # The range: grown by at least 50 km on the ground on each side (in
-    # Web Mercator, about 50 / cos(44°) = 70 km at Montpellier).
+    control = catalog.BY_ID["centipede_control"]
+    assert offline.object_box(control, MISSION, 50) == MISSION
+    # The bases, drawn with their range: grown by at least 50 km on the
+    # ground on each side (in Web Mercator, about 50 / cos(44°) = 70 km at
+    # Montpellier).
     grown = offline.object_box(rings, MISSION, 50)
     assert grown.xmin < MISSION.xmin - 69_000
     assert grown.ymax > MISSION.ymax + 69_000

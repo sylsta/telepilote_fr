@@ -266,8 +266,8 @@ class SettingsPage(QgsOptionsPageWidget):
         download_layout.addWidget(download_help)
 
         # --- Centipède RTK -----------------------------------------------
-        # Range drawn around each base by the layer "Centipède RTK bases:
-        # range" (a style computing the circles: a new value is drawn at
+        # Range drawn around each base by the style of the layer "Centipède
+        # RTK bases" (a rule computing the circles: a new value is drawn at
         # once, preferences.sync_rtk_range).
         rtk_box = QGroupBox(self.tr("Centipède RTK"))
         self.rtk_range_spin = QSpinBox()

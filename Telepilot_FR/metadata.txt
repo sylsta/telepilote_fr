@@ -73,6 +73,7 @@ changelog=
         - with Python 3.9 (QGIS on macOS), the Centipède bases and their range could not be styled (zip(strict=), new in Python 3.10)
         Changed:
         - the CI checks that every module loads with Python 3.9, the version bundled with QGIS on macOS
+        - the Centipède RTK bases and their range are one layer, downloaded once: the circles of the range are a rule of its style, drawn from the scale of the settings, with a "Range" entry in the legend of the layer to hide or show them, shown there as a small circle; they are drawn with the range on the ground whatever the CRS of the map, and the bases just outside the map have their circle drawn too (QGIS 3.36 and later). The mount point is no longer written along the circles (it stays next to each base). A project made with an earlier version keeps its "Centipède RTK bases: range" layer: remove it
     0.1.1 (2026-12-17)
         Fixed:
         - the plugin did not load with Python 3.9, bundled with QGIS on macOS (TypeError: unsupported operand type(s) for |: 'type' and 'NoneType'); ruff now checks the code against Python 3.9

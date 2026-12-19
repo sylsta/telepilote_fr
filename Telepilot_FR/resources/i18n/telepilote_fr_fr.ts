@@ -648,6 +648,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Fault reported</source>
         <translation>Panne signalée</translation>
     </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="349"/>
+        <source>Range</source>
+        <translation>Portée</translation>
+    </message>
 </context>
 <context>
     <name>Layers</name>
@@ -927,16 +932,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Écart entre la position déclarée de chaque base Centipède et la position qu&apos;elle diffuse, horizontalement et en hauteur.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="571"/>
-        <source>Centipède RTK bases: range</source>
-        <translation>Bases RTK Centipède : portée</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="574"/>
-        <source>Circle of the range set in the settings (50 km by default) around each Centipède base, active or off.</source>
-        <translation>Cercle de la portée choisie dans les réglages (50 km par défaut) autour de chaque base Centipède, active ou éteinte.</translation>
-    </message>
-    <message>
         <location filename="../../core/layer_catalog.py" line="777"/>
         <source>Contour lines (objects)</source>
         <translation>Courbes de niveau (objets)</translation>
@@ -1127,11 +1122,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Bâtiments de la BD TOPO, avec leur hauteur ; affichés à partir du 1:10 000.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="661"/>
-        <source>GNSS base stations of the collaborative Centipède RTK network, with their mount point (caster.centipede.fr:2101).</source>
-        <translation>Bases GNSS du réseau collaboratif Centipède RTK, avec leur point de montage (caster.centipede.fr:2101).</translation>
-    </message>
-    <message>
         <location filename="../../core/layer_catalog.py" line="752"/>
         <source>Public geodetic data of the IGN, drawn as an image by the Géoplateforme (WMS); the marks one by one are in the layers below.</source>
         <translation>Données géodésiques publiques de l&apos;IGN, dessinées en image par la Géoplateforme (WMS) ; les repères un par un sont dans les couches ci-dessous.</translation>
@@ -1160,6 +1150,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../core/layer_catalog.py" line="1050"/>
         <source>The standard map of OpenStreetMap: paths, tracks, buildings and names often more detailed than elsewhere. Not taken offline (tile usage policy of OpenStreetMap).</source>
         <translation>La carte standard d&apos;OpenStreetMap : chemins, pistes, bâtiments et noms souvent plus détaillés qu&apos;ailleurs. Non emportée hors ligne (règles d&apos;usage des tuiles d&apos;OpenStreetMap).</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="632"/>
+        <source>GNSS base stations of the collaborative Centipède RTK network, with their mount point (caster.centipede.fr:2101), and the circle of their range (50 km by default, set in the settings), drawn from 1:3,000,000 by default; the circles can be hidden in the legend.</source>
+        <translation>Stations de base GNSS du réseau collaboratif Centipède RTK, avec leur point de montage (caster.centipede.fr:2101), et le cercle de leur portée (50 km par défaut, modifiable dans les réglages), affiché à partir du 1:3 000 000 par défaut ; les cercles peuvent être masqués dans la légende.</translation>
     </message>
 </context>
 <context>

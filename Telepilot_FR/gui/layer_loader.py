@@ -46,6 +46,7 @@ from Telepilot_FR.core import sia
 from Telepilot_FR.gui.layer_styles import (
     apply_labels,
     apply_style,
+    set_range_min_scale,
 )
 from Telepilot_FR.toolbelt import preferences
 
@@ -166,6 +167,10 @@ def _prepare(layer, source: catalog.LayerSource) -> None:
         layer.setLegend(None)
     if source.vector_style:
         apply_style(layer, source.vector_style)
+    if source.vector_style == catalog.STYLE_RTK_BASE:
+        # The range circles of the bases, drawn from the scale of the
+        # settings (a rule of the style, not the whole layer).
+        set_range_min_scale(layer, preferences.range_min_scale())
     if source.label_field:
         apply_labels(layer, source.label_field, source.vector_style)
     if source.opacity < 1:
@@ -388,7 +393,6 @@ def frame_france(canvas) -> None:
 #: preference that gives it.
 _SCALE_PREFERENCES = {
     "contour_lines": preferences.contour_min_scale,
-    "centipede_range": preferences.range_min_scale,
 }
 
 
@@ -402,8 +406,10 @@ def min_scale_of(source: catalog.LayerSource) -> int:
 
 def apply_min_scales(project=None) -> None:
     """Give the layers of the project whose scale is set in the settings
-    their current scale (the settings were saved)."""
+    their current scale (the settings were saved), and the range circles of
+    the Centipède bases theirs."""
     layers = layer_ids_in(project or QgsProject.instance())
+    set_range_min_scale(layers.get("centipede"), preferences.range_min_scale())
     for layer_id in _SCALE_PREFERENCES:
         layer = layers.get(layer_id)
         if layer is not None:
@@ -415,7 +421,7 @@ def apply_min_scales(project=None) -> None:
 def repaint_range(project=None) -> None:
     """Redraw the range circles of the Centipède bases (new range in the
     settings): only that layer, without asking the service again."""
-    layer = layer_ids_in(project or QgsProject.instance()).get("centipede_range")
+    layer = layer_ids_in(project or QgsProject.instance()).get("centipede")
     if layer is not None:
         layer.triggerRepaint()
 
