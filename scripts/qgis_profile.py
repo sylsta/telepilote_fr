@@ -387,8 +387,10 @@ def main(argv: list[str] | None = None) -> int:
     # 3. Report the wanted plugins still missing, and enable them anyway.
     found = {plugin_name(p).lower() for p in installed} | {p.name for p in installed}
     enabled = [p.name for p in installed]
+    # No zip(strict=): new in Python 3.10, and the profile may be made with
+    # the Python of QGIS on macOS (3.9).
     for folder, name in zip(
-        WANTED_PLUGINS, ("télépilote fr", "flypath", "flypath plus"), strict=True
+        WANTED_PLUGINS, ("télépilote fr", "flypath", "flypath plus")
     ):
         if folder not in found and name not in found:
             print(f"  ! {folder} missing: install it from the plugin manager.")

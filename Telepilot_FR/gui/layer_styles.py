@@ -260,8 +260,9 @@ def _rtk_range_renderer():
     """The range circle of each base, active or off (no point drawn)."""
     root = QgsRuleBasedRenderer.Rule(None)
     labels = rtk_base_state_labels()
+    # No zip(strict=): new in Python 3.10 (QGIS on macOS bundles 3.9).
     for (expression, fill, outline, width), label in zip(
-        _RTK_RANGE_STATES, (labels[1], labels[0]), strict=True
+        _RTK_RANGE_STATES, (labels[1], labels[0])
     ):
         circle = QgsGeometryGeneratorSymbolLayer.create(
             {"geometryModifier": RANGE_EXPRESSION}
@@ -283,8 +284,10 @@ def _rtk_base_renderer():
     :func:`apply_style`).
     """
     root = QgsRuleBasedRenderer.Rule(None)
+    # No zip(strict=): new in Python 3.10 (QGIS on macOS bundles 3.9); the
+    # QGIS test of this style checks that every state has its label.
     for (expression, fill, outline, width, size), label in zip(
-        _RTK_BASE_STATES, rtk_base_state_labels(), strict=True
+        _RTK_BASE_STATES, rtk_base_state_labels()
     ):
         symbol = QgsMarkerSymbol.createSimple(
             {

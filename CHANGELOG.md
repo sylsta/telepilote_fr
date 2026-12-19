@@ -13,6 +13,7 @@ the three files disagree on the version.
 ## 0.1.2 - 2026-12-19
 
 Removed: the "Aeronautical and radio easements" layer: the Géoportail de l'urbanisme publishes no T5, T7 nor PT2 easement yet (checked in December 2026), and an empty layer would suggest that there is none; it comes back with the data (see the roadmap)
+Fixed: with Python 3.9 (QGIS on macOS), the Centipède bases and their range could not be styled (zip(strict=), new in Python 3.10)
 Changed: the CI checks that every module loads with Python 3.9, the version bundled with QGIS on macOS
 
 ## 0.1.1 - 2026-12-17
