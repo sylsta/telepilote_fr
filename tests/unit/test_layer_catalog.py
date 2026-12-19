@@ -87,7 +87,6 @@ def test_default_layers_head_their_theme():
         "zicad",
         "drone_restrictions_objects",
         "drone_restrictions_map",
-        "easements",
     ]
 
 
@@ -160,11 +159,8 @@ def test_corine_land_cover():
 
 
 def test_new_geoplateforme_layers():
-    # Easements filtered on the aeronautical and radio types, the new
-    # "Population and sensitive sites" theme, runways, agricultural parcels.
-    easements = catalog.BY_ID["easements"]
-    assert easements.theme == "regulation"
-    assert easements.subset == "\"suptype\" IN ('t5', 't7', 'pt2')"
+    # The "Population and sensitive sites" theme, runways, agricultural
+    # parcels.
     assert dict(catalog.THEMES)["population"] == "Population and sensitive sites"
     assert [s.id for s in catalog.CATALOG if s.theme == "population"] == [
         "residential_areas",
@@ -174,10 +170,15 @@ def test_new_geoplateforme_layers():
     rpg = catalog.BY_ID["rpg"]
     assert rpg.layer == "RPG.LATEST:parcelles_graphiques"
     assert rpg.title == "Agricultural parcel register"  # no year: LATEST
-    new = ("easements", "residential_areas", "sensitive_sites", "runways", "rpg")
+    new = ("residential_areas", "sensitive_sites", "runways", "rpg")
     assert not any(catalog.BY_ID[i].flight_prep for i in new)
-    # Only the easements have a subset.
-    assert [s.id for s in catalog.CATALOG if s.subset] == ["easements"]
+
+
+def test_no_easements_layer():
+    # The Géoportail de l'urbanisme publishes no aeronautical (T5, T7) nor
+    # radio (PT2) easement yet (checked in December 2026): an empty layer
+    # would suggest that there is none. It comes back with the data.
+    assert "easements" not in catalog.BY_ID
 
 
 def test_openstreetmap_xyz():
@@ -425,7 +426,6 @@ def test_visibility_scales_of_the_other_layers():
         "buildings": 10_000,
         "aerodromes": 1_000_000,
         "runways": 1_000_000,
-        "easements": 250_000,
         "residential_areas": 250_000,
         "sensitive_sites": 100_000,
         "rpg": 25_000,

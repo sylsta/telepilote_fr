@@ -73,7 +73,6 @@ heaviest are only drawn from a given scale (for instance buildings from
 | Drone restrictions (map) | DGAC – IGN, Géoplateforme (WMTS) | the map of the restrictions for the open category and model aircraft shown on the Géoportail |
 | Drone restrictions (objects) | DGAC – IGN, Géoplateforme (WFS) | the same restrictions as objects: the attribute `limite` gives the maximum height as text ("Vol interdit", "Hauteur maximale de vol de 30 m"…), `remarque` the context; drawn from 1:250,000 |
 | No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WFS, objects asked in Lambert-93) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed**; in purple, with the decree of each zone in the attributes; drawn from 1:5,000,000 |
-| Aeronautical and radio easements | Géoportail de l'urbanisme – IGN, Géoplateforme (WFS `wfs_sup:assiette_sup_s`, Lambert-93) | public utility easements limiting the height of obstacles, only the types T5 (aeronautical clearance around aerodromes), T7 (outside clearance) and PT2 (protection of radio stations against obstacles), asked filtered from the service; one colour per type, the text creating the easement in the attributes (`nomreg`, `urlreg`); drawn from 1:250,000 |
 
 ### Protected areas (PatriNat, Géoplateforme, WMTS)
 

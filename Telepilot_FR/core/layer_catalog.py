@@ -129,21 +129,11 @@ STYLE_ADMIN_REGION = "admin_region"
 STYLE_ADMIN_DEPARTEMENT = "admin_departement"
 STYLE_ADMIN_EPCI = "admin_epci"
 STYLE_ADMIN_COMMUNE = "admin_commune"
-STYLE_EASEMENTS = "easements"
 STYLE_RESIDENTIAL = "residential"
 STYLE_SENSITIVE_SITES = "sensitive_sites"
 STYLE_RUNWAY = "runway"
 STYLE_RPG = "rpg"
 
-#: Public utility easements (Géoportail de l'urbanisme, Géoplateforme WFS):
-#: the easement types kept, aeronautical
-#: clearance (T5) and outside clearance (T7) easements, and the easements
-#: protecting radio stations against obstacles (PT2). The codes are written
-#: in lower case in the "suptype" field.
-EASEMENT_TYPES = ("t5", "t7", "pt2")
-EASEMENT_SUBSET = '"suptype" IN ({})'.format(
-    ", ".join(f"'{code}'" for code in EASEMENT_TYPES)
-)
 STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
 STYLE_ANTENNA_CONTROL = "antenna_control"
@@ -334,25 +324,6 @@ CATALOG: tuple[LayerSource, ...] = (
         tile_matrix_set="PM_3_15",
         opacity=0.7,
         attribution="DGAC – IGN",
-    ),
-    LayerSource(
-        id="easements",
-        theme="regulation",
-        title=QT_TRANSLATE_NOOP("Layers", "Aeronautical and radio easements"),
-        description=QT_TRANSLATE_NOOP(
-            "Layers",
-            "Public utility easements limiting the height of obstacles: "
-            "aeronautical clearance around aerodromes (T5, T7) and protection "
-            "of radio stations (PT2); drawn from 1:250,000.",
-        ),
-        kind=WFS,
-        url=GEOPF_WFS,
-        layer="wfs_sup:assiette_sup_s",
-        crs="EPSG:2154",
-        min_scale=250_000,
-        vector_style=STYLE_EASEMENTS,
-        subset=EASEMENT_SUBSET,
-        attribution="Géoportail de l'urbanisme – IGN",
     ),
     # --- Protected areas (PatriNat, Géoplateforme WMTS) ----------------
     # Each one has its own rules, which may restrict or forbid flying
@@ -1132,7 +1103,6 @@ PAGE_ZICAD = (
     "https://www.data.gouv.fr/datasets/"
     "zones-interdites-a-la-captation-aerienne-des-donnees-zicad"
 )
-PAGE_GPU = "https://www.geoportail-urbanisme.gouv.fr/"
 PAGE_INPN = "https://inpn.mnhn.fr/"
 PAGE_BD_TOPO = CARTES_GOUV + "IGNF_BD-TOPO"
 PAGE_CENTIPEDE = "https://centipede-rtk.org/"
@@ -1155,7 +1125,6 @@ INFO_URLS: dict[str, str] = {
     "zicad": PAGE_ZICAD,
     "drone_restrictions_objects": PAGE_DRONE_RESTRICTIONS,
     "drone_restrictions_map": PAGE_DRONE_RESTRICTIONS,
-    "easements": PAGE_GPU,
     **{s.id: PAGE_INPN for s in CATALOG if s.theme == "protected"},
     **{s.id: PAGE_BD_TOPO for s in CATALOG if s.layer.startswith("BDTOPO_V3:")},
     "centipede": PAGE_CENTIPEDE,

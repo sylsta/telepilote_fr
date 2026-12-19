@@ -34,7 +34,7 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   drones, signals, and their own information shown on each drone.
 - The **layers** useful to prepare a flight, added to the project in one
   click: UAS geographical zones of the SIA (imported from its ED-269 file),
-  drone restrictions, ZICAD, aeronautical easements, protected areas,
+  drone restrictions, ZICAD, protected areas,
   residential areas and sensitive sites, obstacles, Centipède RTK bases
   and their range, geodesy, cadastre and administrative boundaries,
   relief (LiDAR HD) and base maps; each with a link to the page of its

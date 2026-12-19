@@ -10,8 +10,8 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 
 ## In progress
 
-- **First public release (0.1.0)** on the QGIS plugin repository, as an
-  experimental plugin.
+- **Feedback on the first versions** (0.1.x, experimental): fixes, and
+  checks of every layer against the real data.
 
 ## Planned
 
@@ -20,6 +20,11 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
   heights and the authorisations they require, in one list.
 - **Wind map of an area**: wind forecast grids of the Météo-France AROME
   model (1.3 km) on the map, with a free Météo-France API key.
+
+- **Aeronautical and radio easements** (T5, T7, PT2): the layer comes
+  back as soon as the Géoportail de l'urbanisme publishes them; in
+  December 2026 its service holds none, and an empty layer would suggest
+  that there is no easement.
 
 ## Ideas
 

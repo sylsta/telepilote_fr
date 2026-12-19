@@ -20,7 +20,7 @@ Nextcloud), which Télépilote FR finds in your Nextcloud folders. See
 Its **Layers** page adds to the project, in one click, the
 [layers](layers.md) useful to prepare a flight: UAS geographical zones of
 the SIA, drone restrictions, no aerial data capture zones (ZICAD),
-aeronautical easements, protected areas, residential areas and sensitive
+protected areas, residential areas and sensitive
 sites, obstacles of the BD TOPO, Centipède RTK bases and their range,
 geodesy, cadastre and administrative boundaries, relief and base maps;
 each layer links to the page of its source.

@@ -648,21 +648,6 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Fault reported</source>
         <translation>Panne signalée</translation>
     </message>
-    <message>
-        <location filename="../../gui/layer_styles.py" line="131"/>
-        <source>T5 – aeronautical clearance</source>
-        <translation>T5 – dégagement aéronautique</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layer_styles.py" line="133"/>
-        <source>T7 – aeronautical, outside clearance</source>
-        <translation>T7 – aéronautique, hors dégagement</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layer_styles.py" line="136"/>
-        <source>PT2 – radio stations, obstacles</source>
-        <translation>PT2 – stations radioélectriques, obstacles</translation>
-    </message>
 </context>
 <context>
     <name>Layers</name>
@@ -1025,16 +1010,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../core/layer_catalog.py" line="102"/>
         <source>Population and sensitive sites</source>
         <translation>Population et sites sensibles</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="341"/>
-        <source>Aeronautical and radio easements</source>
-        <translation>Servitudes aéronautiques et radioélectriques</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="344"/>
-        <source>Public utility easements limiting the height of obstacles: aeronautical clearance around aerodromes (T5, T7) and protection of radio stations (PT2); drawn from 1:250,000.</source>
-        <translation>Servitudes d&apos;utilité publique qui limitent la hauteur des obstacles : dégagement aéronautique autour des aérodromes (T5, T7) et protection des stations radioélectriques (PT2) ; affichées à partir du 1:250 000.</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="530"/>

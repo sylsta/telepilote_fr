@@ -22,7 +22,7 @@ trouve dans vos dossiers Nextcloud. Voir
 Sa page **Couches** ajoute au projet, en un clic, les
 [couches](layers.md) utiles pour préparer un vol : zones géographiques UAS
 du SIA, restrictions drones, zones interdites à la captation aérienne
-(ZICAD), servitudes aéronautiques, espaces protégés, zones d'habitation et
+(ZICAD), espaces protégés, zones d'habitation et
 sites sensibles, obstacles de la BD TOPO, bases RTK Centipède et leur
 portée, géodésie, cadastre et limites administratives, relief et fonds de
 carte ; chaque couche renvoie à la page de sa source.

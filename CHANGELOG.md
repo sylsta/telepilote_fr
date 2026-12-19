@@ -10,6 +10,11 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
+## 0.1.2 - 2026-12-19
+
+Removed: the "Aeronautical and radio easements" layer: the Géoportail de l'urbanisme publishes no T5, T7 nor PT2 easement yet (checked in December 2026), and an empty layer would suggest that there is none; it comes back with the data (see the roadmap)
+Changed: the CI checks that every module loads with Python 3.9, the version bundled with QGIS on macOS
+
 ## 0.1.1 - 2026-12-17
 
 Fixed: the plugin did not load with Python 3.9, bundled with QGIS on macOS (TypeError: unsupported operand type(s) for |: 'type' and 'NoneType'); ruff now checks the code against Python 3.9
