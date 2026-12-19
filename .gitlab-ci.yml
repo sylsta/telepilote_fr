@@ -1,6 +1,6 @@
 # GitLab CI of Télépilote FR (Huma-Num).
 #
-#   lint, unit tests and QGIS tests (QGIS 3 and QGIS 4)   on every push
+#   lint, unit tests (Python 3.12 and 3.9), QGIS tests    on every push
 #   plugin zip                                            on main and tags
 #   GitLab release                                        on tags
 #   mirror to GitHub                                      on main and tags
@@ -42,6 +42,18 @@ test:unit:
     - pip install -r requirements/testing.txt
     - python -m pytest tests/unit --cov --cov-report=term
   coverage: '/TOTAL.*\s+(\d+%)$/'
+
+# Python 3.9, the oldest interpreter the plugin meets (bundled with QGIS
+# on macOS): the unit tests, and every module imported with stand-ins of
+# QGIS and Qt (scripts/check_imports.py), so that an annotation or a call
+# that Python 3.9 cannot run fails here, not at a user's QGIS start-up.
+test:python39:
+  stage: test
+  image: python:3.9-slim
+  script:
+    - pip install -r requirements/testing.txt
+    - python scripts/check_imports.py
+    - python -m pytest tests/unit -p no:cacheprovider
 
 # Same strict build as Read the Docs: a broken link or a missing page fails
 # the pipeline before the documentation is published.

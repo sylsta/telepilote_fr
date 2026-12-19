@@ -83,6 +83,14 @@ The layout follows the Oslandia QGIS plugin template, as in
 - `make test`: unit tests, no QGIS needed.
 - `make test-qgis`: QGIS tests, run from a QGIS Python environment.
 - The GitLab CI runs both, the QGIS tests in QGIS 3 and QGIS 4 Docker images.
+- Python 3.9 is the oldest interpreter the plugin meets (QGIS on macOS):
+  ruff checks the syntax against it (`target-version = "py39"`, FA102), and
+  the CI job `test:python39` runs the unit tests and
+  `scripts/check_imports.py` with it. That script imports every module
+  with stand-ins of QGIS and Qt, which runs class bodies, signatures and
+  decorators: an annotation such as `int | None` in a module without
+  `from __future__ import annotations` fails there. The unit test
+  `tests/unit/test_imports.py` runs it with the usual Python.
 - `TELEPILOTE_NETWORK_TESTS=1 make test-qgis` also checks every online layer
   of the catalogue against the real services (valid, and with geometry for
   the objects). Run it after changing the catalogue; GitHub runs it once a
