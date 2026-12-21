@@ -267,9 +267,22 @@ def test_procedures_and_drone(qgis_app, personal_root, project, canvas):
 
 
 def test_pdf_sheet(qgis_app, personal_root, project, canvas, tmp_path):
+    from Telepilot_FR.core.drone import Drone
     from Telepilot_FR.gui import check_sheet
 
-    page = VerificationPage(project=project, canvas=canvas, runner=SyncRunner())
+    mavic = Drone(
+        name="Mavic",
+        manufacturer="DJI",
+        model="Mavic 3E",
+        class_mark="C2",
+        mass_g=915,
+    )
+    page = VerificationPage(
+        project=project,
+        canvas=canvas,
+        runner=SyncRunner(),
+        drones=lambda: [(mavic, None)],
+    )
     try:
         assert not page.pdf_button.isEnabled()
         assert page.export_pdf(str(tmp_path / "none.pdf"), open_it=False) is None
@@ -284,6 +297,12 @@ def test_pdf_sheet(qgis_app, personal_root, project, canvas, tmp_path):
         assert "Cévennes" in text and 'href="https://inpn.mnhn.fr/' in text
         assert "ZICAD derogation" in text
         assert "never means that the flight is allowed" in text
+        assert "Drone:" not in text  # no drone chosen
+
+        # A drone chosen: its line on the sheet (full_model is a property).
+        page.drone_combo.setCurrentIndex(1)
+        text = check_sheet.sheet_html(page, page.report)
+        assert "Drone: Mavic (DJI Mavic 3E), class C2, 915 g" in text
 
         # The map: the size of the sheet, the point at its centre.
         image = check_sheet.render_map(page.report, project, layers=[])

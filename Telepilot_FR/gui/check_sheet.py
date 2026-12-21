@@ -41,6 +41,7 @@ from qgis.PyQt.QtPrintSupport import QPrinter
 from Telepilot_FR.__about__ import __title__, __version__
 from Telepilot_FR.core import checks, contacts, procedures, verification
 from Telepilot_FR.core.offline import lonlat_to_mercator
+from Telepilot_FR.gui import messages
 from Telepilot_FR.toolbelt.compat import qenum
 
 #: Size of the map extract, in pixels (printed about 17 cm wide).
@@ -231,7 +232,10 @@ def sheet_html(page, report: verification.Report, map_uri: str = "") -> str:
     ]
     aircraft = page.drone()
     if aircraft is not None:
-        mass = f"{aircraft.mass_g} g" if aircraft.mass_g else "?"
+        # Drone.full_model is a property (a string), not a method: calling
+        # it raised "'str' object is not callable" as soon as a drone was
+        # chosen. Mass and class are written as in the list of the drones
+        # (gui/messages.py), "?" when not filled in.
         parts.append(
             "<br/>"
             + _e(
@@ -239,9 +243,9 @@ def sheet_html(page, report: verification.Report, map_uri: str = "") -> str:
                     "CheckSheet", "Drone: {} ({}), class {}, {}"
                 ).format(
                     aircraft.name,
-                    aircraft.full_model() or "?",
-                    aircraft.class_mark or "?",
-                    mass,
+                    aircraft.full_model or "?",
+                    messages.class_label(aircraft.class_mark) or "?",
+                    messages.mass_text(aircraft.mass_g) or "?",
                 )
             )
         )
