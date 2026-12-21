@@ -83,6 +83,7 @@ def test_menu_toolbar_and_unload(iface):
         __title__,
         "Settings…",
         "Help",
+        "About Télépilote FR…",
     ]
     assert plugin.action_show in iface.toolbar_actions
     plugin.unload()
