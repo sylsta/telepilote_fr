@@ -60,6 +60,19 @@ in the docstring of `Telepilot_FR.core.drone` (`name`, `manufacturer`,
 `model`, `class_mark`, `mass_g`, `serial`, `operator_number`,
 `registration`, `signalling`, `signalling_id`, `notes`...).
 
+## Flight log
+
+```python
+for flight, library in api.flights():  # newest first (API_VERSION >= 2)
+    print(flight.start, flight.duration_min, flight.drone_id, flight.place)
+```
+
+A flight is a JSON file of the `flights` sub-folder of a library; its
+fields are described in the docstring of `Telepilot_FR.core.flight`
+(`start`, `duration_min`, `drone_id`, `drone_name`, `pilot`, `place`,
+`lon`, `lat`, `area`, `category`, `purpose`, `batteries`,
+`checks_status`, `sheet`, `notes`...).
+
 ## Adding information to the drones
 
 A plugin linking its own data to drones can show it in the Drones page:

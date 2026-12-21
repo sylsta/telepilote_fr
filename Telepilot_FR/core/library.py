@@ -35,10 +35,12 @@ from pathlib import Path
 
 #: Sub-folder of the drone files.
 DRONES = "drones"
+#: Sub-folder of the flight log (core/flight.py).
+FLIGHTS = "flights"
 
 #: Item sub-folders known in this QGIS session: Télépilote FR's own, plus
 #: those registered by other plugins (see :func:`register_item_folder`).
-_ITEM_FOLDERS: list[str] = [DRONES]
+_ITEM_FOLDERS: list[str] = [DRONES, FLIGHTS]
 
 
 def register_item_folder(name: str) -> None:
@@ -108,6 +110,18 @@ class Library:
         from Telepilot_FR.core.drone_store import DroneStore
 
         return DroneStore(self.drones_dir)
+
+    @property
+    def flights_dir(self) -> Path:
+        """Folder of the flight log."""
+        return self.folder(FLIGHTS)
+
+    def flight_store(self):
+        """The :class:`~Telepilot_FR.core.flight.FlightStore` of the
+        library."""
+        from Telepilot_FR.core.flight import FlightStore
+
+        return FlightStore(self.flights_dir)
 
     def available(self) -> bool:
         """True if the library folder exists (or can be created).

@@ -26,6 +26,10 @@ objects; keep a drone's ``id`` to refer to it: names and files change).
 about each drone in the Drones page (see
 :mod:`Telepilot_FR.core.annotators`).
 
+**Flight log**: :func:`flights` reads the flights of every available
+library (:class:`~Telepilot_FR.core.flight.Flight` objects, newest first;
+a flight points at its drone by ``drone_id``). Since API version 2.
+
 **Signals**: :func:`events` returns the object emitting
 ``librariesChanged`` (settings applied) and ``dronesChanged`` (inventory
 changed from the Drones page).
@@ -56,23 +60,26 @@ from typing import Any
 from Telepilot_FR.core import annotators as _annotators
 from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.drone import Drone
+from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.library import Library, register_item_folder
 from Telepilot_FR.toolbelt import preferences as _preferences
 from Telepilot_FR.toolbelt.events import events
 
 #: Version of this interface (1: libraries, drones, annotators, signals).
-API_VERSION = 1
+API_VERSION = 2  # 2: flights()
 
 __all__ = [
     "API_VERSION",
     "Drone",
     "DroneAnnotation",
+    "Flight",
     "Library",
     "default_library",
     "drones",
     "add_team_library",
     "events",
     "find_drone",
+    "flights",
     "libraries",
     "open_settings",
     "personal_library",
@@ -190,6 +197,23 @@ def find_drone(drone_id: str) -> tuple[Drone, Library] | None:
         ((drone, library) for drone, library in drones() if drone.id == drone_id),
         None,
     )
+
+
+# ----------------------------------------------------------------------
+# Flight log
+# ----------------------------------------------------------------------
+def flights() -> list[tuple[Flight, Library]]:
+    """Every readable flight of the available libraries, with its library,
+    newest first (core/flight.py)."""
+    result = []
+    for library in libraries():
+        if not library.available():
+            continue
+        for entry in library.flight_store().list_items():
+            if entry.ok and not entry.is_conflict:
+                result.append((entry.item, library))
+    result.sort(key=lambda pair: pair[0].start, reverse=True)
+    return result
 
 
 def register_drone_annotator(key: str, annotator) -> None:

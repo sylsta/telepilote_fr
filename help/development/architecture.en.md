@@ -27,6 +27,8 @@ Telepilot_FR/
 │   │                     each rule dated and linked to its source
 │   ├── profile.py        profile of a FlyPath flight: samples, ground (RGE
 │   │                     ALTI service), obstacles, heights above the ground
+│   ├── flight.py         the flight log: one JSON flight per file (flights
+│   │                     sub-folder of the libraries), totals, CSV export
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
