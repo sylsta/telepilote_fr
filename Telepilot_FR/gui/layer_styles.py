@@ -243,10 +243,14 @@ RANGE_RULE_KEY = "telepilote_fr_rtk_range"
 #: stretched by 1 / cos(latitude), moved north by the range so stretched,
 #: and both points are taken to the CRS of the map: their distance is the
 #: radius in map units (about 1 % off over 50 km). Map units are turned
-#: into millimetres with the scale (a projected CRS in metres), or with the
-#: length of a degree at the centre of the map (a CRS in degrees, told by
-#: the radius itself: a range of at least 5 km is more than 5,000 metres
-#: but less than 2 degrees; @map_units would depend on the language). The
+#: into millimetres with the scale: directly for a projected CRS in metres;
+#: for a CRS in degrees (told by the radius itself: a range of at least
+#: 5 km is more than 5,000 metres but less than 2 degrees; @map_units would
+#: depend on the language), with the metres per degree that QGIS itself
+#: uses to compute the scale of such a map (QgsScaleCalculator, default
+#: method: east-west distance at the middle latitude, WGS 84 ellipsoid,
+#: radius of curvature times pi - 2 |latitude|, over 180 degrees), not the
+#: true length of a degree: only this one gives the size on the screen. The
 #: range comes from the global variable set by the settings, 50 km when
 #: missing. Without a feature (the icon of the legend) the expression gives
 #: nothing and QGIS uses the fixed size of the symbol: a small circle.
@@ -260,7 +264,9 @@ RANGE_SIZE_EXPRESSION = (
     "transform(translate(@p, 0, @r / cos(radians(@lat))), 'EPSG:3857', @map_crs)"
     "), "
     "2 * @d * 1000 / @map_scale * if(@d < 100, "
-    "111320 * cos(radians(y(@map_extent_center))), 1)))))"
+    "with_variable('c', radians(y(@map_extent_center)), "
+    "6378137 * (1 - 0.00669438) / (1 - 0.00669438 * sin(@c) ^ 2) ^ 1.5 "
+    "* (pi() - 2 * abs(@c)) / 180), 1)))))"
 )
 
 #: Size of the circle in the legend, in millimetres (fixed size of the

@@ -418,23 +418,24 @@ def test_range_circles_of_the_bases(qgis_app):
     size = circle.dataDefinedProperties().property(layer_styles._property_key("Size"))
     assert size.expressionString() == layer_styles.RANGE_SIZE_EXPRESSION
 
-    # The circle has the range on the ground (the global variable, 30 km),
-    # in a Lambert-93 map as in a Web Mercator one (where it is stretched
-    # by 1 / cos(latitude)), at Montpellier.
+    # The circle has the range on the ground (the global variable, 30 km)
+    # on the screen, in a Lambert-93, a Web Mercator and a WGS 84 map, at
+    # Montpellier. 30 km on the ground, in map units: about 30,000 m in
+    # Lambert-93, stretched by 1 / cos(latitude) in Web Mercator, and
+    # 30 km / (6378137 m x pi / 180) degrees of latitude.
     QgsExpressionContextUtils.setGlobalVariable(catalog.RTK_RANGE_VARIABLE, 30)
     try:
         layer = QgsVectorLayer("Point?crs=EPSG:4326&field=mp:string", "b", "memory")
         feature = QgsFeature(layer.fields())
         feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(3.88, 43.61)))
-        for crs, extent, stretch in (
-            ("EPSG:2154", QgsRectangle(700_000, 6_250_000, 830_000, 6_330_000), 1),
+        for crs, extent, radius in (
+            ("EPSG:2154", QgsRectangle(700_000, 6_250_000, 830_000, 6_330_000), 30_000),
             (
                 "EPSG:3857",
                 QgsRectangle(360_000, 5_340_000, 500_000, 5_460_000),
-                1 / math.cos(math.radians(43.61)),
+                30_000 / math.cos(math.radians(43.61)),
             ),
-            # Degrees: the length of a degree at the centre of the map.
-            ("EPSG:4326", QgsRectangle(3.0, 43.2, 4.8, 44.0), 1),
+            ("EPSG:4326", QgsRectangle(3.0, 43.2, 4.8, 44.0), 30_000 / 111_319.49),
         ):
             settings = QgsMapSettings()
             settings.setDestinationCrs(QgsCoordinateReferenceSystem(crs))
@@ -448,10 +449,11 @@ def test_range_circles_of_the_bases(qgis_app):
             diameter = QgsExpression(layer_styles.RANGE_SIZE_EXPRESSION).evaluate(
                 context
             )
-            expected = 2 * 30_000 * stretch * 1000 / settings.scale()
-            # QGIS computes the scale of a map in degrees approximately.
-            tolerance = 0.05 if crs == "EPSG:4326" else 0.02
-            assert diameter == pytest.approx(expected, rel=tolerance), crs
+            # Size on the screen: map units over map units per pixel, then
+            # millimetres at the resolution of the map.
+            pixels = 2 * radius / settings.mapUnitsPerPixel()
+            expected = pixels * 25.4 / settings.outputDpi()
+            assert diameter == pytest.approx(expected, rel=0.02), crs
 
         # No feature (the legend): nothing, so the fixed size of the symbol.
         empty = QgsExpressionContext(
