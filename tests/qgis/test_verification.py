@@ -57,6 +57,7 @@ ANSWERS = {
         (
             {
                 "nom_site": "Cévennes",
+                "id_mnhn": "FR3300004",
                 "url_fiche": "https://inpn.mnhn.fr/espace/protege/FR3300004",
             },
             _square(X, Y, 5 * K),
@@ -88,12 +89,15 @@ class SyncRunner:
         self.calls = []
         self.fail = fail
 
-    def __call__(self, lon, lat, day, folder, on_done):
-        self.calls.append((lon, lat, day, folder))
+    def __call__(self, area, day, folder, on_done):
+        lon, lat = area.centre()
+        self.calls.append((lon, lat, day, folder, area))
         if self.fail:
             on_done(None, self.fail)
-        else:
+        elif area.is_point:
             on_done(verification.run(lon, lat, fetch, folder, day), "")
+        else:
+            on_done(verification.run_area(area, fetch, folder, day), "")
 
 
 @pytest.fixture
@@ -122,7 +126,7 @@ def test_check_at_the_map_centre(qgis_app, personal_root, project, canvas):
     try:
         page.day_edit.setDate(QDate(2026, 12, 21))
         assert page.check()
-        lon, lat, day, _folder = runner.calls[0]
+        lon, lat, day, _folder, _area = runner.calls[0]
         assert lon == pytest.approx(LON, abs=1e-6) and lat == pytest.approx(
             LAT, abs=1e-6
         )
@@ -169,7 +173,7 @@ def test_failure_and_points(qgis_app, personal_root, project, canvas):
     try:
         page.set_point(2.35, 48.85)
         assert page.check()
-        assert runner.calls[0][:2] == (2.35, 48.85)
+        assert runner.calls[0][:2] == pytest.approx((2.35, 48.85))
         assert "boom" in page.status_label.text()
         assert page.check_button.isEnabled()
         assert page.cards == []
@@ -187,8 +191,8 @@ def test_unknown_service_is_said(qgis_app, personal_root, project, canvas, monke
     def failing(url):
         raise OSError("Host not found")
 
-    def runner(lon, lat, day, folder, on_done):
-        on_done(verification.run(lon, lat, failing, folder, day), "")
+    def runner(area, day, folder, on_done):
+        on_done(verification.run(*area.centre(), failing, folder, day), "")
 
     page = VerificationPage(project=project, canvas=canvas, runner=runner)
     try:
@@ -205,8 +209,7 @@ def test_unknown_service_is_said(qgis_app, personal_root, project, canvas, monke
 def test_task_runs_in_the_background(qgis_app, personal_root, monkeypatch):
     received = []
     task = verification_page.VerificationTask(
-        LON,
-        LAT,
+        verification.Area.point(LON, LAT),
         date(2026, 12, 21),
         None,
         lambda r, e: received.append((r, e)),
@@ -216,3 +219,48 @@ def test_task_runs_in_the_background(qgis_app, personal_root, monkeypatch):
     task.finished(True)
     report, error = received[0]
     assert error == "" and report.result("zicad").finding.status == checks.FORBIDDEN
+
+
+def test_procedures_and_drone(qgis_app, personal_root, project, canvas):
+    from Telepilot_FR.core.drone import Drone
+
+    mavic = Drone(name="Mavic", class_mark="C2", mass_g=915, signalling="none")
+    page = VerificationPage(
+        project=project,
+        canvas=canvas,
+        runner=SyncRunner(),
+        drones=lambda: [(mavic, None)],
+    )
+    try:
+        assert [page.drone_combo.itemText(i) for i in range(2)] == [
+            "No drone chosen",
+            "Mavic (C2)",
+        ]
+        page.check()
+        codes = [card.check for card in page.procedure_cards]
+        # ZICAD and park core found, residential area at 100 m: their
+        # procedures, then the night and the general AlphaTango reminder.
+        assert codes[:2] == ["zicad", "park_core"]
+        assert codes[-2:] == ["night", "alphatango"]
+        assert page.procedures_label.isVisibleTo(page)
+        a3 = next(c for c in page.procedure_cards if c.check == "a3_distance")
+        assert "Choose the drone" in a3.summary_label.text()
+        # Every procedure gives its source and the day it was read.
+        for card in page.procedure_cards:
+            assert "2026-12-21" in card.toolTip()
+        # The drone chosen changes the procedures, without asking again.
+        page.drone_combo.setCurrentIndex(1)
+        codes = [card.check for card in page.procedure_cards]
+        assert "alphatango" not in codes
+        assert {"operator", "registration", "signalling"} <= set(codes)
+        a3 = next(c for c in page.procedure_cards if c.check == "a3_distance")
+        assert "A2" in a3.summary_label.text()
+        # Procedures after the checks, in the same column.
+        layout = page.cards_layout
+        assert layout.indexOf(page.cards[-1]) < layout.indexOf(page.procedures_label)
+        assert layout.indexOf(page.procedures_label) < layout.indexOf(
+            page.procedure_cards[0]
+        )
+    finally:
+        page.shutdown()
+        destroy(page)

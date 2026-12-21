@@ -21,8 +21,16 @@ around, the nearest Centipède RTK base, and the times of the sun.
    [wind](wind.md) uses the same one.
 2. Choose the **day** of the flight: it sets the times of the sun and the
    cycle of the UAS zones of the SIA used.
-3. Click **Check**. About fifteen requests are sent in the background (the
+3. Choose the **drone** of the flight in the inventory (optional): the
+   procedures to plan follow its class and its card.
+4. Click **Check**. About fifteen requests are sent in the background (the
    progress is in the QGIS task bar); the panel stays usable.
+
+The same checks are made over the mission area in the **Checks** section
+of the [Zone](zone.md) tab: there, an object counts as soon as it meets
+the area, and the distances are measured from the edge of the area (0
+inside it); the nearest Centipède base and the sun are those of the
+centre of the area. An area of 10 km a side at most can be checked.
 
 Each check is a card, marked by its status; the cards are stacked, the
 most serious first, the sun last, under a line counting each status:
@@ -64,3 +72,23 @@ the objects.
 
 The checks need a network; in the field without network, the UAS zones
 and the sun are still given, the other cards are marked ?.
+
+## Procedures to plan
+
+Under the checks, **Procedures to plan** lists what follows from what was
+found and from the drone chosen, each with the link to the official page
+and, in its tooltip, the source it was read in and the day (21 December
+2026). They are reminders for the open category, never an authorisation:
+the regulations change, and only the official texts count.
+
+| Found | Procedure | Source |
+| --- | --- | --- |
+| ZICAD | derogation to capture data, asked at least two months before | [procedure of the Haut fonctionnaire de défense](https://demarche.numerique.gouv.fr/commencer/derogation-zicad) |
+| Core of a national park | individual authorisation of the director of the park for an overflight below 1,000 m (up to two months for the Écrins) | decree of the park; [example of the Écrins](https://demarche.numerique.gouv.fr/commencer/demande-d-autorisation-de-survol-drone-dans-le-coe) |
+| Other protected area | its own decree or order, on its INPN page | INPN |
+| UAS zone with conditions or prohibited | its conditions and its authority, from the dataset | SIA |
+| Flight prohibited on the restriction map | only outside the open category (specific category) | [specific category](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-specifique) |
+| Agglomeration (remark of the map) | flying in public space in an agglomeration is forbidden in the open category | [DGAC questions and answers](https://www.ecologie.gouv.fr/sites/default/files/documents/FAQ_Transition_europeenne_UAS.pdf) |
+| Residential area closer than 150 m | by class: A1 with C0 or C1; A2 with C2 and the A2 certificate (30 m from uninvolved people, 5 m in low speed mode); otherwise A3 needs the 150 m | [open category](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-ouverte) |
+| Always | no flight at night in the open category; derogation of the prefect at least 30 days before | [open category sheet](https://www.ecologie.gouv.fr/sites/default/files/documents/Fiche_Reflexe_categorie_Ouverte.pdf) |
+| Always | AlphaTango: operator from 250 g or with a camera, drone registered with electronic signalling from 800 g; with a drone chosen, what its card lacks | [open category](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-ouverte) |

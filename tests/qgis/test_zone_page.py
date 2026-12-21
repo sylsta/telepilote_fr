@@ -70,3 +70,42 @@ def test_one_area_for_both_sections(qgis_app, personal_root, project, canvas):
         page.shutdown()
         assert page.picker.rubber_band is None
         destroy(page)
+
+
+class _AreaRunner:
+    def __init__(self):
+        self.areas = []
+
+    def __call__(self, area, day, folder, on_done):
+        self.areas.append(area)
+        on_done(None, "no network in the tests")
+
+
+def test_checks_of_the_area(qgis_app, personal_root, project, canvas):
+    runner = _AreaRunner()
+    page = ZonePage(project=project, canvas=canvas, task_manager=False, runner=runner)
+    try:
+        assert page.checks.is_area and page.checks.picker is None
+        assert page.sections.tabText(2) == "Checks"
+        # Checks without margin, like the data.
+        page.show()
+        page.sections.setCurrentWidget(page.checks)
+        assert page.picker.margin_m == 0
+        # The drawn area is checked as it is.
+        rect = QgsRectangle(432_000, 5_402_000, 434_000, 5_404_000)
+        page.picker.set_drawn_extent(rect, QgsCoordinateReferenceSystem("EPSG:3857"))
+        assert page.checks.check()
+        area = runner.areas[0]
+        assert not area.is_point
+        assert (area.xmin, area.xmax) == pytest.approx((432_000, 434_000))
+        # Too large: said, nothing asked.
+        page.picker.set_drawn_extent(
+            QgsRectangle(400_000, 5_400_000, 420_000, 5_404_000),
+            QgsCoordinateReferenceSystem("EPSG:3857"),
+        )
+        assert not page.checks.check()
+        assert "10 km at most" in page.checks.status_label.text()
+        assert len(runner.areas) == 1
+    finally:
+        page.shutdown()
+        destroy(page)

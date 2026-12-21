@@ -1,12 +1,14 @@
 # Zone de mission
 
 L'onglet **Zone** réunit ce qui concerne la zone de la mission. La zone se
-choisit une fois, en haut de l'onglet, et sert à ses deux sections :
+choisit une fois, en haut de l'onglet, et sert à ses trois sections :
 
 - **Hors ligne** : les couches visibles du projet pour la zone, pour
   [travailler sur le terrain sans réseau](offline.md) ;
 - **Données** : les [données de la zone](download.md) à garder et à
-  traiter : modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO.
+  traiter : modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO ;
+- **Vérifications** : [ce que disent les données](verification.md) sur la
+  zone, et les démarches à prévoir, comme pour un point de décollage.
 
 ## Choisir la zone
 
@@ -18,8 +20,8 @@ choisit une fois, en haut de l'onglet, et sert à ses deux sections :
 
 Tant que l'onglet est affiché, la zone est **entourée en orange sur la
 carte**. Dans la section Hors ligne, le contour comprend la marge de 1 km
-prise autour de la zone ; dans la section Données, la zone seule, telle
-qu'elle est téléchargée.
+prise autour de la zone ; dans les sections Données et Vérifications, la
+zone seule.
 
 Chaque section garde son nom, son estimation, son bouton et sa liste :
 l'une prépare des zones hors ligne, l'autre télécharge des données.

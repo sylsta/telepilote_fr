@@ -2296,8 +2296,8 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
     <message>
         <location filename="../../Telepilot_FR_main.py" line="181"/>
-        <source>The area of the mission: offline layers and data to download</source>
-        <translation>La zone de la mission : couches hors ligne et données à télécharger</translation>
+        <source>The area of the mission: offline layers, data to download, checks</source>
+        <translation>La zone de la mission : couches hors ligne, données à télécharger, vérifications</translation>
     </message>
 </context>
 <context>
@@ -2941,11 +2941,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>150 m : distance horizontale aux zones résidentielles, commerciales, industrielles ou récréatives dans la sous-catégorie A3 de la catégorie Ouverte (règlement (UE) 2019/947, UAS.OPEN.040). Seules les zones d&apos;habitation de la BD TOPO sont cherchées ici.</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="499"/>
-        <source>Too many objects around the point: some may be missing.</source>
-        <translation>Trop d&apos;objets autour du point : certains peuvent manquer.</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="512"/>
         <source>Could not be read: {}</source>
         <translation>Lecture impossible : {}</translation>
@@ -3140,6 +3135,326 @@ Cette version : modifiée le {} par {}.</translation>
         <source>In {} protected area(s): read their rules (their INPN page is linked).</source>
         <translation>Dans {} espace(s) protégé(s) : lisez leurs règles (leur fiche INPN est en lien).</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="167"/>
+        <source>Télépilote FR: checks over the mission area</source>
+        <translation>Télépilote FR : vérifications sur la zone de mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="281"/>
+        <source>What the data say over the mission area. &quot;Nothing found&quot; never means that the flight is allowed: the regulations in force and the decision stay with the remote pilot.</source>
+        <translation>Ce que disent les données sur la zone de mission. « Rien trouvé » ne veut jamais dire que le vol est autorisé : la réglementation en vigueur et la décision restent au télépilote.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="300"/>
+        <source>Ask the services about the mission area (about fifteen requests, in the background); 10 km a side at most</source>
+        <translation>Interroger les services sur la zone de mission (une quinzaine de requêtes, en arrière-plan) ; 10 km de côté au plus</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="314"/>
+        <source>Drone of the flight, from the inventory: the procedures follow its class and its card</source>
+        <translation>Drone du vol, pris dans l&apos;inventaire : les démarches suivent sa classe et sa fiche</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="320"/>
+        <source>Drone</source>
+        <translation>Drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="344"/>
+        <source>Procedures to plan</source>
+        <translation>Démarches à prévoir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="349"/>
+        <source>Reminders for the open category, from what was found and the drone chosen; each one gives its official source and the day it was read. Never an authorisation.</source>
+        <translation>Rappels pour la catégorie Ouverte, d&apos;après ce qui a été trouvé et le drone choisi ; chacun donne sa source officielle et le jour où elle a été lue. Jamais une autorisation.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="395"/>
+        <source>Choose the mission area and the day, then click Check.</source>
+        <translation>Choisissez la zone de mission et le jour, puis cliquez sur Vérifier.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="408"/>
+        <source>No drone chosen</source>
+        <translation>Aucun drone choisi</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="446"/>
+        <source>Choose the mission area first.</source>
+        <translation>Choisissez d&apos;abord la zone de mission.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="452"/>
+        <source>The area is {:.1f} km a side: {} km at most can be checked. Draw a smaller rectangle.</source>
+        <translation>La zone fait {:.1f} km de côté : {} km au plus peuvent être vérifiés. Tracez un rectangle plus petit.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="564"/>
+        <source>Source: {}; read on {}</source>
+        <translation>Source : {} ; lue le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="614"/>
+        <source>Too many objects around: some may be missing.</source>
+        <translation>Trop d&apos;objets alentour : certains peuvent manquer.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="664"/>
+        <source>No UAS zone meets the area (cycle of {}).</source>
+        <translation>Aucune zone UAS ne touche la zone (cycle du {}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="685"/>
+        <source>{} zone(s) meet the area (cycle of {}): read their conditions.</source>
+        <translation>{} zone(s) UAS touchent la zone (cycle du {}) : lisez leurs conditions.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="709"/>
+        <source>Flight prohibited in part of the area on the drone restriction map.</source>
+        <translation>Vol interdit sur une partie de la zone d&apos;après la carte des restrictions drones.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="727"/>
+        <source>Nothing in the area on the drone restriction map.</source>
+        <translation>Rien dans la zone sur la carte des restrictions drones.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="734"/>
+        <source>The area meets no ZICAD.</source>
+        <translation>La zone ne touche aucune ZICAD.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="747"/>
+        <source>The area meets a ZICAD: no photo, video or other data captured from the aircraft there without a derogation.</source>
+        <translation>La zone touche une ZICAD : ni photo, ni vidéo, ni autre donnée captée depuis l&apos;aéronef à cet endroit sans dérogation.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="771"/>
+        <source>The area meets none of the protected areas of the INPN.</source>
+        <translation>La zone ne touche aucun des espaces protégés de l&apos;INPN.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="777"/>
+        <source>The area meets {} protected area(s): read their rules (their INPN page is linked).</source>
+        <translation>La zone touche {} espace(s) protégé(s) : lisez leurs règles (leur fiche INPN est en lien).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="824"/>
+        <source>No residential area within {} m of the area.</source>
+        <translation>Aucune zone d&apos;habitation à moins de {} m de la zone.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="833"/>
+        <source>A residential area is in the area: keep {} m from it in the A3 subcategory.</source>
+        <translation>Une zone d&apos;habitation est dans la zone : restez à {} m d&apos;elle en sous-catégorie A3.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="841"/>
+        <source>Residential area at {} m from the area: less than the {} m of the A3 subcategory.</source>
+        <translation>Zone d&apos;habitation à {} m de la zone : moins que les {} m de la sous-catégorie A3.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="848"/>
+        <source>Nearest residential area at {} m from the area.</source>
+        <translation>Zone d&apos;habitation la plus proche à {} m de la zone.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="859"/>
+        <source>No activity or interest area within {} m of the area.</source>
+        <translation>Aucune zone d&apos;activité ou d&apos;intérêt à moins de {} m de la zone.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="871"/>
+        <source>{} activity or interest area(s) within {} m of the area.</source>
+        <translation>{} zone(s) d&apos;activité ou d&apos;intérêt à moins de {} m de la zone.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="883"/>
+        <source>No power line or point structure within {} m of the area in the BD TOPO.</source>
+        <translation>Aucune ligne électrique ni construction ponctuelle à moins de {} m de la zone dans la BD TOPO.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="908"/>
+        <source>{} obstacle(s) within {} m of the area (nearest listed).</source>
+        <translation>{} obstacle(s) à moins de {} m de la zone (les plus proches listés).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="921"/>
+        <source>Nearest active base to the centre of the area: {}, at {:.1f} km.</source>
+        <translation>Base active la plus proche du centre de la zone : {}, à {:.1f} km.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="972"/>
+        <source>ZICAD derogation</source>
+        <translation>Dérogation ZICAD</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="973"/>
+        <source>Capturing photos, videos or other data from the aircraft is forbidden in a ZICAD without a derogation, asked at least two months before (Haut fonctionnaire de défense).</source>
+        <translation>La captation de photos, vidéos ou autres données depuis l&apos;aéronef est interdite dans une ZICAD sans dérogation, à demander au moins deux mois avant (Haut fonctionnaire de défense).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="979"/>
+        <source>Ask for the derogation</source>
+        <translation>Demander la dérogation</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="983"/>
+        <source>Core of a national park</source>
+        <translation>Cœur de parc national</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="984"/>
+        <source>{}: the decree of the park usually forbids motorised overflight of its core below 1,000 m without an individual authorisation of its director. Ask the park well in advance (up to two months for the Écrins).</source>
+        <translation>{} : le décret du parc interdit en général le survol motorisé de son cœur à moins de 1 000 m sans autorisation individuelle de son directeur. Demandez-la au parc bien à l&apos;avance (jusqu&apos;à deux mois aux Écrins).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="990"/>
+        <source>Page of the park (INPN)</source>
+        <translation>Fiche du parc (INPN)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="997"/>
+        <source>Rules of a protected area</source>
+        <translation>Règles d&apos;un espace protégé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="998"/>
+        <source>{} ({}): read its decree or order (INPN page, or its manager) before flying.</source>
+        <translation>{} ({}) : lisez son décret ou son arrêté (fiche INPN, ou son gestionnaire) avant de voler.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1002"/>
+        <source>INPN page</source>
+        <translation>Fiche INPN</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1012"/>
+        <source>Site of the authority</source>
+        <translation>Site de l&apos;autorité</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1014"/>
+        <source>UAS zone {}</source>
+        <translation>Zone UAS {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1015"/>
+        <source>{}. Authority: {}.</source>
+        <translation>{}. Autorité : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1022"/>
+        <source>Outside the open category</source>
+        <translation>Hors catégorie Ouverte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1023"/>
+        <source>Flight prohibited here in the open category (restriction map): only possible in the specific category, with a declaration or an authorisation of the DGAC.</source>
+        <translation>Vol interdit ici en catégorie Ouverte (carte des restrictions) : possible seulement en catégorie Spécifique, avec une déclaration ou une autorisation de la DGAC.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1028"/>
+        <source>Specific category</source>
+        <translation>Catégorie Spécifique</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1032"/>
+        <source>Agglomeration</source>
+        <translation>Agglomération</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1033"/>
+        <source>In the open category, flying in public space in an agglomeration is forbidden: such flights belong to the specific category.</source>
+        <translation>En catégorie Ouverte, le vol en espace public en agglomération est interdit : ces vols relèvent de la catégorie Spécifique.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1038"/>
+        <source>Questions and answers of the DGAC</source>
+        <translation>Questions-réponses de la DGAC</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1042"/>
+        <source>Distance to residential areas</source>
+        <translation>Distance aux zones d&apos;habitation</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1044"/>
+        <source>Open category</source>
+        <translation>Catégorie Ouverte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1048"/>
+        <source>Night</source>
+        <translation>Nuit</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1049"/>
+        <source>Flying at night is forbidden in the open category; a derogation of the prefect is asked at least {} days before. The times of the sun are in the Sun card.</source>
+        <translation>Le vol de nuit est interdit en catégorie Ouverte ; une dérogation du préfet se demande au moins {} jours avant. Les heures du soleil sont dans la carte Soleil.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1054"/>
+        <source>Open category sheet (DGAC)</source>
+        <translation>Fiche réflexe catégorie Ouverte (DGAC)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1058"/>
+        <source>AlphaTango</source>
+        <translation>AlphaTango</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1059"/>
+        <source>The operator registers from {} g, or with a camera; a drone of {} g or more is registered there too, with an electronic signalling device. Choose the drone to check its card.</source>
+        <translation>L&apos;exploitant s&apos;enregistre dès {} g, ou avec une caméra ; un drone de {} g ou plus y est aussi enregistré, avec un dispositif de signalement électronique. Choisissez le drone pour vérifier sa fiche.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1068"/>
+        <source>Class {}</source>
+        <translation>Classe {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1069"/>
+        <source>A drone for the standard scenarios of the specific category, not for the open category.</source>
+        <translation>Un drone pour les scénarios standard de la catégorie Spécifique, pas pour la catégorie Ouverte.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1077"/>
+        <source>{}: no operator registration number on its card. Register as operator on AlphaTango.</source>
+        <translation>{} : pas de numéro d&apos;exploitant sur sa fiche. Enregistrez-vous comme exploitant sur AlphaTango.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1081"/>
+        <source>{}: no AlphaTango registration on its card (800 g or more, or electronic signalling).</source>
+        <translation>{} : pas d&apos;enregistrement AlphaTango sur sa fiche (800 g ou plus, ou signalement électronique).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1085"/>
+        <source>{}: declared without electronic signalling device, required from 800 g.</source>
+        <translation>{} : déclaré sans dispositif de signalement électronique, obligatoire dès 800 g.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1099"/>
+        <source>Closer than 150 m: with this {} drone, the A1 subcategory: never over gatherings of people; overflight of people tolerated in C0, accidental only in C1.</source>
+        <translation>À moins de 150 m : avec ce drone {}, la sous-catégorie A1 : jamais au-dessus de rassemblements ; survol de personnes toléré en C0, seulement accidentel en C1.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1105"/>
+        <source>Closer than 150 m: with this C2 drone and the A2 certificate, the A2 subcategory: never over uninvolved people, at least {} m from them ({} m in low speed mode).</source>
+        <translation>À moins de 150 m : avec ce drone C2 et le certificat A2, la sous-catégorie A2 : jamais au-dessus des tiers, à {} m d&apos;eux au moins ({} m en mode basse vitesse).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1111"/>
+        <source>This drone flies in the A3 subcategory only: 150 m from residential, commercial, industrial or recreational areas. Closer, the specific category.</source>
+        <translation>Ce drone vole en sous-catégorie A3 seulement : à 150 m des zones résidentielles, commerciales, industrielles ou récréatives. Plus près, la catégorie Spécifique.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1116"/>
+        <source>Closer than 150 m: not in the A3 subcategory. Choose the drone to see which subcategory its class allows.</source>
+        <translation>À moins de 150 m : pas en sous-catégorie A3. Choisissez le drone pour voir quelle sous-catégorie sa classe permet.</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -3263,6 +3578,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/zone_page.py" line="83"/>
         <source>Area</source>
         <translation>Zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="92"/>
+        <source>Checks</source>
+        <translation>Vérifications</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="94"/>
+        <source>What the data say over the area, and the procedures to plan</source>
+        <translation>Ce que disent les données sur la zone, et les démarches à prévoir</translation>
     </message>
 </context>
 </TS>

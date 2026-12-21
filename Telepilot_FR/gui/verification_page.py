@@ -44,6 +44,7 @@ from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt, QUrl
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
+    QComboBox,
     QDateEdit,
     QFrame,
     QHBoxLayout,
@@ -54,7 +55,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from Telepilot_FR.core import checks, sia, verification
+from Telepilot_FR.core import checks, procedures, sia, verification
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import sia_files, style
 from Telepilot_FR.gui.layer_styles import restriction_label
@@ -149,25 +150,32 @@ def json_get(url: str) -> bytes:
 
 
 class VerificationTask(QgsTask):
-    """Run :func:`Telepilot_FR.core.verification.run` in the background.
+    """Run the checks of a point or an area in the background
+    (:func:`Telepilot_FR.core.verification.run` or ``run_area``).
 
+    :param area: a :class:`~Telepilot_FR.core.verification.Area` (a point
+        is one of no size).
     :param on_done: ``on_done(report, error)`` in the main thread.
     """
 
-    def __init__(self, lon, lat, day, sia_folder, on_done, fetch=None):
+    def __init__(self, area, day, sia_folder, on_done, fetch=None):
         super().__init__(
             QCoreApplication.translate(
                 "VerificationPage", "Télépilote FR: checks at the take-off point"
             )
+            if area.is_point
+            else QCoreApplication.translate(
+                "VerificationPage", "Télépilote FR: checks over the mission area"
+            )
         )
-        self._args = (lon, lat, day, sia_folder)
+        self._args = (area, day, sia_folder)
         self._on_done = on_done
         self._fetch = fetch or json_get
         self.report = None
         self.error = ""
 
     def run(self) -> bool:
-        lon, lat, day, folder = self._args
+        area, day, folder = self._args
         steps = len(verification.ORDER)
         done = []
 
@@ -176,9 +184,14 @@ class VerificationTask(QgsTask):
             self.setProgress(100.0 * len(done) / steps)
 
         try:
-            self.report = verification.run(
-                lon, lat, self._fetch, folder, day, progress=progress
-            )
+            if area.is_point:
+                self.report = verification.run(
+                    *area.centre(), self._fetch, folder, day, progress=progress
+                )
+            else:
+                self.report = verification.run_area(
+                    area, self._fetch, folder, day, progress=progress
+                )
         except Exception as exc:  # noqa: BLE001 - reported, never raised
             self.error = str(exc)
             return False
@@ -188,13 +201,20 @@ class VerificationTask(QgsTask):
         self._on_done(self.report, self.error)
 
 
+def _inventory():
+    """The drones of every library (the public API, read when needed)."""
+    from Telepilot_FR import api
+
+    return api.drones()
+
+
 #: Tasks running (see :func:`task_runner`).
 _RUNNING: list[VerificationTask] = []
 
 
-def task_runner(lon, lat, day, sia_folder, on_done) -> None:
+def task_runner(area, day, sia_folder, on_done) -> None:
     """Start a :class:`VerificationTask` in QGIS's task manager."""
-    task = VerificationTask(lon, lat, day, sia_folder, on_done)
+    task = VerificationTask(area, day, sia_folder, on_done)
     # Keep the Python wrapper alive until the task ends (the task manager
     # owns the C++ object only).
     _RUNNING.append(task)
@@ -204,7 +224,7 @@ def task_runner(lon, lat, day, sia_folder, on_done) -> None:
 
 
 class VerificationPage(QWidget):
-    """Checks of the data at a take-off point."""
+    """Checks of the data at a take-off point, or over a mission area."""
 
     def __init__(
         self,
@@ -213,27 +233,42 @@ class VerificationPage(QWidget):
         canvas=None,
         runner: Callable | None = None,
         picker: PointPicker | None = None,
+        area_picker=None,
+        drones: Callable | None = None,
     ):
         """
         :param canvas: the map canvas (its centre is the default point).
-        :param runner: ``runner(lon, lat, day, sia_folder, on_done)``
+        :param runner: ``runner(area, day, sia_folder, on_done)``
             (:func:`task_runner`; the tests give a synchronous one).
         :param picker: the shared :class:`PointPicker` of the Point page;
             None: the page makes and shows its own.
+        :param area_picker: the :class:`AreaPicker` of the Zone page: the
+            page then checks that area instead of a point.
+        :param drones: returns the drones of the inventory, as
+            ``[(drone, library), ...]`` (``api.drones`` by default).
         """
         super().__init__(parent)
         self._project = project
         self._runner = runner or task_runner
-        self._own_picker = picker is None
-        self.picker = picker or PointPicker(self, project, canvas)
+        self.area_picker = area_picker
+        self._drones = drones or _inventory
+        self._own_picker = picker is None and area_picker is None
+        self.picker = None
+        if area_picker is None:
+            self.picker = picker or PointPicker(self, project, canvas)
         self._busy = False
         self._closed = False
         self.report: verification.Report | None = None
         self._build_ui()
         self.refresh_state()
 
+    @property
+    def is_area(self) -> bool:
+        """True if the page checks the mission area (Zone page)."""
+        return self.area_picker is not None
+
     def point(self) -> tuple[float, float] | None:
-        return self.picker.point()
+        return self.picker.point() if self.picker is not None else None
 
     def set_point(self, lon: float, lat: float) -> None:
         self.picker.set_point(lon, lat)
@@ -244,6 +279,12 @@ class VerificationPage(QWidget):
     def _build_ui(self):
         self.caveat_label = style.help_label(
             self.tr(
+                'What the data say over the mission area. "Nothing found" never '
+                "means that the flight is allowed: the regulations in force and "
+                "the decision stay with the remote pilot."
+            )
+            if self.is_area
+            else self.tr(
                 'What the data say at the point. "Nothing found" never means '
                 "that the flight is allowed: the regulations in force and the "
                 "decision stay with the remote pilot."
@@ -257,10 +298,27 @@ class VerificationPage(QWidget):
         self.check_button = QPushButton(self.tr("Check"))
         self.check_button.setToolTip(
             self.tr(
+                "Ask the services about the mission area (about fifteen "
+                "requests, in the background); 10 km a side at most"
+            )
+            if self.is_area
+            else self.tr(
                 "Ask the services about the point (about fifteen requests, in "
                 "the background)"
             )
         )
+        # The drone of the flight: the procedures depend on its class and
+        # its card (AlphaTango). Changing it asks nothing again.
+        self.drone_combo = QComboBox()
+        self.drone_combo.setToolTip(
+            self.tr(
+                "Drone of the flight, from the inventory: the procedures follow "
+                "its class and its card"
+            )
+        )
+        drone_row = QHBoxLayout()
+        drone_row.addWidget(QLabel(self.tr("Drone")))
+        drone_row.addWidget(self.drone_combo, 1)
         day_row = QHBoxLayout()
         day_row.addWidget(QLabel(self.tr("Day")))
         day_row.addWidget(self.day_edit)
@@ -281,6 +339,21 @@ class VerificationPage(QWidget):
         self.cards_layout = QVBoxLayout(holder)
         self.cards_layout.setContentsMargins(0, 0, 0, 0)
         self.cards_layout.setSpacing(4)
+        # What to plan, after the checks (core/procedures.py).
+        self.procedure_cards: list[CheckCard] = []
+        self.procedures_label = QLabel(self.tr("Procedures to plan"))
+        font = self.procedures_label.font()
+        font.setBold(True)
+        self.procedures_label.setFont(font)
+        self.procedures_label.setToolTip(
+            self.tr(
+                "Reminders for the open category, from what was found and the "
+                "drone chosen; each one gives its official source and the day "
+                "it was read. Never an authorisation."
+            )
+        )
+        self.procedures_label.setVisible(False)
+        self.cards_layout.addWidget(self.procedures_label)
         self.cards_layout.addStretch(1)
         self.cards_area = QScrollArea()
         self.cards_area.setWidgetResizable(True)
@@ -296,15 +369,20 @@ class VerificationPage(QWidget):
         if self._own_picker:
             layout.addWidget(self.picker)
         layout.addLayout(day_row)
+        layout.addLayout(drone_row)
         layout.addWidget(self.summary_label)
         layout.addWidget(self.cards_area, 1)
         layout.addWidget(self.status_label)
 
         self.check_button.clicked.connect(lambda: self.check())
-        self.picker.failed.connect(self.status_label.setText)
+        self.drone_combo.currentIndexChanged.connect(lambda *_: self._drone_changed())
+        if self.picker is not None:
+            self.picker.failed.connect(self.status_label.setText)
+        self.refresh_drones()
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
+        self.refresh_drones()  # the inventory may have changed meanwhile
         self.refresh_state()
 
     def refresh_state(self) -> None:
@@ -314,8 +392,42 @@ class VerificationPage(QWidget):
             self.picker.set_enabled(not self._busy)
         if self.report is None and not self._busy:
             self.status_label.setText(
-                self.tr("Choose the take-off point and the day, then click Check.")
+                self.tr("Choose the mission area and the day, then click Check.")
+                if self.is_area
+                else self.tr("Choose the take-off point and the day, then click Check.")
             )
+
+    # ------------------------------------------------------------------
+    # Drone
+    # ------------------------------------------------------------------
+    def refresh_drones(self) -> None:
+        """Fill the drone list from the inventory, keeping the choice."""
+        current = self.drone_combo.currentData()
+        self.drone_combo.blockSignals(True)
+        self.drone_combo.clear()
+        self.drone_combo.addItem(self.tr("No drone chosen"), None)
+        try:
+            entries = self._drones()
+        except Exception:  # noqa: BLE001 - libraries unreadable: none listed
+            entries = []
+        self._drone_by_id = {}
+        for aircraft, _library in sorted(entries, key=lambda e: e[0].name.lower()):
+            self._drone_by_id[aircraft.id] = aircraft
+            label = aircraft.name
+            if aircraft.class_mark:
+                label += f" ({aircraft.class_mark})"
+            self.drone_combo.addItem(label, aircraft.id)
+        index = self.drone_combo.findData(current)
+        self.drone_combo.setCurrentIndex(max(0, index))
+        self.drone_combo.blockSignals(False)
+
+    def drone(self):
+        """The drone chosen, or None."""
+        return self._drone_by_id.get(self.drone_combo.currentData())
+
+    def _drone_changed(self) -> None:
+        if self.report is not None:
+            self.show_report(self.report)
 
     # ------------------------------------------------------------------
     # Checks
@@ -324,21 +436,46 @@ class VerificationPage(QWidget):
         value = self.day_edit.date()
         return date(value.year(), value.month(), value.day())
 
-    def check(self) -> bool:
-        """Run the checks at the point (in the background).
+    def target(self) -> verification.Area | None:
+        """What to check: the mission area, or the point (map centre by
+        default); None, with the reason in the status line, if there is
+        none or the area is too large."""
+        if self.is_area:
+            box = self.area_picker.box()
+            if box is None:
+                self.status_label.setText(self.tr("Choose the mission area first."))
+                return None
+            area = verification.Area(box.xmin, box.ymin, box.xmax, box.ymax)
+            side = max(area.sides_m())
+            if side > verification.AREA_MAX_SIDE_M:
+                self.status_label.setText(
+                    self.tr(
+                        "The area is {:.1f} km a side: {} km at most can be "
+                        "checked. Draw a smaller rectangle."
+                    ).format(side / 1000, verification.AREA_MAX_SIDE_M // 1000)
+                )
+                return None
+            return area
+        if self.point() is None and not self.picker.use_map_centre():
+            self.status_label.setText(self.tr("Choose a point first."))
+            return None
+        return verification.Area.point(*self.point())
 
-        :return: False if nothing was started (busy, no point).
+    def check(self) -> bool:
+        """Run the checks at the point or over the area (in the
+        background).
+
+        :return: False if nothing was started (busy, no point or area).
         """
         if self._busy:
             return False
-        if self.point() is None and not self.picker.use_map_centre():
-            self.status_label.setText(self.tr("Choose a point first."))
+        area = self.target()
+        if area is None:
             return False
         self._busy = True
         self.refresh_state()
         self.status_label.setText(self.tr("Asking the services…"))
-        lon, lat = self.point()
-        self._runner(lon, lat, self.day(), sia_files.sia_folder(), self._received)
+        self._runner(area, self.day(), sia_files.sia_folder(), self._received)
         return True
 
     def _received(self, report, error: str) -> None:
@@ -355,10 +492,12 @@ class VerificationPage(QWidget):
         self.show_report(report)
 
     def clear_cards(self) -> None:
-        for card in self.cards:
+        for card in self.cards + self.procedure_cards:
             self.cards_layout.removeWidget(card)
             card.deleteLater()
         self.cards = []
+        self.procedure_cards = []
+        self.procedures_label.setVisible(False)
         self.summary_label.setVisible(False)
 
     def show_report(self, report: verification.Report) -> None:
@@ -394,12 +533,42 @@ class VerificationPage(QWidget):
         ]
         self.summary_label.setText(" · ".join(counts))
         self.summary_label.setVisible(bool(counts))
+        self.show_procedures(report)
         self.status_label.setText(
             self.tr(
                 "Checked at {}, with the data of the services at that time. "
                 "Hover a card for its source."
             ).format(datetime.now().strftime("%H:%M"))
         )
+
+    def show_procedures(self, report: verification.Report) -> None:
+        """The procedures to plan, after the checks (the drone chosen
+        changes them without asking the services again)."""
+        for card in self.procedure_cards:
+            self.cards_layout.removeWidget(card)
+            card.deleteLater()
+        self.procedure_cards = []
+        found = procedures.procedures(report, self.drone())
+        # After the cards of the checks and their heading.
+        index = self.cards_layout.indexOf(self.procedures_label) + 1
+        for procedure in found:
+            title, text, details = self.describe_procedure(procedure)
+            title_source, _url = procedures.SOURCES.get(procedure.source, ("", ""))
+            card = CheckCard(
+                procedure.code,
+                procedure.status,
+                MARKS[procedure.status],
+                title,
+                text,
+                details,
+                self.tr("Source: {}; read on {}").format(
+                    title_source, procedures.CHECKED.isoformat()
+                ),
+                self._colour(procedure.status),
+            )
+            self.cards_layout.insertWidget(index + len(self.procedure_cards), card)
+            self.procedure_cards.append(card)
+        self.procedures_label.setVisible(bool(found))
 
     def _colour(self, status: str) -> QColor | None:
         if status == checks.FORBIDDEN:
@@ -442,9 +611,7 @@ class VerificationPage(QWidget):
                 "the residential areas of the BD TOPO are looked for here."
             )
         if result.truncated:
-            text += "\n" + self.tr(
-                "Too many objects around the point: some may be missing."
-            )
+            text += "\n" + self.tr("Too many objects around: some may be missing.")
         return text
 
     def describe(self, result, report) -> tuple[str, list[tuple[str, str, str]]]:
@@ -493,7 +660,11 @@ class VerificationPage(QWidget):
         if not finding.items:
             return (
                 prefix
-                + self.tr("No UAS zone at the point (cycle of {}).").format(cycle),
+                + (
+                    self.tr("No UAS zone meets the area (cycle of {}).")
+                    if report.is_area
+                    else self.tr("No UAS zone at the point (cycle of {}).")
+                ).format(cycle),
                 [],
             )
         details = []
@@ -510,13 +681,19 @@ class VerificationPage(QWidget):
             details.append((text, zone["authority_site"], tip))
         return (
             prefix
-            + self.tr(
-                "{} zone(s) at the point (cycle of {}): read their conditions."
+            + (
+                self.tr(
+                    "{} zone(s) meet the area (cycle of {}): read their conditions."
+                )
+                if report.is_area
+                else self.tr(
+                    "{} zone(s) at the point (cycle of {}): read their conditions."
+                )
             ).format(len(finding.items), cycle),
             details,
         )
 
-    def _describe_restrictions(self, result, _report):
+    def _describe_restrictions(self, result, report):
         finding = result.finding
         details = [
             (
@@ -527,6 +704,14 @@ class VerificationPage(QWidget):
             for item in finding.items
         ]
         if finding.status == checks.FORBIDDEN:
+            if report.is_area:
+                return (
+                    self.tr(
+                        "Flight prohibited in part of the area on the drone "
+                        "restriction map."
+                    ),
+                    details,
+                )
             return self.tr("Flight prohibited on the drone restriction map."), details
         if finding.status == checks.LIMITED:
             height = finding.facts.get("max_height_m")
@@ -538,11 +723,15 @@ class VerificationPage(QWidget):
                     details,
                 )
             return self.tr("Restricted on the drone restriction map."), details
+        if report.is_area:
+            return self.tr("Nothing in the area on the drone restriction map."), []
         return self.tr("Nothing at the point on the drone restriction map."), []
 
-    def _describe_zicad(self, result, _report):
+    def _describe_zicad(self, result, report):
         finding = result.finding
         if not finding.items:
+            if report.is_area:
+                return self.tr("The area meets no ZICAD."), []
             return self.tr("Not in a ZICAD."), []
         details = [
             (
@@ -556,13 +745,18 @@ class VerificationPage(QWidget):
         ]
         return (
             self.tr(
+                "The area meets a ZICAD: no photo, video or other data captured "
+                "from the aircraft there without a derogation."
+            )
+            if report.is_area
+            else self.tr(
                 "In a ZICAD: no photo, video or other data captured from the "
                 "aircraft without a derogation."
             ),
             details,
         )
 
-    def _describe_protected(self, result, _report):
+    def _describe_protected(self, result, report):
         finding = result.finding
         details = []
         for area in finding.items:
@@ -573,10 +767,22 @@ class VerificationPage(QWidget):
         if finding.status == checks.UNKNOWN:
             return self.tr("Could not be read: {}").format(result.error), []
         if not details:
-            text = self.tr("In none of the protected areas of the INPN.")
+            text = (
+                self.tr("The area meets none of the protected areas of the INPN.")
+                if report.is_area
+                else self.tr("In none of the protected areas of the INPN.")
+            )
         else:
-            text = self.tr(
-                "In {} protected area(s): read their rules (their INPN page is linked)."
+            text = (
+                self.tr(
+                    "The area meets {} protected area(s): read their rules (their "
+                    "INPN page is linked)."
+                )
+                if report.is_area
+                else self.tr(
+                    "In {} protected area(s): read their rules (their INPN page "
+                    "is linked)."
+                )
             ).format(len(details))
         if result.error:
             text = (
@@ -587,8 +793,10 @@ class VerificationPage(QWidget):
             )
         return text, details
 
-    def _describe_residential(self, result, _report):
+    def _describe_residential(self, result, report):
         facts = result.finding.facts
+        if report.is_area:
+            return self._describe_residential_area(result.finding)
         if "beyond_m" in facts:
             return (
                 self.tr("No residential area within {} m.").format(facts["beyond_m"]),
@@ -609,13 +817,49 @@ class VerificationPage(QWidget):
             details,
         )
 
-    def _describe_sensitive(self, result, _report):
+    def _describe_residential_area(self, finding):
+        facts = finding.facts
+        if "beyond_m" in facts:
+            return (
+                self.tr("No residential area within {} m of the area.").format(
+                    facts["beyond_m"]
+                ),
+                [],
+            )
+        name = facts.get("name") or ""
+        details = [(name, "", "")] if name else []
+        if facts["distance_m"] == 0:
+            return (
+                self.tr(
+                    "A residential area is in the area: keep {} m from it in the "
+                    "A3 subcategory."
+                ).format(checks.A3_DISTANCE_M),
+                details,
+            )
+        if finding.status == checks.LIMITED:
+            return (
+                self.tr(
+                    "Residential area at {} m from the area: less than the {} m of "
+                    "the A3 subcategory."
+                ).format(facts["distance_m"], checks.A3_DISTANCE_M),
+                details,
+            )
+        return (
+            self.tr("Nearest residential area at {} m from the area.").format(
+                facts["distance_m"]
+            ),
+            details,
+        )
+
+    def _describe_sensitive(self, result, report):
         items = result.finding.items
         if not items:
             return (
-                self.tr("No activity or interest area within {} m.").format(
-                    checks.NEARBY_M
-                ),
+                (
+                    self.tr("No activity or interest area within {} m of the area.")
+                    if report.is_area
+                    else self.tr("No activity or interest area within {} m.")
+                ).format(checks.NEARBY_M),
                 [],
             )
         details = [
@@ -623,18 +867,27 @@ class VerificationPage(QWidget):
             for item in items
         ]
         return (
-            self.tr("{} activity or interest area(s) within {} m.").format(
-                len(items), checks.NEARBY_M
-            ),
+            (
+                self.tr("{} activity or interest area(s) within {} m of the area.")
+                if report.is_area
+                else self.tr("{} activity or interest area(s) within {} m.")
+            ).format(len(items), checks.NEARBY_M),
             details,
         )
 
-    def _describe_obstacles(self, result, _report):
+    def _describe_obstacles(self, result, report):
         items = result.finding.items
         if not items:
             return (
-                self.tr(
-                    "No power line or point structure within {} m in the BD TOPO."
+                (
+                    self.tr(
+                        "No power line or point structure within {} m of the area "
+                        "in the BD TOPO."
+                    )
+                    if report.is_area
+                    else self.tr(
+                        "No power line or point structure within {} m in the BD TOPO."
+                    )
                 ).format(checks.NEARBY_M),
                 [],
             )
@@ -651,20 +904,24 @@ class VerificationPage(QWidget):
                 text += " " + self.tr("(height {} m)").format(item["height_m"])
             details.append((text, "", ""))
         return (
-            self.tr("{} obstacle(s) within {} m (nearest listed).").format(
-                len(items), checks.NEARBY_M
-            ),
+            (
+                self.tr("{} obstacle(s) within {} m of the area (nearest listed).")
+                if report.is_area
+                else self.tr("{} obstacle(s) within {} m (nearest listed).")
+            ).format(len(items), checks.NEARBY_M),
             details,
         )
 
-    def _describe_centipede(self, result, _report):
+    def _describe_centipede(self, result, report):
         finding = result.finding
         if finding.facts.get("none_active"):
             return self.tr("No active Centipède base found."), []
         base = finding.items[0]
-        text = self.tr("Nearest active base: {}, at {:.1f} km.").format(
-            base["mount_point"], base["distance_km"]
-        )
+        text = (
+            self.tr("Nearest active base to the centre of the area: {}, at {:.1f} km.")
+            if report.is_area
+            else self.tr("Nearest active base: {}, at {:.1f} km.")
+        ).format(base["mount_point"], base["distance_km"])
         if finding.status == checks.NOTE:
             text += " " + self.tr("Far: the RTK precision drops with the distance.")
         details = []
@@ -703,6 +960,162 @@ class VerificationPage(QWidget):
             local(times.sunset),
             local(times.dawn),
             local(times.dusk),
+        )
+
+    def describe_procedure(self, procedure) -> tuple[str, str, list]:
+        """``(title, text, details)`` of a procedure (core/procedures.py)."""
+        facts = procedure.facts
+        link = procedure.link
+        code = procedure.code
+        if code == procedures.ZICAD:
+            return (
+                self.tr("ZICAD derogation"),
+                self.tr(
+                    "Capturing photos, videos or other data from the aircraft is "
+                    "forbidden in a ZICAD without a derogation, asked at least two "
+                    "months before (Haut fonctionnaire de défense)."
+                ),
+                [(site, "", "") for site in facts.get("sites", [])]
+                + [(self.tr("Ask for the derogation"), link, link)],
+            )
+        if code == procedures.PARK_CORE:
+            return (
+                self.tr("Core of a national park"),
+                self.tr(
+                    "{}: the decree of the park usually forbids motorised "
+                    "overflight of its core below 1,000 m without an individual "
+                    "authorisation of its director. Ask the park well in advance "
+                    "(up to two months for the Écrins)."
+                ).format(facts.get("name", "")),
+                [(self.tr("Page of the park (INPN)"), link, link)] if link else [],
+            )
+        if code == procedures.PROTECTED:
+            kind = facts.get("kind", "")
+            source = catalog.BY_ID.get("protected_" + kind)
+            label = QCoreApplication.translate("Layers", source.title) if source else ""
+            return (
+                self.tr("Rules of a protected area"),
+                self.tr(
+                    "{} ({}): read its decree or order (INPN page, or its manager) "
+                    "before flying."
+                ).format(facts.get("name", ""), label),
+                [(self.tr("INPN page"), link, link)] if link else [],
+            )
+        if code == procedures.SIA_ZONE:
+            restriction = restriction_label(facts.get("restriction", ""))
+            details = [
+                (text, "", "")
+                for text in (facts.get("message"), facts.get("conditions"))
+                if text
+            ]
+            if link:
+                details.append((self.tr("Site of the authority"), link, link))
+            return (
+                self.tr("UAS zone {}").format(facts.get("name", "")),
+                self.tr("{}. Authority: {}.").format(
+                    restriction, facts.get("authority") or "?"
+                ),
+                details,
+            )
+        if code == procedures.OPEN_FORBIDDEN:
+            return (
+                self.tr("Outside the open category"),
+                self.tr(
+                    "Flight prohibited here in the open category (restriction "
+                    "map): only possible in the specific category, with a "
+                    "declaration or an authorisation of the DGAC."
+                ),
+                [(self.tr("Specific category"), link, link)],
+            )
+        if code == procedures.AGGLOMERATION:
+            return (
+                self.tr("Agglomeration"),
+                self.tr(
+                    "In the open category, flying in public space in an "
+                    "agglomeration is forbidden: such flights belong to the "
+                    "specific category."
+                ),
+                [(self.tr("Questions and answers of the DGAC"), link, link)],
+            )
+        if code == procedures.A3_DISTANCE:
+            return (
+                self.tr("Distance to residential areas"),
+                self._a3_text(facts),
+                [(self.tr("Open category"), link, link)],
+            )
+        if code == procedures.NIGHT:
+            return (
+                self.tr("Night"),
+                self.tr(
+                    "Flying at night is forbidden in the open category; a "
+                    "derogation of the prefect is asked at least {} days before. "
+                    "The times of the sun are in the Sun card."
+                ).format(facts.get("days")),
+                [(self.tr("Open category sheet (DGAC)"), link, link)],
+            )
+        if code == procedures.ALPHATANGO:
+            return (
+                self.tr("AlphaTango"),
+                self.tr(
+                    "The operator registers from {} g, or with a camera; a drone of "
+                    "{} g or more is registered there too, with an electronic "
+                    "signalling device. Choose the drone to check its card."
+                ).format(facts.get("operator_g"), facts.get("aircraft_g")),
+                [(self.tr("AlphaTango"), link, link)],
+            )
+        if code == procedures.NOT_OPEN:
+            return (
+                self.tr("Class {}").format(facts.get("class_mark")),
+                self.tr(
+                    "A drone for the standard scenarios of the specific category, "
+                    "not for the open category."
+                ),
+                [(self.tr("Specific category"), link, link)],
+            )
+        name = facts.get("name", "")
+        texts = {
+            procedures.OPERATOR: self.tr(
+                "{}: no operator registration number on its card. Register as "
+                "operator on AlphaTango."
+            ),
+            procedures.REGISTRATION: self.tr(
+                "{}: no AlphaTango registration on its card (800 g or more, or "
+                "electronic signalling)."
+            ),
+            procedures.SIGNALLING: self.tr(
+                "{}: declared without electronic signalling device, required from "
+                "800 g."
+            ),
+        }
+        return (
+            self.tr("AlphaTango"),
+            texts.get(code, "{}").format(name),
+            [(self.tr("AlphaTango"), link, link)],
+        )
+
+    def _a3_text(self, facts) -> str:
+        subcategory = facts.get("subcategory")
+        if subcategory == procedures.SUBCATEGORY_A1:
+            return self.tr(
+                "Closer than 150 m: with this {} drone, the A1 subcategory: never "
+                "over gatherings of people; overflight of people tolerated in C0, "
+                "accidental only in C1."
+            ).format(facts.get("class_mark"))
+        if subcategory == procedures.SUBCATEGORY_A2:
+            return self.tr(
+                "Closer than 150 m: with this C2 drone and the A2 certificate, the "
+                "A2 subcategory: never over uninvolved people, at least {} m from "
+                "them ({} m in low speed mode)."
+            ).format(facts.get("a2_m"), facts.get("a2_low_speed_m"))
+        if subcategory == procedures.SUBCATEGORY_A3:
+            return self.tr(
+                "This drone flies in the A3 subcategory only: 150 m from "
+                "residential, commercial, industrial or recreational areas. "
+                "Closer, the specific category."
+            )
+        return self.tr(
+            "Closer than 150 m: not in the A3 subcategory. Choose the drone to see "
+            "which subcategory its class allows."
         )
 
     def shutdown(self) -> None:

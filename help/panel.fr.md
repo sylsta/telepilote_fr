@@ -24,11 +24,10 @@ replace plus jamais son panneau automatiquement.
 | --- | --- |
 | Couches | les [couches](layers.md) utiles pour préparer un vol, ajoutées au projet en un clic, et l'import des zones géographiques UAS du SIA |
 | Point | le [point de décollage](point.md), choisi une fois, avec deux sections : Vérifications ([ce que disent les données](verification.md) en ce point : zones UAS, restrictions, ZICAD, espaces protégés, distances, base Centipède, soleil) et Vent ([prévision](wind.md) heure par heure à 10, 80 et 120 m) |
-| Zone | la [zone de la mission](zone.md), choisie une fois, avec deux sections : Hors ligne ([zones hors ligne](offline.md) : les couches de la zone téléchargées pour le terrain, le projet basculé vers elles et inversement) et Données ([données à garder et à traiter](download.md) : modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO) |
+| Zone | la [zone de la mission](zone.md), choisie une fois, avec trois sections : Hors ligne ([zones hors ligne](offline.md) : les couches de la zone téléchargées pour le terrain, le projet basculé vers elles et inversement) et Données ([données à garder et à traiter](download.md) : modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO) et Vérifications (les mêmes [vérifications](verification.md) sur la zone) |
 | Drones | l'[inventaire des drones](drones.md) de l'équipe |
 
 Au bout de la barre d'onglets, deux petits boutons : **?** (cette
 documentation, et *À propos de Télépilote FR* : objet de l'extension, ses
 limites, sources des données, liens vers le code source) et l'engrenage
 (les réglages). Les deux sont aussi dans *Extensions > Télépilote FR*.
-

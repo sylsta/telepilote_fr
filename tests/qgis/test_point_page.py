@@ -19,8 +19,8 @@ class SyncRunner:
     def __init__(self):
         self.calls = []
 
-    def __call__(self, lon, lat, day, folder, on_done):
-        self.calls.append((lon, lat))
+    def __call__(self, area, day, folder, on_done):
+        self.calls.append(area.centre())
         on_done(None, "no network in the tests")
 
 
@@ -66,7 +66,7 @@ def test_one_point_for_both_sections(qgis_app, personal_root, project, canvas):
 
         page.picker.set_point(2.35, 48.85)
         assert page.checks.check()
-        assert runner.calls[0] == (2.35, 48.85)
+        assert runner.calls[0] == pytest.approx((2.35, 48.85))
         assert page.wind.refresh()
         assert "latitude=48.85" in service.urls[0]
 

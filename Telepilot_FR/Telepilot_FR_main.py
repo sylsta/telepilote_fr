@@ -178,7 +178,9 @@ class TelepiloteFrPlugin:
         self.dock.add_page(
             self.zone_page,
             self.tr("Zone"),
-            self.tr("The area of the mission: offline layers and data to download"),
+            self.tr(
+                "The area of the mission: offline layers, data to download, checks"
+            ),
         )
         # Info icons next to the catalogue layers in the QGIS layer tree.
         self.source_indicators = SourceIndicators(self.iface.layerTreeView())

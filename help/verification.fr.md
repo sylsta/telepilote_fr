@@ -23,9 +23,18 @@ proche, et les heures du soleil.
    [vent](wind.md) utilise le même.
 2. Choisissez le **jour** du vol : il fixe les heures du soleil et le
    cycle des zones UAS du SIA utilisé.
-3. Cliquez sur **Vérifier**. Une quinzaine de requêtes partent en
+3. Choisissez le **drone** du vol dans l'inventaire (facultatif) : les
+   démarches à prévoir suivent sa classe et sa fiche.
+4. Cliquez sur **Vérifier**. Une quinzaine de requêtes partent en
    arrière-plan (l'avancement est dans la barre des tâches de QGIS) ; le
    panneau reste utilisable.
+
+Les mêmes vérifications se font sur la zone de mission dans la section
+**Vérifications** de l'onglet [Zone](zone.md) : un objet compte dès qu'il
+touche la zone, et les distances se mesurent depuis le bord de la zone
+(0 à l'intérieur) ; la base Centipède la plus proche et le soleil sont
+ceux du centre de la zone. Une zone de 10 km de côté au plus peut être
+vérifiée.
 
 Chaque vérification est une carte, marquée par son statut ; les cartes
 sont empilées, les plus graves d'abord, le soleil en dernier, sous une
@@ -69,3 +78,24 @@ du point au contour des objets.
 Les vérifications demandent du réseau ; sur le terrain sans réseau, les
 zones UAS et le soleil sont toujours donnés, les autres cartes sont
 marquées ?.
+
+## Démarches à prévoir
+
+Sous les vérifications, **Démarches à prévoir** liste ce qui découle de ce
+qui a été trouvé et du drone choisi, chacune avec le lien vers la page
+officielle et, dans son infobulle, la source où elle a été lue et le jour
+(21 décembre 2026). Ce sont des rappels pour la catégorie Ouverte, jamais
+une autorisation : la réglementation change, et seuls les textes
+officiels font foi.
+
+| Constat | Démarche | Source |
+| --- | --- | --- |
+| ZICAD | dérogation pour capter des données, à demander au moins deux mois avant | [démarche du Haut fonctionnaire de défense](https://demarche.numerique.gouv.fr/commencer/derogation-zicad) |
+| Cœur de parc national | autorisation individuelle du directeur du parc pour un survol à moins de 1 000 m (jusqu'à deux mois aux Écrins) | décret du parc ; [exemple des Écrins](https://demarche.numerique.gouv.fr/commencer/demande-d-autorisation-de-survol-drone-dans-le-coe) |
+| Autre espace protégé | son propre décret ou arrêté, sur sa fiche INPN | INPN |
+| Zone UAS soumise à conditions ou interdite | ses conditions et son autorité, d'après le jeu de données | SIA |
+| Vol interdit sur la carte des restrictions | seulement hors catégorie Ouverte (catégorie Spécifique) | [catégorie Spécifique](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-specifique) |
+| Agglomération (remarque de la carte) | le vol en espace public en agglomération est interdit en catégorie Ouverte | [questions-réponses de la DGAC](https://www.ecologie.gouv.fr/sites/default/files/documents/FAQ_Transition_europeenne_UAS.pdf) |
+| Zone d'habitation à moins de 150 m | selon la classe : A1 en C0 ou C1 ; A2 en C2 avec le certificat A2 (30 m des tiers, 5 m en mode basse vitesse) ; sinon l'A3 exige les 150 m | [catégorie Ouverte](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-ouverte) |
+| Toujours | pas de vol de nuit en catégorie Ouverte ; dérogation du préfet au moins 30 jours avant | [fiche réflexe catégorie Ouverte](https://www.ecologie.gouv.fr/sites/default/files/documents/Fiche_Reflexe_categorie_Ouverte.pdf) |
+| Toujours | AlphaTango : exploitant dès 250 g ou avec une caméra, drone enregistré avec signalement électronique dès 800 g ; avec un drone choisi, ce qui manque à sa fiche | [catégorie Ouverte](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-ouverte) |

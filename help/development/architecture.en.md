@@ -19,8 +19,10 @@ Telepilot_FR/
 │   ├── wind.py           wind forecast at a point (Open-Meteo request, answer)
 │   ├── sun.py            sunrise, sunset, civil twilight (NOAA)
 │   ├── checks.py         statuses of the Verification checks
-│   ├── verification.py   the Verification checks at a point (requests,
+│   ├── verification.py   the checks at a point or over an area (requests,
 │   │                     point in polygon, distances)
+│   ├── procedures.py     procedures to plan from the checks and the drone,
+│   │                     each rule dated and linked to its source
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of

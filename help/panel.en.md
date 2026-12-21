@@ -22,11 +22,10 @@ panel automatically again.
 | --- | --- |
 | Layers | the [layers](layers.md) useful to prepare a flight, added to the project in one click, and the import of the UAS geographical zones of the SIA |
 | Point | the [take-off point](point.md), chosen once, with two sections: Checks ([what the data say](verification.md) there: UAS zones, restrictions, ZICAD, protected areas, distances, Centipède base, sun) and Wind ([forecast](wind.md) hour by hour at 10, 80 and 120 m) |
-| Zone | the [area of the mission](zone.md), chosen once, with two sections: Offline ([offline areas](offline.md): the layers of the area downloaded for the field, the project switched to them and back) and Data ([data to keep and process](download.md): LiDAR HD models and point clouds, RGE ALTI, BD TOPO) |
+| Zone | the [area of the mission](zone.md), chosen once, with three sections: Offline ([offline areas](offline.md): the layers of the area downloaded for the field, the project switched to them and back) and Data ([data to keep and process](download.md): LiDAR HD models and point clouds, RGE ALTI, BD TOPO) and Checks (the same [checks](verification.md) over the area) |
 | Drones | the team's [drone inventory](drones.md) |
 
 At the right end of the tab bar, two small buttons: **?** (this
 documentation, and *About Télépilote FR*: purpose of the plugin, its
 limits, sources of the data, links to the source code) and the gear
 (the settings). Both are also in *Plugins > Télépilote FR*.
-
