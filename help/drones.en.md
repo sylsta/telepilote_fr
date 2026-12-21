@@ -9,8 +9,9 @@ library are shared by everyone who uses it.
 ## The list
 
 Each row shows the name of the drone, then its model, its class and its
-AlphaTango registration (or its serial number). A ⇄ icon marks the drones
-of a team library. The **filter** searches the names, models, classes,
+AlphaTango registration (or its serial number), and the number of its
+flights and hours in the [flight log](flights.md). A ⇄ icon marks the
+drones of a team library. The **filter** searches the names, models, classes,
 serial numbers, registrations, operator numbers and notes.
 
 Below the list, the details of the selected drone: every field, the

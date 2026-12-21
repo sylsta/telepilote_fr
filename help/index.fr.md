@@ -1,57 +1,84 @@
 # Télépilote FR
 
 **Télépilote FR** est une extension QGIS 3 / QGIS 4 pour préparer des vols
-de drone en France.
+de drone en France : les données du site, ce qu'elles disent, les
+démarches à prévoir, le vent, le terrain sans réseau, les drones et les
+vols de l'équipe.
 
 Elle ajoute à QGIS un **panneau Télépilote FR**. Quand le planificateur de
 missions [FlyPath](https://plugins.qgis.org/plugins/FlyPath/) est installé,
-le panneau s'ouvre en onglet à côté de celui de FlyPath ; Télépilote FR
-fonctionne aussi sans FlyPath.
-
-Sa page **Drones** contient l'[inventaire des drones](drones.md) de
-l'équipe : modèle, classe, masse, numéro de série, numéro d'exploitant,
-enregistrement AlphaTango et dispositif de signalement électronique, avec
-des rappels des règles françaises.
-
-Ses données sont rangées dans des **bibliothèques** : une bibliothèque
-personnelle dans votre profil QGIS, et des bibliothèques d'équipe, dossiers
-partagés par votre équipe (typiquement avec Nextcloud), que Télépilote FR
-trouve dans vos dossiers Nextcloud. Voir
-[Réglages et bibliothèques](settings.md).
-
-Sa page **Couches** ajoute au projet, en un clic, les
-[couches](layers.md) utiles pour préparer un vol : zones géographiques UAS
-du SIA, restrictions drones, zones interdites à la captation aérienne
-(ZICAD), espaces protégés, zones d'habitation et
-sites sensibles, obstacles de la BD TOPO, bases RTK Centipède et leur
-portée, géodésie, cadastre et limites administratives, relief et fonds de
-carte ; chaque couche renvoie à la page de sa source.
-
-Sa page **Point** porte sur le [point de décollage](point.md), choisi une
-fois : ce que disent les données en ce point (zones UAS, restrictions
-drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et
-obstacles alentour, base Centipède la plus proche, heures du soleil :
-[vérifications](verification.md)), et la prévision du vent, heure par
-heure, à 10, 80 et 120 m au-dessus du sol ([vent](wind.md)).
-
-Sa page **Zone** porte sur la [zone de la mission](zone.md), choisie une
-fois : ses couches téléchargées et le projet basculé vers les copies
-locales, pour [travailler sur le terrain sans réseau](offline.md), et ses
-données à garder et à traiter : modèles et nuages de points LiDAR HD, RGE
-ALTI, BD TOPO ([données](download.md)).
+le panneau s'ouvre en onglet à côté de celui de FlyPath et lit sa mission
+(point de décollage, zone, points de passage) ; Télépilote FR fonctionne
+aussi sans FlyPath.
 
 !!! warning "Outil non officiel"
     Télépilote FR affiche des données ouvertes officielles mais ne donne
-    aucune autorisation. Vérifier la réglementation en vigueur, y compris
-    les zones géographiques UAS, reste de la responsabilité du télépilote.
+    aucune autorisation. « Rien trouvé » ne veut jamais dire qu'un vol est
+    permis : vérifier la réglementation en vigueur, y compris les zones
+    géographiques UAS, et décider de voler restent de la responsabilité du
+    télépilote.
+
+## Le panneau, onglet par onglet
+
+**Couches** : les [couches](layers.md) utiles pour préparer un vol,
+ajoutées au projet en un clic : zones géographiques UAS du SIA (importées
+depuis leur fichier officiel), restrictions drones, zones interdites à la
+captation aérienne (ZICAD), espaces protégés, zones d'habitation et zones
+d'activité, obstacles de la BD TOPO, bases RTK Centipède et leur portée,
+géodésie, cadastre, forêts publiques et limites administratives, relief
+et fonds de carte ; chaque couche renvoie à la page de sa source.
+
+**Point** : le [point de décollage](point.md), choisi une fois (centre de
+la carte, point cliqué ou mission FlyPath), pour deux sections :
+
+- **Vérifications** : [ce que disent les données](verification.md) en ce
+  point pour un jour donné (zones UAS, restrictions, ZICAD, espaces
+  protégés, forêts publiques, distances aux zones d'habitation, sites et
+  obstacles, base Centipède la plus proche, heures du soleil), les
+  **démarches à prévoir** avec leurs liens officiels, les **contacts** de
+  la mairie, de la gendarmerie et de la police, une **fiche PDF**, et le
+  vol noté dans le carnet ;
+- **Vent** : la [prévision](wind.md) heure par heure à 10, 80 et 120 m, et
+  une **carte du vent** en flèches autour du point.
+
+**Zone** : la [zone de la mission](zone.md), choisie une fois (rectangle
+tracé, vue de la carte ou mission FlyPath), pour quatre sections :
+
+- **Hors ligne** : ses couches téléchargées, et le projet basculé vers les
+  copies locales, pour [travailler sur le terrain sans réseau](offline.md) ;
+- **Données** : ses [données à garder et à traiter](download.md) : modèles
+  et nuages de points LiDAR HD, RGE ALTI, BD TOPO ;
+- **Vérifications** : les mêmes [vérifications](verification.md) sur
+  toute la zone ;
+- **Profil** : [le sol, les bâtiments et les arbres, et le
+  drone](profile.md) le long du trajet de la mission FlyPath, avec les
+  obstacles et la limite de 120 m.
+
+**Drones** : deux sections :
+
+- **Inventaire** : l'[inventaire des drones](drones.md) de l'équipe :
+  modèle, classe, masse, numéro de série, numéro d'exploitant,
+  enregistrement AlphaTango et dispositif de signalement électronique,
+  avec des rappels des règles françaises et les vols et heures de chaque
+  drone ;
+- **Carnet de vol** : les [vols](flights.md) de l'équipe, avec leur drone,
+  leur télépilote, leur lieu, leur catégorie et le résultat des
+  vérifications ; export CSV et carte.
+
+Les données de l'équipe (drones, vols) sont rangées dans des
+**bibliothèques** : une bibliothèque personnelle dans votre profil QGIS,
+et des bibliothèques d'équipe, dossiers partagés par votre équipe
+(typiquement avec Nextcloud). Voir [Réglages et bibliothèques](settings.md).
 
 ## Par où commencer
 
 - [Installation](installation.md)
 - [Le panneau](panel.md)
-- [Inventaire des drones](drones.md)
 - [Couches](layers.md)
-- [Point de décollage](point.md) : [vérifications](verification.md), [vent](wind.md)
-- [Zone de mission](zone.md) : [hors ligne](offline.md), [données](download.md)
+- [Point de décollage](point.md) : [vérifications](verification.md),
+  [vent](wind.md)
+- [Zone de mission](zone.md) : [hors ligne](offline.md),
+  [données](download.md), [profil](profile.md)
+- [Inventaire des drones](drones.md), [carnet de vol](flights.md)
 - [Réglages et bibliothèques](settings.md)
 - [En cas de problème](troubleshooting.md)

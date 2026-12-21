@@ -22,37 +22,52 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
 
 - A **Télépilote FR panel**, placed next to the
   [FlyPath](https://plugins.qgis.org/plugins/FlyPath/) mission planner when
-  it is installed (Télépilote FR also works without it).
-- **Libraries**: a personal library in the QGIS profile and team libraries,
-  folders shared with Nextcloud (found automatically in the Nextcloud
-  folders, same name for the whole team), set up in a page of the QGIS
-  options.
-- The team's **drone inventory**: model, class, mass, serial number,
-  operator number, AlphaTango registration and electronic signalling
-  device, with reminders of the French rules, kept in these libraries.
-- A **public interface** (`Telepilot_FR.api`) for other plugins: libraries,
-  drones, signals, and their own information shown on each drone.
+  it is installed, whose mission it reads (Télépilote FR also works
+  without it).
 - The **layers** useful to prepare a flight, added to the project in one
   click: UAS geographical zones of the SIA (imported from its ED-269 file),
-  drone restrictions, ZICAD, protected areas,
-  residential areas and sensitive sites, obstacles, Centipède RTK bases
-  and their range, geodesy, cadastre and administrative boundaries,
-  relief (LiDAR HD) and base maps; each with a link to the page of its
-  source.
-- **Mission area** (drawn rectangle, map view or FlyPath mission), chosen
+  drone restrictions, ZICAD, protected areas, residential areas and
+  activity areas (one check box per category), obstacles, Centipède RTK
+  bases and their range, geodesy, cadastre, public forests and
+  administrative boundaries, relief (LiDAR HD) and base maps; each with a
+  link to the page of its source.
+- **Take-off point** (map centre, point picked, FlyPath mission), chosen
+  once for:
+  - **checks**: what the data say there, check by check (UAS zones,
+    restrictions, ZICAD, protected areas, public forests, residential
+    areas, sites and obstacles, Centipède base, sun), never an
+    authorisation; the **procedures to plan** (ZICAD, national park, ONF,
+    night, agglomeration, A1/A2/A3 by class of the drone, orders of the
+    prefect, AlphaTango…), each with its official link and the day it was
+    read; the **contacts** of the town hall, gendarmerie and police
+    (Annuaire de l'administration); a **PDF sheet**;
+  - **wind**: hourly forecast at 10, 80 and 120 m and gusts, and a **wind
+    map** of arrows around the point (Météo-France models via Open-Meteo;
+    free service for non-commercial use only, API key for a professional
+    use).
+- **Mission area** (drawn rectangle, map view, FlyPath mission), chosen
   once for:
   - **offline areas**: the layers of the project downloaded for the area,
     and the project switched to the local copies for the field;
   - **data** to keep and process: LiDAR HD models and point clouds, RGE
-    ALTI at 1 m or 5 m, BD TOPO.
-- **Take-off point**, chosen once for:
-  - **checks**: what the data say there, check by check (UAS zones, drone
-    restrictions, ZICAD, protected areas, distance to residential areas,
-    sites and obstacles, nearest Centipède base, sun), never an
-    authorisation;
-  - **wind**: hourly forecast at 10, 80 and 120 m and gusts (Météo-France
-    models via Open-Meteo; free service for non-commercial use only, API
-    key for a professional use).
+    ALTI at 1 m or 5 m, BD TOPO;
+  - the same **checks** over the whole area;
+  - the **profile** of the FlyPath mission: ground (RGE ALTI), buildings
+    and trees (LiDAR HD), drone, obstacles and the 120 m limit.
+- **Libraries**: a personal library in the QGIS profile and team
+  libraries, folders shared with Nextcloud (found automatically in the
+  Nextcloud folders, same name for the whole team), set up in a page of
+  the QGIS options; they hold:
+  - the team's **drone inventory**: model, class, mass, serial number,
+    operator number, AlphaTango registration and electronic signalling
+    device, with reminders of the French rules;
+  - the **flight log**: flights with their drone, pilot, place, category
+    and the result of the checks, totals by drone, CSV export, map;
+  - the **flight zones**: sites used again and again (outline, take-off
+    points, height limit, procedures); their tab is in progress.
+- A **public interface** (`Telepilot_FR.api`) for other plugins:
+  libraries, drones, flights, flight zones, signals, and their own
+  information shown on each drone.
 - Interface and documentation in English and French.
 
 **Unofficial tool.** Télépilote FR shows official open data but grants no

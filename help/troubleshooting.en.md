@@ -36,3 +36,44 @@ it and click **Use the new folder**. See
 The Nextcloud client uses *virtual files* for that folder: files are only
 downloaded when opened. In the Nextcloud client, make the library folder
 **always available offline** before leaving.
+
+## A check says "could not be read"
+
+The service of that source did not answer (no network, service down or
+changed): nothing can be said about it, and it is never shown as "nothing
+found". Run the checks again later; the message of the card gives the
+error. Without network, only the UAS zones of the SIA (imported file) and
+the sun can be checked.
+
+## The UAS zones are "?" in the checks
+
+No dataset of the SIA has been imported, or its cycle is outdated: import
+the current file in the [Layers](layers.md#uas-geographical-zones-of-the-sia)
+tab.
+
+## The contacts are empty
+
+The Annuaire de l'administration did not answer, or holds no town hall,
+gendarmerie or police for these communes: the card says which. Over a
+large area, only the first 20 communes are asked.
+
+## The profile says "No FlyPath mission shown"
+
+The Profile section reads the waypoints of the mission that FlyPath shows
+on the map: plan (or open) the mission in FlyPath, then click ⟳. A
+mission of FlyPath older than its version 7 may not name its waypoint
+layer: the section then looks for a layer with `seq` and `mission` fields
+in FlyPath's group.
+
+## The Wind map button is greyed
+
+The wind map uses the hours of the table: click **Refresh** first. It is
+also greyed while a map is being asked, and when the wind forecast is
+turned off in the settings.
+
+## A flight or a drone shows "conflict"
+
+Two people changed the same file of a team library at the same time, and
+Nextcloud kept both versions. For a drone, **Resolve…** shows the
+differences and keeps one version; for a flight, delete the copy you do
+not want (⋯ > **Delete…**).

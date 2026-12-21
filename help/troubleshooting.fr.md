@@ -41,3 +41,44 @@ Le client Nextcloud utilise des *fichiers virtuels* pour ce dossier : les
 fichiers ne sont téléchargés qu'à leur ouverture. Dans le client Nextcloud,
 rendez le dossier de la bibliothèque **toujours disponible hors ligne**
 avant de partir.
+
+## Une vérification indique « n'a pas pu être lue »
+
+Le service de cette source n'a pas répondu (pas de réseau, service arrêté
+ou modifié) : on ne peut rien en dire, et ce n'est jamais présenté comme
+« rien trouvé ». Relancez les vérifications plus tard ; le message de la
+carte donne l'erreur. Sans réseau, seules les zones UAS du SIA (fichier
+importé) et le soleil peuvent être vérifiés.
+
+## Les zones UAS sont « ? » dans les vérifications
+
+Aucun jeu de données du SIA n'a été importé, ou son cycle est périmé :
+importez le fichier en vigueur dans l'onglet
+[Couches](layers.md#zones-geographiques-uas-du-sia).
+
+## Les contacts sont vides
+
+L'Annuaire de l'administration n'a pas répondu, ou ne contient ni mairie,
+ni gendarmerie, ni police pour ces communes : la carte le dit. Sur une
+grande zone, seules les 20 premières communes sont interrogées.
+
+## Le profil indique « Aucune mission FlyPath affichée »
+
+La section Profil lit les points de passage de la mission que FlyPath
+affiche sur la carte : préparez (ou ouvrez) la mission dans FlyPath, puis
+cliquez sur ⟳. Une mission d'un FlyPath antérieur à sa version 7 peut ne
+pas nommer sa couche de points de passage : la section cherche alors une
+couche avec des champs `seq` et `mission` dans le groupe de FlyPath.
+
+## Le bouton Carte du vent est grisé
+
+La carte du vent utilise les heures du tableau : cliquez d'abord sur
+**Actualiser**. Il est aussi grisé pendant la demande d'une carte, et
+quand la prévision du vent est désactivée dans les réglages.
+
+## Un vol ou un drone affiche « conflit »
+
+Deux personnes ont modifié en même temps le même fichier d'une
+bibliothèque d'équipe, et Nextcloud a gardé les deux versions. Pour un
+drone, **Résoudre…** montre les différences et garde une version ; pour
+un vol, supprimez la copie dont vous ne voulez pas (⋯ > **Supprimer…**).

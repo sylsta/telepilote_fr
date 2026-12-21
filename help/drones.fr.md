@@ -10,8 +10,9 @@ partagés par tous ceux qui l'utilisent.
 ## La liste
 
 Chaque ligne affiche le nom du drone, puis son modèle, sa classe et son
-enregistrement AlphaTango (ou son numéro de série). Une icône ⇄ signale les
-drones d'une bibliothèque d'équipe. Le **filtre** cherche dans les noms,
+enregistrement AlphaTango (ou son numéro de série), et le nombre de ses
+vols et ses heures dans le [carnet de vol](flights.md). Une icône ⇄ signale
+les drones d'une bibliothèque d'équipe. Le **filtre** cherche dans les noms,
 modèles, classes, numéros de série, enregistrements, numéros d'exploitant et
 notes.
 

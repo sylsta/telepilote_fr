@@ -12,10 +12,13 @@ Telepilot_FR/
 │   ├── dates.py          relative dates ("2 h ago")
 │   ├── drone.py          the drone card, its JSON format, the reminders
 │   ├── drone_store.py    the drone files of a library
-│   ├── flypath.py        FlyPath's drone models, when FlyPath is loaded
+│   ├── flypath.py        FlyPath's drone models and flight altitude, when
+│   │                     FlyPath is loaded (read only)
 │   ├── layer_catalog.py  the layers of the Layers page, QGIS data sources
 │   ├── sia.py            UAS geographical zones of the SIA (ED-269 → GeoJSON)
 │   ├── offline.py        offline areas: tiles, estimates, MBTiles, offline.json
+│   ├── lidar.py          LiDAR HD, RGE ALTI and BD TOPO downloads: tile grid,
+│   │                     index, estimate, download.json
 │   ├── wind.py           wind forecast at a point (Open-Meteo request, answer)
 │   ├── sun.py            sunrise, sunset, civil twilight (NOAA)
 │   ├── checks.py         statuses of the Verification checks
@@ -48,13 +51,20 @@ Telepilot_FR/
 │   ├── drone_dialog.py   creating or editing a drone card
 │   ├── list_view.py      two-line lists for the narrow panel
 │   ├── messages.py       translated texts of the codes of core/
-│   ├── layers_page.py    the Layers page (catalogue, SIA import)
+│   ├── layers_page.py    the Layers tab (catalogue, SIA import)
+│   ├── sia_files.py      the imported UAS zones of the SIA: import, cycle
+│   ├── source_indicators.py  info icons of the catalogue layers in the
+│   │                     layer tree
 │   ├── layer_loader.py   adding catalogue layers to the project
 │   ├── layer_styles.py   styles of the vector layers
 │   ├── offline.py        offline areas: download task, switch, extents
 │   ├── offline_page.py   the Offline section (prepare, list, switch, delete)
-│   ├── point_page.py     the Point page: the point, Checks and Wind sections
-│   ├── zone_page.py      the Zone page: the area, Offline, Data, Checks and
+│   ├── download_page.py  the Data section (LiDAR HD, RGE ALTI, BD TOPO)
+│   ├── lidar_download.py the download task of the Data section, VRTs
+│   ├── area_picker.py    the area of the mission (rectangle, map, FlyPath),
+│   │                     shared by the sections of the Zone tab
+│   ├── point_page.py     the Point tab: the point, Checks and Wind sections
+│   ├── zone_page.py      the Zone tab: the area, Offline, Data, Checks and
 │   │                     Profile sections
 │   ├── point_picker.py   the take-off point (buttons, marker), shared
 │   ├── wind_page.py      the Wind section (request, table, wind map)
@@ -82,7 +92,13 @@ position). When FlyPath is installed, the panel is tabified with FlyPath's
 governs afterwards. As QGIS loads plugins in an unspecified order, the
 placement is attempted at `initGui` and again at `initializationCompleted`.
 
-Télépilote FR never touches FlyPath's own widgets.
+Télépilote FR never changes anything of FlyPath. It only reads: the list
+of its drone models and its flight altitude (`core/flypath.py`, its panel
+widgets read through guarded `getattr`), and the layers of its mission
+(its layer group, custom property `flypath_group`: the extent for the
+pickers, the waypoint layer for the profile). Writing into FlyPath (a
+flight zone sent as its survey area) is left to FlyPath Plus, through
+`Telepilot_FR.api`.
 
 ## Translations
 
@@ -239,15 +255,27 @@ exists, so that users without a key are never asked for the master
 password. `gui/wind_page.py` asks one forecast per click on Refresh,
 through `QgsNetworkAccessManager` (proxy, SSL), keeps the last answer in
 `<personal library>/wind/last.json` for use without network. The point is
-the one of the Point page (`gui/point_picker.py`, shared with the
-checks), marked on the map with a `QgsRubberBand` while the page is
-shown. The
-weekly service check (`tests/qgis/test_layer_services.py`) calls the free
-service once.
+the one of the Point tab (`gui/point_picker.py`, shared with the
+checks), marked on the map with a `QgsRubberBand` while the tab is
+shown. The weekly service check (`tests/qgis/test_layer_services.py`)
+calls the free service once.
+
+The wind map asks the forecast of a grid of 5 × 5 points around the point
+in one request (lists of coordinates: `grid_points`, `grid_url`,
+`parse_grid`), and `gui/wind_map.py` puts it in a memory layer of the
+project (custom property `telepilote_fr_wind_map`) for the hour selected
+in the table and the height chosen: the arrows are placed at the points
+asked, not at the centre of the model cell given back. The layer and its
+rule-based renderer are made once; another hour or height only replaces
+its features (the renderer is made again only when the limit changes:
+replacing renderers while Python held references to their rules crashed
+QGIS when the project was cleared).
 
 ## Verification
 
-`core/verification.py` runs every check at a point with a `fetch(url)`
+`core/verification.py` runs every check at a point, over a rectangle or
+over a polygon (`Area`: a rectangle in Web Mercator, of no size for a
+point, with the `outline` of a polygon) with a `fetch(url)`
 function it is given, so that the whole run is unit tested with canned
 answers. The Géoplateforme objects are asked in Web Mercator in a box
 around the point (`BBOX`, GeoJSON); whether the point is inside an object,
@@ -260,8 +288,14 @@ unknown), none of which says that a flight is allowed; a failed request
 gives "unknown", never "clear". `core/sun.py` computes the sun times
 (NOAA solar calculator). `gui/verification_page.py` runs the checks in a
 `QgsTask` (`QgsBlockingNetworkRequest`: proxy, SSL), stacks one card per
-check (`CheckCard`, the most serious first) with its source in the tooltip, and cancels a task still running
-when the plugin is unloaded.
+check (`CheckCard`, the most serious first) with its source in the
+tooltip, and cancels a task still running when the plugin is unloaded.
+`core/procedures.py` turns the findings and the drone chosen into the
+procedures to plan, each rule dated (`CHECKED`) and linked to its source
+(`SOURCES`); `core/contacts.py` finds the communes (Admin Express) and
+their town hall, gendarmerie and police in the Annuaire de
+l'administration; `gui/check_sheet.py` prints the report to PDF (HTML in
+a `QTextDocument`, map extract drawn by `QgsMapRendererSequentialJob`).
 
 The profile of a mission (`core/profile.py`) reads FlyPath's waypoint
 layer (custom property `flypath_kind` = `waypoints` in FlyPath's group;
@@ -275,3 +309,18 @@ request), reads the LiDAR HD surface models downloaded in the Data section
 50 m. The take-off point is the first waypoint of the flight, from which
 FlyPath measures its heights. The chart is drawn with QPainter (no
 plotting library).
+
+## Flight log and flight zones
+
+Flights (`core/flight.py`) and flight zones (`core/zone.py`) are items of
+the libraries, like the drones: one JSON file each, in the `flights` and
+`zones` sub-folders, read and written by `ItemStore` (atomic writes,
+change detection, conflict copies), with their own format identifier and
+version; keys a version does not know are kept. A flight points at its
+drone and its zone by identifier, and keeps their names. The flight log
+(`gui/flights_page.py`) gives the inventory the totals of each drone
+through an annotator registered by `gui/drones_tab.py`; "Log this
+flight" of the checks emits `logFlightRequested`, and the plugin opens
+the log on a flight filled in from the report (`flight.from_report`). A
+flight zone gives the checks its polygon, or its first take-off point
+(`FlightZone.area`); its tab is in progress.

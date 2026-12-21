@@ -51,7 +51,7 @@ for drone, library in api.drones():  # readable cards of every library
     print(drone.id, drone.name, drone.full_model, drone.class_mark)
 
 found = api.find_drone(drone_id)  # (drone, library) or None
-api.show_drones(drone_id)  # show the Drones page on it
+api.show_drones(drone_id)  # show the inventory (Drones tab) on it
 ```
 
 Refer to a drone by its `id`: names and files change. `api.drones()` reads
@@ -94,7 +94,8 @@ its zone by `zone_id`.
 
 ## Adding information to the drones
 
-A plugin linking its own data to drones can show it in the Drones page:
+A plugin linking its own data to drones can show it in the inventory
+(Inventory section of the Drones tab):
 
 ```python
 def annotate(drone):
@@ -123,7 +124,7 @@ api.events().librariesChanged.connect(reload)  # settings applied
 api.events().dronesChanged.connect(reload)  # inventory changed here
 ```
 
-`dronesChanged` is emitted for changes made in the Drones page. Changes
+`dronesChanged` is emitted for changes made in the inventory. Changes
 made by colleagues arrive through Nextcloud without notification: read
 the libraries again when your own page is shown.
 
