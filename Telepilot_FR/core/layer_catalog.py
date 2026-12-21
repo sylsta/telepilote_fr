@@ -165,6 +165,25 @@ PN_CORE_FILTER = "\"id_mnhn\" LIKE 'FR33%'"
 PN_ADHESION_FILTER = "\"id_mnhn\" LIKE 'FR34%'"
 PN_SUBSET = f"{PN_CORE_FILTER} OR {PN_ADHESION_FILTER}"
 
+#: Categories of the activity or interest areas of the BD TOPO (field
+#: "categorie"), the most useful to a remote pilot first. The eight values
+#: of the feature type, read on the WFS of the Géoplateforme on 21 December
+#: 2026 (no object without a category). Each one is a rule of the style of
+#: the layer, with its own check box in the legend: the stadiums, swimming
+#: pools or water works that clutter the map are hidden there, without
+#: changing what the checks look at (core/verification.py keeps them all).
+ACTIVITY_FIELD = "categorie"
+ACTIVITY_CATEGORIES = (
+    "Administratif ou militaire",
+    "Santé",
+    "Science et enseignement",
+    "Sport",
+    "Culture et loisirs",
+    "Industriel et commercial",
+    "Religieux",
+    "Gestion des eaux",
+)
+
 #: Range drawn around each Centipède base, in km, by default (the "Buffer
 #: 50km" of the Centipède map); set in the settings.
 DEFAULT_RTK_RANGE_KM = 50

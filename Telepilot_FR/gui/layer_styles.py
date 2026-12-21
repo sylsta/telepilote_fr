@@ -203,6 +203,76 @@ def _national_parks_renderer():
     return QgsRuleBasedRenderer(root)
 
 
+def activity_category_labels() -> dict[str, str]:
+    """Legend texts of the categories of the activity or interest areas
+    (:data:`~Telepilot_FR.core.layer_catalog.ACTIVITY_CATEGORIES`), keyed
+    by the value of the field, plus ``""`` for a category unknown to the
+    plugin (one added to the BD TOPO later)."""
+    return {
+        "Administratif ou militaire": QCoreApplication.translate(
+            "LayerStyles", "Administrative or military"
+        ),
+        "Santé": QCoreApplication.translate("LayerStyles", "Health"),
+        "Science et enseignement": QCoreApplication.translate(
+            "LayerStyles", "Science and education"
+        ),
+        "Sport": QCoreApplication.translate("LayerStyles", "Sport"),
+        "Culture et loisirs": QCoreApplication.translate(
+            "LayerStyles", "Culture and leisure"
+        ),
+        "Industriel et commercial": QCoreApplication.translate(
+            "LayerStyles", "Industry and trade"
+        ),
+        "Religieux": QCoreApplication.translate("LayerStyles", "Religious"),
+        "Gestion des eaux": QCoreApplication.translate(
+            "LayerStyles", "Water management"
+        ),
+        "": QCoreApplication.translate("LayerStyles", "Other"),
+    }
+
+
+#: Activity or interest areas: outline colour of each category (fill: the
+#: same colour, nearly transparent). Reds for the places a remote pilot
+#: keeps the furthest from (administrative and military sites, among which
+#: prisons; hospitals and their helicopters), orange for the schools, the
+#: magenta red of the former single style for the sport grounds (crowds),
+#: then quieter colours. Grey for a category unknown to the plugin.
+_ACTIVITY_COLOURS = {
+    "Administratif ou militaire": "150,20,40",
+    "Santé": "215,40,40",
+    "Science et enseignement": "230,120,0",
+    "Sport": "200,30,90",
+    "Culture et loisirs": "140,70,170",
+    "Industriel et commercial": "120,90,60",
+    "Religieux": "70,90,150",
+    "Gestion des eaux": "0,120,140",
+    "": "110,110,110",
+}
+
+
+def _activity_areas_renderer():
+    """Activity or interest areas: one rule per category (field
+    :data:`~Telepilot_FR.core.layer_catalog.ACTIVITY_FIELD`), each with its
+    check box in the legend, so that the categories of no use for a flight
+    (sport grounds, water works...) can be hidden; a last rule (ELSE) draws
+    the objects of a category the plugin does not know yet."""
+    labels = activity_category_labels()
+    root = QgsRuleBasedRenderer.Rule(None)
+    for value in (*catalog.ACTIVITY_CATEGORIES, ""):
+        colour = _ACTIVITY_COLOURS[value]
+        symbol = _fill(f"{colour},30", f"{colour},230", "0.5")
+        if value:
+            # Quotes doubled: a value with an apostrophe stays an SQL string.
+            quoted = value.replace("'", "''")
+            expression = f"\"{catalog.ACTIVITY_FIELD}\" = '{quoted}'"
+            rule = QgsRuleBasedRenderer.Rule(symbol, 0, 0, expression, labels[value])
+        else:
+            rule = QgsRuleBasedRenderer.Rule(symbol, 0, 0, "", labels[value])
+            rule.setIsElse(True)
+        root.appendChild(rule)
+    return QgsRuleBasedRenderer(root)
+
+
 #: Reference points: (shape, colour, size in mm, white dot in the centre).
 #: Each kind has its own shape and colour, so that they can be told apart
 #: when shown together; the geodetic marks keep the triangle of the maps.
@@ -570,8 +640,9 @@ def renderer_for(style: str):
         # Light brown, the colour of built-up areas on maps.
         return _single(_fill("200,140,90,45", "170,100,50,200", "0.3"))
     if style == catalog.STYLE_SENSITIVE_SITES:
-        # Magenta-red outline: places to keep away from or to warn.
-        return _single(_fill("200,30,90,30", "200,30,90,230", "0.5"))
+        # Places to keep away from or to warn: one colour and one legend
+        # check box per category.
+        return _activity_areas_renderer()
     if style == catalog.STYLE_RUNWAY:
         # Dark grey, as runways on aeronautical charts.
         return _single(_fill("70,70,70,200", "40,40,40,255", "0.2"))

@@ -116,7 +116,7 @@ INPN's own map service is not used: it was out of service in December
 | Layer | Drawn from | Notes |
 | --- | --- | --- |
 | Residential areas | 1:250,000 | towns, villages and hamlets in light brown: the open category keeps its distances from them (150 m in A3) |
-| Activity or interest areas | 1:100,000 | hospitals, prisons, military sites, schools, industrial sites…, outlined in magenta red, their kind (`nature`) as label |
+| Activity or interest areas | 1:100,000 | hospitals, prisons, military sites, schools, industrial sites…, their kind (`nature`) as label; one colour per category of the BD TOPO, each with its check box in the legend of the layer: administrative or military, health, science and education, sport, culture and leisure, industry and trade, religious, water management. Untick the categories of no use for your flights (sport grounds, water works…) to hide them: the [checks](verification.md) still look at all of them |
 
 None of them is ticked by default.
 

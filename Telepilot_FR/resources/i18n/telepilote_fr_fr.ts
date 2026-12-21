@@ -673,6 +673,46 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Area of adhesion</source>
         <translation>Aire d&apos;adhésion</translation>
     </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="212"/>
+        <source>Administrative or military</source>
+        <translation>Administratif ou militaire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="215"/>
+        <source>Health</source>
+        <translation>Santé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="216"/>
+        <source>Science and education</source>
+        <translation>Science et enseignement</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="219"/>
+        <source>Sport</source>
+        <translation>Sport</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="220"/>
+        <source>Culture and leisure</source>
+        <translation>Culture et loisirs</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="223"/>
+        <source>Industry and trade</source>
+        <translation>Industrie et commerce</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="226"/>
+        <source>Religious</source>
+        <translation>Religieux</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="227"/>
+        <source>Water management</source>
+        <translation>Gestion des eaux</translation>
+    </message>
 </context>
 <context>
     <name>Layers</name>

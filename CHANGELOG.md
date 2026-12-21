@@ -21,6 +21,7 @@ Changed: the Download and Offline tabs are the two sections, Offline and Data, o
 Changed: the Wind and Verification tabs are the two sections, Checks and Wind, of one "Point" tab, second after Layers: the take-off point (map centre, point clicked on the map or FlyPath mission) is chosen once at the top and marked once on the map
 Changed: the UAS zones of the SIA are imported on the Layers page (Import… and a button to the download page of the SIA, next to the line of the cycle in force), no longer on the Download page, which keeps the data of an area
 Changed: About is no longer a tab: Help and About are under a "?" button at the end of the tab bar, next to a Settings button; About Télépilote FR is also in the Plugins menu
+Changed: the activity or interest areas have one colour per category of the BD TOPO (administrative or military, health, science and education, sport, culture and leisure, industry and trade, religious, water management), each with its check box in the legend, to hide the categories of no use for a flight; the checks still look at all of them. A layer added with an earlier version keeps its single style: remove it and add it again
 Changed: the "Range" entry in the legend of the Centipède bases is unfolded when the layer is added, so that its circles (active and off bases) are seen at once
 
 ## 0.1.2 - 2026-12-19

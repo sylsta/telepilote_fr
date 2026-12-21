@@ -571,6 +571,44 @@ def test_national_parks_core_and_area_of_adhesion(qgis_app):
     assert styles[0] != styles[1]
 
 
+def test_activity_areas_one_rule_per_category(qgis_app):
+    from qgis.core import QgsFeature, QgsRenderContext, QgsVectorLayer
+
+    from Telepilot_FR.gui import layer_styles
+
+    layer = QgsVectorLayer(
+        "MultiPolygon?crs=EPSG:4326&field=categorie:string", "zai", "memory"
+    )
+    renderer = layer_styles.renderer_for(catalog.STYLE_SENSITIVE_SITES)
+    rules = renderer.rootRule().children()
+    labels = layer_styles.activity_category_labels()
+    # One rule per category of the BD TOPO, in the order of the catalogue,
+    # then one for a category unknown to the plugin.
+    assert [rule.label() for rule in rules] == [
+        labels[value] for value in (*catalog.ACTIVITY_CATEGORIES, "")
+    ]
+    assert rules[-1].isElse()
+    # Each one has its own check box in the legend.
+    keys = {item.ruleKey() for item in renderer.legendSymbolItems()}
+    assert len(keys) == len(rules)
+    context = QgsRenderContext()
+    renderer.startRender(context, layer.fields())
+    try:
+        matched = []
+        for value in ("Santé", "Sport", "Something new"):
+            feature = QgsFeature(layer.fields())
+            feature.setAttribute("categorie", value)
+            matched.append(
+                [
+                    rule.label()
+                    for rule in renderer.rootRule().rulesForFeature(feature, context)
+                ]
+            )
+    finally:
+        renderer.stopRender(context)
+    assert matched == [[labels["Santé"]], [labels["Sport"]], [labels[""]]]
+
+
 def test_info_icons_of_the_page(page, monkeypatch):
     # Each layer with a page of its source has an info icon; a click on
     # it opens that page, a click on the name does not.

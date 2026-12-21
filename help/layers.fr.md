@@ -122,7 +122,7 @@ Géoplateforme de l'IGN (types d'objets `patrinat_pn2:pn`,
 | Couche | Affichée à partir du | Remarques |
 | --- | --- | --- |
 | Zones d'habitation | 1:250 000 | villes, villages et hameaux en brun clair : la catégorie Ouverte garde ses distances avec elles (150 m en A3) |
-| Zones d'activité ou d'intérêt | 1:100 000 | hôpitaux, prisons, sites militaires, établissements d'enseignement, sites industriels…, contour rouge magenta, leur nature (`nature`) en étiquette |
+| Zones d'activité ou d'intérêt | 1:100 000 | hôpitaux, prisons, sites militaires, établissements d'enseignement, sites industriels…, leur nature (`nature`) en étiquette ; une couleur par catégorie de la BD TOPO, chacune avec sa case dans la légende de la couche : administratif ou militaire, santé, science et enseignement, sport, culture et loisirs, industrie et commerce, religieux, gestion des eaux. Décochez les catégories inutiles pour vos vols (terrains de sport, ouvrages d'eau…) pour les masquer : les [vérifications](verification.md) les examinent toutes |
 
 Aucune n'est cochée par défaut.
 
