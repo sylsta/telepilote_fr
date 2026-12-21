@@ -1,0 +1,284 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Tests of the checks at a take-off point, with canned answers."""
+
+import json
+from datetime import date
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+
+from Telepilot_FR.core import checks, verification
+from Telepilot_FR.core.offline import lonlat_to_mercator
+
+#: Montpellier.
+LON, LAT = 3.8767, 43.6108
+X, Y = lonlat_to_mercator(LON, LAT)
+#: Web Mercator metres per ground metre at the point.
+K = 1 / verification.ground_scale(LAT)
+
+
+def _square(cx, cy, half):
+    return {
+        "type": "Polygon",
+        "coordinates": [
+            [
+                [cx - half, cy - half],
+                [cx + half, cy - half],
+                [cx + half, cy + half],
+                [cx - half, cy + half],
+                [cx - half, cy - half],
+            ]
+        ],
+    }
+
+
+def _collection(*items):
+    return json.dumps(
+        {
+            "type": "FeatureCollection",
+            "features": [
+                {"type": "Feature", "properties": p, "geometry": g} for p, g in items
+            ],
+        }
+    ).encode()
+
+
+def _typename(url):
+    query = parse_qs(urlsplit(url).query)
+    return (query.get("TYPENAMES") or query.get("TYPENAME"))[0]
+
+
+class Services:
+    """Canned answers by feature type; records the URLs asked."""
+
+    def __init__(self, answers, failing=()):
+        self.answers = answers
+        self.failing = set(failing)
+        self.asked = []
+
+    def __call__(self, url):
+        self.asked.append(url)
+        name = _typename(url)
+        if name in self.failing:
+            raise OSError("Connection refused")
+        return self.answers.get(name, _collection())
+
+
+def test_wfs_url():
+    url = verification.wfs_url("BDTOPO_V3:zone_d_habitation", LON, LAT, 1000)
+    query = parse_qs(urlsplit(url).query)
+    assert url.startswith("https://data.geopf.fr/wfs/ows?")
+    assert query["SRSNAME"] == ["EPSG:3857"]
+    assert query["TYPENAMES"] == ["BDTOPO_V3:zone_d_habitation"]
+    box = [float(v) for v in query["BBOX"][0].split(",")[:4]]
+    assert query["BBOX"][0].endswith(",EPSG:3857")
+    # 1 km on the ground is more Web Mercator metres at 43.6° N.
+    assert box[2] - box[0] == pytest.approx(2000 * K, abs=0.02)
+    assert box[0] < X < box[2] and box[1] < Y < box[3]
+
+
+def test_centipede_urls():
+    assert "TYPENAME=basesrtk" in verification.centipede_bases_url()
+    assert "|" not in verification.centipede_bases_url()
+    assert "antenna_position_control_2" in verification.centipede_control_url()
+
+
+def test_features_rejects_an_error_page():
+    with pytest.raises(ValueError, match="ExceptionReport"):
+        verification.features(b"<ows:ExceptionReport>bad</ows:ExceptionReport>")
+    assert verification.features(_collection(({"a": 1}, None))) == [
+        {"type": "Feature", "properties": {"a": 1}, "geometry": None}
+    ]
+
+
+def test_contains_with_holes_and_multipolygons():
+    outer = _square(0, 0, 10)["coordinates"][0]
+    hole = _square(0, 0, 2)["coordinates"][0]
+    polygon = {"type": "Polygon", "coordinates": [outer, hole]}
+    assert verification.contains(polygon, 5, 5)
+    assert not verification.contains(polygon, 0, 0)
+    assert not verification.contains(polygon, 20, 0)
+    multi = {
+        "type": "MultiPolygon",
+        "coordinates": [_square(100, 0, 1)["coordinates"], [outer]],
+    }
+    assert verification.contains(multi, 0, 0)
+    assert not verification.contains({"type": "Point", "coordinates": [0, 0]}, 0, 0)
+
+
+def test_distance():
+    assert verification.distance(_square(0, 0, 10), 0, 0) == 0
+    assert verification.distance(_square(0, 0, 10), 13, 14) == pytest.approx(5)
+    line = {"type": "LineString", "coordinates": [[0, 0], [10, 0]]}
+    assert verification.distance(line, 5, 3) == pytest.approx(3)
+    assert verification.distance({"type": "Point", "coordinates": [3, 4]}, 0, 0) == 5
+    assert verification.distance(None, 0, 0) is None
+
+
+def test_haversine():
+    # Montpellier – Paris, about 596 km.
+    assert verification.haversine_km(3.8767, 43.6108, 2.3522, 48.8566) == (
+        pytest.approx(596, abs=3)
+    )
+
+
+def _sia_folder(tmp_path, zones):
+    folder = tmp_path / "sia"
+    folder.mkdir()
+    (folder / "UASZones_2026-11-26.geojson").write_text(
+        _collection(*zones).decode(), encoding="utf-8"
+    )
+    return folder
+
+
+def _answers():
+    """A point in a park core, a ZPS, a ZICAD and a 50 m restriction, a
+    house at 100 m, a hospital at 300 m, a power line at 200 m and two
+    Centipède bases."""
+    here = _square(X, Y, 5 * K)
+    return {
+        verification.RESTRICTIONS_TYPE: _collection(
+            ({"limite": "Hauteur maximale de vol de 50 m *", "remarque": "r"}, here),
+            # Next to the point, not on it: ignored.
+            ({"limite": "Vol interdit *"}, _square(X + 50 * K, Y, 5 * K)),
+        ),
+        verification.ZICAD_TYPE: _collection(
+            ({"site": "Prison", "comm": "X", "dateeffet": "26-06-2024"}, here)
+        ),
+        "patrinat_pn2:pn": _collection(
+            ({"nom_site": "Cévennes", "url_fiche": "https://inpn.mnhn.fr/1"}, here)
+        ),
+        "patrinat_zps:zps": _collection(({"nom_site": "Gorges"}, here)),
+        verification.RESIDENTIAL_TYPE: _collection(
+            ({"toponyme": "Hameau"}, _square(X + 110 * K, Y, 10 * K))
+        ),
+        verification.SENSITIVE_TYPE: _collection(
+            ({"nature": "Hôpital"}, _square(X, Y + 310 * K, 10 * K)),
+            # Beyond 500 m: dropped.
+            ({"nature": "Prison"}, _square(X, Y + 900 * K, 10 * K)),
+        ),
+        verification.POWER_LINES_TYPE: _collection(
+            (
+                {"voltage": "63 kV"},
+                {
+                    "type": "LineString",
+                    "coordinates": [[X - 1000, Y - 200 * K], [X + 1000, Y - 200 * K]],
+                },
+            )
+        ),
+        verification.POINT_STRUCTURES_TYPE: _collection(
+            (
+                {"nature": "Antenne", "hauteur": 40},
+                {"type": "Point", "coordinates": [X + 400 * K, Y]},
+            )
+        ),
+        "basesrtk": _collection(
+            (
+                {"mp": "NEAR", "ping": "eteinte"},
+                {"type": "Point", "coordinates": [LON + 0.01, LAT]},
+            ),
+            (
+                {"mp": "MTP", "ping": "active"},
+                {"type": "Point", "coordinates": [LON + 0.1, LAT]},
+            ),
+        ),
+        "antenna_position_control_2": _collection(
+            ({"mount_point": "MTP", "dif_planimetry": 0.004, "dif_elev": 0.01}, None)
+        ),
+    }
+
+
+def test_run(tmp_path):
+    folder = _sia_folder(
+        tmp_path,
+        [
+            (
+                {"identifier": "1", "name": "R 1", "restriction": "CONDITIONAL"},
+                _square(LON, LAT, 0.01),
+            ),
+            (
+                {"identifier": "2", "name": "Far", "restriction": "PROHIBITED"},
+                _square(LON + 1, LAT, 0.01),
+            ),
+        ],
+    )
+    services = Services(_answers())
+    seen = []
+    report = verification.run(
+        LON, LAT, services, folder, date(2026, 12, 21), progress=seen.append
+    )
+    assert seen == list(verification.ORDER)
+    assert [r.check for r in report.results] == list(verification.ORDER)
+    status = {r.check: r.finding.status for r in report.results}
+    assert status == {
+        "sia": checks.LIMITED,
+        "restrictions": checks.LIMITED,
+        "zicad": checks.FORBIDDEN,
+        "protected": checks.NOTE,
+        "residential": checks.LIMITED,
+        "sensitive": checks.NOTE,
+        "obstacles": checks.NOTE,
+        "centipede": checks.CLEAR,
+        "sun": checks.CLEAR,
+    }
+    assert report.worst() == checks.FORBIDDEN
+    assert report.sia_cycle == date(2026, 11, 26)
+    assert report.result("sia").finding.items[0]["name"] == "R 1"
+    assert report.result("restrictions").finding.facts["max_height_m"] == 50
+    names = [i["name"] for i in report.result("protected").finding.items]
+    assert names == ["Cévennes", "Gorges"]
+    residential = report.result("residential").finding.facts
+    assert residential["distance_m"] == pytest.approx(100, abs=1)
+    assert residential["name"] == "Hameau"
+    sensitive = report.result("sensitive").finding.items
+    assert [(i["label"], i["distance_m"]) for i in sensitive] == [("Hôpital", 300)]
+    obstacles = report.result("obstacles").finding.items
+    assert [(i["kind"], i["distance_m"]) for i in obstacles] == [
+        ("power_line", 200),
+        ("structure", 400),
+    ]
+    assert obstacles[1]["height_m"] == 40
+    base = report.result("centipede").finding.items[0]
+    assert base["mount_point"] == "MTP"
+    assert base["distance_km"] == pytest.approx(8.05, abs=0.1)
+    assert base["horizontal_gap_m"] == 0.004
+    assert report.sun.sunrise < report.sun.sunset
+
+
+def test_nothing_found_is_clear_not_allowed(tmp_path):
+    folder = _sia_folder(tmp_path, [])
+    report = verification.run(LON, LAT, Services({}), folder, date(2026, 12, 21))
+    status = {r.check: r.finding.status for r in report.results}
+    for check in ("sia", "restrictions", "zicad", "protected", "residential"):
+        assert status[check] == checks.CLEAR
+    assert report.result("residential").finding.facts["beyond_m"] == 1000
+    # No Centipède base at all: something to read, not "clear".
+    assert status["centipede"] == checks.NOTE
+
+
+def test_failures_are_unknown(tmp_path):
+    services = Services(
+        _answers(),
+        failing={verification.ZICAD_TYPE, "patrinat_rnn:rnn", "basesrtk"},
+    )
+    report = verification.run(LON, LAT, services, None, date(2026, 12, 21))
+    zicad = report.result("zicad")
+    assert zicad.finding.status == checks.UNKNOWN
+    assert "Connection refused" in zicad.error
+    # No SIA data imported.
+    assert report.result("sia").finding.status == checks.UNKNOWN
+    assert report.sia_cycle is None
+    # One protected feature type failed, others answered: what was found
+    # is still shown, and the error is kept.
+    protected = report.result("protected")
+    assert protected.finding.status == checks.NOTE
+    assert "patrinat_rnn:rnn" in protected.error
+    assert report.result("centipede").finding.status == checks.UNKNOWN
+
+
+def test_crowded_box_is_reported(tmp_path, monkeypatch):
+    monkeypatch.setattr(verification, "MAX_OBJECTS", 1)
+    report = verification.run(LON, LAT, Services(_answers()), None, date(2026, 12, 21))
+    assert report.result("sensitive").truncated
+    assert not report.result("protected").truncated

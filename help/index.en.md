@@ -32,6 +32,11 @@ TOPO ([download](download.md)).
 Its **Wind** page gives the forecast of the wind at the take-off point,
 hour by hour, at 10, 80 and 120 m above the ground ([wind](wind.md)).
 
+Its **Verification** page says what the data say at the take-off point:
+UAS zones, drone restrictions, ZICAD, protected areas, distance to the
+residential areas, sites and obstacles around, nearest Centipède base,
+times of the sun ([verification](verification.md)).
+
 Its **Offline** page downloads the layers of the project for an area, and
 switches the project to the local copies, to
 [work in the field without network](offline.md).
@@ -49,6 +54,7 @@ switches the project to the local copies, to
 - [Layers](layers.md)
 - [Download](download.md)
 - [Wind](wind.md)
+- [Verification](verification.md)
 - [Working offline](offline.md)
 - [Settings and libraries](settings.md)
 - [Troubleshooting](troubleshooting.md)

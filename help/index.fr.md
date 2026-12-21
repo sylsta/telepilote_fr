@@ -34,6 +34,11 @@ LiDAR HD, RGE ALTI, BD TOPO ([téléchargement](download.md)).
 Sa page **Vent** donne la prévision du vent au point de décollage, heure
 par heure, à 10, 80 et 120 m au-dessus du sol ([vent](wind.md)).
 
+Sa page **Vérification** dit ce que disent les données au point de
+décollage : zones UAS, restrictions drones, ZICAD, espaces protégés,
+distance aux zones d'habitation, sites et obstacles alentour, base
+Centipède la plus proche, heures du soleil ([vérification](verification.md)).
+
 Sa page **Hors ligne** télécharge les couches du projet pour une zone, et
 fait basculer le projet vers les copies locales, pour
 [travailler sur le terrain sans réseau](offline.md).
@@ -51,6 +56,7 @@ fait basculer le projet vers les copies locales, pour
 - [Couches](layers.md)
 - [Téléchargement](download.md)
 - [Vent](wind.md)
+- [Vérification](verification.md)
 - [Travailler hors ligne](offline.md)
 - [Réglages et bibliothèques](settings.md)
 - [En cas de problème](troubleshooting.md)

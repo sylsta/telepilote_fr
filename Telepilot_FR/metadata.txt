@@ -1,6 +1,6 @@
 [general]
 name=Télépilote FR
-version=0.1.2
+version=0.2.0
 author=Sylvain Théry - CNRS - UMR 5281 ART-Dev
 email=sylvain.thery@cnrs.fr
 
@@ -18,14 +18,16 @@ deprecated=False
 hasProcessingProvider=no
 server=False
 
-tags=drone,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning,télépilote,drone pilot,uas zones,zones géographiques uas,restrictions drones,flight preparation,préparation de vol,protected areas,espaces protégés,offline,hors ligne,zicad,sia,géoplateforme,flypath,ed-269,natura 2000,airspace,gnss,drone inventory,nextcloud,géovigilance,wind,vent,lidar,lidar hd,rge alti,bd topo,download,téléchargement
+tags=drone,verification,vérification,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning,télépilote,drone pilot,uas zones,zones géographiques uas,restrictions drones,flight preparation,préparation de vol,protected areas,espaces protégés,offline,hors ligne,zicad,sia,géoplateforme,flypath,ed-269,natura 2000,airspace,gnss,drone inventory,nextcloud,géovigilance,wind,vent,lidar,lidar hd,rge alti,bd topo,download,téléchargement
 
-description=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, vent au point de décollage, inventaire des drones de l'équipe
+description=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, vent et vérifications au point de décollage, inventaire des drones de l'équipe
 about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en France avec QGIS. Il ajoute au projet, en un clic, les couches utiles pour préparer un vol : zones géographiques UAS du SIA, restrictions drones, ZICAD, espaces protégés, zones d'habitation et sites sensibles, obstacles, bases RTK Centipède et leur portée, géodésie, cadastre, relief et fonds de carte, chacune avec un lien vers la page de sa source.
 
 	Il télécharge les données d'une zone à garder et à traiter (modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO) et les couches d'une zone pour travailler sur le terrain sans réseau.
 
 	Il donne la prévision du vent au point de décollage, heure par heure à 10, 80 et 120 m (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial).
+
+	Son onglet Vérification dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
 	Il tient l'inventaire des drones de l'équipe dans une bibliothèque personnelle ou dans des dossiers d'équipe partagés avec Nextcloud. Il fonctionne seul, et à côté du planificateur de missions FlyPath quand il est installé.
 
@@ -37,28 +39,34 @@ about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en
 
 	It gives the forecast of the wind at the take-off point, hour by hour at 10, 80 and 120 m (Météo-France models via Open-Meteo; its free service is for non-commercial use only).
 
+	Its Verification tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
+
 	It keeps the team's drone inventory in a personal library or in team folders shared with Nextcloud. It works on its own, and next to the FlyPath mission planner when it is installed.
 
 	Unofficial tool: it uses official open data but grants no authorisation. Checking the regulations in force remains the remote pilot's responsibility.
 
 
-description[en]=Prepare drone flights in France: regulatory and field layers in one click, data downloads, offline areas, wind at the take-off point, team drone inventory
+description[en]=Prepare drone flights in France: regulatory and field layers in one click, data downloads, offline areas, wind and checks at the take-off point, team drone inventory
 about[en]=Télépilote FR helps remote pilots prepare drone flights in France with QGIS. It adds to the project, in one click, the layers useful to prepare a flight: UAS geographical zones of the SIA, drone restrictions, ZICAD, protected areas, residential areas and sensitive sites, obstacles, Centipède RTK bases and their range, geodesy, cadastre, relief and base maps, each with a link to the page of its source.
 
 	It downloads data of an area to keep and process (LiDAR HD models and point clouds, RGE ALTI, BD TOPO) and the layers of an area for use in the field without network.
 
 	It gives the forecast of the wind at the take-off point, hour by hour at 10, 80 and 120 m (Météo-France models via Open-Meteo; its free service is for non-commercial use only).
 
+	Its Verification tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
+
 	It keeps the team's drone inventory in a personal library or in team folders shared with Nextcloud. It works on its own, and next to the FlyPath mission planner when it is installed.
 
 	Unofficial tool: it uses official open data but grants no authorisation. Checking the regulations in force remains the remote pilot's responsibility.
 
-description[fr]=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, vent au point de décollage, inventaire des drones de l'équipe
+description[fr]=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, vent et vérifications au point de décollage, inventaire des drones de l'équipe
 about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de drone en France avec QGIS. Il ajoute au projet, en un clic, les couches utiles pour préparer un vol : zones géographiques UAS du SIA, restrictions drones, ZICAD, espaces protégés, zones d'habitation et sites sensibles, obstacles, bases RTK Centipède et leur portée, géodésie, cadastre, relief et fonds de carte, chacune avec un lien vers la page de sa source.
 
 	Il télécharge les données d'une zone à garder et à traiter (modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO) et les couches d'une zone pour travailler sur le terrain sans réseau.
 
 	Il donne la prévision du vent au point de décollage, heure par heure à 10, 80 et 120 m (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial).
+
+	Son onglet Vérification dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
 	Il tient l'inventaire des drones de l'équipe dans une bibliothèque personnelle ou dans des dossiers d'équipe partagés avec Nextcloud. Il fonctionne seul, et à côté du planificateur de missions FlyPath quand il est installé.
 
@@ -66,6 +74,9 @@ about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de dron
 
 
 changelog=
+    0.2.0 (2026-12-21)
+        Added:
+        - "Verification" tab, next to Wind: what the data say at a take-off point (map centre, point clicked on the map or point of the Wind tab) for a chosen day, one row per check: UAS zones of the SIA containing the point (imported cycle in force that day), drone restrictions of the open category (prohibited, maximum height), ZICAD, protected areas (with their INPN page), nearest residential area within 1 km (flagged closer than the 150 m of the A3 subcategory), activity or interest areas and obstacles (power lines, point structures) within 500 m, nearest active Centipède base and its position control, sunrise, sunset and civil twilight. Run in the background on request; each row gives its source; "nothing found" is never presented as an authorisation, and a source that cannot be read is said so
     0.1.2 (2026-12-19)
         Removed:
         - the "Aeronautical and radio easements" layer: the Géoportail de l'urbanisme publishes no T5, T7 nor PT2 easement yet (checked in December 2026), and an empty layer would suggest that there is none; it comes back with the data (see the roadmap)

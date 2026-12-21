@@ -40,8 +40,8 @@
     </message>
     <message>
         <location filename="../../gui/about_page.py" line="53"/>
-        <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight, data of an area to download, offline areas for the field, the wind at the take-off point, and the team&apos;s drone inventory, shared with Nextcloud.</source>
-        <translation>Préparer des vols de drone en France avec QGIS : les couches utiles pour préparer un vol, les données d&apos;une zone à télécharger, les zones hors ligne pour le terrain, le vent au point de décollage et l&apos;inventaire des drones de l&apos;équipe, partagé avec Nextcloud.</translation>
+        <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight, data of an area to download, offline areas for the field, the wind and what the data say at the take-off point, and the team&apos;s drone inventory, shared with Nextcloud.</source>
+        <translation>Préparer des vols de drone en France avec QGIS : les couches utiles pour préparer un vol, les données d&apos;une zone à télécharger, les zones hors ligne pour le terrain, le vent et ce que disent les données au point de décollage, et l&apos;inventaire des drones de l&apos;équipe, partagé avec Nextcloud.</translation>
     </message>
 </context>
 <context>
@@ -2299,6 +2299,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Data to keep and process: UAS zones of the SIA…</source>
         <translation>Données à garder et à traiter : zones UAS du SIA…</translation>
     </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="199"/>
+        <source>Verification</source>
+        <translation>Vérification</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="200"/>
+        <source>What the data say at the take-off point</source>
+        <translation>Ce que disent les données au point de décollage</translation>
+    </message>
 </context>
 <context>
     <name>WindPage</name>
@@ -2916,6 +2926,404 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/lidar_download.py" line="140"/>
         <source>the service did not answer</source>
         <translation>le service n&apos;a pas répondu</translation>
+    </message>
+</context>
+<context>
+    <name>VerificationPage</name>
+    <message>
+        <location filename="../../gui/verification_page.py" line="114"/>
+        <source>Télépilote FR: checks at the take-off point</source>
+        <translation>Télépilote FR : vérifications au point de décollage</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="208"/>
+        <source>What the data say at the point. &quot;Nothing found&quot; never means that the flight is allowed: the regulations in force and the decision stay with the remote pilot.</source>
+        <translation>Ce que disent les données au point. « Rien trouvé » ne veut jamais dire que le vol est autorisé : la réglementation en vigueur et la décision restent au télépilote.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="215"/>
+        <source>Map centre</source>
+        <translation>Centre de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="216"/>
+        <source>Check the centre of the map</source>
+        <translation>Vérifier le centre de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="217"/>
+        <source>Pick on map</source>
+        <translation>Choisir sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="218"/>
+        <source>Click the take-off point on the map</source>
+        <translation>Cliquez le point de décollage sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="219"/>
+        <source>Wind point</source>
+        <translation>Point du vent</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="220"/>
+        <source>The point chosen in the Wind page</source>
+        <translation>Le point choisi dans l&apos;onglet Vent</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="229"/>
+        <source>Day of the flight: sun times and cycle of the UAS zones</source>
+        <translation>Jour du vol : heures du soleil et cycle des zones UAS</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="231"/>
+        <source>Check</source>
+        <translation>Vérifier</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="233"/>
+        <source>Ask the services about the point (about fifteen requests, in the background)</source>
+        <translation>Interroger les services sur le point (une quinzaine de requêtes, en arrière-plan)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="239"/>
+        <source>Day</source>
+        <translation>Jour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="245"/>
+        <source>Result</source>
+        <translation>Résultat</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="255"/>
+        <source>Double-click a row with a page to open it</source>
+        <translation>Double-cliquez une ligne qui a une page pour l&apos;ouvrir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="300"/>
+        <source>Choose the take-off point and the day, then click Check.</source>
+        <translation>Choisissez le point de décollage et le jour, puis cliquez sur Vérifier.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="333"/>
+        <source>The Wind page has no point yet.</source>
+        <translation>L&apos;onglet Vent n&apos;a pas encore de point.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="359"/>
+        <source>Point: centre of the map</source>
+        <translation>Point : centre de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="363"/>
+        <source>Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}</source>
+        <translation>Point : {lat:.4f}° {ns}, {lon:.4f}° {ew}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="365"/>
+        <source>N</source>
+        <translation>N</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="365"/>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="367"/>
+        <source>E</source>
+        <translation>E</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="367"/>
+        <source>W</source>
+        <translation>O</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="398"/>
+        <source>Choose a point first.</source>
+        <translation>Choisissez d&apos;abord un point.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="402"/>
+        <source>Asking the services…</source>
+        <translation>Interrogation des services…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="414"/>
+        <source>The checks failed: {}.</source>
+        <translation>Les vérifications ont échoué : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="414"/>
+        <source>no answer</source>
+        <translation>pas de réponse</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="447"/>
+        <source>Checked at {}, with the data of the services at that time. Hover a row for its source.</source>
+        <translation>Vérifié à {}, avec les données des services à ce moment. Survolez une ligne pour sa source.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="470"/>
+        <source>UAS zones (SIA)</source>
+        <translation>Zones UAS (SIA)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="471"/>
+        <source>Drone restrictions</source>
+        <translation>Restrictions drones</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="472"/>
+        <source>ZICAD</source>
+        <translation>ZICAD</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="473"/>
+        <source>Protected areas</source>
+        <translation>Espaces protégés</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="474"/>
+        <source>Residential areas</source>
+        <translation>Zones d&apos;habitation</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="475"/>
+        <source>Activity or interest areas</source>
+        <translation>Zones d&apos;activité ou d&apos;intérêt</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="476"/>
+        <source>Obstacles</source>
+        <translation>Obstacles</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="477"/>
+        <source>Centipède RTK</source>
+        <translation>Centipède RTK</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="478"/>
+        <source>Sun</source>
+        <translation>Soleil</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="483"/>
+        <source>Computed (NOAA algorithm), about one minute accurate</source>
+        <translation>Calculé (algorithme de la NOAA), précis à une minute environ</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="486"/>
+        <source>UAS zones of the SIA imported in the Download page</source>
+        <translation>Zones UAS du SIA importées dans l&apos;onglet Téléchargement</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="487"/>
+        <source>UAS zones of the SIA, file {}</source>
+        <translation>Zones UAS du SIA, fichier {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="489"/>
+        <source>Centipède RTK map (map.centipede-rtk.org), ODbL</source>
+        <translation>Carte Centipède RTK (map.centipede-rtk.org), ODbL</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="490"/>
+        <source>Géoplateforme WFS: {}</source>
+        <translation>WFS de la Géoplateforme : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="492"/>
+        <source>150 m: horizontal distance to residential, commercial, industrial or recreational areas in the A3 subcategory of the open category (Regulation (EU) 2019/947, UAS.OPEN.040). Only the residential areas of the BD TOPO are looked for here.</source>
+        <translation>150 m : distance horizontale aux zones résidentielles, commerciales, industrielles ou récréatives dans la sous-catégorie A3 de la catégorie Ouverte (règlement (UE) 2019/947, UAS.OPEN.040). Seules les zones d&apos;habitation de la BD TOPO sont cherchées ici.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="499"/>
+        <source>Too many objects around the point: some may be missing.</source>
+        <translation>Trop d&apos;objets autour du point : certains peuvent manquer.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="512"/>
+        <source>Could not be read: {}</source>
+        <translation>Lecture impossible : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="534"/>
+        <source>No UAS zones of the SIA imported: import them in the Download page.</source>
+        <translation>Aucune zone UAS du SIA importée : importez-les dans l&apos;onglet Téléchargement.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="543"/>
+        <source>Outdated cycle.</source>
+        <translation>Cycle périmé.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="545"/>
+        <source>Cycle not in force yet.</source>
+        <translation>Cycle pas encore en vigueur.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="551"/>
+        <source>No UAS zone at the point (cycle of {}).</source>
+        <translation>Aucune zone UAS au point (cycle du {}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="558"/>
+        <source>No restriction</source>
+        <translation>Sans restriction</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="568"/>
+        <source>{} zone(s) at the point (cycle of {}): read their conditions.</source>
+        <translation>{} zone(s) au point (cycle du {}) : lisez leurs conditions.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="585"/>
+        <source>Flight prohibited on the drone restriction map.</source>
+        <translation>Vol interdit sur la carte des restrictions drones.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="590"/>
+        <source>Maximum height {} m on the drone restriction map.</source>
+        <translation>Hauteur maximale de {} m sur la carte des restrictions drones.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="595"/>
+        <source>Restricted on the drone restriction map.</source>
+        <translation>Restreint sur la carte des restrictions drones.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="596"/>
+        <source>Nothing at the point on the drone restriction map.</source>
+        <translation>Rien au point sur la carte des restrictions drones.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="601"/>
+        <source>Not in a ZICAD.</source>
+        <translation>Hors ZICAD.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="606"/>
+        <source>{}; zone {}, in force since {}</source>
+        <translation>{} ; zone {}, en vigueur depuis le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="613"/>
+        <source>In a ZICAD: no photo, video or other data captured from the aircraft without a derogation.</source>
+        <translation>Dans une ZICAD : ni photo, ni vidéo, ni autre donnée captée depuis l&apos;aéronef sans dérogation.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="631"/>
+        <source>In none of the protected areas of the INPN.</source>
+        <translation>Dans aucun des espaces protégés de l&apos;INPN.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="633"/>
+        <source>In {} protected area(s): read their rules (double-click for their INPN page).</source>
+        <translation>Dans {} espace(s) protégé(s) : lisez leurs règles (double-clic pour leur fiche INPN).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="642"/>
+        <source>Some could not be read: {}</source>
+        <translation>Certains n&apos;ont pas pu être lus : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="650"/>
+        <source>No residential area within {} m.</source>
+        <translation>Aucune zone d&apos;habitation à moins de {} m.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="657"/>
+        <source>Residential area at {} m: less than the {} m of the A3 subcategory.</source>
+        <translation>Zone d&apos;habitation à {} m : moins que les {} m de la sous-catégorie A3.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="664"/>
+        <source>Nearest residential area at {} m.</source>
+        <translation>Zone d&apos;habitation la plus proche à {} m.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="672"/>
+        <source>No activity or interest area within {} m.</source>
+        <translation>Aucune zone d&apos;activité ou d&apos;intérêt à moins de {} m.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="678"/>
+        <source>{}: {} m</source>
+        <translation>{} : {} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="682"/>
+        <source>{} activity or interest area(s) within {} m.</source>
+        <translation>{} zone(s) d&apos;activité ou d&apos;intérêt à moins de {} m.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="692"/>
+        <source>No power line or point structure within {} m in the BD TOPO.</source>
+        <translation>Aucune ligne électrique ni construction ponctuelle à moins de {} m dans la BD TOPO.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="700"/>
+        <source>Power line</source>
+        <translation>Ligne électrique</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="704"/>
+        <source>Structure</source>
+        <translation>Construction</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="707"/>
+        <source>(height {} m)</source>
+        <translation>(hauteur {} m)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="710"/>
+        <source>{} obstacle(s) within {} m (nearest listed).</source>
+        <translation>{} obstacle(s) à moins de {} m (les plus proches listés).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="719"/>
+        <source>No active Centipède base found.</source>
+        <translation>Aucune base Centipède active trouvée.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="721"/>
+        <source>Nearest active base: {}, at {:.1f} km.</source>
+        <translation>Base active la plus proche : {}, à {:.1f} km.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="725"/>
+        <source>Far: the RTK precision drops with the distance.</source>
+        <translation>Éloignée : la précision RTK baisse avec la distance.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="730"/>
+        <source>Position control: {} m horizontally, {} m in height</source>
+        <translation>Contrôle de position : {} m en planimétrie, {} m en altitude</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="734"/>
+        <source>Gap between the declared position of the base and the position it broadcasts</source>
+        <translation>Écart entre la position déclarée de la base et celle qu&apos;elle diffuse</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="742"/>
+        <source>Position control not read: {}</source>
+        <translation>Contrôle de position non lu : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="753"/>
+        <source>No sunrise or sunset that day at the point.</source>
+        <translation>Pas de lever ni de coucher du soleil ce jour-là au point.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="754"/>
+        <source>Sunrise {}, sunset {}; civil twilight from {} to {} (time of this computer).</source>
+        <translation>Lever {}, coucher {} ; crépuscule civil de {} à {} (heure de cet ordinateur).</translation>
     </message>
 </context>
 </TS>

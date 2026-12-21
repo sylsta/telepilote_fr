@@ -65,6 +65,7 @@ from Telepilot_FR.gui.layers_page import LayersPage
 from Telepilot_FR.gui.offline_page import OfflinePage
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from Telepilot_FR.gui.source_indicators import SourceIndicators
+from Telepilot_FR.gui.verification_page import VerificationPage
 from Telepilot_FR.gui.wind_page import WindPage
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
@@ -188,6 +189,16 @@ class TelepiloteFrPlugin:
             self.tr("Wind"),
             self.tr("Wind forecast at the take-off point"),
         )
+        # What the data say at the take-off point, the Wind point at hand.
+        self.verification_page = VerificationPage(
+            canvas=self.iface.mapCanvas(),
+            wind_point=lambda: self.wind_page.point() if self.wind_page else None,
+        )
+        self.dock.add_page(
+            self.verification_page,
+            self.tr("Verification"),
+            self.tr("What the data say at the take-off point"),
+        )
         # Info icons next to the catalogue layers in the QGIS layer tree.
         self.source_indicators = SourceIndicators(self.iface.layerTreeView())
         self.drones_page = DronesPage(settings_opener=self.open_settings)
@@ -250,6 +261,11 @@ class TelepiloteFrPlugin:
         if getattr(self, "wind_page", None) is not None:
             self.wind_page.shutdown()  # marker and map tool off the map
             self.wind_page = None
+        if getattr(self, "verification_page", None) is not None:
+            # Marker and map tool off the map; a check still running is
+            # cancelled and its end ignored.
+            self.verification_page.shutdown()
+            self.verification_page = None
         if getattr(self, "download_page", None) is not None:
             # A LiDAR HD download still running is cancelled.
             self.download_page.shutdown()

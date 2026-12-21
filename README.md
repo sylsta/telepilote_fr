@@ -47,6 +47,10 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
 - **Wind**: hourly forecast of the wind at 10, 80 and 120 m and of the
   gusts at the take-off point (Météo-France models via Open-Meteo; free
   service for non-commercial use only, API key for a professional use).
+- **Verification**: what the data say at the take-off point, check by
+  check (UAS zones, drone restrictions, ZICAD, protected areas, distance
+  to residential areas, sites and obstacles, nearest Centipède base, sun),
+  never an authorisation.
 - Interface and documentation in English and French.
 
 **Unofficial tool.** Télépilote FR shows official open data but grants no

@@ -68,6 +68,7 @@ plugins:
             Layers: Couches
             Download: Téléchargement
             Wind: Vent
+            Verification: Vérification
             Working offline: Travailler hors ligne
             Settings and libraries: Réglages et bibliothèques
             Troubleshooting: En cas de problème
@@ -90,6 +91,7 @@ nav:
   - Download: download.md
   - Working offline: offline.md
   - Wind: wind.md
+  - Verification: verification.md
   - Settings and libraries: settings.md
   - Troubleshooting: troubleshooting.md
   - Changelog: changelog.md

@@ -24,6 +24,7 @@ panel automatically again.
 | Download | [data to keep and process](download.md): the UAS geographical zones of the SIA, the LiDAR HD models, the RGE ALTI and the BD TOPO of an area |
 | Offline | [offline areas](offline.md): the layers of an area downloaded for the field, the project switched to them and back |
 | Wind | the [wind forecast](wind.md) at the take-off point, hour by hour, at 10, 80 and 120 m |
+| Verification | [what the data say](verification.md) at the take-off point: UAS zones, restrictions, ZICAD, protected areas, distances, Centipède base, sun |
 | Drones | the team's [drone inventory](drones.md) |
 | About | purpose of the plugin, its limits, links to this documentation and to the source code |
 

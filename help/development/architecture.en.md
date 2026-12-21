@@ -17,6 +17,10 @@ Telepilot_FR/
 │   ├── sia.py            UAS geographical zones of the SIA (ED-269 → GeoJSON)
 │   ├── offline.py        offline areas: tiles, estimates, MBTiles, offline.json
 │   ├── wind.py           wind forecast at a point (Open-Meteo request, answer)
+│   ├── sun.py            sunrise, sunset, civil twilight (NOAA)
+│   ├── checks.py         statuses of the Verification checks
+│   ├── verification.py   the Verification checks at a point (requests,
+│   │                     point in polygon, distances)
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
@@ -37,6 +41,7 @@ Telepilot_FR/
 │   ├── offline.py        offline areas: download task, switch, extents
 │   ├── offline_page.py   the Offline page (prepare, list, switch, delete)
 │   ├── wind_page.py      the Wind page (point, request, table)
+│   ├── verification_page.py  the Verification page and its task
 │   ├── about_page.py     purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels
@@ -213,3 +218,21 @@ through `QgsNetworkAccessManager` (proxy, SSL), keeps the last answer in
 the point on the map with a `QgsRubberBand` while the page is shown. The
 weekly service check (`tests/qgis/test_layer_services.py`) calls the free
 service once.
+
+## Verification
+
+`core/verification.py` runs every check at a point with a `fetch(url)`
+function it is given, so that the whole run is unit tested with canned
+answers. The Géoplateforme objects are asked in Web Mercator in a box
+around the point (`BBOX`, GeoJSON); whether the point is inside an object,
+and its distance to it, are computed in pure Python on the geometry
+(even-odd rule, distance to the segments, Web Mercator lengths times
+cos(latitude)). The UAS zones of the SIA are read from the imported
+GeoJSON, the Centipède bases from their whole list. `core/checks.py`
+turns what is found into statuses (forbidden, limited, note, clear,
+unknown), none of which says that a flight is allowed; a failed request
+gives "unknown", never "clear". `core/sun.py` computes the sun times
+(NOAA solar calculator). `gui/verification_page.py` runs the checks in a
+`QgsTask` (`QgsBlockingNetworkRequest`: proxy, SSL), shows one row per
+check with its source in the tooltip, and cancels a task still running
+when the plugin is unloaded.

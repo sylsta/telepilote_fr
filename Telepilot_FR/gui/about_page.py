@@ -53,9 +53,9 @@ class AboutPage(QWidget):
                         self.tr(
                             "Prepare drone flights in France with QGIS: the layers "
                             "useful to prepare a flight, data of an area to "
-                            "download, offline areas for the field, the wind at "
-                            "the take-off point, and the team's drone inventory, "
-                            "shared with Nextcloud."
+                            "download, offline areas for the field, the wind and "
+                            "what the data say at the take-off point, and the "
+                            "team's drone inventory, shared with Nextcloud."
                         )
                     )
                 ),

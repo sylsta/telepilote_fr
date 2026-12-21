@@ -34,6 +34,7 @@ def test_without_flypath_the_panel_goes_right(iface):
         "Download",
         "Offline",
         "Wind",
+        "Verification",
         "Drones",
         "About",
     ]
