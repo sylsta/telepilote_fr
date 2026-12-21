@@ -598,12 +598,13 @@ def test_activity_areas_one_rule_per_category(qgis_app):
         for value in ("Santé", "Sport", "Something new"):
             feature = QgsFeature(layer.fields())
             feature.setAttribute("categorie", value)
-            matched.append(
-                [
-                    rule.label()
-                    for rule in renderer.rootRule().rulesForFeature(feature, context)
-                ]
-            )
+            # The filters of the ordinary rules; the ELSE rule (whose own
+            # filter accepts anything: QGIS applies "else" when drawing)
+            # when none of them matches.
+            found = [
+                rule.label() for rule in rules[:-1] if rule.isFilterOK(feature, context)
+            ]
+            matched.append(found or [rules[-1].label()])
     finally:
         renderer.stopRender(context)
     assert matched == [[labels["Santé"]], [labels["Sport"]], [labels[""]]]
