@@ -260,9 +260,6 @@ class WindPage(QWidget):
         )
         self.off_label.setVisible(not enabled)
         self.refresh_button.setEnabled(enabled and not self._busy)
-        self.map_button.setEnabled(
-            enabled and not self._grid_busy and self.forecast is not None
-        )
         if self._own_picker:
             self.picker.set_enabled(enabled and not self._busy)
         self.show_forecast(self.forecast)
@@ -307,9 +304,20 @@ class WindPage(QWidget):
         self.refresh_state()
         self.show_forecast(forecast)
 
+    def _update_map_button(self) -> None:
+        """The wind map needs a forecast (its hours are those of the
+        table) and no grid request running."""
+        self.map_button.setEnabled(
+            preferences.wind_enabled()
+            and not self._grid_busy
+            and self.forecast is not None
+        )
+
     def show_forecast(self, forecast: wind.Forecast | None) -> None:
         """Fill the table and the status line."""
         self.forecast = forecast
+        # Here, not in refresh_state: a new forecast arrives after it.
+        self._update_map_button()
         selected = self.selected_time()
         self.table.blockSignals(True)
         self.table.setRowCount(0)
@@ -422,7 +430,7 @@ class WindPage(QWidget):
         points = wind.grid_points(lon, lat, self.grid_step(lon, lat))
         url = wind.grid_url(points, preferences.open_meteo_key())
         self._grid_busy = True
-        self.refresh_state()
+        self._update_map_button()
         self.status_label.setText(self.tr("Asking Open-Meteo for the wind map…"))
         self._fetch(
             url, lambda content, error: self._grid_received(points, content, error)
@@ -431,7 +439,7 @@ class WindPage(QWidget):
 
     def _grid_received(self, points, content: bytes | None, error: str) -> None:
         self._grid_busy = False
-        self.refresh_state()
+        self._update_map_button()
         retrieved = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
             if content is None:
