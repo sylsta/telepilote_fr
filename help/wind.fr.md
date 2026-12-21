@@ -44,6 +44,37 @@ défaut, réglable dans les [réglages](settings.md#vent-open-meteo)) sont en
 gras sur fond orange. Sous le tableau : l'heure de réception de la
 prévision et l'altitude de la maille du modèle.
 
+## Carte du vent
+
+Sous le tableau, **Carte du vent** dessine le vent autour du point en
+flèches sur la carte :
+
+1. Sélectionnez une **heure** dans le tableau (l'heure en cours par
+   défaut) et choisissez la **hauteur** à côté du bouton (10, 80 ou 120 m ;
+   120 m par défaut).
+2. Cliquez sur **Carte du vent**. Une seule requête demande la prévision
+   d'une grille de 5 × 5 points espacés de 1 km autour du point (plus
+   espacés, jusqu'à 5 km, pour couvrir une grande mission FlyPath autour
+   de lui).
+
+Les flèches sont placées dans une couche du projet, *Vent – jour heure –
+hauteur*, en mémoire : elle disparaît à la fermeture du projet. Chaque
+flèche indique où va le vent, s'allonge quand il forcit, et prend la
+couleur de la limite indicative des réglages : verte jusqu'à 75 % de
+celle-ci, orange jusqu'à elle, rouge au-delà (à 10 m, les rafales
+comptent). Son étiquette donne la vitesse en km/h, et les rafales à 10 m.
+
+Sélectionner une autre heure ou une autre hauteur met la couche à jour
+aussitôt, sans nouvelle requête ; **Carte du vent** redemande la grille
+(pour un nouveau point, ou une prévision plus fraîche).
+
+!!! note "Mailles du modèle"
+    Chaque flèche est la prévision de la maille du modèle (1,5 à 2,5 km)
+    qui contient son point : des flèches voisines peuvent être la même
+    maille, et les effets du relief ou des obstacles plus fins qu'une
+    maille n'y sont pas. La carte montre l'écoulement général autour du
+    site, pas le vent en lisière d'un bois ou derrière un bâtiment.
+
 ## Sans réseau
 
 La dernière prévision reçue est conservée (bibliothèque personnelle,

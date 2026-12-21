@@ -43,6 +43,36 @@ set in the [settings](settings.md#wind-open-meteo)) are in bold on an
 orange background. Below the table: when the forecast was received and the
 altitude of the model cell.
 
+## Wind map
+
+Below the table, **Wind map** draws the wind around the point as arrows
+on the map:
+
+1. Select an **hour** in the table (the current hour by default) and
+   choose the **height** next to the button (10, 80 or 120 m; 120 m by
+   default).
+2. Click **Wind map**. One request asks the forecast of a grid of 5 × 5
+   points, 1 km apart, around the point (more apart, up to 5 km, to cover
+   a large FlyPath mission around it).
+
+The arrows are put in a layer of the project, *Wind – day hour – height*,
+in memory: it is gone when the project is closed. Each arrow points to
+where the wind goes, is longer for a stronger wind, and is coloured by the
+indicative limit of the settings: green up to 75 % of it, orange up to it,
+red above (at 10 m, the gusts count). Its label gives the speed in km/h,
+and the gusts at 10 m.
+
+Selecting another hour or another height updates the layer at once,
+without a new request; **Wind map** asks the grid again (for a new point,
+or a fresher forecast).
+
+!!! note "Model cells"
+    Each arrow is the forecast of the model cell (1.5 to 2.5 km) holding
+    its point: neighbouring arrows may be the same cell, and the effects
+    of the relief or of the obstacles finer than a cell are not in them.
+    The map shows the general flow around the site, not the wind at the
+    edge of a wood or behind a building.
+
 ## Without network
 
 The last forecast received is kept (personal library, folder `wind`) and

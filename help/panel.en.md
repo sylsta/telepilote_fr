@@ -21,7 +21,7 @@ panel automatically again.
 | Tab | Content |
 | --- | --- |
 | Layers | the [layers](layers.md) useful to prepare a flight, added to the project in one click, and the import of the UAS geographical zones of the SIA |
-| Point | the [take-off point](point.md), chosen once, with two sections: Checks ([what the data say](verification.md) there: UAS zones, restrictions, ZICAD, protected areas, distances, Centipède base, sun) and Wind ([forecast](wind.md) hour by hour at 10, 80 and 120 m) |
+| Point | the [take-off point](point.md), chosen once, with two sections: Checks ([what the data say](verification.md) there: UAS zones, restrictions, ZICAD, protected areas, distances, Centipède base, sun) and Wind ([forecast](wind.md) hour by hour at 10, 80 and 120 m, and wind map around the point) |
 | Zone | the [area of the mission](zone.md), chosen once, with four sections: Offline ([offline areas](offline.md): the layers of the area downloaded for the field, the project switched to them and back) and Data ([data to keep and process](download.md): LiDAR HD models and point clouds, RGE ALTI, BD TOPO) and Checks (the same [checks](verification.md) over the area), and Profile (the [profile](profile.md) of the FlyPath mission: ground, buildings and trees, drone, obstacles) |
 | Drones | the team's [drone inventory](drones.md) |
 

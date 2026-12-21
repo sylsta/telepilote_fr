@@ -51,7 +51,8 @@ Telepilot_FR/
 │   ├── zone_page.py      the Zone page: the area, Offline, Data, Checks and
 │   │                     Profile sections
 │   ├── point_picker.py   the take-off point (buttons, marker), shared
-│   ├── wind_page.py      the Wind section (request, table)
+│   ├── wind_page.py      the Wind section (request, table, wind map)
+│   ├── wind_map.py       the layer of arrows of the wind map
 │   ├── verification_page.py  the Checks section and its task
 │   ├── check_sheet.py    the PDF sheet of the checks (HTML, map extract)
 │   ├── profile_page.py   the Profile section: FlyPath flights, LiDAR HD

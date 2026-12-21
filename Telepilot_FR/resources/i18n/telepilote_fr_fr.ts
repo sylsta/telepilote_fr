@@ -2492,6 +2492,46 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Old forecast: refresh it before flying.</source>
         <translation>Prévision ancienne : actualisez-la avant de voler.</translation>
     </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="208"/>
+        <source>{} m</source>
+        <translation>{} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="210"/>
+        <source>Height of the wind on the map</source>
+        <translation>Hauteur du vent sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="211"/>
+        <source>Wind map</source>
+        <translation>Carte du vent</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="213"/>
+        <source>Arrows of the wind on a grid of {0} × {0} points around the point, for the hour selected in the table (one request)</source>
+        <translation>Flèches du vent sur une grille de {0} × {0} points autour du point, pour l&apos;heure sélectionnée dans le tableau (une requête)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="219"/>
+        <source>Map</source>
+        <translation>Carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="426"/>
+        <source>Asking Open-Meteo for the wind map…</source>
+        <translation>Demande de la carte du vent à Open-Meteo…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="441"/>
+        <source>No wind map: {}.</source>
+        <translation>Pas de carte du vent : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="446"/>
+        <source>No wind map: the hour selected is not in the forecast.</source>
+        <translation>Pas de carte du vent : l&apos;heure sélectionnée n&apos;est pas dans la prévision.</translation>
+    </message>
 </context>
 <context>
     <name>DownloadPage</name>
@@ -4022,6 +4062,39 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/profile_page.py" line="500"/>
         <source>{:.0f} m above buildings and trees</source>
         <translation>{:.0f} m au-dessus des bâtiments et des arbres</translation>
+    </message>
+</context>
+<context>
+    <name>WindMap</name>
+    <message>
+        <location filename="../../gui/wind_map.py" line="68"/>
+        <source>Up to {} km/h</source>
+        <translation>Jusqu&apos;à {} km/h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_map.py" line="69"/>
+        <source>{} to {} km/h</source>
+        <translation>{} à {} km/h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_map.py" line="72"/>
+        <source>Above {} km/h</source>
+        <translation>Au-delà de {} km/h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_map.py" line="81"/>
+        <source>Wind – {} – {} m</source>
+        <translation>Vent – {} – {} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_map.py" line="156"/>
+        <source>{} (gusts {})</source>
+        <translation>{} (rafales {})</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_map.py" line="159"/>
+        <source>{} km/h</source>
+        <translation>{} km/h</translation>
     </message>
 </context>
 </TS>

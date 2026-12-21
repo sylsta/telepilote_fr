@@ -13,6 +13,7 @@ Layout (narrow panel)::
     │ …    │      │      │       │ **45** │           │  orange, bold
     └──────┴──────┴──────┴───────┴────────┴───────────┘
     Received 13:05 (12 min ago) · altitude 27 m
+    Map  [120 m ▾] [Wind map]          arrows of the hour selected
     Data: Open-Meteo.com (CC BY 4.0), Météo-France models
 
 * a forecast is asked only on **Refresh** (one request), never on its
@@ -22,7 +23,12 @@ Layout (narrow panel)::
 * the last forecast is kept (personal library) and shown again without
   network, with its age, never as a fresh one;
 * the indicative limit and the Open-Meteo key are in the settings; the
-  page can be turned off there (no request at all then).
+  page can be turned off there (no request at all then);
+* **Wind map** asks the forecast of a grid of 5 × 5 points around the
+  point (one request, core/wind.py) and draws it as arrows in a layer of
+  the project (gui/wind_map.py), for the hour selected in the table and
+  the height chosen; another hour or height updates the layer without a
+  new request.
 """
 
 from __future__ import annotations
@@ -31,11 +37,13 @@ import json
 from datetime import datetime, timezone
 
 from qgis.core import QgsNetworkAccessManager, QgsProject
-from qgis.PyQt.QtCore import QCoreApplication, QUrl
+from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl
 from qgis.PyQt.QtGui import QBrush, QColor, QFont
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
+    QComboBox,
+    QHBoxLayout,
     QHeaderView,
     QLabel,
     QPushButton,
@@ -45,8 +53,9 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from Telepilot_FR.core import wind
-from Telepilot_FR.gui import style
+from Telepilot_FR.core import offline, wind
+from Telepilot_FR.gui import offline as offline_gui
+from Telepilot_FR.gui import style, wind_map
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
@@ -99,7 +108,10 @@ class WindPage(QWidget):
         self._own_picker = picker is None
         self.picker = picker or PointPicker(self, project, canvas)
         self._busy = False
+        self._grid_busy = False
         self.forecast: wind.Forecast | None = None
+        #: The forecasts of the last wind map and their points.
+        self.grid: tuple[list[wind.Forecast], list[tuple[float, float]]] | None = None
         self._build_ui()
         # The last forecast kept, shown again (with its age).
         self.show_forecast(wind.load_last(preferences.personal_root()))
@@ -178,13 +190,35 @@ class WindPage(QWidget):
         self.table.setEditTriggers(
             qenum(QAbstractItemView, "EditTrigger.NoEditTriggers")
         )
+        # One hour selected: the hour of the wind map.
         self.table.setSelectionMode(
-            qenum(QAbstractItemView, "SelectionMode.NoSelection")
+            qenum(QAbstractItemView, "SelectionMode.SingleSelection")
+        )
+        self.table.setSelectionBehavior(
+            qenum(QAbstractItemView, "SelectionBehavior.SelectRows")
         )
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(qenum(QHeaderView, "ResizeMode.ResizeToContents"))
         header.setStretchLastSection(True)
         self.table.setToolTip(self.tr("Speeds in km/h, local time of the point"))
+
+        # The wind map: height and button.
+        self.map_height_combo = QComboBox()
+        for height in wind.HEIGHTS:
+            self.map_height_combo.addItem(self.tr("{} m").format(height), height)
+        self.map_height_combo.setCurrentIndex(len(wind.HEIGHTS) - 1)
+        self.map_height_combo.setToolTip(self.tr("Height of the wind on the map"))
+        self.map_button = QPushButton(self.tr("Wind map"))
+        self.map_button.setToolTip(
+            self.tr(
+                "Arrows of the wind on a grid of {0} × {0} points around the "
+                "point, for the hour selected in the table (one request)"
+            ).format(wind.GRID_SIZE)
+        )
+        map_row = QHBoxLayout()
+        map_row.addWidget(QLabel(self.tr("Map")))
+        map_row.addWidget(self.map_height_combo)
+        map_row.addWidget(self.map_button, 1)
 
         self.status_label = style.help_label("")
         self.attribution_label = QLabel(
@@ -203,10 +237,14 @@ class WindPage(QWidget):
             layout.addWidget(self.picker)
         layout.addWidget(self.refresh_button)
         layout.addWidget(self.table, 1)
+        layout.addLayout(map_row)
         layout.addWidget(self.status_label)
         layout.addWidget(self.attribution_label)
 
         self.refresh_button.clicked.connect(lambda: self.refresh())
+        self.map_button.clicked.connect(lambda: self.make_map())
+        self.table.itemSelectionChanged.connect(lambda: self.update_map())
+        self.map_height_combo.currentIndexChanged.connect(lambda *_: self.update_map())
         self.picker.failed.connect(self.status_label.setText)
 
     def showEvent(self, event):  # noqa: N802 - Qt override
@@ -222,6 +260,9 @@ class WindPage(QWidget):
         )
         self.off_label.setVisible(not enabled)
         self.refresh_button.setEnabled(enabled and not self._busy)
+        self.map_button.setEnabled(
+            enabled and not self._grid_busy and self.forecast is not None
+        )
         if self._own_picker:
             self.picker.set_enabled(enabled and not self._busy)
         self.show_forecast(self.forecast)
@@ -269,8 +310,11 @@ class WindPage(QWidget):
     def show_forecast(self, forecast: wind.Forecast | None) -> None:
         """Fill the table and the status line."""
         self.forecast = forecast
+        selected = self.selected_time()
+        self.table.blockSignals(True)
         self.table.setRowCount(0)
         if forecast is None:
+            self.table.blockSignals(False)
             self.status_label.setText(
                 self.tr("No forecast yet: choose a point and click Refresh.")
             )
@@ -304,7 +348,14 @@ class WindPage(QWidget):
                             _compass(hour.direction_120m)
                         )
                     )
+                if column == 0:
+                    item.setData(qenum(Qt, "ItemDataRole.UserRole"), hour.time)
                 self.table.setItem(row, column, item)
+        # The hour selected before, or the first one.
+        times = [hour.time for hour in hours]
+        if hours:
+            self.table.selectRow(times.index(selected) if selected in times else 0)
+        self.table.blockSignals(False)
         self.status_label.setText(self._status(forecast))
 
     def _status(self, forecast: wind.Forecast) -> str:
@@ -327,6 +378,102 @@ class WindPage(QWidget):
                 "⚠ " + self.tr("Old forecast: refresh it before flying.") + " " + text
             )
         return text
+
+    # ------------------------------------------------------------------
+    # Wind map
+    # ------------------------------------------------------------------
+    def selected_time(self) -> str | None:
+        """Hour selected in the table (as in the forecast), or None."""
+        rows = (
+            self.table.selectionModel().selectedRows()
+            if self.table.selectionModel()
+            else []
+        )
+        if not rows:
+            return None
+        item = self.table.item(rows[0].row(), 0)
+        return item.data(qenum(Qt, "ItemDataRole.UserRole")) if item else None
+
+    def map_height(self) -> int:
+        return int(self.map_height_combo.currentData())
+
+    def grid_step(self, lon: float, lat: float) -> int:
+        """1 km, or more to cover the FlyPath mission around the point."""
+        box = offline_gui.flypath_box(self.project())
+        if box is None:
+            return wind.GRID_STEP_M
+        x, y = offline.lonlat_to_mercator(lon, lat)
+        if not (box.xmin <= x <= box.xmax and box.ymin <= y <= box.ymax):
+            return wind.GRID_STEP_M
+        return wind.grid_step(*box.ground_size())
+
+    def make_map(self) -> bool:
+        """Ask the forecast of the grid around the point (one request),
+        then draw the wind map.
+
+        :return: False if nothing was asked (turned off, busy, no point).
+        """
+        if not preferences.wind_enabled() or self._grid_busy:
+            return False
+        if self.point() is None and not self.use_map_centre():
+            self.status_label.setText(self.tr("Choose a point first."))
+            return False
+        lon, lat = self.point()
+        points = wind.grid_points(lon, lat, self.grid_step(lon, lat))
+        url = wind.grid_url(points, preferences.open_meteo_key())
+        self._grid_busy = True
+        self.refresh_state()
+        self.status_label.setText(self.tr("Asking Open-Meteo for the wind map…"))
+        self._fetch(
+            url, lambda content, error: self._grid_received(points, content, error)
+        )
+        return True
+
+    def _grid_received(self, points, content: bytes | None, error: str) -> None:
+        self._grid_busy = False
+        self.refresh_state()
+        retrieved = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        try:
+            if content is None:
+                raise ValueError(error or self.tr("no answer"))
+            forecasts = wind.parse_grid(json.loads(content.decode("utf-8")), retrieved)
+        except (ValueError, UnicodeDecodeError) as exc:
+            self.status_label.setText(self.tr("No wind map: {}.").format(exc))
+            return
+        self.grid = (forecasts, points)
+        if self.update_map(add=True) is None:
+            self.status_label.setText(
+                self.tr("No wind map: the hour selected is not in the forecast.")
+            )
+            return
+        self.status_label.setText(self._status(self.forecast) if self.forecast else "")
+
+    def update_map(self, add: bool = False):
+        """Draw the hour selected and the height chosen in the wind layer
+        (updated if it is in the project; added only if ``add``).
+
+        :return: the layer, or None.
+        """
+        if self.grid is None:
+            return None
+        time = self.selected_time()
+        if time is None:
+            return None
+        forecasts, points = self.grid
+        height = self.map_height()
+        cells = wind.grid_at(
+            forecasts, points, time, height, preferences.wind_limit_kmh()
+        )
+        if not cells:
+            return None
+        return wind_map.show(
+            cells,
+            time,
+            height,
+            preferences.wind_limit_kmh(),
+            project=self.project(),
+            add=add,
+        )
 
     def shutdown(self) -> None:
         """The plugin is unloaded: the page's own picker leaves the map

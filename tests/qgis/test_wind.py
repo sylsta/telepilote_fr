@@ -152,3 +152,68 @@ def test_points(qgis_app, personal_root, project, canvas):
         assert page.marker is None
     finally:
         destroy(page)
+
+
+class GridService(FakeService):
+    """The answer of one point, repeated for each point of a grid."""
+
+    def __call__(self, url, done):
+        self.urls.append(url)
+        count = url.split("latitude=")[1].split("&")[0].count(",") + 1
+        answer = self.answer if count == 1 else [self.answer] * count
+        done(json.dumps(answer).encode(), "")
+
+
+def test_wind_map(qgis_app, personal_root, project, canvas):
+    from Telepilot_FR.gui import wind_map
+
+    service = GridService(_answer())
+    page = WindPage(project=project, canvas=canvas, fetch=service)
+    try:
+        assert not page.map_button.isEnabled()  # no forecast yet
+        page.refresh()
+        assert page.map_button.isEnabled()
+        assert page.selected_time() == page.forecast.hours[0].time
+        assert page.map_height() == 120
+        assert page.make_map()
+        # One request for the 25 points of the grid.
+        assert len(service.urls) == 2
+        latitudes = service.urls[1].split("latitude=")[1].split("&")[0]
+        assert latitudes.count(",") == wind.GRID_SIZE**2 - 1
+        layer = wind_map.find_layer(project)
+        assert layer is not None and layer.featureCount() == wind.GRID_SIZE**2
+        assert layer.name().endswith("– 120 m")
+        first = next(layer.getFeatures())
+        assert first["speed_kmh"] == 21.0 and first["direction_deg"] == 230
+        assert first["level"] == wind.CALM and first["label"] == "21 km/h"
+        rules = layer.renderer().rootRule().children()
+        assert len(rules) == 3 and rules[2].label() == "Above 36 km/h"
+
+        # Another hour: the same layer, updated without a request.
+        page.table.selectRow(1)
+        assert len(service.urls) == 2
+        assert {f["level"] for f in layer.getFeatures()} == {wind.OVER}
+        # At 10 m, the gusts in the label.
+        page.map_height_combo.setCurrentIndex(0)
+        assert next(layer.getFeatures())["label"] == "20 (gusts 45)"
+        assert layer.name().endswith("– 10 m")
+        # A new map replaces the arrows of the same layer.
+        page.make_map()
+        assert [wind_map.find_layer(project)] == [
+            lyr for lyr in project.mapLayers().values()
+        ]
+        # The hour selected is kept when the table is filled again.
+        page.table.selectRow(2)
+        page.refresh()
+        assert page.selected_time() == page.forecast.hours[2].time
+    finally:
+        destroy(page)
+
+
+def test_grid_step_covers_the_flypath_mission(qgis_app, personal_root, project, canvas):
+    page = WindPage(project=project, canvas=canvas, fetch=GridService(_answer()))
+    try:
+        # No FlyPath mission: 1 km.
+        assert page.grid_step(LON, LAT) == wind.GRID_STEP_M
+    finally:
+        destroy(page)

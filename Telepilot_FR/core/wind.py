@@ -34,6 +34,7 @@ anemometer on site prevails.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -55,6 +56,7 @@ HOURLY = (
     "wind_speed_120m",
     "wind_gusts_10m",
     "wind_direction_10m",
+    "wind_direction_80m",
     "wind_direction_120m",
 )
 
@@ -79,6 +81,20 @@ COMPASS = (
 
 #: Arrows pointing to where the wind goes, by eighth of a turn from north.
 ARROWS = ("↓", "↙", "←", "↖", "↑", "↗", "→", "↘")
+
+
+#: Wind map: a grid of GRID_SIZE × GRID_SIZE points around the point,
+#: GRID_STEP_M apart (more for a large mission area, up to
+#: GRID_MAX_STEP_M), asked in one request (Open-Meteo takes a list of
+#: coordinates).
+GRID_SIZE = 5
+GRID_STEP_M = 1000
+GRID_MAX_STEP_M = 5000
+
+#: Classes of the wind map, by the speed against the limit: below
+#: CALM_SHARE of the limit, up to the limit, above it.
+CALM, NEAR, OVER = 0, 1, 2
+CALM_SHARE = 0.75
 
 
 def forecast_url(lat: float, lon: float, api_key: str = "") -> str:
@@ -110,6 +126,22 @@ class Hour:
     gusts: float | None = None
     direction_10m: float | None = None  # degrees, where the wind comes from
     direction_120m: float | None = None
+    direction_80m: float | None = None
+
+    def direction(self, height: int) -> float | None:
+        """Direction at ``height`` (10, 80 or 120 m); the nearest height
+        given when the model has none there."""
+        found = {
+            10: self.direction_10m,
+            80: self.direction_80m,
+            120: self.direction_120m,
+        }
+        if found.get(height) is not None:
+            return found[height]
+        for other in sorted(found, key=lambda h: abs(h - height)):
+            if found[other] is not None:
+                return found[other]
+        return None
 
     @property
     def label(self) -> str:
@@ -173,6 +205,124 @@ class Forecast:
         return (now - received).total_seconds() / 3600
 
 
+def grid_step(width_m: float = 0, height_m: float = 0) -> int:
+    """Distance between two points of the grid, in metres: GRID_STEP_M, or
+    more to cover an area of ``width_m`` × ``height_m`` (rounded up to
+    500 m, GRID_MAX_STEP_M at most)."""
+    needed = max(width_m, height_m) / (GRID_SIZE - 1)
+    step = max(GRID_STEP_M, math.ceil(needed / 500) * 500)
+    return int(min(step, GRID_MAX_STEP_M))
+
+
+def grid_points(
+    lon: float, lat: float, step_m: float = GRID_STEP_M, size: int = GRID_SIZE
+) -> list[tuple[float, float]]:
+    """The points of the grid around (lon, lat), west to east then south
+    to north, WGS 84 degrees (a degree of longitude shortened by the
+    cosine of the latitude)."""
+    metres_per_degree = 111_320.0
+    dlat = step_m / metres_per_degree
+    dlon = step_m / (metres_per_degree * math.cos(math.radians(lat)))
+    half = (size - 1) / 2
+    return [
+        (lon + (column - half) * dlon, lat + (row - half) * dlat)
+        for row in range(size)
+        for column in range(size)
+    ]
+
+
+def grid_url(points: list[tuple[float, float]], api_key: str = "") -> str:
+    """Address of the forecast at every point of the grid, in one request
+    (lists of latitudes and longitudes)."""
+    params = [
+        ("latitude", ",".join(f"{lat:.5f}" for _lon, lat in points)),
+        ("longitude", ",".join(f"{lon:.5f}" for lon, _lat in points)),
+        ("hourly", ",".join(HOURLY)),
+        ("wind_speed_unit", "kmh"),
+        ("timezone", "auto"),
+        ("forecast_hours", str(FORECAST_HOURS)),
+    ]
+    if api_key:
+        params.append(("apikey", api_key))
+    base = COMMERCIAL_URL if api_key else FREE_URL
+    return base + "?" + urlencode(params, safe=",")
+
+
+def parse_grid(data: Any, retrieved: str = "") -> list[Forecast]:
+    """Read the answer of :func:`grid_url`: a list of forecasts, one per
+    point, in the order asked (a single object for a single point).
+
+    :raises ValueError: an error answer, or not forecasts.
+    """
+    if isinstance(data, dict):
+        return [parse(data, retrieved)]
+    if not isinstance(data, list) or not data:
+        raise ValueError("Not a forecast")
+    return [parse(item, retrieved) for item in data]
+
+
+@dataclass(frozen=True)
+class GridCell:
+    """The wind at a point of the grid, at one hour and one height."""
+
+    lon: float
+    lat: float
+    speed: float | None
+    gusts: float | None
+    direction: float | None
+    level: int
+
+
+def level(speed: float | None, limit: float) -> int:
+    """Class of a speed against the limit (:data:`CALM`, :data:`NEAR`,
+    :data:`OVER`); calm when unknown or without limit."""
+    if speed is None or limit <= 0:
+        return CALM
+    if speed > limit:
+        return OVER
+    return NEAR if speed > limit * CALM_SHARE else CALM
+
+
+def grid_at(
+    forecasts: list[Forecast],
+    points: list[tuple[float, float]],
+    time: str,
+    height: int,
+    limit: float,
+) -> list[GridCell]:
+    """The wind of every point of the grid at ``time`` (local time of the
+    points, as in :attr:`Hour.time`) and ``height``; a point without that
+    hour is left out. The class follows the higher of the speed and, at
+    10 m, the gusts.
+
+    Each cell is placed at the point asked (``points``, in the order of the
+    forecasts), not at the centre of the model cell that Open-Meteo gives
+    back: two points of the grid may fall in the same model cell, and
+    their arrows would be drawn on top of each other.
+    """
+    cells = []
+    for forecast, (lon, lat) in zip(forecasts, points):
+        hour = next((h for h in forecast.hours if h.time == time), None)
+        if hour is None:
+            continue
+        speed = hour.speed.get(height)
+        strongest = max(
+            (v for v in (speed, hour.gusts if height == 10 else None) if v is not None),
+            default=None,
+        )
+        cells.append(
+            GridCell(
+                lon,
+                lat,
+                speed,
+                hour.gusts,
+                hour.direction(height),
+                level(strongest, limit),
+            )
+        )
+    return cells
+
+
 def _value(values: list, index: int) -> float | None:
     try:
         value = values[index]
@@ -203,6 +353,7 @@ def parse(data: dict[str, Any], retrieved: str = "") -> Forecast:
                 gusts=_value(hourly.get("wind_gusts_10m"), i),
                 direction_10m=_value(hourly.get("wind_direction_10m"), i),
                 direction_120m=_value(hourly.get("wind_direction_120m"), i),
+                direction_80m=_value(hourly.get("wind_direction_80m"), i),
             )
         )
     return Forecast(

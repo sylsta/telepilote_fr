@@ -118,3 +118,70 @@ def test_upcoming_hours_only():
     assert [h.time[-5:] for h in forecast.upcoming(now)] == ["15:00", "16:00"]
     forecast.timezone = "Nowhere/Unknown"
     assert len(forecast.upcoming(now)) == 3
+
+
+# ----------------------------------------------------------------------
+# Wind map
+# ----------------------------------------------------------------------
+def test_grid_points_and_step():
+    points = wind.grid_points(3.88, 43.61)
+    assert len(points) == wind.GRID_SIZE**2
+    # Centred on the point, west to east then south to north.
+    assert points[len(points) // 2] == pytest.approx((3.88, 43.61))
+    (w, s), (e, _s) = points[0], points[1]
+    assert e > w
+    assert points[wind.GRID_SIZE][1] > s
+    # 1 km apart on the ground, both ways.
+    from Telepilot_FR.core.profile import ground_distance
+
+    assert ground_distance(w, s, e, s) == pytest.approx(1000, rel=0.01)
+    north = points[wind.GRID_SIZE]
+    assert ground_distance(w, s, *north) == pytest.approx(1000, rel=0.01)
+    # A larger area: a wider step, by 500 m, 5 km at most.
+    assert wind.grid_step() == 1000
+    assert wind.grid_step(3000, 2000) == 1000
+    assert wind.grid_step(7000, 1000) == 2000
+    assert wind.grid_step(50_000, 0) == wind.GRID_MAX_STEP_M
+
+
+def test_grid_request_and_answer():
+    points = [(3.88, 43.61), (3.89, 43.62)]
+    query = parse_qs(urlsplit(wind.grid_url(points)).query)
+    assert query["latitude"] == ["43.61000,43.62000"]
+    assert query["longitude"] == ["3.88000,3.89000"]
+    assert "wind_direction_80m" in query["hourly"][0]
+    # A list for several points, an object for one.
+    second = dict(ANSWER, latitude=43.62, longitude=3.89)
+    assert len(wind.parse_grid([ANSWER, second])) == 2
+    assert len(wind.parse_grid(ANSWER)) == 1
+    with pytest.raises(ValueError):
+        wind.parse_grid([])
+    with pytest.raises(ValueError, match="Too many"):
+        wind.parse_grid({"error": True, "reason": "Too many locations"})
+
+
+def test_grid_at_an_hour_and_height():
+    forecasts = wind.parse_grid([ANSWER, ANSWER])
+    points = [(1.0, 45.0), (2.0, 46.0)]
+    cells = wind.grid_at(forecasts, points, "2026-12-12T15:00", 120, limit=36)
+    # At the points asked, not at the model cell.
+    assert [(c.lon, c.lat) for c in cells] == points
+    first = cells[0]
+    assert (first.speed, first.gusts, first.direction) == (38.9, 44.6, 275)
+    assert first.level == wind.OVER
+    # At 10 m the gusts count: 20 km/h but gusts of 44.6 km/h.
+    assert wind.grid_at(forecasts, points, "2026-12-12T15:00", 10, 36)[0].level == (
+        wind.OVER
+    )
+    # No direction at 80 m in this answer: the nearest height given.
+    cell = wind.grid_at(forecasts, points, "2026-12-12T14:00", 80, 36)[0]
+    assert cell.direction == 230 and cell.level == wind.CALM
+    assert wind.grid_at(forecasts, points, "2026-12-13T00:00", 10, 36) == []
+
+
+def test_levels():
+    assert wind.level(None, 36) == wind.CALM
+    assert wind.level(20, 36) == wind.CALM
+    assert wind.level(30, 36) == wind.NEAR
+    assert wind.level(36.5, 36) == wind.OVER
+    assert wind.level(80, 0) == wind.CALM  # no limit set
