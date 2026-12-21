@@ -38,7 +38,7 @@ only then are the layers added: the services are asked for France straight
 away, not for the whole world. A project that already has layers keeps its
 projection and its view.
 
-The hillshades and the protected areas are added **without
+The hillshades are added **without
 legend**: their service
 only publishes a generic placeholder image, which QGIS would show as an
 empty "no legend available" box in the layer tree. The legends of the
@@ -74,18 +74,27 @@ heaviest are only drawn from a given scale (for instance buildings from
 | Drone restrictions (objects) | DGAC – IGN, Géoplateforme (WFS) | the same restrictions as objects: the attribute `limite` gives the maximum height as text ("Vol interdit", "Hauteur maximale de vol de 30 m"…), `remarque` the context; drawn from 1:250,000 |
 | No aerial data capture zones (ZICAD) | SGDSN – IGN, Géoplateforme (WFS, objects asked in Lambert-93) | zones where photos, video or other data may not be captured from an aircraft without a derogation, **even where flying is allowed**; in purple, with the decree of each zone in the attributes; drawn from 1:5,000,000 |
 
-### Protected areas (PatriNat, Géoplateforme, WMTS)
+### Protected areas (PatriNat, Géoplateforme, WFS)
 
 Protected natural areas often have their own rules for drones: flying
 forbidden or subject to an authorisation, ban on disturbing the wildlife,
 minimum height. These layers show **where** such rules may apply; the
 rules themselves are in the decree or order of each area (see its page on
-the INPN or the site of its manager). They are drawn partly transparent,
-without legend; hover a layer in the page for its description.
+the INPN or the site of its manager). They are objects, one colour per
+kind, half-transparent, with the name of each site as label: click a site
+with *Identify Features* for its attributes, among which `url_fiche`, its
+page on the INPN. The national parks show their core (solid outline) and
+their area of adhesion (dashed outline, where the charter of the park
+applies rather than the rules of the core); their integral reserves are in
+their own layer. The national nature reserves, the Natura 2000 bird areas,
+the regional nature reserves, the biotope protection orders, the hunting
+and wildlife reserves and the regional nature parks are drawn from
+1:1,000,000, so that the whole of France is not downloaded; the other
+protected areas at every scale.
 
 | Layer | Why it matters for a remote pilot |
 | --- | --- |
-| National parks (ticked by default) | in the core of a park, flying is often forbidden or subject to an authorisation of the park |
+| National parks (ticked by default), core and area of adhesion | in the core of a park, flying is often forbidden or subject to an authorisation of the park |
 | National nature reserves (ticked by default) | own rules of each reserve, often restrictive (overflight, disturbance) |
 | Integral reserves of national parks | the strictest protection, inside the core of the parks |
 | Regional nature reserves, nature reserves of Corsica | own rules of each reserve |
@@ -95,7 +104,10 @@ without legend; hover a layer in the page for its description.
 | Regional nature parks | for information: the charter of the park may set local rules |
 
 The data are produced by PatriNat (OFB, MNHN) for the INPN, open data
-whose source must be cited, and served by the IGN Géoplateforme. The
+whose source must be cited, and served by the WFS of the IGN Géoplateforme
+(feature types `patrinat_pn2:pn`, `patrinat_rnn:rnn`, `patrinat_zps:zps`,
+`patrinat_ripn:ripn`, `patrinat_rnr:rnr`, `patrinat_rnc:pnm`,
+`patrinat_apb:apb`, `patrinat_rncfs:rncfs`, `patrinat_pnr:pnr`). The
 INPN's own map service is not used: it was out of service in December
 2026.
 

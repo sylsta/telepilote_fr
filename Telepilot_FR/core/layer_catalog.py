@@ -16,8 +16,9 @@ Sources (checked in December 2026, see the documentation for details)
   WFS objects for the drone restrictions, BD TOPO obstacles, cadastral
   parcels and geodetic marks. Open access, no key; the WFS is limited to
   30 requests per second per IP address, so every WFS layer is restricted
-  to the extent of the map and shown only from a given scale;
-* **PatriNat** (OFB, MNHN, CNRS, IRD), on the Géoplateforme WMTS: the
+  to the extent of the map, and the heavy ones are shown only from a
+  given scale;
+* **PatriNat** (OFB, MNHN, CNRS, IRD), on the Géoplateforme WFS: the
   protected natural areas (national parks, nature reserves, biotope
   protection orders, Natura 2000 bird areas...), the reference data of
   the INPN. The INPN's own WMS (inpn.mnhn.fr, ws.carmencarto.fr) is not
@@ -137,6 +138,32 @@ STYLE_RPG = "rpg"
 STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
 STYLE_ANTENNA_CONTROL = "antenna_control"
+# Protected areas: one style per kind, so that they can be told apart
+# when shown together.
+STYLE_PROTECTED_PN = "protected_pn"
+STYLE_PROTECTED_RNN = "protected_rnn"
+STYLE_PROTECTED_ZPS = "protected_zps"
+STYLE_PROTECTED_RIPN = "protected_ripn"
+STYLE_PROTECTED_RNR = "protected_rnr"
+STYLE_PROTECTED_RNC = "protected_rnc"
+STYLE_PROTECTED_APB = "protected_apb"
+STYLE_PROTECTED_RNCFS = "protected_rncfs"
+STYLE_PROTECTED_PNR = "protected_pnr"
+
+#: Field of the protected areas (INPN schema, common to the PatriNat
+#: feature types) written as their label: the name of the site.
+PROTECTED_LABEL_FIELD = "nom_site"
+
+#: Protected areas with many or detailed polygons are drawn from this scale
+#: denominator, so that the whole of France is not asked to the WFS.
+PROTECTED_MIN_SCALE = 1_000_000
+
+#: National parks: the INPN code ("id_mnhn") tells the core (FR33...) from
+#: the area of adhesion (FR34...); the integral reserves (FR35...), also in
+#: the feature type, have their own layer.
+PN_CORE_FILTER = "\"id_mnhn\" LIKE 'FR33%'"
+PN_ADHESION_FILTER = "\"id_mnhn\" LIKE 'FR34%'"
+PN_SUBSET = f"{PN_CORE_FILTER} OR {PN_ADHESION_FILTER}"
 
 #: Range drawn around each Centipède base, in km, by default (the "Buffer
 #: 50km" of the Centipède map); set in the settings.
@@ -325,30 +352,40 @@ CATALOG: tuple[LayerSource, ...] = (
         opacity=0.7,
         attribution="DGAC – IGN",
     ),
-    # --- Protected areas (PatriNat, Géoplateforme WMTS) ----------------
+    # --- Protected areas (PatriNat, Géoplateforme WFS) -----------------
     # Each one has its own rules, which may restrict or forbid flying
     # (overflight, disturbance of the wildlife): they are shown to check
     # the rules of the area, not as no-fly zones. National parks, national
-    # nature reserves and Natura 2000 bird areas are ticked by default. No
-    # real legend (the LegendURL is the generic LEGEND.jpg), hence
-    # legend=False; partly transparent, so that the map shows through.
+    # nature reserves and Natura 2000 bird areas are ticked by default.
+    # Objects (WFS) rather than the image tiles of the WMTS: they can be
+    # queried (name, INPN page in the attributes, "url_fiche"), have a
+    # real legend, and the Verification page reads the same feature types.
+    # All share the schema of the INPN ("nom_site", "id_mnhn",
+    # "url_fiche"...). The feature types with many or detailed polygons
+    # are drawn from 1:1,000,000 only, so that the whole of France is not
+    # downloaded; the few national parks and reserves of Corsica are
+    # drawn at every scale.
     LayerSource(
         id="protected_pn",
         theme="protected",
         title=QT_TRANSLATE_NOOP("Layers", "National parks"),
         description=QT_TRANSLATE_NOOP(
             "Layers",
-            "National parks: in their core, flying is often forbidden or "
-            "subject to an authorisation of the park.",
+            "National parks, core and area of adhesion: in the core, flying "
+            "is often forbidden or subject to an authorisation of the park.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_PN",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="patrinat_pn2:pn",
+        crs="EPSG:4326",
+        vector_style=STYLE_PROTECTED_PN,
+        label_field=PROTECTED_LABEL_FIELD,
+        # The feature type also holds the integral reserves (FR35...),
+        # which have their own layer: only the cores (FR33...) and the
+        # areas of adhesion (FR34...) are asked.
+        subset=PN_SUBSET,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        legend=False,
         flight_prep=True,
     ),
     LayerSource(
@@ -358,16 +395,18 @@ CATALOG: tuple[LayerSource, ...] = (
         description=QT_TRANSLATE_NOOP(
             "Layers",
             "National nature reserves: each one has its own rules, often "
-            "restrictive for drones (overflight, disturbance).",
+            "restrictive for drones (overflight, disturbance); drawn from "
+            "1:1,000,000.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_RNN",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="patrinat_rnn:rnn",
+        crs="EPSG:4326",
+        min_scale=PROTECTED_MIN_SCALE,
+        vector_style=STYLE_PROTECTED_RNN,
+        label_field=PROTECTED_LABEL_FIELD,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        legend=False,
         flight_prep=True,
     ),
     LayerSource(
@@ -377,16 +416,18 @@ CATALOG: tuple[LayerSource, ...] = (
         description=QT_TRANSLATE_NOOP(
             "Layers",
             "Natura 2000 special protection areas (Birds directive): avoid "
-            "disturbing the birds; an impact assessment may be required.",
+            "disturbing the birds; an impact assessment may be required; "
+            "drawn from 1:1,000,000.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_ZPS",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="patrinat_zps:zps",
+        crs="EPSG:4326",
+        min_scale=PROTECTED_MIN_SCALE,
+        vector_style=STYLE_PROTECTED_ZPS,
+        label_field=PROTECTED_LABEL_FIELD,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        legend=False,
         flight_prep=True,
     ),
     LayerSource(
@@ -398,14 +439,14 @@ CATALOG: tuple[LayerSource, ...] = (
             "Integral reserves inside the core of the national parks: the "
             "strictest protection.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_RIPN",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="patrinat_ripn:ripn",
+        crs="EPSG:4326",
+        vector_style=STYLE_PROTECTED_RIPN,
+        label_field=PROTECTED_LABEL_FIELD,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        legend=False,
     ),
     LayerSource(
         id="protected_rnr",
@@ -413,16 +454,18 @@ CATALOG: tuple[LayerSource, ...] = (
         title=QT_TRANSLATE_NOOP("Layers", "Regional nature reserves"),
         description=QT_TRANSLATE_NOOP(
             "Layers",
-            "Regional nature reserves: each one has its own rules.",
+            "Regional nature reserves: each one has its own rules; drawn "
+            "from 1:1,000,000.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_RNR",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="patrinat_rnr:rnr",
+        crs="EPSG:4326",
+        min_scale=PROTECTED_MIN_SCALE,
+        vector_style=STYLE_PROTECTED_RNR,
+        label_field=PROTECTED_LABEL_FIELD,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        legend=False,
     ),
     LayerSource(
         id="protected_rnc",
@@ -432,14 +475,15 @@ CATALOG: tuple[LayerSource, ...] = (
             "Layers",
             "Nature reserves of Corsica: each one has its own rules.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_RNC",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
+        kind=WFS,
+        url=GEOPF_WFS,
+        # Sic: the feature type of the reserves of Corsica is named "pnm".
+        layer="patrinat_rnc:pnm",
+        crs="EPSG:4326",
+        vector_style=STYLE_PROTECTED_RNC,
+        label_field=PROTECTED_LABEL_FIELD,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        legend=False,
     ),
     LayerSource(
         id="protected_apb",
@@ -448,16 +492,18 @@ CATALOG: tuple[LayerSource, ...] = (
         description=QT_TRANSLATE_NOOP(
             "Layers",
             "Biotope protection orders (prefectoral): they may forbid "
-            "overflight or the disturbance of the species.",
+            "overflight or the disturbance of the species; drawn from "
+            "1:1,000,000.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_APB",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="patrinat_apb:apb",
+        crs="EPSG:4326",
+        min_scale=PROTECTED_MIN_SCALE,
+        vector_style=STYLE_PROTECTED_APB,
+        label_field=PROTECTED_LABEL_FIELD,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        legend=False,
     ),
     LayerSource(
         id="protected_rncfs",
@@ -465,16 +511,18 @@ CATALOG: tuple[LayerSource, ...] = (
         title=QT_TRANSLATE_NOOP("Layers", "National hunting and wildlife reserves"),
         description=QT_TRANSLATE_NOOP(
             "Layers",
-            "National hunting and wildlife reserves: avoid disturbing the wildlife.",
+            "National hunting and wildlife reserves: avoid disturbing the "
+            "wildlife; drawn from 1:1,000,000.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_RNCFS",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="patrinat_rncfs:rncfs",
+        crs="EPSG:4326",
+        min_scale=PROTECTED_MIN_SCALE,
+        vector_style=STYLE_PROTECTED_RNCFS,
+        label_field=PROTECTED_LABEL_FIELD,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        legend=False,
     ),
     LayerSource(
         id="protected_pnr",
@@ -483,16 +531,17 @@ CATALOG: tuple[LayerSource, ...] = (
         description=QT_TRANSLATE_NOOP(
             "Layers",
             "Regional nature parks: for information, the charter of the park "
-            "may set local rules.",
+            "may set local rules; drawn from 1:1,000,000.",
         ),
-        kind=WMTS,
-        url=GEOPF_WMTS,
-        layer="Patrinat_PNR",
-        tile_matrix_set="PM_6_16",
-        opacity=0.7,
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="patrinat_pnr:pnr",
+        crs="EPSG:4326",
+        min_scale=PROTECTED_MIN_SCALE,
+        vector_style=STYLE_PROTECTED_PNR,
+        label_field=PROTECTED_LABEL_FIELD,
         licence=LICENCE_INPN,
         attribution=PATRINAT,
-        legend=False,
     ),
     # --- Population and sensitive sites (BD TOPO) -----------------------
     LayerSource(

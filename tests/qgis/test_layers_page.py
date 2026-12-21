@@ -523,6 +523,50 @@ def test_administrative_boundaries_have_no_fill():
     assert widths == sorted(widths, reverse=True)
 
 
+def test_protected_areas_have_their_own_colours(qgis_app):
+    from Telepilot_FR.gui import layer_styles
+
+    seen = set()
+    for source in catalog.CATALOG:
+        if source.theme != "protected" or source.id == "protected_pn":
+            continue
+        renderer = layer_styles.renderer_for(source.vector_style)
+        fill = renderer.symbol().symbolLayer(0)
+        seen.add(fill.strokeColor().name())
+        # Half-transparent at most: the map shows through.
+        assert fill.fillColor().alpha() <= 128
+    assert len(seen) == 8
+
+
+def test_national_parks_core_and_area_of_adhesion(qgis_app):
+    from qgis.core import QgsFeature, QgsRenderContext, QgsVectorLayer
+
+    from Telepilot_FR.gui import layer_styles
+
+    layer = QgsVectorLayer(
+        "MultiPolygon?crs=EPSG:4326&field=id_mnhn:string", "pn", "memory"
+    )
+    renderer = layer_styles.renderer_for(catalog.STYLE_PROTECTED_PN)
+    rules = renderer.rootRule().children()
+    assert [rule.label() for rule in rules] == list(layer_styles.national_park_labels())
+    context = QgsRenderContext()
+    renderer.startRender(context, layer.fields())
+    try:
+        matched = []
+        for code in ("FR3300004", "FR3400004"):
+            feature = QgsFeature(layer.fields())
+            feature.setAttribute("id_mnhn", code)
+            matched.append(
+                [rule.label() for rule in rules if rule.isFilterOK(feature, context)]
+            )
+    finally:
+        renderer.stopRender(context)
+    assert matched == [[rules[0].label()], [rules[1].label()]]
+    # The area of adhesion is dashed, the core is not.
+    styles = [rule.symbol().symbolLayer(0).strokeStyle() for rule in rules]
+    assert styles[0] != styles[1]
+
+
 def test_info_icons_of_the_page(page, monkeypatch):
     # Each layer with a page of its source has an info icon; a click on
     # it opens that page, a click on the name does not.

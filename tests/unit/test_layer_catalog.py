@@ -336,33 +336,36 @@ def test_sia_has_no_online_uri():
 
 def test_layers_without_real_legend():
     # Their LegendURL is a generic placeholder (LEGEND.jpg) on the Géoplateforme.
-    protected = [s.id for s in catalog.CATALOG if s.theme == "protected"]
     assert sorted(s.id for s in catalog.CATALOG if not s.legend) == sorted(
-        ["lidar_chm", "lidar_dsm", "lidar_dtm", "osm", "shading", *protected]
+        ["lidar_chm", "lidar_dsm", "lidar_dtm", "osm", "shading"]
     )
 
 
 def test_protected_areas():
-    # PatriNat layers of the Géoplateforme WMTS, the ones that matter for a
-    # remote pilot; national parks, national nature reserves and Natura
-    # 2000 bird areas ticked by default.
+    # PatriNat feature types of the Géoplateforme WFS, the ones that matter
+    # for a remote pilot; national parks, national nature reserves and
+    # Natura 2000 bird areas ticked by default.
     sources = [s for s in catalog.CATALOG if s.theme == "protected"]
     assert [s.layer for s in sources] == [
-        "Patrinat_PN",
-        "Patrinat_RNN",
-        "Patrinat_ZPS",
-        "Patrinat_RIPN",
-        "Patrinat_RNR",
-        "Patrinat_RNC",
-        "Patrinat_APB",
-        "Patrinat_RNCFS",
-        "Patrinat_PNR",
+        "patrinat_pn2:pn",
+        "patrinat_rnn:rnn",
+        "patrinat_zps:zps",
+        "patrinat_ripn:ripn",
+        "patrinat_rnr:rnr",
+        "patrinat_rnc:pnm",
+        "patrinat_apb:apb",
+        "patrinat_rncfs:rncfs",
+        "patrinat_pnr:pnr",
     ]
     for s in sources:
-        assert s.kind == catalog.WMTS and s.url == catalog.GEOPF_WMTS
-        assert s.tile_matrix_set == "PM_6_16"
+        assert s.kind == catalog.WFS and s.url == catalog.GEOPF_WFS
         assert s.attribution == catalog.PATRINAT
         assert s.licence == catalog.LICENCE_INPN
+        assert s.legend and s.opacity == 1
+        assert s.vector_style == "protected_" + s.id.split("_")[1]
+        assert catalog.qgis_uri(s)[1] == "WFS"
+    # One style each.
+    assert len({s.vector_style for s in sources}) == len(sources)
     assert [s.id for s in sources if s.flight_prep] == [
         "protected_pn",
         "protected_rnn",
@@ -370,6 +373,17 @@ def test_protected_areas():
     ]
     # Right below the regulation, in the tree and page.
     assert catalog.GROUP_ORDER[:2] == ("regulation", "protected")
+
+
+def test_national_parks_without_their_integral_reserves():
+    """The core (FR33...) and the area of adhesion (FR34...) only: the
+    integral reserves (FR35...) are in their own layer."""
+    pn = catalog.BY_ID["protected_pn"]
+    assert pn.subset == catalog.PN_SUBSET
+    assert "FR33" in catalog.PN_CORE_FILTER
+    assert "FR34" in catalog.PN_ADHESION_FILTER
+    assert "FR35" not in pn.subset
+    assert [s.subset for s in catalog.CATALOG if s.subset] == [pn.subset]
 
 
 def test_reference_points_have_their_own_style():
@@ -409,14 +423,14 @@ def test_visibility_scales_of_the_other_layers():
         "drone_restrictions_objects": 250_000,
         "zicad": 5_000_000,
         "protected_pn": 0,
-        "protected_rnn": 0,
+        "protected_rnn": 1_000_000,
         "protected_ripn": 0,
-        "protected_rnr": 0,
+        "protected_rnr": 1_000_000,
         "protected_rnc": 0,
-        "protected_apb": 0,
-        "protected_rncfs": 0,
-        "protected_zps": 0,
-        "protected_pnr": 0,
+        "protected_apb": 1_000_000,
+        "protected_rncfs": 1_000_000,
+        "protected_zps": 1_000_000,
+        "protected_pnr": 1_000_000,
         "power_lines": 50_000,
         "point_structures": 25_000,
         "linear_structures": 25_000,
@@ -456,6 +470,8 @@ def test_labels():
         "admin_communes": "nom_officiel",
         "sensitive_sites": "nature",
         "contour_lines": "altitude",
+        # The protected areas with the name of the site.
+        **{s.id: "nom_site" for s in catalog.CATALOG if s.theme == "protected"},
     }
 
 

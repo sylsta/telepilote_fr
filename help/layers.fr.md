@@ -39,7 +39,7 @@ métropolitaine, puis seulement les couches sont ajoutées : les services
 sont interrogés tout de suite pour la France, pas pour le monde entier. Un
 projet qui contient déjà des couches garde sa projection et sa vue.
 
-Les estompages et les espaces protégés sont ajoutés **sans
+Les estompages sont ajoutés **sans
 légende** : leur service ne
 publie qu'une image générique, que QGIS afficherait comme un cadre vide
 « aucune légende disponible » dans l'arbre des couches. Les légendes des
@@ -79,19 +79,28 @@ les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 | Restrictions drones (objets) | DGAC – IGN, Géoplateforme (WFS) | les mêmes restrictions en objets : l'attribut `limite` donne la hauteur maximale en texte (« Vol interdit », « Hauteur maximale de vol de 30 m »…), `remarque` le contexte ; affichées à partir du 1:250 000 |
 | Zones interdites à la captation aérienne des données (ZICAD) | SGDSN – IGN, Géoplateforme (WFS, objets demandés en Lambert-93) | zones où photos, vidéos ou autres données ne peuvent pas être captées depuis un aéronef sans dérogation, **même là où le vol est permis** ; en violet, avec l'arrêté de chaque zone dans les attributs ; affichées à partir du 1:5 000 000 |
 
-### Espaces protégés (PatriNat, Géoplateforme, WMTS)
+### Espaces protégés (PatriNat, Géoplateforme, WFS)
 
 Les espaces naturels protégés ont souvent leurs propres règles pour les
 drones : vol interdit ou soumis à autorisation, interdiction de déranger
 la faune, hauteur minimale. Ces couches montrent **où** de telles règles
 peuvent s'appliquer ; les règles elles-mêmes sont dans le décret ou
 l'arrêté de chaque espace (voir sa fiche sur l'INPN ou le site de son
-gestionnaire). Elles sont affichées en partie transparentes, sans
-légende ; survolez une couche dans la page pour sa description.
+gestionnaire). Ce sont des objets, une couleur par type, semi-transparents,
+avec le nom de chaque site en étiquette : cliquez un site avec *Identifier
+les entités* pour ses attributs, dont `url_fiche`, sa fiche sur l'INPN. Les
+parcs nationaux montrent leur cœur (contour plein) et leur aire d'adhésion
+(contour en tirets, où s'applique la charte du parc et non les règles du
+cœur) ; leurs réserves intégrales ont leur propre couche. Les réserves
+naturelles nationales, les zones Natura 2000 oiseaux, les réserves
+naturelles régionales, les arrêtés de protection de biotope, les réserves
+de chasse et de faune sauvage et les parcs naturels régionaux sont
+affichés à partir du 1:1 000 000, pour ne pas télécharger toute la
+France ; les autres espaces protégés à toutes les échelles.
 
 | Couche | Pourquoi pour un télépilote |
 | --- | --- |
-| Parcs nationaux (cochée par défaut) | dans le cœur d'un parc, le vol est souvent interdit ou soumis à une autorisation du parc |
+| Parcs nationaux (cochée par défaut), cœur et aire d'adhésion | dans le cœur d'un parc, le vol est souvent interdit ou soumis à une autorisation du parc |
 | Réserves naturelles nationales (cochée par défaut) | règles propres à chaque réserve, souvent restrictives (survol, dérangement) |
 | Réserves intégrales de parcs nationaux | la protection la plus stricte, dans le cœur des parcs |
 | Réserves naturelles régionales, réserves naturelles de Corse | règles propres à chaque réserve |
@@ -101,8 +110,11 @@ légende ; survolez une couche dans la page pour sa description.
 | Parcs naturels régionaux | pour information : la charte du parc peut fixer des règles locales |
 
 Les données sont produites par PatriNat (OFB, MNHN) pour l'INPN, données
-ouvertes dont la source doit être citée, et diffusées par la Géoplateforme
-de l'IGN. Le service cartographique propre de l'INPN n'est pas utilisé : il
+ouvertes dont la source doit être citée, et diffusées par le WFS de la
+Géoplateforme de l'IGN (types d'objets `patrinat_pn2:pn`,
+`patrinat_rnn:rnn`, `patrinat_zps:zps`, `patrinat_ripn:ripn`,
+`patrinat_rnr:rnr`, `patrinat_rnc:pnm`, `patrinat_apb:apb`,
+`patrinat_rncfs:rncfs`, `patrinat_pnr:pnr`). Le service cartographique propre de l'INPN n'est pas utilisé : il
 était hors service en décembre 2026.
 
 ### Population et sites sensibles (BD TOPO, Géoplateforme, WFS)

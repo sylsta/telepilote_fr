@@ -68,11 +68,15 @@ def test_protected_areas():
     assert checks.protected_areas({}).status == CLEAR
     assert checks.protected_areas({"pn": None}).status == UNKNOWN
     found = checks.protected_areas(
-        {"pn": [{"nom": "Cévennes", "url": "https://inpn.mnhn.fr/x"}], "rnn": None}
+        {
+            "pn": [{"nom_site": "Cévennes", "url_fiche": "https://inpn.mnhn.fr/x"}],
+            "rnn": None,
+        }
     )
     assert found.status == NOTE
     assert found.items[0]["kind"] == "pn"
     assert found.items[0]["name"] == "Cévennes"
+    assert found.items[0]["url"] == "https://inpn.mnhn.fr/x"
 
 
 def test_residential():

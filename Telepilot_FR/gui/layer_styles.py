@@ -129,6 +129,80 @@ def _single(symbol):
     return QgsSingleSymbolRenderer(symbol)
 
 
+#: Protected areas: (fill, outline, outline width in mm, dashed outline).
+#: Greens for the nature protections, from the darkest (integral reserves,
+#: the strictest) to the lightest; blue for the Natura 2000 bird areas,
+#: olive for the biotope protection orders, brown for the hunting and
+#: wildlife reserves; the regional nature parks, for information only,
+#: with a dashed outline and a very light tint (a tinted legend square
+#: rather than an empty one, easily taken for an unticked check box). All
+#: half-transparent at most, so that the map shows through and the other
+#: layers stay readable. The national parks have two symbols
+#: (:func:`_national_parks_renderer`).
+_PROTECTED_AREAS = {
+    catalog.STYLE_PROTECTED_RIPN: ("0,77,20,120", "0,60,15,255", "0.6", False),
+    catalog.STYLE_PROTECTED_RNN: ("0,137,123,60", "0,105,92,255", "0.5", False),
+    catalog.STYLE_PROTECTED_RNR: ("129,199,132,60", "56,142,60,255", "0.4", False),
+    catalog.STYLE_PROTECTED_RNC: ("77,182,172,60", "0,121,107,255", "0.4", False),
+    catalog.STYLE_PROTECTED_APB: ("175,180,43,60", "130,119,23,255", "0.4", False),
+    catalog.STYLE_PROTECTED_RNCFS: ("141,110,99,50", "93,64,55,255", "0.4", False),
+    catalog.STYLE_PROTECTED_ZPS: ("66,133,244,40", "21,101,192,255", "0.4", False),
+    catalog.STYLE_PROTECTED_PNR: ("104,159,56,20", "104,159,56,230", "0.6", True),
+}
+
+
+def _area(fill: str, outline: str, width: str, dashed: bool) -> QgsFillSymbol:
+    """Fill symbol of a protected area (:data:`_PROTECTED_AREAS`)."""
+    return QgsFillSymbol.createSimple(
+        {
+            "color": fill,
+            "outline_color": outline,
+            "outline_width": width,
+            "outline_width_unit": "MM",
+            "outline_style": "dash" if dashed else "solid",
+        }
+    )
+
+
+def national_park_labels() -> tuple[str, str]:
+    """Legend texts of the core and of the area of adhesion of the national
+    parks."""
+    return (
+        QCoreApplication.translate("LayerStyles", "Core"),
+        QCoreApplication.translate("LayerStyles", "Area of adhesion"),
+    )
+
+
+def _national_parks_renderer():
+    """National parks: the core in solid green, the area of adhesion (where
+    the charter of the park applies, not the rules of the core) with a
+    dashed outline and a light tint. Told apart by the INPN code of the
+    site (:data:`~Telepilot_FR.core.layer_catalog.PN_CORE_FILTER`)."""
+    core_label, adhesion_label = national_park_labels()
+    root = QgsRuleBasedRenderer.Rule(None)
+    # Positional arguments: symbol, maximum scale, minimum scale, filter,
+    # label.
+    root.appendChild(
+        QgsRuleBasedRenderer.Rule(
+            _area("46,125,50,70", "27,94,32,255", "0.6", False),
+            0,
+            0,
+            catalog.PN_CORE_FILTER,
+            core_label,
+        )
+    )
+    root.appendChild(
+        QgsRuleBasedRenderer.Rule(
+            _area("46,125,50,20", "46,125,50,220", "0.5", True),
+            0,
+            0,
+            catalog.PN_ADHESION_FILTER,
+            adhesion_label,
+        )
+    )
+    return QgsRuleBasedRenderer(root)
+
+
 #: Reference points: (shape, colour, size in mm, white dot in the centre).
 #: Each kind has its own shape and colour, so that they can be told apart
 #: when shown together; the geodetic marks keep the triangle of the maps.
@@ -528,6 +602,11 @@ def renderer_for(style: str):
         # tree is a tinted square, not an empty one easily taken for an
         # unticked check box.
         return _single(_fill("90,90,90,26", "90,90,90,255", "0.3"))
+    if style == catalog.STYLE_PROTECTED_PN:
+        return _national_parks_renderer()
+    area = _PROTECTED_AREAS.get(style)
+    if area is not None:
+        return _single(_area(*area))
     marker = _REFERENCE_POINTS.get(style)
     if marker is not None:
         return _single(_reference_point(*marker))

@@ -193,6 +193,8 @@ def zicad(properties: Iterable[Mapping[str, Any]] | None) -> Finding:
 def protected_areas(found: Mapping[str, Iterable[Mapping[str, Any]] | None]) -> Finding:
     """Protected areas containing the point, by kind (``pn``, ``rnn``,
     ``zps``, ``apb``...): each has its own rules, to read on its page.
+    Attributes of the INPN schema, common to the PatriNat feature types:
+    ``nom_site``, ``id_mnhn``, ``url_fiche``.
 
     A kind whose service did not answer (``None``) makes the check
     ``UNKNOWN`` if nothing else was found.
@@ -207,8 +209,8 @@ def protected_areas(found: Mapping[str, Iterable[Mapping[str, Any]] | None]) -> 
                 {
                     "status": NOTE,
                     "kind": kind,
-                    "name": _text(area.get("nom")) or _text(area.get("id_mnhn")),
-                    "url": _text(area.get("url")),
+                    "name": _text(area.get("nom_site")) or _text(area.get("id_mnhn")),
+                    "url": _text(area.get("url_fiche")),
                 }
             )
     if items:

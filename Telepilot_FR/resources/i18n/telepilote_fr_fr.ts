@@ -653,6 +653,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Range</source>
         <translation>Portée</translation>
     </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="171"/>
+        <source>Core</source>
+        <translation>Cœur</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="172"/>
+        <source>Area of adhesion</source>
+        <translation>Aire d&apos;adhésion</translation>
+    </message>
 </context>
 <context>
     <name>Layers</name>
@@ -1067,49 +1077,14 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Restrictions pour la catégorie Ouverte et l&apos;aéromodélisme (DGAC), telles qu&apos;affichées sur le Géoportail.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="368"/>
-        <source>National parks: in their core, flying is often forbidden or subject to an authorisation of the park.</source>
-        <translation>Parcs nationaux : dans leur cœur, le vol est souvent interdit ou soumis à une autorisation du parc.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="387"/>
-        <source>National nature reserves: each one has its own rules, often restrictive for drones (overflight, disturbance).</source>
-        <translation>Réserves naturelles nationales : chacune a ses propres règles, souvent restrictives pour les drones (survol, dérangement).</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="406"/>
-        <source>Natura 2000 special protection areas (Birds directive): avoid disturbing the birds; an impact assessment may be required.</source>
-        <translation>Zones de protection spéciale Natura 2000 (directive Oiseaux) : évitez de déranger les oiseaux ; une évaluation des incidences peut être demandée.</translation>
-    </message>
-    <message>
         <location filename="../../core/layer_catalog.py" line="425"/>
         <source>Integral reserves inside the core of the national parks: the strictest protection.</source>
         <translation>Réserves intégrales dans le cœur des parcs nationaux : la protection la plus stricte.</translation>
     </message>
     <message>
-        <location filename="../../core/layer_catalog.py" line="443"/>
-        <source>Regional nature reserves: each one has its own rules.</source>
-        <translation>Réserves naturelles régionales : chacune a ses propres règles.</translation>
-    </message>
-    <message>
         <location filename="../../core/layer_catalog.py" line="460"/>
         <source>Nature reserves of Corsica: each one has its own rules.</source>
         <translation>Réserves naturelles de Corse : chacune a ses propres règles.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="477"/>
-        <source>Biotope protection orders (prefectoral): they may forbid overflight or the disturbance of the species.</source>
-        <translation>Arrêtés préfectoraux de protection de biotope : ils peuvent interdire le survol ou le dérangement des espèces.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="495"/>
-        <source>National hunting and wildlife reserves: avoid disturbing the wildlife.</source>
-        <translation>Réserves nationales de chasse et de faune sauvage : évitez de déranger la faune.</translation>
-    </message>
-    <message>
-        <location filename="../../core/layer_catalog.py" line="512"/>
-        <source>Regional nature parks: for information, the charter of the park may set local rules.</source>
-        <translation>Parcs naturels régionaux : pour information, la charte du parc peut fixer des règles locales.</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="599"/>
@@ -1155,6 +1130,41 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../core/layer_catalog.py" line="632"/>
         <source>GNSS base stations of the collaborative Centipède RTK network, with their mount point (caster.centipede.fr:2101), and the circle of their range (50 km by default, set in the settings), drawn from 1:3,000,000 by default; the circles can be hidden in the legend.</source>
         <translation>Stations de base GNSS du réseau collaboratif Centipède RTK, avec leur point de montage (caster.centipede.fr:2101), et le cercle de leur portée (50 km par défaut, modifiable dans les réglages), affiché à partir du 1:3 000 000 par défaut ; les cercles peuvent être masqués dans la légende.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="372"/>
+        <source>National parks, core and area of adhesion: in the core, flying is often forbidden or subject to an authorisation of the park.</source>
+        <translation>Parcs nationaux, cœur et aire d&apos;adhésion : dans le cœur, le vol est souvent interdit ou soumis à une autorisation du parc.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="395"/>
+        <source>National nature reserves: each one has its own rules, often restrictive for drones (overflight, disturbance); drawn from 1:1,000,000.</source>
+        <translation>Réserves naturelles nationales : chacune a ses propres règles, souvent restrictives pour les drones (survol, dérangement) ; affichées à partir du 1:1 000 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="416"/>
+        <source>Natura 2000 special protection areas (Birds directive): avoid disturbing the birds; an impact assessment may be required; drawn from 1:1,000,000.</source>
+        <translation>Zones de protection spéciale Natura 2000 (directive Oiseaux) : évitez de déranger les oiseaux ; une évaluation des incidences peut être demandée ; affichées à partir du 1:1 000 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="455"/>
+        <source>Regional nature reserves: each one has its own rules; drawn from 1:1,000,000.</source>
+        <translation>Réserves naturelles régionales : chacune a ses propres règles ; affichées à partir du 1:1 000 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="492"/>
+        <source>Biotope protection orders (prefectoral): they may forbid overflight or the disturbance of the species; drawn from 1:1,000,000.</source>
+        <translation>Arrêtés préfectoraux de protection de biotope : ils peuvent interdire le survol ou le dérangement des espèces ; affichés à partir du 1:1 000 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="512"/>
+        <source>National hunting and wildlife reserves: avoid disturbing the wildlife; drawn from 1:1,000,000.</source>
+        <translation>Réserves nationales de chasse et de faune sauvage : évitez de déranger la faune ; affichées à partir du 1:1 000 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="531"/>
+        <source>Regional nature parks: for information, the charter of the park may set local rules; drawn from 1:1,000,000.</source>
+        <translation>Parcs naturels régionaux : pour information, la charte du parc peut fixer des règles locales ; affichés à partir du 1:1 000 000.</translation>
     </message>
 </context>
 <context>

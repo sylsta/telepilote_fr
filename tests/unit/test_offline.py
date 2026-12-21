@@ -98,8 +98,8 @@ def test_zoom_levels():
     assert offline.zoom_levels(by_id["plan_ign"], MISSION) == list(range(8, 18))
     # Tile matrix set PM_3_15: stops at 15.
     assert offline.zoom_levels(by_id["drone_restrictions_map"], MISSION)[-1] == 15
-    # Protected areas: PM_6_16, default maximum 16.
-    assert offline.zoom_levels(by_id["protected_pn"], MISSION) == list(range(8, 17))
+    # Shading: default maximum 16.
+    assert offline.zoom_levels(by_id["shading"], MISSION) == list(range(8, 17))
     # LiDAR surface drawn from 1:25,000: only the zoom levels QGIS draws
     # (scale at most 1:50,000, i.e. from zoom 14).
     assert offline.zoom_levels(by_id["lidar_dsm"], MISSION) == [14, 15, 16]
@@ -115,7 +115,7 @@ def test_large_areas_lose_one_zoom_level():
     assert offline.max_zoom(by_id["cadastre_map"], large) == 16
     # Never below the default maximum.
     assert offline.max_zoom(by_id["contours"], large) == 16
-    assert offline.max_zoom(by_id["protected_pn"], large) == 16
+    assert offline.max_zoom(by_id["shading"], large) == 16
     assert offline.zoom_levels(by_id["plan_ign"], large)[-1] == 16
 
 
