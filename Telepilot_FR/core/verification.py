@@ -118,17 +118,45 @@ Fetch = Callable[[str], bytes]
 @dataclass(frozen=True)
 class Area:
     """A rectangle in Web Mercator metres; a point is a rectangle of no
-    size."""
+    size. A polygon (a flight zone, core/zone.py) is its outline, with its
+    bounding rectangle: the objects are then those meeting the outline,
+    and the distances are measured from it."""
 
     xmin: float
     ymin: float
     xmax: float
     ymax: float
+    #: Outline of a polygon, Web Mercator ``(x, y)`` vertices (not closed);
+    #: empty for a rectangle or a point.
+    outline: tuple[tuple[float, float], ...] = ()
 
     @classmethod
     def point(cls, lon: float, lat: float) -> Area:
         x, y = lonlat_to_mercator(lon, lat)
         return cls(x, y, x, y)
+
+    @classmethod
+    def polygon(cls, lonlats) -> Area:
+        """The polygon of these ``(lon, lat)`` vertices (WGS 84 degrees,
+        three at least; a closing vertex equal to the first is dropped).
+
+        :raises ValueError: fewer than three distinct vertices.
+        """
+        ring = [lonlat_to_mercator(float(lon), float(lat)) for lon, lat in lonlats]
+        if len(ring) > 1 and ring[0] == ring[-1]:
+            ring = ring[:-1]
+        if len(set(ring)) < 3:
+            raise ValueError("A polygon needs three vertices at least")
+        xs, ys = zip(*ring)
+        return cls(min(xs), min(ys), max(xs), max(ys), tuple(ring))
+
+    @property
+    def is_polygon(self) -> bool:
+        return bool(self.outline)
+
+    def outline_lonlat(self) -> list[tuple[float, float]]:
+        """The outline in degrees (empty for a rectangle)."""
+        return [mercator_to_lonlat(x, y) for x, y in self.outline]
 
     @property
     def is_point(self) -> bool:
@@ -454,6 +482,64 @@ def touches(geometry: Mapping[str, Any] | None, rect: Rect) -> bool:
     return any(contains(geometry, x, y) for x, y in _corners(rect))
 
 
+def _in_outline(x: float, y: float, outline) -> bool:
+    return _in_ring([list(v) for v in outline], x, y)
+
+
+def _outline_edges(outline):
+    vertices = list(outline)
+    return list(zip(vertices, vertices[1:] + vertices[:1]))
+
+
+def meets_outline(geometry: Mapping[str, Any] | None, outline) -> bool:
+    """True if the geometry meets the polygon of ``outline`` (vertices in
+    the same coordinates): a vertex of it inside the polygon, a vertex of
+    the polygon inside it, or crossing edges."""
+    if not geometry or not outline:
+        return False
+    for point in _points(geometry):
+        if len(point) >= 2 and _in_outline(point[0], point[1], outline):
+            return True
+    edges = _outline_edges(outline)
+    for line in _lines(geometry):
+        for vertex in line:
+            if _in_outline(vertex[0], vertex[1], outline):
+                return True
+        for a, b in zip(line, line[1:]):
+            for c, d in edges:
+                if _segments_cross(a, b, c, d):
+                    return True
+    return any(contains(geometry, x, y) for x, y in outline)
+
+
+def outline_distance(geometry: Mapping[str, Any] | None, outline) -> float | None:
+    """Planar distance from the polygon of ``outline`` to the geometry, 0
+    if they meet, ``None`` for an empty geometry."""
+    if not geometry:
+        return None
+    if meets_outline(geometry, outline):
+        return 0.0
+    edges = _outline_edges(outline)
+    best = None
+
+    def keep(d):
+        nonlocal best
+        best = d if best is None else min(best, d)
+
+    for point in _points(geometry):
+        if len(point) >= 2:
+            for c, d in edges:
+                keep(_segment_distance(point[0], point[1], c[0], c[1], d[0], d[1]))
+    for line in _lines(geometry):
+        for vertex in line:
+            for c, d in edges:
+                keep(_segment_distance(vertex[0], vertex[1], c[0], c[1], d[0], d[1]))
+        for a, b in zip(line, line[1:]):
+            for x, y in outline:
+                keep(_segment_distance(x, y, a[0], a[1], b[0], b[1]))
+    return best
+
+
 def _point_rect_distance(x: float, y: float, rect: Rect) -> float:
     dx = max(rect[0] - x, 0.0, x - rect[2])
     dy = max(rect[1] - y, 0.0, y - rect[3])
@@ -504,6 +590,18 @@ class Asker:
         self.rect = (area.xmin, area.ymin, area.xmax, area.ymax)
         self.scale = ground_scale(area.centre()[1])
 
+    def meets(self, geometry) -> bool:
+        """The object meets the point, the rectangle or the polygon."""
+        if self.area.outline:
+            return meets_outline(geometry, self.area.outline)
+        return touches(geometry, self.rect)
+
+    def distance(self, geometry) -> float | None:
+        """Planar distance from the point, rectangle or polygon."""
+        if self.area.outline:
+            return outline_distance(geometry, self.area.outline)
+        return rect_distance(geometry, self.rect)
+
     def objects(self, feature_type: str, margin_m: float):
         """``(features, truncated)`` in the area grown by ``margin_m``;
         raises on a failed request."""
@@ -517,9 +615,7 @@ class Asker:
         area."""
         found, truncated = self.objects(feature_type, CONTAINS_BOX_M)
         inside = [
-            f.get("properties") or {}
-            for f in found
-            if touches(f.get("geometry"), self.rect)
+            f.get("properties") or {} for f in found if self.meets(f.get("geometry"))
         ]
         return inside, truncated
 
@@ -529,7 +625,7 @@ class Asker:
         found, truncated = self.objects(feature_type, radius_m)
         near = []
         for f in found:
-            d = rect_distance(f.get("geometry"), self.rect)
+            d = self.distance(f.get("geometry"))
             if d is not None and d * self.scale <= radius_m:
                 near.append((f.get("properties") or {}, d * self.scale))
         near.sort(key=lambda item: item[1])
@@ -553,10 +649,17 @@ def _sia(area: Area, folder: Path | None, day: date):
     try:
         with open(path, encoding="utf-8") as handle:
             collection = json.load(handle)
+        outline = area.outline_lonlat()
+
+        def meets(geometry) -> bool:
+            if outline:
+                return meets_outline(geometry, outline)
+            return touches(geometry, area.lonlat())
+
         zones = [
             f.get("properties") or {}
             for f in collection.get("features") or []
-            if touches(f.get("geometry"), area.lonlat())
+            if meets(f.get("geometry"))
         ]
     except (OSError, ValueError, AttributeError) as exc:
         return _unknown(SIA, exc, sources), effective, sia.status(effective, day)

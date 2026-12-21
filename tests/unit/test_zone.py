@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Tests of the flight zones (core/zone.py)."""
+
+import json
+
+import pytest
+
+from Telepilot_FR.core import zone as zones
+from Telepilot_FR.core.library import ZONES, Library, item_folders
+from Telepilot_FR.core.zone import FlightZone, ProcedureState, Takeoff, ZoneFormatError
+
+TRIANGLE = [(3.80, 43.77), (3.82, 43.77), (3.81, 43.79)]
+
+
+def _zone(**values):
+    return FlightZone(
+        name="Pic Saint-Loup",
+        outline=list(TRIANGLE),
+        takeoffs=[Takeoff(3.81, 43.775, "Chemin")],
+        **values,
+    )
+
+
+def test_round_trip_and_unknown_keys():
+    zone = _zone(category="A3", origin=zones.ORIGIN_FLYPATH)
+    state = zone.add_procedure("public_forest", "Forêt domaniale X")
+    state.status = zones.REQUESTED
+    state.requested = "2026-11-02"
+    assert zone.add_procedure("public_forest", "Forêt domaniale X") is state
+    zone.last_checks = {"date": "2026-12-21T13:05:00+00:00", "status": "limited"}
+    data = zone.to_dict()
+    data["from_another_plugin"] = [1, 2]
+    again = FlightZone.from_dict(json.loads(json.dumps(data)))
+    assert again.to_dict() == data
+    assert again.outline == TRIANGLE
+    assert again.takeoffs[0].name == "Chemin"
+    assert again.procedures[0].status == zones.REQUESTED
+    # What does not fit is left out, not refused.
+    data.update(
+        outline=[[3.8, 43.7], ["x", 1], [3.9]],
+        takeoffs=[{"lon": 3.8}, "x", {"lon": 3.81, "lat": 43.7}],
+        procedures=[{"code": ""}, {"code": "zicad", "status": "weird"}],
+        max_height_m="high",
+        last_checks="x",
+    )
+    odd = FlightZone.from_dict(data)
+    assert odd.outline == [(3.8, 43.7)]
+    assert len(odd.takeoffs) == 1
+    assert [(p.code, p.status) for p in odd.procedures] == [("zicad", zones.TODO)]
+    assert odd.max_height_m is None and odd.last_checks == {}
+    for bad in (
+        [],
+        {"format": "x"},
+        {**data, "format_version": 2},
+        {**data, "name": ""},
+    ):
+        with pytest.raises(ZoneFormatError):
+            FlightZone.from_dict(bad)
+
+
+def test_area_takeoff_and_bounds():
+    zone = _zone()
+    area = zone.area()
+    assert area.is_polygon and len(area.outline) == 3
+    assert zone.takeoff() == (3.81, 43.775)
+    assert zone.bounds() == (3.80, 43.77, 3.82, 43.79)
+    # Take-off points only: the first one is the zone.
+    points = FlightZone(name="Terrain", takeoffs=[Takeoff(3.9, 43.6)])
+    assert points.area().is_point and points.area().centre() == pytest.approx(
+        (3.9, 43.6)
+    )
+    # An outline without take-off point: its centre.
+    outline = FlightZone(name="Champ", outline=list(TRIANGLE))
+    assert outline.takeoff() == pytest.approx((3.81, 43.78), abs=0.001)
+    empty = FlightZone(name="Vide")
+    assert empty.area() is None and empty.takeoff() is None and empty.bounds() is None
+    # Two vertices are no polygon.
+    assert FlightZone(name="Ligne", outline=TRIANGLE[:2]).area() is None
+
+
+def test_store_in_a_library(tmp_path):
+    assert ZONES in item_folders()
+    store = Library("Team", tmp_path).zone_store()
+    assert store.directory == tmp_path / "zones"
+    store.save(_zone())
+    [entry] = store.list_items()
+    assert entry.ok and entry.item.name == "Pic Saint-Loup"
+
+
+def test_procedure_state_defaults():
+    state = ProcedureState("zicad")
+    assert state.status == zones.TODO
+    assert ProcedureState.from_dict({"code": "x", "status": "obtained"}).status == (
+        zones.OBTAINED
+    )

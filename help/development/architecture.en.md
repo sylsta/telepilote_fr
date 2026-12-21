@@ -29,6 +29,8 @@ Telepilot_FR/
 │   │                     ALTI service), obstacles, heights above the ground
 │   ├── flight.py         the flight log: one JSON flight per file (flights
 │   │                     sub-folder of the libraries), totals, CSV export
+│   ├── zone.py           flight zones: outline, take-off points, height
+│   │                     limit, procedures (zones sub-folder of the libraries)
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of

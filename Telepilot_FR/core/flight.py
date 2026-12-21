@@ -22,6 +22,7 @@ File format (``format`` = ``telepilote-flight``, ``format_version`` = 1)::
       "drone_name": "Mavic",               copied: kept if the card goes
       "pilot": "Sylvain Théry",
       "place": "Montpellier",
+      "zone_id": "5d1e…", "zone_name": "…",  the flight zone, if any
       "lon": 3.8767, "lat": 43.6108,       take-off point (WGS 84)
       "area": [3.87, 43.60, 3.89, 43.62],  mission area (west, south,
                                             east, north), or null
@@ -107,6 +108,8 @@ _KNOWN_KEYS = {
     "drone_name",
     "pilot",
     "place",
+    "zone_id",
+    "zone_name",
     "lon",
     "lat",
     "area",
@@ -170,6 +173,8 @@ class Flight:
     drone_name: str = ""
     pilot: str = ""
     place: str = ""
+    zone_id: str = ""
+    zone_name: str = ""
     lon: float | None = None
     lat: float | None = None
     area: tuple[float, float, float, float] | None = None
@@ -255,6 +260,8 @@ class Flight:
                 "drone_name": self.drone_name,
                 "pilot": self.pilot,
                 "place": self.place,
+                "zone_id": self.zone_id,
+                "zone_name": self.zone_name,
                 "lon": self.lon,
                 "lat": self.lat,
                 "area": list(self.area) if self.area else None,
@@ -317,6 +324,8 @@ class Flight:
             drone_name=text("drone_name"),
             pilot=text("pilot"),
             place=text("place"),
+            zone_id=text("zone_id"),
+            zone_name=text("zone_name"),
             lon=_number(data.get("lon")),
             lat=_number(data.get("lat")),
             area=area if area and len(area) == 4 else None,
@@ -421,6 +430,7 @@ CSV_COLUMNS = (
     "drone_name",
     "pilot",
     "place",
+    "zone_name",
     "lat",
     "lon",
     "category",

@@ -73,6 +73,25 @@ fields are described in the docstring of `Telepilot_FR.core.flight`
 `lon`, `lat`, `area`, `category`, `purpose`, `batteries`,
 `checks_status`, `sheet`, `notes`...).
 
+## Flight zones
+
+```python
+for zone, library in api.zones():  # by name (API_VERSION >= 3)
+    print(zone.id, zone.name, zone.outline, zone.max_height_m)
+    for takeoff in zone.takeoffs:
+        print(takeoff.name, takeoff.lon, takeoff.lat)
+
+found = api.find_zone(zone_id)  # (zone, library) or None
+```
+
+A flight zone is a site used again and again: a polygon (`outline`, WGS 84
+`(lon, lat)` vertices, not closed), take-off points, a height limit, the
+procedures it needs and where they stand (`procedures`: `code`, `status`
+todo, requested, obtained or not_needed, dates, reference). It is a JSON
+file of the `zones` sub-folder of a library; its format is described in
+the docstring of `Telepilot_FR.core.zone`. A flight of the log points at
+its zone by `zone_id`.
+
 ## Adding information to the drones
 
 A plugin linking its own data to drones can show it in the Drones page:

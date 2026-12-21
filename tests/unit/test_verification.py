@@ -356,3 +356,58 @@ def test_area_too_large():
     with pytest.raises(verification.AreaTooLargeError):
         verification.run_area(huge, Services({}))
     assert verification.Area.point(LON, LAT).is_point
+
+
+def test_polygon_outline():
+    # A triangle: its bounding rectangle holds (8, 8), the triangle not.
+    outline = ((0.0, 0.0), (10.0, 0.0), (0.0, 10.0))
+    inside = _square(2, 2, 1)
+    corner = _square(8, 8, 0.5)
+    assert verification.meets_outline(inside, outline)
+    assert not verification.meets_outline(corner, outline)
+    assert verification.touches(corner, (0, 0, 10, 10))  # the rectangle does
+    # A polygon around the triangle, a line crossing it.
+    assert verification.meets_outline(_square(0, 0, 50), outline)
+    line = {"type": "LineString", "coordinates": [[-5, 1], [20, 1]]}
+    assert verification.meets_outline(line, outline)
+    # Distances from the hypotenuse x + y = 10: (8, 8) is 6/√2 ≈ 4.24 away
+    # from it, minus the half side of the square.
+    assert verification.outline_distance(inside, outline) == 0
+    point = {"type": "Point", "coordinates": [8, 8]}
+    assert verification.outline_distance(point, outline) == pytest.approx(6 / 2**0.5)
+    assert verification.outline_distance(None, outline) is None
+
+
+def test_area_from_a_polygon_and_its_checks(tmp_path):
+    lon, lat = LON, LAT
+    # A triangle 600 m a side from the point eastwards and northwards:
+    # the park at the point is met; a house in the empty corner of the
+    # bounding rectangle is outside the triangle, about 280 m from it.
+    from Telepilot_FR.core.offline import mercator_to_lonlat
+
+    ring = [
+        mercator_to_lonlat(X - 10 * K, Y - 10 * K),
+        mercator_to_lonlat(X + 600 * K, Y - 10 * K),
+        mercator_to_lonlat(X - 10 * K, Y + 600 * K),
+        mercator_to_lonlat(X - 10 * K, Y - 10 * K),  # closed: dropped
+    ]
+    area = verification.Area.polygon(ring)
+    assert area.is_polygon and len(area.outline) == 3
+    assert area.lonlat()[0] == pytest.approx(ring[0][0])
+    assert area.outline_lonlat()[1] == pytest.approx(ring[1])
+    with pytest.raises(ValueError):
+        verification.Area.polygon([(lon, lat), (lon, lat), (lon + 1, lat)])
+    answers = _answers()
+    answers[verification.RESIDENTIAL_TYPE] = _collection(
+        ({"toponyme": "Coin"}, _square(X + 500 * K, Y + 500 * K, 10 * K))
+    )
+    report = verification.run_area(area, Services(answers), None, date(2026, 12, 21))
+    assert report.area == area
+    assert [i["name"] for i in report.result("protected").finding.items] == [
+        "Cévennes",
+        "Gorges",
+    ]
+    residential = report.result("residential").finding
+    # (500, 500) to x + y = 590: 410 / √2 ≈ 290 m, minus the 10 m half side
+    # of the house measured along the diagonal (≈ 14 m).
+    assert 260 < residential.facts["distance_m"] < 300

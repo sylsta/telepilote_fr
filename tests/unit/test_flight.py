@@ -120,7 +120,8 @@ def test_csv_export(tmp_path):
     assert rows[0] == list(flights.CSV_COLUMNS)
     # Newest first; the notes quoted, the empty duration empty.
     assert rows[1][4] == "Lattes" and rows[1][1] == ""
-    assert rows[1][12] == 'Vent; "fort"'
+    notes = flights.CSV_COLUMNS.index("notes")
+    assert rows[1][notes] == 'Vent; "fort"'
     assert rows[2][4] == "Saint-Étienne" and rows[2][1] == "20"
 
 

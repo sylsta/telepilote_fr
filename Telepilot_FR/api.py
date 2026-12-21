@@ -30,6 +30,11 @@ about each drone in the Drones page (see
 library (:class:`~Telepilot_FR.core.flight.Flight` objects, newest first;
 a flight points at its drone by ``drone_id``). Since API version 2.
 
+**Flight zones**: :func:`zones` and :func:`find_zone` read the flight
+zones of every available library
+(:class:`~Telepilot_FR.core.zone.FlightZone`: outline, take-off points,
+height limit, procedures). Since API version 3.
+
 **Signals**: :func:`events` returns the object emitting
 ``librariesChanged`` (settings applied) and ``dronesChanged`` (inventory
 changed from the Drones page).
@@ -62,23 +67,27 @@ from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.library import Library, register_item_folder
+from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.toolbelt import preferences as _preferences
 from Telepilot_FR.toolbelt.events import events
 
-#: Version of this interface (1: libraries, drones, annotators, signals).
-API_VERSION = 2  # 2: flights()
+#: Version of this interface (1: libraries, drones, annotators, signals;
+#: 2: flight log; 3: flight zones).
+API_VERSION = 3  # 2: flights(); 3: zones(), find_zone()
 
 __all__ = [
     "API_VERSION",
     "Drone",
     "DroneAnnotation",
     "Flight",
+    "FlightZone",
     "Library",
     "default_library",
     "drones",
     "add_team_library",
     "events",
     "find_drone",
+    "find_zone",
     "flights",
     "libraries",
     "open_settings",
@@ -90,6 +99,7 @@ __all__ = [
     "show_drones",
     "unregister_drone_annotator",
     "user_name",
+    "zones",
 ]
 
 #: The running plugin (set by its initGui, cleared by its unload).
@@ -214,6 +224,30 @@ def flights() -> list[tuple[Flight, Library]]:
                 result.append((entry.item, library))
     result.sort(key=lambda pair: pair[0].start, reverse=True)
     return result
+
+
+# ----------------------------------------------------------------------
+# Flight zones
+# ----------------------------------------------------------------------
+def zones() -> list[tuple[FlightZone, Library]]:
+    """Every readable flight zone of the available libraries, with its
+    library, by name (core/zone.py)."""
+    result = []
+    for library in libraries():
+        if not library.available():
+            continue
+        for entry in library.zone_store().list_items():
+            if entry.ok and not entry.is_conflict:
+                result.append((entry.item, library))
+    result.sort(key=lambda pair: pair[0].name.casefold())
+    return result
+
+
+def find_zone(zone_id: str) -> tuple[FlightZone, Library] | None:
+    """The flight zone with this identifier, and its library, or ``None``."""
+    return next(
+        ((zone, library) for zone, library in zones() if zone.id == zone_id), None
+    )
 
 
 def register_drone_annotator(key: str, annotator) -> None:
