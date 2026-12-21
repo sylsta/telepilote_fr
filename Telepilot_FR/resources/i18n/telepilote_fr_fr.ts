@@ -3455,6 +3455,36 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Closer than 150 m: not in the A3 subcategory. Choose the drone to see which subcategory its class allows.</source>
         <translation>À moins de 150 m : pas en sous-catégorie A3. Choisissez le drone pour voir quelle sous-catégorie sa classe permet.</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="339"/>
+        <source>PDF sheet…</source>
+        <translation>Fiche PDF…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="341"/>
+        <source>Save the checks shown, the procedures, the drone and a map extract as a PDF file (nothing is asked again)</source>
+        <translation>Enregistrer les vérifications affichées, les démarches, le drone et un extrait de carte dans un fichier PDF (rien n&apos;est redemandé)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="606"/>
+        <source>PDF sheet</source>
+        <translation>Fiche PDF</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="606"/>
+        <source>PDF (*.pdf)</source>
+        <translation>PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="622"/>
+        <source>The PDF sheet could not be written: {}</source>
+        <translation>La fiche PDF n&apos;a pas pu être écrite : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="626"/>
+        <source>PDF sheet saved: {}</source>
+        <translation>Fiche PDF enregistrée : {}</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -3588,6 +3618,89 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/zone_page.py" line="94"/>
         <source>What the data say over the area, and the procedures to plan</source>
         <translation>Ce que disent les données sur la zone, et les démarches à prévoir</translation>
+    </message>
+</context>
+<context>
+    <name>CheckSheet</name>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="67"/>
+        <source>Forbidden by the data</source>
+        <translation>Interdit par les données</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="70"/>
+        <source>Constraint</source>
+        <translation>Contrainte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="71"/>
+        <source>Could not be read</source>
+        <translation>Illisible</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="72"/>
+        <source>To read</source>
+        <translation>À lire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="73"/>
+        <source>Nothing found</source>
+        <translation>Rien trouvé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="203"/>
+        <source>Checks over the mission area</source>
+        <translation>Vérifications sur la zone de mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="206"/>
+        <source>Area from {:.5f}° E, {:.5f}° N to {:.5f}° E, {:.5f}° N ({:.1f} × {:.1f} km)</source>
+        <translation>Zone de {:.5f}° E, {:.5f}° N à {:.5f}° E, {:.5f}° N ({:.1f} × {:.1f} km)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="212"/>
+        <source>Checks at the take-off point</source>
+        <translation>Vérifications au point de décollage</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="213"/>
+        <source>Point: {:.5f}° N, {:.5f}° E</source>
+        <translation>Point : {:.5f}° N, {:.5f}° E</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="220"/>
+        <source>Checked on {}; day of the flight: {}.</source>
+        <translation>Vérifié le {} ; jour du vol : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="233"/>
+        <source>Drone: {} ({}), class {}, {}</source>
+        <translation>Drone : {} ({}), classe {}, {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="247"/>
+        <source>&quot;Nothing found&quot; never means that the flight is allowed: the data may be incomplete or late, some rules are in no data, and the regulations in force, the decision to fly and its responsibility stay with the remote pilot.</source>
+        <translation>« Rien trouvé » ne veut jamais dire que le vol est autorisé : les données peuvent être incomplètes ou en retard, certaines règles ne sont dans aucune donnée, et la réglementation en vigueur, la décision de voler et sa responsabilité restent au télépilote.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="260"/>
+        <source>What the data say</source>
+        <translation>Ce que disent les données</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="280"/>
+        <source>Procedures to plan</source>
+        <translation>Démarches à prévoir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="291"/>
+        <source>Source: {}; read on {}</source>
+        <translation>Source : {} ; lue le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="299"/>
+        <source>Made with {} {}.</source>
+        <translation>Fait avec {} {}.</translation>
     </message>
 </context>
 </TS>

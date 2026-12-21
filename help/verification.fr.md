@@ -79,6 +79,19 @@ Les vérifications demandent du réseau ; sur le terrain sans réseau, les
 zones UAS et le soleil sont toujours donnés, les autres cartes sont
 marquées ?.
 
+## Fiche PDF
+
+**Fiche PDF…** enregistre ce qui est affiché dans un fichier PDF (A4), à
+emporter ou à joindre à un dossier : jour et heure des vérifications,
+jour du vol, le point ou la zone, le drone choisi, l'avertissement, un
+extrait de la carte du projet (ses couches visibles) avec le point ou la
+zone dessinés dessus, chaque vérification avec son statut en toutes
+lettres et sa source, et les démarches à prévoir avec leurs liens et
+leurs sources. Rien n'est redemandé aux services : relancez d'abord les
+vérifications pour une fiche à jour. La carte est dessinée au moment de
+la fiche, à partir des couches affichées : les couches en ligne peuvent
+prendre un moment.
+
 ## Démarches à prévoir
 
 Sous les vérifications, **Démarches à prévoir** liste ce qui découle de ce

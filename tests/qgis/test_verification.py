@@ -264,3 +264,39 @@ def test_procedures_and_drone(qgis_app, personal_root, project, canvas):
     finally:
         page.shutdown()
         destroy(page)
+
+
+def test_pdf_sheet(qgis_app, personal_root, project, canvas, tmp_path):
+    from Telepilot_FR.gui import check_sheet
+
+    page = VerificationPage(project=project, canvas=canvas, runner=SyncRunner())
+    try:
+        assert not page.pdf_button.isEnabled()
+        assert page.export_pdf(str(tmp_path / "none.pdf"), open_it=False) is None
+        page.day_edit.setDate(QDate(2026, 12, 21))
+        page.check()
+        assert page.pdf_button.isEnabled()
+
+        text = check_sheet.sheet_html(page, page.report)
+        assert "Checks at the take-off point" in text
+        assert "day of the flight: 2026-12-21" in text
+        assert "Forbidden by the data" in text  # statuses in words
+        assert "Cévennes" in text and 'href="https://inpn.mnhn.fr/' in text
+        assert "ZICAD derogation" in text
+        assert "never means that the flight is allowed" in text
+
+        # The map: the size of the sheet, the point at its centre.
+        image = check_sheet.render_map(page.report, project, layers=[])
+        assert (image.width(), image.height()) == (
+            check_sheet.MAP_SIZE.width(),
+            check_sheet.MAP_SIZE.height(),
+        )
+        extent = check_sheet.map_extent(page.report)
+        assert extent.width() / extent.height() == pytest.approx(1200 / 700)
+
+        written = page.export_pdf(str(tmp_path / "sheet.pdf"), open_it=False)
+        assert written.read_bytes().startswith(b"%PDF")
+        assert "sheet.pdf" in page.status_label.text()
+    finally:
+        page.shutdown()
+        destroy(page)

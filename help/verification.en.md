@@ -73,6 +73,18 @@ the objects.
 The checks need a network; in the field without network, the UAS zones
 and the sun are still given, the other cards are marked ?.
 
+## PDF sheet
+
+**PDF sheet…** saves what is shown as a PDF file (A4), to take along or
+to attach to a file: day and time of the checks, day of the flight, the
+point or the area, the drone chosen, the warning, an extract of the map
+of the project (its visible layers) with the point or the area drawn on
+it, each check with its status in words and its source, and the
+procedures to plan with their links and sources. Nothing is asked to the
+services again: run the checks again first to have a fresh sheet. The
+map is drawn when the sheet is made, from the layers shown: online
+layers may take a moment.
+
 ## Procedures to plan
 
 Under the checks, **Procedures to plan** lists what follows from what was

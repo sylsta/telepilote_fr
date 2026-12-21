@@ -1,0 +1,319 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""The PDF sheet of the checks: what was found at a point or over an area,
+the procedures to plan, on paper or to attach to a file.
+
+Content, on A4 pages:
+
+* title, day and time of the checks, day of the flight, the point (or the
+  area and its size), the drone chosen (name, model, class, mass);
+* the warning: nothing found is not an authorisation;
+* an extract of the map of the project around the point or the area,
+  marked on it (:func:`render_map`);
+* each check: its status in words, its title, what was found, its details
+  and its source; then the procedures to plan, with their links, their
+  sources and the day they were read;
+* the version of Télépilote FR.
+
+Built as HTML (:func:`sheet_html`, the texts of the Verification page,
+every text of the data escaped), printed to PDF by Qt
+(:func:`write_pdf`). Nothing is asked to the services again: the sheet is
+the report shown.
+"""
+
+from __future__ import annotations
+
+import html
+from datetime import datetime
+from pathlib import Path
+
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsMapRendererSequentialJob,
+    QgsMapSettings,
+    QgsProject,
+    QgsRectangle,
+)
+from qgis.PyQt.QtCore import QBuffer, QByteArray, QCoreApplication, QSize
+from qgis.PyQt.QtGui import QColor, QImage, QPageSize, QPainter, QPen, QTextDocument
+from qgis.PyQt.QtPrintSupport import QPrinter
+
+from Telepilot_FR.__about__ import __title__, __version__
+from Telepilot_FR.core import checks, procedures, verification
+from Telepilot_FR.core.offline import lonlat_to_mercator
+from Telepilot_FR.toolbelt.compat import qenum
+
+#: Size of the map extract, in pixels (printed about 17 cm wide).
+MAP_SIZE = QSize(1200, 700)
+
+#: Ground margin around the area shown on the map, and half side of the
+#: map around a point, in metres.
+MAP_MARGIN_M = 300
+POINT_HALF_SIDE_M = 1000
+
+#: Colours of the statuses in the sheet.
+_COLOURS = {
+    checks.FORBIDDEN: "#b00020",
+    checks.LIMITED: "#b35c00",
+    checks.UNKNOWN: "#b35c00",
+    checks.NOTE: "#1f4e79",
+    checks.CLEAR: "#555555",
+}
+
+
+def status_word(status: str) -> str:
+    """The status in words (marks may be missing from the PDF fonts)."""
+    return {
+        checks.FORBIDDEN: QCoreApplication.translate(
+            "CheckSheet", "Forbidden by the data"
+        ),
+        checks.LIMITED: QCoreApplication.translate("CheckSheet", "Constraint"),
+        checks.UNKNOWN: QCoreApplication.translate("CheckSheet", "Could not be read"),
+        checks.NOTE: QCoreApplication.translate("CheckSheet", "To read"),
+        checks.CLEAR: QCoreApplication.translate("CheckSheet", "Nothing found"),
+    }.get(status, status)
+
+
+# ----------------------------------------------------------------------
+# Map extract
+# ----------------------------------------------------------------------
+def map_extent(report: verification.Report) -> QgsRectangle:
+    """Web Mercator extent of the map: the area and a margin, or a square
+    around the point."""
+    if report.is_area:
+        xmin, ymin, xmax, ymax = report.area.grown(MAP_MARGIN_M)
+    else:
+        point = verification.Area.point(report.lon, report.lat)
+        xmin, ymin, xmax, ymax = point.grown(POINT_HALF_SIDE_M)
+    # Widened or heightened to the shape of the image: nothing stretched.
+    ratio = MAP_SIZE.width() / MAP_SIZE.height()
+    width, height = xmax - xmin, ymax - ymin
+    if width / height < ratio:
+        width = height * ratio
+    else:
+        height = width / ratio
+    cx, cy = (xmin + xmax) / 2, (ymin + ymax) / 2
+    return QgsRectangle(
+        cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2
+    )
+
+
+def render_map(report: verification.Report, project=None, layers=None) -> QImage:
+    """The visible layers of the project around the point or the area, the
+    point (a circle) or the area (its outline) drawn on it.
+
+    :param layers: the layers to draw (the visible layers of the project's
+        layer tree by default).
+    """
+    project = project or QgsProject.instance()
+    if layers is None:
+        layers = [
+            node.layer()
+            for node in project.layerTreeRoot().findLayers()
+            if node.isVisible() and node.layer() is not None
+        ]
+    settings = QgsMapSettings()
+    settings.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+    settings.setTransformContext(project.transformContext())
+    settings.setLayers(layers)
+    settings.setOutputSize(MAP_SIZE)
+    settings.setBackgroundColor(QColor("white"))
+    extent = map_extent(report)
+    settings.setExtent(extent)
+    job = QgsMapRendererSequentialJob(settings)
+    job.start()
+    job.waitForFinished()
+    image = job.renderedImage()
+
+    # The point or the area, in map pixels.
+    visible = settings.visibleExtent()
+    scale_x = MAP_SIZE.width() / visible.width()
+    scale_y = MAP_SIZE.height() / visible.height()
+
+    def pixel(x, y):
+        return (
+            (x - visible.xMinimum()) * scale_x,
+            (visible.yMaximum() - y) * scale_y,
+        )
+
+    painter = QPainter(image)
+    painter.setRenderHint(qenum(QPainter, "RenderHint.Antialiasing"))
+    pen = QPen(QColor(230, 120, 0))
+    pen.setWidth(4)
+    painter.setPen(pen)
+    if report.is_area:
+        area = report.area
+        left, top = pixel(area.xmin, area.ymax)
+        right, bottom = pixel(area.xmax, area.ymin)
+        painter.drawRect(int(left), int(top), int(right - left), int(bottom - top))
+    else:
+        x, y = pixel(*lonlat_to_mercator(report.lon, report.lat))
+        painter.drawEllipse(int(x) - 12, int(y) - 12, 24, 24)
+        painter.drawLine(int(x) - 4, int(y), int(x) + 4, int(y))
+        painter.drawLine(int(x), int(y) - 4, int(x), int(y) + 4)
+    painter.end()
+    return image
+
+
+def image_data_uri(image: QImage) -> str:
+    """The image as a PNG ``data:`` address, for the HTML of the sheet."""
+    data = QByteArray()
+    buffer = QBuffer(data)
+    buffer.open(qenum(QBuffer, "OpenModeFlag.WriteOnly"))
+    image.save(buffer, "PNG")
+    buffer.close()
+    return "data:image/png;base64," + bytes(data.toBase64()).decode("ascii")
+
+
+# ----------------------------------------------------------------------
+# HTML
+# ----------------------------------------------------------------------
+def _e(text) -> str:
+    return html.escape("" if text is None else str(text))
+
+
+def _link(text: str, url: str) -> str:
+    if not url:
+        return _e(text)
+    return f'<a href="{_e(url)}">{_e(text)}</a>'
+
+
+def _card(status: str, title: str, text: str, details, source: str) -> str:
+    colour = _COLOURS.get(status, "#000000")
+    rows = "".join(
+        f"<li>{_link(detail, link)}</li>" for detail, link, _tip in details if detail
+    )
+    return (
+        '<table width="100%" cellspacing="0" cellpadding="4" '
+        'style="border: 1px solid #bbbbbb; margin-bottom: 6px">'
+        f'<tr><td><span style="color: {colour}; font-weight: bold">'
+        f"{_e(status_word(status))}</span> · <b>{_e(title)}</b><br/>"
+        f"{_e(text)}"
+        + (f"<ul>{rows}</ul>" if rows else "")
+        + f'<br/><span style="color: #666666; font-size: small">{_e(source)}</span>'
+        "</td></tr></table>"
+    )
+
+
+def sheet_html(page, report: verification.Report, map_uri: str = "") -> str:
+    """The HTML of the sheet, with the texts of the Verification ``page``
+    (its descriptions of the checks and procedures, its drone)."""
+    when = datetime.now().strftime("%Y-%m-%d %H:%M")
+    if report.is_area:
+        title = QCoreApplication.translate("CheckSheet", "Checks over the mission area")
+        width, height = report.area.sides_m()
+        west, south, east, north = report.area.lonlat()
+        where = QCoreApplication.translate(
+            "CheckSheet",
+            "Area from {:.5f}° E, {:.5f}° N to {:.5f}° E, {:.5f}° N "
+            "({:.1f} × {:.1f} km)",
+        ).format(west, south, east, north, width / 1000, height / 1000)
+    else:
+        title = QCoreApplication.translate("CheckSheet", "Checks at the take-off point")
+        where = QCoreApplication.translate(
+            "CheckSheet", "Point: {:.5f}° N, {:.5f}° E"
+        ).format(report.lat, report.lon)
+    parts = [
+        f"<h2>{_e(__title__)} — {_e(title)}</h2>",
+        "<p>"
+        + _e(
+            QCoreApplication.translate(
+                "CheckSheet", "Checked on {}; day of the flight: {}."
+            ).format(when, report.day.isoformat())
+        )
+        + "<br/>"
+        + _e(where),
+    ]
+    aircraft = page.drone()
+    if aircraft is not None:
+        mass = f"{aircraft.mass_g} g" if aircraft.mass_g else "?"
+        parts.append(
+            "<br/>"
+            + _e(
+                QCoreApplication.translate(
+                    "CheckSheet", "Drone: {} ({}), class {}, {}"
+                ).format(
+                    aircraft.name,
+                    aircraft.full_model() or "?",
+                    aircraft.class_mark or "?",
+                    mass,
+                )
+            )
+        )
+    parts.append("</p>")
+    parts.append(
+        '<p style="color: #b00020"><b>'
+        + _e(
+            QCoreApplication.translate(
+                "CheckSheet",
+                '"Nothing found" never means that the flight is allowed: the data '
+                "may be incomplete or late, some rules are in no data, and the "
+                "regulations in force, the decision to fly and its responsibility "
+                "stay with the remote pilot.",
+            )
+        )
+        + "</b></p>"
+    )
+    if map_uri:
+        parts.append(f'<p><img src="{map_uri}" width="640"/></p>')
+
+    heading = QCoreApplication.translate("CheckSheet", "What the data say")
+    parts.append(f"<h3>{_e(heading)}</h3>")
+    results = sorted(
+        (r for r in report.results if r.check != verification.SUN),
+        key=lambda r: checks.SEVERITY.index(r.finding.status),
+    ) + [r for r in report.results if r.check == verification.SUN]
+    for result in results:
+        text, details = page.describe(result, report)
+        parts.append(
+            _card(
+                result.finding.status,
+                page.title(result.check),
+                text,
+                details,
+                page.source_text(result),
+            )
+        )
+
+    found = procedures.procedures(report, aircraft)
+    if found:
+        heading = QCoreApplication.translate("CheckSheet", "Procedures to plan")
+        parts.append(f"<h3>{_e(heading)}</h3>")
+        for procedure in found:
+            title_text, text, details = page.describe_procedure(procedure)
+            source_title, _url = procedures.SOURCES.get(procedure.source, ("", ""))
+            parts.append(
+                _card(
+                    procedure.status,
+                    title_text,
+                    text,
+                    details,
+                    QCoreApplication.translate(
+                        "CheckSheet", "Source: {}; read on {}"
+                    ).format(source_title, procedures.CHECKED.isoformat()),
+                )
+            )
+    parts.append(
+        '<p style="color: #666666; font-size: small">'
+        + _e(
+            QCoreApplication.translate("CheckSheet", "Made with {} {}.").format(
+                __title__, __version__
+            )
+        )
+        + "</p>"
+    )
+    return "<html><body>" + "".join(parts) + "</body></html>"
+
+
+def write_pdf(path: Path, html_text: str) -> Path:
+    """Print the HTML of the sheet to a PDF file (A4)."""
+    printer = QPrinter(qenum(QPrinter, "PrinterMode.HighResolution"))
+    printer.setOutputFormat(qenum(QPrinter, "OutputFormat.PdfFormat"))
+    printer.setPageSize(QPageSize(qenum(QPageSize, "PageSizeId.A4")))
+    printer.setOutputFileName(str(path))
+    document = QTextDocument()
+    document.setHtml(html_text)
+    # print_ in PyQt5 (print was a keyword of Python 2), print in PyQt6.
+    print_document = getattr(document, "print_", None) or document.print
+    print_document(printer)
+    return Path(path)

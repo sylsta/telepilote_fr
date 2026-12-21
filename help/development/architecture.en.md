@@ -48,6 +48,7 @@ Telepilot_FR/
 │   ├── point_picker.py   the take-off point (buttons, marker), shared
 │   ├── wind_page.py      the Wind section (request, table)
 │   ├── verification_page.py  the Checks section and its task
+│   ├── check_sheet.py    the PDF sheet of the checks (HTML, map extract)
 │   ├── about_page.py     the About window: purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels

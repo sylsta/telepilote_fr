@@ -38,14 +38,17 @@ from __future__ import annotations
 import html
 from collections.abc import Callable
 from datetime import date, datetime
+from pathlib import Path
 
 from qgis.core import QgsApplication, QgsBlockingNetworkRequest, QgsTask
 from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt, QUrl
-from qgis.PyQt.QtGui import QColor
+from qgis.PyQt.QtGui import QColor, QDesktopServices
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
+    QApplication,
     QComboBox,
     QDateEdit,
+    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -57,7 +60,7 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR.core import checks, procedures, sia, verification
 from Telepilot_FR.core import layer_catalog as catalog
-from Telepilot_FR.gui import sia_files, style
+from Telepilot_FR.gui import check_sheet, sia_files, style
 from Telepilot_FR.gui.layer_styles import restriction_label
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt.compat import qenum
@@ -332,6 +335,18 @@ class VerificationPage(QWidget):
             )
         )
         self.summary_label.setVisible(False)
+        # The PDF sheet of the checks shown (gui/check_sheet.py).
+        self.pdf_button = QPushButton(self.tr("PDF sheet…"))
+        self.pdf_button.setToolTip(
+            self.tr(
+                "Save the checks shown, the procedures, the drone and a map "
+                "extract as a PDF file (nothing is asked again)"
+            )
+        )
+        self.pdf_button.setEnabled(False)
+        summary_row = QHBoxLayout()
+        summary_row.addWidget(self.summary_label, 1)
+        summary_row.addWidget(self.pdf_button)
         # The cards, stacked in a scroll area as wide as the panel: their
         # text wraps instead of being cut.
         self.cards: list[CheckCard] = []
@@ -370,11 +385,12 @@ class VerificationPage(QWidget):
             layout.addWidget(self.picker)
         layout.addLayout(day_row)
         layout.addLayout(drone_row)
-        layout.addWidget(self.summary_label)
+        layout.addLayout(summary_row)
         layout.addWidget(self.cards_area, 1)
         layout.addWidget(self.status_label)
 
         self.check_button.clicked.connect(lambda: self.check())
+        self.pdf_button.clicked.connect(lambda: self.export_pdf())
         self.drone_combo.currentIndexChanged.connect(lambda *_: self._drone_changed())
         if self.picker is not None:
             self.picker.failed.connect(self.status_label.setText)
@@ -499,6 +515,7 @@ class VerificationPage(QWidget):
         self.procedure_cards = []
         self.procedures_label.setVisible(False)
         self.summary_label.setVisible(False)
+        self.pdf_button.setEnabled(False)
 
     def show_report(self, report: verification.Report) -> None:
         """Stack one card per check, the most serious first, the sun last;
@@ -534,6 +551,7 @@ class VerificationPage(QWidget):
         self.summary_label.setText(" · ".join(counts))
         self.summary_label.setVisible(bool(counts))
         self.show_procedures(report)
+        self.pdf_button.setEnabled(True)
         self.status_label.setText(
             self.tr(
                 "Checked at {}, with the data of the services at that time. "
@@ -569,6 +587,46 @@ class VerificationPage(QWidget):
             self.cards_layout.insertWidget(index + len(self.procedure_cards), card)
             self.procedure_cards.append(card)
         self.procedures_label.setVisible(bool(found))
+
+    def export_pdf(self, path: str | None = None, open_it: bool = True):
+        """Save the report shown as a PDF sheet (gui/check_sheet.py).
+
+        :param path: the file to write without asking (tests).
+        :param open_it: open the file once written.
+        :return: the file written, or None.
+        """
+        if self.report is None:
+            return None
+        if path is None:
+            kind = "zone" if self.report.is_area else "point"
+            default = Path.home() / (
+                f"Telepilote_FR_{kind}_{self.report.day.isoformat()}.pdf"
+            )
+            path, _ = QFileDialog.getSaveFileName(
+                self, self.tr("PDF sheet"), str(default), self.tr("PDF (*.pdf)")
+            )
+            if not path:
+                return None
+        QApplication.setOverrideCursor(qenum(Qt, "CursorShape.WaitCursor"))
+        try:
+            # The map of the project around the point or the area: drawn now,
+            # from the layers shown (online layers may take a moment).
+            image = check_sheet.render_map(self.report, self._project)
+            text = check_sheet.sheet_html(
+                self, self.report, check_sheet.image_data_uri(image)
+            )
+            written = check_sheet.write_pdf(Path(path), text)
+        except Exception as exc:  # noqa: BLE001 - reported, never raised
+            QApplication.restoreOverrideCursor()
+            self.status_label.setText(
+                self.tr("The PDF sheet could not be written: {}").format(exc)
+            )
+            return None
+        QApplication.restoreOverrideCursor()
+        self.status_label.setText(self.tr("PDF sheet saved: {}").format(written))
+        if open_it:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(written)))
+        return written
 
     def _colour(self, status: str) -> QColor | None:
         if status == checks.FORBIDDEN:
