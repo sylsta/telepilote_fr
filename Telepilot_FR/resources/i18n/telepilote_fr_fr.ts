@@ -2369,6 +2369,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The area of the mission: offline layers, data to download, checks</source>
         <translation>La zone de la mission : couches hors ligne, données à télécharger, vérifications</translation>
     </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="199"/>
+        <source>The team&apos;s drone inventory and flight log</source>
+        <translation>L&apos;inventaire des drones et le carnet de vol de l&apos;équipe</translation>
+    </message>
 </context>
 <context>
     <name>WindPage</name>
@@ -3765,6 +3770,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Notice of a prefecture</source>
         <translation>Notice d&apos;une préfecture</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="356"/>
+        <source>Log this flight…</source>
+        <translation>Noter ce vol…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="358"/>
+        <source>Add a flight to the flight log, filled in from these checks: point or area, drone, result, PDF sheet</source>
+        <translation>Ajouter un vol au carnet, rempli à partir de ces vérifications : point ou zone, drone, résultat, fiche PDF</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -4215,6 +4230,395 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_map.py" line="159"/>
         <source>{} km/h</source>
         <translation>{} km/h</translation>
+    </message>
+</context>
+<context>
+    <name>DronesTab</name>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="42"/>
+        <source>Inventory</source>
+        <translation>Inventaire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="43"/>
+        <source>The drones of the libraries</source>
+        <translation>Les drones des bibliothèques</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="44"/>
+        <source>Flight log</source>
+        <translation>Carnet de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="46"/>
+        <source>The flights of the libraries, with their drone and pilot</source>
+        <translation>Les vols des bibliothèques, avec leur drone et leur télépilote</translation>
+    </message>
+</context>
+<context>
+    <name>FlightDialog</name>
+    <message>
+        <location filename="../../gui/flights_page.py" line="209"/>
+        <source>Flight</source>
+        <translation>Vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="225"/>
+        <source>unknown</source>
+        <translation>inconnue</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="228"/>
+        <source>No drone</source>
+        <translation>Aucun drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="239"/>
+        <source>Commune or name of the site</source>
+        <translation>Commune ou nom du site</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="243"/>
+        <source>none</source>
+        <translation>aucune</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="266"/>
+        <source>Choose the PDF sheet</source>
+        <translation>Choisir la fiche PDF</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="271"/>
+        <source>Remarks, incidents…</source>
+        <translation>Remarques, incidents…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="280"/>
+        <source>Start</source>
+        <translation>Début</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="281"/>
+        <source>Duration</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="282"/>
+        <source>Drone</source>
+        <translation>Drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="283"/>
+        <source>Pilot</source>
+        <translation>Télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="284"/>
+        <source>Place</source>
+        <translation>Lieu</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="285"/>
+        <source>Take-off point</source>
+        <translation>Point de décollage</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="286"/>
+        <source>Category</source>
+        <translation>Catégorie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="287"/>
+        <source>Purpose</source>
+        <translation>Objet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="288"/>
+        <source>Batteries</source>
+        <translation>Batteries</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="289"/>
+        <source>Checks</source>
+        <translation>Vérifications</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="290"/>
+        <source>PDF sheet</source>
+        <translation>Fiche PDF</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="291"/>
+        <source>Notes</source>
+        <translation>Remarques</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="293"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="308"/>
+        <source>PDF (*.pdf)</source>
+        <translation>PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="369"/>
+        <source>Specific: standard scenario (STS)</source>
+        <translation>Spécifique : scénario standard (STS)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="372"/>
+        <source>Specific: PDRA</source>
+        <translation>Spécifique : PDRA</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="373"/>
+        <source>Specific: authorisation</source>
+        <translation>Spécifique : autorisation</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="382"/>
+        <source>Leisure</source>
+        <translation>Loisir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="383"/>
+        <source>Pictures</source>
+        <translation>Prises de vue</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="384"/>
+        <source>Inspection</source>
+        <translation>Inspection</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="385"/>
+        <source>Mapping</source>
+        <translation>Cartographie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="386"/>
+        <source>Training</source>
+        <translation>Formation</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="387"/>
+        <source>Other</source>
+        <translation>Autre</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="395"/>
+        <source>No checks recorded</source>
+        <translation>Aucune vérification enregistrée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="397"/>
+        <source>{} worst result of the checks of {}</source>
+        <translation>{} résultat le plus grave des vérifications du {}</translation>
+    </message>
+</context>
+<context>
+    <name>FlightLogPage</name>
+    <message>
+        <location filename="../../gui/flights_page.py" line="439"/>
+        <source>New flight…</source>
+        <translation>Nouveau vol…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="440"/>
+        <source>Add a flight to the log</source>
+        <translation>Ajouter un vol au carnet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="442"/>
+        <source>Flights of one drone</source>
+        <translation>Vols d&apos;un drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="444"/>
+        <source>Flights of one pilot</source>
+        <translation>Vols d&apos;un télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="453"/>
+        <source>Flight</source>
+        <translation>Vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="454"/>
+        <source>Drone</source>
+        <translation>Drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="455"/>
+        <source>Pilot</source>
+        <translation>Télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="456"/>
+        <source>Duration</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="457"/>
+        <source>Category</source>
+        <translation>Catégorie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="458"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="463"/>
+        <source>No flight yet. Add one with New flight…, or with Log this flight… after the checks of the Point or Zone tab. In a team library, everyone sees the same log.</source>
+        <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec Noter ce vol… après les vérifications de l&apos;onglet Point ou Zone. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="470"/>
+        <source>Edit…</source>
+        <translation>Modifier…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="474"/>
+        <source>Duplicate…</source>
+        <translation>Dupliquer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="475"/>
+        <source>Delete…</source>
+        <translation>Supprimer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="476"/>
+        <source>Export as CSV…</source>
+        <translation>Exporter en CSV…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="477"/>
+        <source>Show the flights on the map</source>
+        <translation>Afficher les vols sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="490"/>
+        <source>More actions</source>
+        <translation>Autres actions</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="529"/>
+        <source>Personal</source>
+        <translation>Personnelle</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="558"/>
+        <source>{} (unavailable)</source>
+        <translation>{} (indisponible)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="575"/>
+        <source>Libraries: {}</source>
+        <translation>Bibliothèques : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="592"/>
+        <source>Unreadable file</source>
+        <translation>Fichier illisible</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="605"/>
+        <source>{} min</source>
+        <translation>{} min</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="618"/>
+        <source>Synchronisation conflict: keep one of the files</source>
+        <translation>Conflit de synchronisation : gardez l&apos;un des fichiers</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="633"/>
+        <source>All drones</source>
+        <translation>Tous les drones</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="636"/>
+        <source>All pilots</source>
+        <translation>Tous les télépilotes</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="668"/>
+        <source>{} flight(s) shown, {:.1f} h</source>
+        <translation>{} vol(s) affiché(s), {:.1f} h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="706"/>
+        <source>{} flight(s), {:.1f} h</source>
+        <translation>{} vol(s), {:.1f} h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="710"/>
+        <source>Flight log: {}; last flight {}.</source>
+        <translation>Carnet de vol : {} ; dernier vol {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="711"/>
+        <source>{} flight(s) of the log refer to this drone: they keep its name.</source>
+        <translation>{} vol(s) du carnet renvoient à ce drone : ils gardent son nom.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="759"/>
+        <source>Could not save the flight: {}</source>
+        <translation>Impossible d&apos;enregistrer le vol : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="788"/>
+        <source>Flight changed</source>
+        <translation>Vol modifié</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="789"/>
+        <source>This flight was changed by someone else since it was shown. Overwrite their changes with yours?</source>
+        <translation>Ce vol a été modifié par quelqu&apos;un d&apos;autre depuis son affichage. Remplacer ses modifications par les vôtres ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="822"/>
+        <source>Delete the flight &apos;{}&apos;? This cannot be undone.</source>
+        <translation>Supprimer le vol « {} » ? C&apos;est définitif.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="827"/>
+        <source>It is in a shared library: it will be deleted for everyone.</source>
+        <translation>Il est dans une bibliothèque partagée : il sera supprimé pour tout le monde.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="830"/>
+        <source>Delete flight</source>
+        <translation>Supprimer le vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="850"/>
+        <source>Export the flights</source>
+        <translation>Exporter les vols</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="852"/>
+        <source>CSV (*.csv)</source>
+        <translation>CSV (*.csv)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="862"/>
+        <source>{} flight(s) exported: {}</source>
+        <translation>{} vol(s) exporté(s) : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="872"/>
+        <source>Flight log</source>
+        <translation>Carnet de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="876"/>
+        <source>None of the flights shown has a take-off point.</source>
+        <translation>Aucun des vols affichés n&apos;a de point de décollage.</translation>
     </message>
 </context>
 </TS>

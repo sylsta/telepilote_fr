@@ -65,6 +65,7 @@ plugins:
             Installation: Installation
             The panel: Le panneau
             Drone inventory: Inventaire des drones
+            Flight log: Carnet de vol
             Layers: Couches
             Data: Données
             Mission area: Zone de mission
@@ -90,6 +91,7 @@ nav:
   - Installation: installation.md
   - The panel: panel.md
   - Drone inventory: drones.md
+  - Flight log: flights.md
   - Layers: layers.md
   - Take-off point: point.md
   - Checks: verification.md

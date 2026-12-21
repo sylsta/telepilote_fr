@@ -122,3 +122,46 @@ def test_csv_export(tmp_path):
     assert rows[1][4] == "Lattes" and rows[1][1] == ""
     assert rows[1][12] == 'Vent; "fort"'
     assert rows[2][4] == "Saint-Étienne" and rows[2][1] == "20"
+
+
+def test_flight_from_checks():
+    from datetime import date, datetime, timedelta, timezone
+
+    from Telepilot_FR.core import checks, contacts, verification
+    from Telepilot_FR.core.sun import sun_times
+
+    day = date(2026, 12, 24)
+    results = tuple(
+        verification.Result(
+            check,
+            checks.Finding(checks.LIMITED if check == "residential" else checks.CLEAR),
+        )
+        for check in verification.ORDER
+    )
+    report = verification.Report(
+        3.8767,
+        43.6108,
+        day,
+        results,
+        sun_times(day, 43.6108, 3.8767),
+        contacts=contacts.Contacts(communes=(("34172", "Montpellier"),)),
+    )
+    now = datetime(2026, 12, 21, 13, 5, 42, tzinfo=timezone(timedelta(hours=1)))
+    flight = flights.from_report(report, MAVIC, "/x.pdf", "Sylvain", now=now)
+    # The day of the flight, at the current time.
+    assert flight.start == "2026-12-24T13:05:00+01:00"
+    assert (flight.place, flight.pilot, flight.sheet) == (
+        "Montpellier",
+        "Sylvain",
+        "/x.pdf",
+    )
+    assert (flight.lon, flight.lat, flight.area) == (3.8767, 43.6108, None)
+    assert flight.checks_status == checks.LIMITED
+    assert flight.drone_name == "Mavic" and flight.category == "A2"
+    # An area, no contacts, no drone.
+    area = verification.Area.point(3.87, 43.60)
+    area = verification.Area(area.xmin, area.ymin, area.xmin + 500, area.ymin + 500)
+    from dataclasses import replace
+
+    over = flights.from_report(replace(report, area=area, contacts=None), now=now)
+    assert over.place == "" and over.drone_id == "" and len(over.area) == 4

@@ -42,7 +42,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from qgis.core import QgsApplication, QgsBlockingNetworkRequest, QgsTask
-from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt, QUrl
+from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QDesktopServices
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
@@ -232,6 +232,11 @@ def task_runner(area, day, sia_folder, on_done) -> None:
 class VerificationPage(QWidget):
     """Checks of the data at a take-off point, or over a mission area."""
 
+    #: "Log this flight" clicked: ``(report, drone or None, sheet path or
+    #: "")``; the plugin opens the flight log on a new flight filled in
+    #: from them (gui/flights_page.py).
+    logFlightRequested = pyqtSignal(object, object, str)  # noqa: N815
+
     def __init__(
         self,
         parent=None,
@@ -347,9 +352,21 @@ class VerificationPage(QWidget):
             )
         )
         self.pdf_button.setEnabled(False)
+        # A flight of the log filled in from the checks (gui/flights_page.py).
+        self.log_button = QPushButton(self.tr("Log this flight…"))
+        self.log_button.setToolTip(
+            self.tr(
+                "Add a flight to the flight log, filled in from these checks: "
+                "point or area, drone, result, PDF sheet"
+            )
+        )
+        self.log_button.setEnabled(False)
+        #: The last PDF sheet saved for the report shown ("" if none).
+        self.last_sheet = ""
         summary_row = QHBoxLayout()
         summary_row.addWidget(self.summary_label, 1)
         summary_row.addWidget(self.pdf_button)
+        summary_row.addWidget(self.log_button)
         # The cards, stacked in a scroll area as wide as the panel: their
         # text wraps instead of being cut.
         self.cards: list[CheckCard] = []
@@ -407,6 +424,11 @@ class VerificationPage(QWidget):
 
         self.check_button.clicked.connect(lambda: self.check())
         self.pdf_button.clicked.connect(lambda: self.export_pdf())
+        self.log_button.clicked.connect(
+            lambda: self.logFlightRequested.emit(
+                self.report, self.drone(), self.last_sheet
+            )
+        )
         self.drone_combo.currentIndexChanged.connect(lambda *_: self._drone_changed())
         if self.picker is not None:
             self.picker.failed.connect(self.status_label.setText)
@@ -521,6 +543,7 @@ class VerificationPage(QWidget):
                 self.tr("The checks failed: {}.").format(error or self.tr("no answer"))
             )
             return
+        self.last_sheet = ""  # a new report: no sheet of it yet
         self.show_report(report)
 
     def clear_cards(self) -> None:
@@ -534,6 +557,7 @@ class VerificationPage(QWidget):
         self.contacts_label.setVisible(False)
         self.summary_label.setVisible(False)
         self.pdf_button.setEnabled(False)
+        self.log_button.setEnabled(False)
 
     def show_report(self, report: verification.Report) -> None:
         """Stack one card per check, the most serious first, the sun last;
@@ -571,6 +595,7 @@ class VerificationPage(QWidget):
         self.show_procedures(report)
         self.show_contacts(report)
         self.pdf_button.setEnabled(True)
+        self.log_button.setEnabled(True)
         self.status_label.setText(
             self.tr(
                 "Checked at {}, with the data of the services at that time. "
@@ -722,6 +747,7 @@ class VerificationPage(QWidget):
             )
             return None
         QApplication.restoreOverrideCursor()
+        self.last_sheet = str(written)
         self.status_label.setText(self.tr("PDF sheet saved: {}").format(written))
         if open_it:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(written)))

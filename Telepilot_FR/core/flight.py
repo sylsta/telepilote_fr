@@ -336,6 +336,39 @@ class Flight:
         )
 
 
+def from_report(
+    report: Any,
+    aircraft: drone_rules.Drone | None = None,
+    sheet: str = "",
+    pilot: str = "",
+    now: datetime | None = None,
+) -> Flight:
+    """A new flight filled in from checks (core/verification.py
+    ``Report``): the day of the flight (at the current time), the point or
+    the area, the first commune of the contacts as place, the worst
+    status, the PDF sheet; the drone chosen and the pilot.
+
+    :param now: the current local time (tests).
+    """
+    now = (now or datetime.now().astimezone()).replace(second=0, microsecond=0)
+    start = datetime.combine(report.day, now.timetz()).isoformat()
+    communes = getattr(report.contacts, "communes", ()) or ()
+    place = communes[0][1] if communes else ""
+    area = report.area.lonlat() if getattr(report, "area", None) else None
+    return Flight.new(
+        start,
+        place,
+        aircraft,
+        pilot=pilot,
+        lon=round(report.lon, 6),
+        lat=round(report.lat, 6),
+        area=tuple(round(v, 6) for v in area) if area else None,
+        checks_status=report.worst(),
+        checks_date=now_iso(),
+        sheet=sheet,
+    )
+
+
 class FlightStore(ItemStore):
     """Access to the flights of one folder."""
 

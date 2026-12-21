@@ -222,7 +222,9 @@ def test_api(qgis_app, iface, personal_root, tmp_path):
         assert api.find_drone("nope") is None
 
         api.show_drones(drone.id)
-        assert plugin.dock.tabs.currentWidget() is plugin.drones_page
+        # The Drones tab, on its Inventory section.
+        assert plugin.dock.tabs.currentWidget() is plugin.drones_tab
+        assert plugin.drones_tab.sections.currentWidget() is plugin.drones_page
         assert plugin.drones_page._selected_entry().item.id == drone.id
 
         api.register_drone_annotator("test", lambda d: api.DroneAnnotation(badge="B"))
@@ -236,6 +238,7 @@ def test_api(qgis_app, iface, personal_root, tmp_path):
         preferences.set_team_libraries([api.Library(name="Team", root=team)])
         events().librariesChanged.emit()
         assert len(plugin.drones_page.libraries) == 2
+        assert len(plugin.drones_tab.log.libraries) == 2
     finally:
         plugin.unload()
     # Settings brought by another plugin.

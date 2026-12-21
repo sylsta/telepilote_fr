@@ -40,7 +40,9 @@ Telepilot_FR/
 ├── gui/
 │   ├── dock.py           the panel: one tab per feature (add_page), help
 │   │                     and settings buttons at the end of the tab bar
+│   ├── drones_tab.py     the Drones tab: Inventory and Flight log sections
 │   ├── drones_page.py    the drone inventory (list, details, actions)
+│   ├── flights_page.py   the flight log (list, form, totals, CSV, map)
 │   ├── drone_dialog.py   creating or editing a drone card
 │   ├── list_view.py      two-line lists for the narrow panel
 │   ├── messages.py       translated texts of the codes of core/

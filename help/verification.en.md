@@ -99,6 +99,12 @@ services again: run the checks again first to have a fresh sheet. The
 map is drawn when the sheet is made, from the layers shown: online
 layers may take a moment.
 
+## Log this flight
+
+**Log this flight…** opens the [flight log](flights.md) on a new flight
+filled in from the checks shown: day of the flight, point or area, first
+commune found, drone chosen, worst result, and the PDF sheet if saved.
+
 ## Procedures to plan
 
 Under the checks, **Procedures to plan** lists what follows from what was

@@ -1,0 +1,64 @@
+# Carnet de vol
+
+La section **Carnet de vol** de l'onglet **Drones** garde les vols de
+l'équipe : quand, combien de temps, avec quel drone, par qui, où, dans
+quelle catégorie, pour quoi, et ce que disaient les vérifications avant.
+Chaque vol est un petit fichier d'une [bibliothèque](settings.md), comme
+une fiche drone : dans une bibliothèque d'équipe, tout le monde voit le
+même carnet.
+
+!!! note "Un carnet pour l'équipe"
+    Télépilote FR tient ce carnet pour suivre l'activité des drones et des
+    télépilotes. Il ne le présente pas comme un registre réglementaire : ce
+    qu'un exploitant doit conserver dépend de sa catégorie et de ses
+    autorisations.
+
+## Ajouter un vol
+
+- **Nouveau vol…** : un formulaire vide, à l'heure actuelle, avec votre
+  nom comme télépilote.
+- **Noter ce vol…**, après les vérifications de l'onglet [Point](point.md)
+  ou [Zone](zone.md) : le formulaire rempli à partir d'elles : le jour du
+  vol, le point (ou la zone), la première commune trouvée comme lieu, le
+  drone choisi, le résultat le plus grave des vérifications et la fiche
+  PDF si vous l'avez enregistrée.
+- **Dupliquer…** (menu ⋯) : même drone, même lieu, même télépilote, à
+  partir de maintenant.
+
+| Champ | Remarques |
+| --- | --- |
+| Début | jour et heure du décollage, à l'heure du lieu |
+| Durée | en minutes ; « inconnue » la laisse vide |
+| Drone | un drone de l'inventaire ; son nom est gardé avec le vol, même si sa fiche est supprimée ensuite |
+| Télépilote | votre nom par défaut (réglages) |
+| Lieu | commune ou nom du site ; le point de décollage, quand le vol vient des vérifications, est affiché dessous |
+| Catégorie | A1, A2, A3, ou la catégorie Spécifique (scénario standard, PDRA, autorisation) ; proposée d'après la classe du drone |
+| Objet | loisir, prises de vue, inspection, cartographie, formation, autre |
+| Batteries | nombre de batteries (ou de rotations) |
+| Vérifications | le résultat le plus grave des vérifications faites avant le vol, et leur date |
+| Fiche PDF | la fiche des vérifications, si elle a été enregistrée |
+| Remarques | remarques, incidents |
+| Bibliothèque | où le vol est écrit : la bibliothèque de son drone par défaut |
+
+## La liste
+
+Les vols de toutes les bibliothèques, du plus récent au plus ancien, sur
+deux lignes : date et lieu, puis drone, télépilote, durée, catégorie et
+la marque des vérifications. Filtrez-les par drone et par télépilote ; la
+ligne du dessous donne le nombre de vols affichés et leurs heures. Double
+clic (ou **Modifier…**) pour modifier un vol.
+
+Dans la section **Inventaire**, chaque drone affiche son nombre de vols et
+ses heures ; supprimer un drone qui a des vols prévient qu'ils gardent son
+nom.
+
+## Export et carte
+
+Dans le menu ⋯ :
+
+- **Exporter en CSV…** : les vols affichés, du plus récent au plus
+  ancien, dans un fichier qu'un tableur ouvre (points-virgules, accents
+  conservés) ;
+- **Afficher les vols sur la carte** : leurs points de décollage dans une
+  couche temporaire du projet, *Carnet de vol*, avec leur date en
+  étiquette (mise à jour, pas ajoutée de nouveau, au clic suivant).

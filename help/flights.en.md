@@ -1,0 +1,58 @@
+# Flight log
+
+The **Flight log** section of the **Drones** tab keeps the flights of the
+team: when, how long, with which drone, by whom, where, in which category,
+for what, and what the checks said before. Each flight is a small file of
+a [library](settings.md), like a drone card: in a team library, everyone
+sees the same log.
+
+!!! note "A log for the team"
+    Télépilote FR keeps this log to follow the activity of the drones and
+    of the pilots. It does not present it as a regulatory record: what an
+    operator must keep depends on its category and its authorisations.
+
+## Adding a flight
+
+- **New flight…**: an empty form, at the current time, with your name as
+  pilot.
+- **Log this flight…**, after the checks of the [Point](point.md) or
+  [Zone](zone.md) tab: the form filled in from them: the day of the
+  flight, the point (or the area), the first commune found as place, the
+  drone chosen, the worst result of the checks and the PDF sheet if you
+  saved one.
+- **Duplicate…** (⋯ menu): the same drone, place and pilot, starting now.
+
+| Field | Notes |
+| --- | --- |
+| Start | day and time of the take-off, in the time of the place |
+| Duration | in minutes; "unknown" leaves it empty |
+| Drone | a drone of the inventory; its name is kept with the flight, even if its card is deleted later |
+| Pilot | your name by default (settings) |
+| Place | commune or name of the site; the take-off point, when the flight comes from the checks, is shown below |
+| Category | A1, A2, A3, or the specific category (standard scenario, PDRA, authorisation); proposed from the class of the drone |
+| Purpose | leisure, pictures, inspection, mapping, training, other |
+| Batteries | number of batteries (or of rotations) |
+| Checks | the worst result of the checks made before the flight, and when |
+| PDF sheet | the sheet of the checks, if saved |
+| Notes | remarks, incidents |
+| Library | where the flight is written: the library of its drone by default |
+
+## The list
+
+The flights of every library, newest first, on two lines: date and place,
+then drone, pilot, duration, category and the mark of the checks. Filter
+them by drone and by pilot; the line below gives the number of flights
+shown and their hours. Double click (or **Edit…**) to edit a flight.
+
+In the **Inventory** section, each drone shows its number of flights and
+its hours; deleting a drone with flights warns that they keep its name.
+
+## Export and map
+
+In the ⋯ menu:
+
+- **Export as CSV…**: the flights shown, newest first, in a file a
+  spreadsheet opens (semicolons, accents kept);
+- **Show the flights on the map**: their take-off points in a temporary
+  layer of the project, *Flight log*, labelled with their date (updated,
+  not added again, on the next click).

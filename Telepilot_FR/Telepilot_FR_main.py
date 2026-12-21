@@ -61,6 +61,8 @@ from Telepilot_FR.gui import style
 from Telepilot_FR.gui.about_page import AboutDialog
 from Telepilot_FR.gui.dock import TelepiloteDock
 from Telepilot_FR.gui.drones_page import DronesPage
+from Telepilot_FR.gui.drones_tab import DronesTab
+from Telepilot_FR.gui.flights_page import FlightLogPage
 from Telepilot_FR.gui.layers_page import LayersPage
 from Telepilot_FR.gui.point_page import PointPage
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
@@ -95,6 +97,7 @@ class TelepiloteFrPlugin:
         self.iface = iface
         self.dock: TelepiloteDock | None = None
         self.drones_page: DronesPage | None = None
+        self.drones_tab: DronesTab | None = None
         # Annotators already reported as failing (reported once each).
         self._failed_annotators: set[str] = set()
         self._actions: list = []
@@ -184,15 +187,24 @@ class TelepiloteFrPlugin:
         )
         # Info icons next to the catalogue layers in the QGIS layer tree.
         self.source_indicators = SourceIndicators(self.iface.layerTreeView())
+        # The drones: the inventory and the flight log, as two sections.
         self.drones_page = DronesPage(settings_opener=self.open_settings)
-        self.dock.add_page(
-            self.drones_page,
-            self.tr("Drones"),
-            self.tr("The team's drone inventory"),
+        self.drones_tab = DronesTab(
+            inventory=self.drones_page,
+            log=FlightLogPage(),
         )
+        self.dock.add_page(
+            self.drones_tab,
+            self.tr("Drones"),
+            self.tr("The team's drone inventory and flight log"),
+        )
+        # "Log this flight" of the checks (Point and Zone): the flight log,
+        # on a new flight filled in from them.
+        for checks_page in (self.point_page.checks, self.zone_page.checks):
+            checks_page.logFlightRequested.connect(self._log_flight)
         # The pages follow the settings page; other plugins connect to the
         # same signal through Telepilot_FR.api.
-        events().librariesChanged.connect(self.drones_page.reload_libraries)
+        events().librariesChanged.connect(self.drones_tab.reload_libraries)
         annotators.set_error_handler(self._annotator_failed)
         api._set_plugin(self)
 
@@ -260,11 +272,13 @@ class TelepiloteFrPlugin:
         self._unloaded = True
         api._set_plugin(None)
         annotators.set_error_handler(None)
-        if self.drones_page is not None:
+        if getattr(self, "drones_tab", None) is not None:
             # TypeError/RuntimeError: already disconnected, or page destroyed.
             with contextlib.suppress(TypeError, RuntimeError):
-                events().librariesChanged.disconnect(self.drones_page.reload_libraries)
-            self.drones_page = None
+                events().librariesChanged.disconnect(self.drones_tab.reload_libraries)
+            self.drones_tab.shutdown()
+            self.drones_tab = None
+        self.drones_page = None
         if getattr(self, "point_page", None) is not None:
             # Marker and map tool off the map; a check still running is
             # cancelled and its end ignored.
@@ -422,10 +436,21 @@ class TelepiloteFrPlugin:
         """Show the Drones page, selecting ``drone_id`` when given."""
         if self.dock is None or self.drones_page is None:
             return
-        self.dock.show_page(self.drones_page)
+        self.dock.show_page(self.drones_tab)
+        self.drones_tab.show_inventory()
         if drone_id:
             self.drones_page.refresh()
             self.drones_page.show_drone(drone_id)
+
+    def _log_flight(self, report, aircraft, sheet: str) -> None:
+        """Show the flight log, on a new flight filled in from checks."""
+        if self.dock is None or getattr(self, "drones_tab", None) is None:
+            return
+        if report is None:
+            return
+        self.dock.show_page(self.drones_tab)
+        self.drones_tab.show_log()
+        self.drones_tab.log.new_from_report(report, aircraft, sheet)
 
     def _annotator_failed(self, key: str, error: Exception) -> None:
         """Report, once per plugin, an annotator raising an exception."""
