@@ -155,6 +155,8 @@ ICONS: dict[str, tuple[tuple[str, ...], str]] = {
     "duplicate": (("/mActionEditCopy.svg",), "⧉"),
     "import": (("/mActionAddLayer.svg", "/mActionFileOpen.svg"), "⤓"),
     "export": (("/mActionFileSaveAs.svg",), "⤒"),
+    "web": (("/mIconGlobe.svg", "/mIconNetwork.svg", "/mIconWms.svg"), "🌐"),
+    "help": (("/mActionHelpContents.svg",), "?"),
     # States shown in the lists.
     "team": (("/mIconCloud.svg", "/user.svg"), "⇄"),
     "warning": (("/mIconWarning.svg",), "⚠"),

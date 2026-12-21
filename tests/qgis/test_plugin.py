@@ -36,8 +36,17 @@ def test_without_flypath_the_panel_goes_right(iface):
         "Wind",
         "Verification",
         "Drones",
-        "About",
     ]
+    # Help, About and Settings: buttons at the end of the tab bar.
+    assert plugin.dock.tabs.cornerWidget() is plugin.dock.corner
+    assert plugin.help_button.menu().actions() == [
+        plugin.action_help,
+        plugin.action_about,
+    ]
+    submenu = next(
+        a.menu() for a in iface.plugins_menu.actions() if a.menu() is not None
+    )
+    assert plugin.action_about in submenu.actions()
     assert plugin.dock.tabs.currentWidget() is plugin.layers_page
     plugin.unload()
 

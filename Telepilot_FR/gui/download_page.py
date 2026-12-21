@@ -3,17 +3,13 @@
 """The *Download* page of the panel: data to keep and to process.
 
 Unlike the Offline page, which takes map layers into the field, this page
-gets source data: the UAS geographical zones of the SIA, and the LiDAR HD
-elevation models of an area (the point clouds and the RGE ALTI will follow).
+gets source data of an area: the LiDAR HD elevation models and point
+clouds, the RGE ALTI and the BD TOPO. (The UAS geographical zones of the
+SIA are imported on the Layers page.)
 
 Layout (narrow panel)::
 
     Data to keep and process, for your own work.          (help text)
-    +- UAS geographical zones (SIA) -------------------+
-    | UAS zones: cycle of 2026-11-26, valid until …     |
-    | The SIA publishes them every 28 days (AIRAC) …    |
-    | [Import the SIA dataset…]  [SIA download page]    |
-    +---------------------------------------------------+
     +- Elevation models (IGN) -------------------------+
     | Area  [Drawn rectangle ▾] [Draw]                  |
     | Name  [Area 2026-12-12          ]                 |
@@ -29,13 +25,6 @@ Layout (narrow panel)::
     | [Add to project] [Open folder] [Delete]           |
     +---------------------------------------------------+
 
-* the UAS geographical zones come from a file the user downloads from the
-  SIA (its shop cannot be used by a program reliably): **Import the SIA
-  dataset…** reads the ZIP file, converts it (core/sia.py) and, if the
-  project already shows the zones, switches that layer to the new file.
-  The line above the buttons tells which cycle is imported and whether it
-  is still in force; the Layers page shows the same line, and is told of
-  each import (``siaImported``);
 * the LiDAR HD models of the area outlined on the map (gui/area_picker.py)
   are downloaded tile by tile in the background (gui/lidar_download.py),
   after an estimate compared with the thresholds of the settings, then
@@ -55,11 +44,10 @@ from qgis.core import (
     QgsRasterLayer,
     QgsVectorLayer,
 )
-from qgis.PyQt.QtCore import QCoreApplication, QUrl, pyqtSignal
+from qgis.PyQt.QtCore import QCoreApplication, QUrl
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QCheckBox,
-    QFileDialog,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -73,15 +61,14 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR.core import layer_catalog as catalog
-from Telepilot_FR.core import lidar, sia
-from Telepilot_FR.gui import dialogs, layer_loader, sia_files, style
+from Telepilot_FR.core import lidar
+from Telepilot_FR.gui import dialogs, layer_loader, style
 from Telepilot_FR.gui.area_picker import AreaPicker
 from Telepilot_FR.gui.layer_styles import apply_labels, apply_style
 from Telepilot_FR.gui.lidar_download import LidarDownloadTask, LidarResult
 from Telepilot_FR.gui.list_view import PATH_ROLE, SUBTITLE_ROLE, setup_two_line_tree
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.log_handler import (
-    CRITICAL,
     INFO,
     SUCCESS,
     WARNING,
@@ -118,17 +105,13 @@ def megabytes(size: int) -> str:
 
 
 class DownloadPage(QWidget):
-    """Get source data: the UAS zones of the SIA (more to come)."""
-
-    #: A UAS zones dataset was imported (the Layers page shows the cycle).
-    siaImported = pyqtSignal()  # noqa: N815 - Qt signal naming
+    """Get source data of an area (elevation models, BD TOPO)."""
 
     def __init__(self, parent=None, project=None, canvas=None, task_manager=None):
         """
         :param parent: parent widget.
-        :param project: the project whose UAS zones layer follows a new
-            import, and where the models are added (the current one by
-            default).
+        :param project: the project where the models are added (the
+            current one by default).
         :param canvas: the map canvas (area drawn, map view, outline).
         :param task_manager: where the download task runs (QGIS's task
             manager by default; False: not started, the tests run it).
@@ -140,7 +123,6 @@ class DownloadPage(QWidget):
         self._task = None  # the running LidarDownloadTask (kept alive here)
         self.last_plan: lidar.Plan | None = None
         self._build_ui()
-        self.refresh_sia_status()
         self.refresh_estimate()
         self.refresh_downloads()
 
@@ -158,33 +140,6 @@ class DownloadPage(QWidget):
                 "The map layers for the field are on the Offline page."
             )
         )
-
-        sia_box = QGroupBox(self.tr("UAS geographical zones (SIA)"))
-        self.sia_label = style.help_label("")
-        sia_help = style.help_label(
-            self.tr(
-                "The SIA publishes them every 28 days (AIRAC cycle): download "
-                "the ZIP file from its page (free), then import it."
-            )
-        )
-        self.import_button = QPushButton(self.tr("Import the SIA dataset…"))
-        self.import_button.setToolTip(
-            self.tr(
-                "Read the ZIP file of the UAS geographical zones downloaded from "
-                "the SIA"
-            )
-        )
-        self.download_button = QPushButton(self.tr("SIA download page"))
-        self.download_button.setToolTip(
-            self.tr("Open the page of the SIA where the dataset is downloaded (free)")
-        )
-        buttons = QHBoxLayout()
-        buttons.addWidget(self.import_button)
-        buttons.addWidget(self.download_button)
-        sia_layout = QVBoxLayout(sia_box)
-        sia_layout.addWidget(self.sia_label)
-        sia_layout.addWidget(sia_help)
-        sia_layout.addLayout(buttons)
 
         # --- LiDAR HD ------------------------------------------------------
         lidar_box = QGroupBox(self.tr("Elevation models (IGN)"))
@@ -293,7 +248,6 @@ class DownloadPage(QWidget):
 
         layout = QVBoxLayout(self)
         layout.addWidget(intro)
-        layout.addWidget(sia_box)
         layout.addWidget(lidar_box)
         layout.addWidget(list_box, 1)
 
@@ -306,73 +260,6 @@ class DownloadPage(QWidget):
         self.folder_button.clicked.connect(lambda: self.open_folder())
         self.delete_button.clicked.connect(lambda: self.delete_download())
         self.downloads_tree.itemSelectionChanged.connect(self._update_buttons)
-
-        self.import_button.clicked.connect(lambda: self.import_sia())
-        self.download_button.clicked.connect(
-            lambda: QDesktopServices.openUrl(QUrl(sia_files.SIA_DOWNLOAD_URL))
-        )
-
-    # ------------------------------------------------------------------
-    # UAS zones of the SIA
-    # ------------------------------------------------------------------
-    def import_sia(self, path: str | None = None):
-        """Import a UAS zones dataset (ZIP or JSON file of the SIA).
-
-        :param path: file to import without asking (tests).
-        :return: the path of the GeoJSON file written, or ``None``.
-        """
-        if path is None:
-            path, _ = QFileDialog.getOpenFileName(
-                self,
-                self.tr("UAS geographical zones of the SIA"),
-                str(Path.home()),
-                self.tr("SIA dataset (*.zip *.json)"),
-            )
-            if not path:
-                return None
-        folder = sia_files.sia_folder()
-        try:
-            dataset = sia.read_dataset(Path(path))
-            target, count, skipped = sia.write_geojson(dataset, folder)
-        except (OSError, sia.SiaFormatError) as exc:
-            PlgLogger.log(
-                self.tr("Could not import {}: {}").format(Path(path).name, str(exc)),
-                CRITICAL,
-                push=True,
-            )
-            return None
-        PlgLogger.log(
-            self.tr(
-                "UAS zones of the cycle starting {} imported: {} zones ({} volumes), "
-                "valid until {}."
-            ).format(
-                dataset.effective.isoformat(),
-                dataset.zone_count,
-                count,
-                dataset.last_day.isoformat(),
-            ),
-            SUCCESS,
-            push=True,
-        )
-        if skipped:
-            PlgLogger.log(
-                self.tr("{} volumes without a readable geometry were skipped.").format(
-                    skipped
-                ),
-                WARNING,
-            )
-        best = sia.best_file(folder)
-        if best is not None and best[1] == target:
-            layer_loader.replace_sia_source(self._project, target, dataset.effective)
-        self.refresh_sia_status()
-        self.siaImported.emit()
-        return target
-
-    def refresh_sia_status(self, today: date | None = None) -> str:
-        """Show which UAS zones cycle is imported; return the status."""
-        text, state = sia_files.status_text(today)
-        self.sia_label.setText(text)
-        return state
 
     # ------------------------------------------------------------------
     # LiDAR HD: estimate and download

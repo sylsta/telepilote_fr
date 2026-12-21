@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The "About" page of the panel: what the plugin does, and its limits.
+"""The "About" window of the panel (the "?" button of the tab bar, and the
+Plugins menu): what the plugin does, and its limits.
 
 The limits matter as much as the features: Télépilote FR shows official
 open data to help prepare a flight, but it is not an official tool and
@@ -17,7 +18,13 @@ from __future__ import annotations
 import html
 
 from qgis.PyQt.QtCore import QCoreApplication
-from qgis.PyQt.QtWidgets import QTextBrowser, QVBoxLayout, QWidget
+from qgis.PyQt.QtWidgets import (
+    QDialog,
+    QDialogButtonBox,
+    QTextBrowser,
+    QVBoxLayout,
+    QWidget,
+)
 
 from Telepilot_FR.__about__ import (
     __title__,
@@ -27,6 +34,7 @@ from Telepilot_FR.__about__ import (
 )
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import layer_loader
+from Telepilot_FR.toolbelt.compat import qenum
 
 
 class AboutPage(QWidget):
@@ -103,3 +111,20 @@ class AboutPage(QWidget):
         return "<h4>{}</h4><ul>{}</ul>".format(
             esc(self.tr("Sources of the data")), "".join(items)
         )
+
+
+class AboutDialog(QDialog):
+    """The :class:`AboutPage` in a window, closed with Close."""
+
+    def __init__(self, documentation_url: str = __uri_documentation__, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle(
+            QCoreApplication.translate("AboutPage", "About {}").format(__title__)
+        )
+        self.page = AboutPage(documentation_url, self)
+        buttons = QDialogButtonBox(qenum(QDialogButtonBox, "StandardButton.Close"))
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.page)
+        layout.addWidget(buttons)
+        self.resize(520, 600)

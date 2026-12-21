@@ -15,9 +15,11 @@ are side by side without Télépilote FR touching FlyPath's widgets.
 from __future__ import annotations
 
 from qgis.gui import QgsDockWidget
-from qgis.PyQt.QtWidgets import QTabWidget
+from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtWidgets import QHBoxLayout, QTabWidget, QWidget
 
 from Telepilot_FR.__about__ import __title__
+from Telepilot_FR.toolbelt.compat import qenum
 
 #: Object name of the panel: QGIS saves and restores the window layout by
 #: object name, so it must never change.
@@ -33,6 +35,19 @@ class TelepiloteDock(QgsDockWidget):
         self.tabs = QTabWidget(self)
         self.tabs.setDocumentMode(True)
         self.setWidget(self.tabs)
+
+    def set_corner_buttons(self, buttons) -> None:
+        """Small buttons at the right end of the tab bar (help, settings):
+        what is not a page of its own stays at hand without taking a tab."""
+        corner = QWidget(self.tabs)
+        layout = QHBoxLayout(corner)
+        layout.setContentsMargins(0, 0, 2, 0)
+        layout.setSpacing(0)
+        for button in buttons:
+            button.setAutoRaise(True)
+            layout.addWidget(button)
+        self.tabs.setCornerWidget(corner, qenum(Qt, "Corner.TopRightCorner"))
+        self.corner = corner
 
     def add_page(self, widget, title: str, tooltip: str = "") -> int:
         """Add a feature page; returns its index."""

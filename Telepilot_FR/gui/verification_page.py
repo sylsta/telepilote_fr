@@ -483,7 +483,7 @@ class VerificationPage(QWidget):
             return self.tr("Computed (NOAA algorithm), about one minute accurate")
         if result.check == verification.SIA:
             if not result.sources:
-                return self.tr("UAS zones of the SIA imported in the Download page")
+                return self.tr("UAS zones of the SIA imported on the Layers page")
             return self.tr("UAS zones of the SIA, file {}").format(result.sources[0])
         if result.check == verification.CENTIPEDE:
             return self.tr("Centipède RTK map (map.centipede-rtk.org), ODbL")
@@ -532,8 +532,7 @@ class VerificationPage(QWidget):
         if report.sia_cycle is None:
             return (
                 self.tr(
-                    "No UAS zones of the SIA imported: import them in the "
-                    "Download page."
+                    "No UAS zones of the SIA imported: import them on the Layers page."
                 ),
                 [],
             )

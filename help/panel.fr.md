@@ -22,11 +22,15 @@ replace plus jamais son panneau automatiquement.
 
 | Onglet | Contenu |
 | --- | --- |
-| Couches | les [couches](layers.md) utiles pour préparer un vol, ajoutées au projet en un clic |
-| Téléchargement | les [données à garder et à traiter](download.md) : les zones géographiques UAS du SIA, les modèles LiDAR HD, le RGE ALTI et la BD TOPO d'une zone |
+| Couches | les [couches](layers.md) utiles pour préparer un vol, ajoutées au projet en un clic, et l'import des zones géographiques UAS du SIA |
+| Téléchargement | les [données d'une zone à garder et à traiter](download.md) : les modèles LiDAR HD, le RGE ALTI et la BD TOPO d'une zone |
 | Hors ligne | les [zones hors ligne](offline.md) : les couches d'une zone téléchargées pour le terrain, le projet basculé vers elles et inversement |
 | Vent | la [prévision du vent](wind.md) au point de décollage, heure par heure, à 10, 80 et 120 m |
 | Vérification | [ce que disent les données](verification.md) au point de décollage : zones UAS, restrictions, ZICAD, espaces protégés, distances, base Centipède, soleil |
 | Drones | l'[inventaire des drones](drones.md) de l'équipe |
-| À propos | objet de l'extension, ses limites, liens vers cette documentation et vers le code source |
+
+Au bout de la barre d'onglets, deux petits boutons : **?** (cette
+documentation, et *À propos de Télépilote FR* : objet de l'extension, ses
+limites, sources des données, liens vers le code source) et l'engrenage
+(les réglages). Les deux sont aussi dans *Extensions > Télépilote FR*.
 

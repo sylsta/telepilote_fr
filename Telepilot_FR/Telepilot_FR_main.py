@@ -45,7 +45,7 @@ from qgis.PyQt.QtCore import (
     QUrl,
 )
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
-from qgis.PyQt.QtWidgets import QDockWidget, QPushButton
+from qgis.PyQt.QtWidgets import QDockWidget, QMenu, QPushButton, QToolButton
 
 from Telepilot_FR import api
 from Telepilot_FR.__about__ import (
@@ -57,7 +57,8 @@ from Telepilot_FR.__about__ import (
 from Telepilot_FR.core import annotators
 from Telepilot_FR.core.library_info import discover_libraries, find_moved
 from Telepilot_FR.core.nextcloud import read_sync_folders
-from Telepilot_FR.gui.about_page import AboutPage
+from Telepilot_FR.gui import style
+from Telepilot_FR.gui.about_page import AboutDialog
 from Telepilot_FR.gui.dock import TelepiloteDock
 from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.drones_page import DronesPage
@@ -161,7 +162,6 @@ class TelepiloteFrPlugin:
         self.layers_page = LayersPage(
             canvas=self.iface.mapCanvas(),
             bridge=self.iface.layerTreeCanvasBridge(),
-            open_downloads=lambda: self.dock.show_page(self.download_page),
         )
         self.dock.add_page(
             self.layers_page,
@@ -171,10 +171,8 @@ class TelepiloteFrPlugin:
         self.dock.add_page(
             self.download_page,
             self.tr("Download"),
-            self.tr("Data to keep and process: UAS zones of the SIA…"),
+            self.tr("Data of an area to keep and process: LiDAR HD, RGE ALTI, BD TOPO"),
         )
-        # The Layers page shows the cycle of the UAS zones imported here.
-        self.download_page.siaImported.connect(self.layers_page.refresh_sia_status)
         # Offline areas: prepared before leaving, used in the field.
         self.offline_page = OfflinePage(canvas=self.iface.mapCanvas())
         self.dock.add_page(
@@ -207,8 +205,6 @@ class TelepiloteFrPlugin:
             self.tr("Drones"),
             self.tr("The team's drone inventory"),
         )
-        self.about_page = AboutPage(self.documentation_url())
-        self.dock.add_page(self.about_page, self.tr("About"))
         # The pages follow the settings page; other plugins connect to the
         # same signal through Telepilot_FR.api.
         events().librariesChanged.connect(self.drones_page.reload_libraries)
@@ -235,7 +231,33 @@ class TelepiloteFrPlugin:
         )
         self.action_help.triggered.connect(self.open_documentation)
 
-        self._actions = [self.action_show, self.action_settings, self.action_help]
+        self.action_about = QAction(
+            QgsApplication.getThemeIcon("mActionHelpAbout.svg"),
+            self.tr("About Télépilote FR…"),
+            main_window,
+        )
+        self.action_about.triggered.connect(self.show_about)
+
+        # Help, About and Settings are not pages: two small buttons at the
+        # end of the tab bar keep them at hand without taking a tab.
+        self.help_button = style.tool_button("help", self.tr("Help and about"))
+        help_menu = QMenu(self.help_button)
+        help_menu.addAction(self.action_help)
+        help_menu.addAction(self.action_about)
+        self.help_button.setMenu(help_menu)
+        self.help_button.setPopupMode(
+            qenum(QToolButton, "ToolButtonPopupMode.InstantPopup")
+        )
+        self.settings_button = style.tool_button("settings", self.tr("Settings…"))
+        self.settings_button.clicked.connect(self.open_settings)
+        self.dock.set_corner_buttons([self.help_button, self.settings_button])
+
+        self._actions = [
+            self.action_show,
+            self.action_settings,
+            self.action_help,
+            self.action_about,
+        ]
         for action in self._actions:
             self.iface.addPluginToMenu(__title__, action)
         self._set_plugin_menu_icon(icon)
@@ -438,6 +460,12 @@ class TelepiloteFrPlugin:
             ),
             WARNING,
         )
+
+    def show_about(self):
+        """Show the About window (purpose, limits, sources of the data)."""
+        dialog = AboutDialog(self.documentation_url(), self.iface.mainWindow())
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_documentation(self):
         """Open the documentation in the web browser."""

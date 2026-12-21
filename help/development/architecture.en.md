@@ -30,7 +30,8 @@ Telepilot_FR/
 │   ├── library_info.py   shared identity file of a team library, discovery
 │   └── nextcloud.py      what the Nextcloud desktop client leaves on disk
 ├── gui/
-│   ├── dock.py           the panel: one tab per feature (add_page)
+│   ├── dock.py           the panel: one tab per feature (add_page), help
+│   │                     and settings buttons at the end of the tab bar
 │   ├── drones_page.py    the drone inventory (list, details, actions)
 │   ├── drone_dialog.py   creating or editing a drone card
 │   ├── list_view.py      two-line lists for the narrow panel
@@ -42,7 +43,7 @@ Telepilot_FR/
 │   ├── offline_page.py   the Offline page (prepare, list, switch, delete)
 │   ├── wind_page.py      the Wind page (point, request, table)
 │   ├── verification_page.py  the Verification page and its task
-│   ├── about_page.py     purpose, limits, links
+│   ├── about_page.py     the About window: purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels
 │   └── dialogs.py        message boxes in plain text
@@ -155,7 +156,8 @@ GeoJSON file in `<personal library>/sia`, one feature per volume, circles
 as 72-sided polygons computed on the sphere. The effective date comes
 from the file name (`UASZones_<date>_…`) or the title; a dataset is in
 force for 28 days (AIRAC cycle), and the page uses the most recent one in
-force.
+force. The import is started from the Layers page (`gui/sia_files.py`,
+`import_dataset`), next to the line of the cycle in force.
 
 ## Offline areas
 

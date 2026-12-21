@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The Layers page: ticks, adding to the project, info icons; the SIA
-import of the Download page; the info icons of the QGIS layer tree.
+"""The Layers page: ticks, adding to the project, info icons, the import of
+the UAS zones of the SIA; the info icons of the QGIS layer tree.
 
 The online layers are replaced by memory layers (``fake_factory``): these
 tests never use the network. tests/qgis/test_layer_services.py checks the
@@ -20,10 +20,8 @@ from qt_helpers import destroy
 from sia_data import NAME, raw_dataset
 
 from Telepilot_FR.core import layer_catalog as catalog
-from Telepilot_FR.gui import download_page as download_module
-from Telepilot_FR.gui import layer_loader
+from Telepilot_FR.gui import layer_loader, sia_files
 from Telepilot_FR.gui import layers_page as page_module
-from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.layers_page import KEY_CHECKED, LayersPage, sia_folder
 
 
@@ -128,25 +126,18 @@ def test_add_layers_in_theme_subgroups(page, project):
     ]
 
 
-@pytest.fixture
-def downloads(personal_root, project):
-    widget = DownloadPage(project=project)
-    yield widget
-    destroy(widget)
-
-
-def test_sia_missing_then_imported(page, downloads, project, tmp_path):
-    # Imported on the Download page; the Layers page shows the cycle too.
-    downloads.siaImported.connect(page.refresh_sia_status)
+def test_sia_missing_then_imported(page, project, tmp_path):
+    # Imported on the Layers page, next to the cycle in force.
+    imported = []
+    page.siaImported.connect(lambda: imported.append(True))
     page.set_checked(["sia_uas_zones"])
     report = page.add_checked()
     assert report.sia_missing and not report.added
     assert "none imported" in page.sia_label.text()
-    assert "none imported" in downloads.sia_label.text()
 
-    target = downloads.import_sia(str(_zip(tmp_path)))
+    target = page.import_sia(str(_zip(tmp_path)))
     assert target.parent == sia_folder()
-    assert "2026-11-26" in downloads.sia_label.text()
+    assert imported == [True]
     assert "2026-11-26" in page.sia_label.text()
     report = page.add_checked()
     layer = layer_loader.layer_ids_in(project)["sia_uas_zones"]
@@ -159,21 +150,22 @@ def test_sia_missing_then_imported(page, downloads, project, tmp_path):
     newer["title"] = "UASZoneVersion 2099-01-01"
     path = tmp_path / "UASZones_2099-01-01_209901011200.json"
     path.write_text(json.dumps(newer), encoding="utf-8")
-    downloads.import_sia(str(path))
+    page.import_sia(str(path))
     # 2099 is in the future: the cycle in force stays the 2026 one.
     assert "2026-11-26" in layer.name()
 
 
-def test_invalid_import_is_reported(downloads, tmp_path, monkeypatch):
+def test_invalid_import_is_reported(page, tmp_path, monkeypatch):
     logged = []
     monkeypatch.setattr(
-        download_module.PlgLogger,
+        sia_files.PlgLogger,
         "log",
         staticmethod(lambda message, *a, **k: logged.append(message)),
     )
     bad = tmp_path / "bad.zip"
     bad.write_text("x", encoding="utf-8")
-    assert downloads.import_sia(str(bad)) is None
+    assert page.import_sia(str(bad)) is None
+    assert "none imported" in page.sia_label.text()
     assert any("Could not import" in message for message in logged)
 
 

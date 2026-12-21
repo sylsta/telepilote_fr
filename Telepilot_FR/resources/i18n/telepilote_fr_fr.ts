@@ -43,6 +43,11 @@
         <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight, data of an area to download, offline areas for the field, the wind and what the data say at the take-off point, and the team&apos;s drone inventory, shared with Nextcloud.</source>
         <translation>Préparer des vols de drone en France avec QGIS : les couches utiles pour préparer un vol, les données d&apos;une zone à télécharger, les zones hors ligne pour le terrain, le vent et ce que disent les données au point de décollage, et l&apos;inventaire des drones de l&apos;équipe, partagé avec Nextcloud.</translation>
     </message>
+    <message>
+        <location filename="../../gui/about_page.py" line="122"/>
+        <source>About {}</source>
+        <translation>À propos de {}</translation>
+    </message>
 </context>
 <context>
     <name>DroneDialog</name>
@@ -1325,24 +1330,24 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Couches utiles pour préparer un vol en France. Elles vont dans un groupe Télépilote FR du projet. Survolez une couche pour sa source et sa licence ; cliquez sur son icône d&apos;information pour la page de la source.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="186"/>
-        <source>Update…</source>
-        <translation>Mettre à jour…</translation>
+        <location filename="../../gui/layers_page.py" line="191"/>
+        <source>The SIA publishes the UAS geographical zones every 28 days (AIRAC cycle): download the ZIP file from its page (free), then import it.</source>
+        <translation>Le SIA publie les zones géographiques UAS tous les 28 jours (cycle AIRAC) : téléchargez le fichier ZIP depuis sa page (gratuit), puis importez-le.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="188"/>
-        <source>Import the UAS zones of the SIA on the Download page</source>
-        <translation>Importer les zones UAS du SIA dans l&apos;onglet Téléchargement</translation>
+        <location filename="../../gui/layers_page.py" line="197"/>
+        <source>Import…</source>
+        <translation>Importer…</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="372"/>
-        <source>No UAS zones dataset imported yet: download it from the SIA (free), then import it on the Download page.</source>
-        <translation>Aucun jeu de zones UAS importé : téléchargez-le sur le site du SIA (gratuit), puis importez-le dans l&apos;onglet Téléchargement.</translation>
+        <location filename="../../gui/layers_page.py" line="410"/>
+        <source>No UAS zones dataset imported yet: download it from the SIA (free), then import it with Import… under the layers.</source>
+        <translation>Aucun jeu de zones UAS importé : téléchargez-le depuis le SIA (gratuit), puis importez-le avec Importer… sous les couches.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="383"/>
-        <source>The imported UAS zones are outdated: download the dataset of the current cycle from the SIA and import it on the Download page.</source>
-        <translation>Les zones UAS importées sont périmées : téléchargez le jeu du cycle en cours sur le site du SIA et importez-le dans l&apos;onglet Téléchargement.</translation>
+        <location filename="../../gui/layers_page.py" line="421"/>
+        <source>The imported UAS zones are outdated: download the dataset of the current cycle from the SIA and import it with Import… under the layers.</source>
+        <translation>Les zones UAS importées sont périmées : téléchargez le jeu du cycle en cours depuis le SIA et importez-le avec Importer… sous les couches.</translation>
     </message>
 </context>
 <context>
@@ -2250,11 +2255,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>L'inventaire des drones de l'équipe</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="182"/>
-        <source>About</source>
-        <translation>À propos</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="193"/>
         <source>Show or hide the Télépilote FR panel</source>
         <translation>Afficher ou masquer le panneau Télépilote FR</translation>
@@ -2295,11 +2295,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Téléchargement</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="173"/>
-        <source>Data to keep and process: UAS zones of the SIA…</source>
-        <translation>Données à garder et à traiter : zones UAS du SIA…</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="199"/>
         <source>Verification</source>
         <translation>Vérification</translation>
@@ -2308,6 +2303,21 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../Telepilot_FR_main.py" line="200"/>
         <source>What the data say at the take-off point</source>
         <translation>Ce que disent les données au point de décollage</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="174"/>
+        <source>Data of an area to keep and process: LiDAR HD, RGE ALTI, BD TOPO</source>
+        <translation>Données d&apos;une zone à garder et à traiter : LiDAR HD, RGE ALTI, BD TOPO</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="236"/>
+        <source>About Télépilote FR…</source>
+        <translation>À propos de Télépilote FR…</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="243"/>
+        <source>Help and about</source>
+        <translation>Aide et à propos</translation>
     </message>
 </context>
 <context>
@@ -2529,61 +2539,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/download_page.py" line="71"/>
         <source>Source data for your own work, kept in your personal library. The map layers for the field are on the Offline page.</source>
         <translation>Données sources pour votre propre travail, gardées dans votre bibliothèque personnelle. Les couches de cartes pour le terrain sont dans l&apos;onglet Hors ligne.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="77"/>
-        <source>UAS geographical zones (SIA)</source>
-        <translation>Zones géographiques UAS (SIA)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="80"/>
-        <source>The SIA publishes them every 28 days (AIRAC cycle): download the ZIP file from its page (free), then import it.</source>
-        <translation>Le SIA les publie tous les 28 jours (cycle AIRAC) : téléchargez le fichier ZIP sur sa page (gratuit), puis importez-le.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="85"/>
-        <source>Import the SIA dataset…</source>
-        <translation>Importer le jeu du SIA…</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="87"/>
-        <source>Read the ZIP file of the UAS geographical zones downloaded from the SIA</source>
-        <translation>Lire le fichier ZIP des zones géographiques UAS téléchargé auprès du SIA</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="92"/>
-        <source>SIA download page</source>
-        <translation>Page de téléchargement du SIA</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="94"/>
-        <source>Open the page of the SIA where the dataset is downloaded (free)</source>
-        <translation>Ouvrir la page du SIA où se télécharge le jeu de données (gratuit)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="126"/>
-        <source>UAS geographical zones of the SIA</source>
-        <translation>Zones géographiques UAS du SIA</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="128"/>
-        <source>SIA dataset (*.zip *.json)</source>
-        <translation>Jeu de données du SIA (*.zip *.json)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="138"/>
-        <source>Could not import {}: {}</source>
-        <translation>Impossible d&apos;importer {} : {}</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="144"/>
-        <source>UAS zones of the cycle starting {} imported: {} zones ({} volumes), valid until {}.</source>
-        <translation>Zones UAS du cycle commençant le {} importées : {} zones ({} volumes), valables jusqu&apos;au {}.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="158"/>
-        <source>{} volumes without a readable geometry were skipped.</source>
-        <translation>{} volumes sans géométrie lisible ont été ignorés.</translation>
     </message>
     <message>
         <location filename="../../gui/download_page.py" line="89"/>
@@ -2863,6 +2818,21 @@ Cette version : modifiée le {} par {}.</translation>
         <source>UAS zones: cycle of {} outdated since {}: import the current one.</source>
         <translation>Zones UAS : cycle du {} périmé depuis le {} : importez le cycle en cours.</translation>
     </message>
+    <message>
+        <location filename="../../gui/sia_files.py" line="89"/>
+        <source>Could not import {}: {}</source>
+        <translation>Impossible d&apos;importer {} : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/sia_files.py" line="97"/>
+        <source>UAS zones of the cycle starting {} imported: {} zones ({} volumes), valid until {}.</source>
+        <translation>Zones UAS du cycle commençant le {} importées : {} zones ({} volumes), valables jusqu&apos;au {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/sia_files.py" line="112"/>
+        <source>{} volumes without a readable geometry were skipped.</source>
+        <translation>{} volumes sans géométrie lisible ont été ignorés.</translation>
+    </message>
 </context>
 <context>
     <name>SourceIndicators</name>
@@ -3116,11 +3086,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Calculé (algorithme de la NOAA), précis à une minute environ</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="486"/>
-        <source>UAS zones of the SIA imported in the Download page</source>
-        <translation>Zones UAS du SIA importées dans l&apos;onglet Téléchargement</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="487"/>
         <source>UAS zones of the SIA, file {}</source>
         <translation>Zones UAS du SIA, fichier {}</translation>
@@ -3149,11 +3114,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="512"/>
         <source>Could not be read: {}</source>
         <translation>Lecture impossible : {}</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="534"/>
-        <source>No UAS zones of the SIA imported: import them in the Download page.</source>
-        <translation>Aucune zone UAS du SIA importée : importez-les dans l&apos;onglet Téléchargement.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="543"/>
@@ -3324,6 +3284,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="754"/>
         <source>Sunrise {}, sunset {}; civil twilight from {} to {} (time of this computer).</source>
         <translation>Lever {}, coucher {} ; crépuscule civil de {} à {} (heure de cet ordinateur).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="486"/>
+        <source>UAS zones of the SIA imported on the Layers page</source>
+        <translation>Zones UAS du SIA importées dans l&apos;onglet Couches</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="534"/>
+        <source>No UAS zones of the SIA imported: import them on the Layers page.</source>
+        <translation>Aucune zone UAS du SIA importée : importez-les dans l&apos;onglet Couches.</translation>
     </message>
 </context>
 </TS>

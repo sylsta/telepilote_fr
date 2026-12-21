@@ -14,7 +14,7 @@ Layout (narrow panel)::
     | ☐ Base maps                                |  licence, click ⓘ
     |   …                                        |  for its page
     +--------------------------------------------+
-    UAS zones: cycle of 2026-11-26, valid until 2026-12-23   [Update…]
+    UAS zones: cycle of 2026-11-26, valid until 2026-12-23  [Import…] [🌐]
     [☑☑] [☐☐] [☑↺]  [       Add to project       ]
 
 * the three icon buttons only change the ticks: every layer (**Select
@@ -28,20 +28,25 @@ Layout (narrow panel)::
 * the info icon of a layer opens the page of its source (the same page as
   the icon added next to the layer in the QGIS layer tree, see
   gui/source_indicators.py);
-* the UAS geographical zones come from a file imported on the Download
-  page (gui/download_page.py): the line above the buttons tells which
-  cycle is imported and whether it is still in force, and **Update…**
-  opens the Download page.
+* the UAS geographical zones come from a file the user downloads from the
+  SIA (its shop cannot be used by a program reliably): the line above the
+  buttons tells which cycle is imported and whether it is still in force,
+  **Import…** reads the ZIP file (gui/sia_files.py: converted to GeoJSON,
+  and the layer of the project switched to it), and the globe button
+  opens the download page of the SIA.
 """
 
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 
 from qgis.core import QgsApplication, QgsSettings
-from qgis.PyQt.QtCore import QCoreApplication, Qt
+from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl, pyqtSignal
+from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QApplication,
+    QFileDialog,
     QHBoxLayout,
     QHeaderView,
     QPushButton,
@@ -80,6 +85,9 @@ sia_folder = sia_files.sia_folder
 class LayersPage(QWidget):
     """Choose layers of the catalogue and add them to the project."""
 
+    #: A UAS zones dataset was imported.
+    siaImported = pyqtSignal()  # noqa: N815 - Qt signal naming
+
     def __init__(
         self,
         parent=None,
@@ -87,7 +95,6 @@ class LayersPage(QWidget):
         factory=None,
         canvas=None,
         bridge=None,
-        open_downloads=None,
     ):
         """
         :param parent: parent widget.
@@ -99,8 +106,6 @@ class LayersPage(QWidget):
         :param bridge: QGIS's layer tree / canvas bridge
             (``iface.layerTreeCanvasBridge()``), whose own setup for the
             first layers is paused meanwhile (see layer_loader.add_layers).
-        :param open_downloads: called by **Update…** to show the Download
-            page, where the UAS zones are imported (None: no button).
         """
         super().__init__(parent)
         self._project = project
@@ -109,7 +114,6 @@ class LayersPage(QWidget):
         # project (None: no framing, as in the tests without a canvas).
         self._canvas = canvas
         self._bridge = bridge
-        self._open_downloads = open_downloads
         self._build_ui()
         self._load_checks()
         self.refresh_sia_status()
@@ -180,17 +184,31 @@ class LayersPage(QWidget):
             INFO_COLUMN, qenum(QHeaderView, "ResizeMode.ResizeToContents")
         )
 
-        # The cycle of the UAS zones stays in sight here; they are imported
-        # on the Download page.
+        # The cycle of the UAS zones stays in sight here, and is imported
+        # here: downloaded from the SIA by the user, then imported.
         self.sia_label = style.help_label("")
-        self.sia_update_button = QPushButton(self.tr("Update…"))
-        self.sia_update_button.setToolTip(
-            self.tr("Import the UAS zones of the SIA on the Download page")
+        self.sia_label.setToolTip(
+            self.tr(
+                "The SIA publishes the UAS geographical zones every 28 days "
+                "(AIRAC cycle): download the ZIP file from its page (free), "
+                "then import it."
+            )
         )
-        self.sia_update_button.setVisible(self._open_downloads is not None)
+        self.sia_import_button = QPushButton(self.tr("Import…"))
+        self.sia_import_button.setToolTip(
+            self.tr(
+                "Read the ZIP file of the UAS geographical zones downloaded from "
+                "the SIA"
+            )
+        )
+        self.sia_page_button = style.tool_button(
+            "web",
+            self.tr("Open the page of the SIA where the dataset is downloaded (free)"),
+        )
         sia_row = QHBoxLayout()
         sia_row.addWidget(self.sia_label, 1)
-        sia_row.addWidget(self.sia_update_button)
+        sia_row.addWidget(self.sia_import_button)
+        sia_row.addWidget(self.sia_page_button)
 
         # Three icon-only buttons (the plugin's own tick-box icons, see
         # gui/style.py), then the main button taking the rest of the row.
@@ -220,13 +238,33 @@ class LayersPage(QWidget):
         self.select_all_button.clicked.connect(lambda: self.select_all())
         self.select_none_button.clicked.connect(lambda: self.select_none())
         self.select_default_button.clicked.connect(lambda: self.select_default())
-        self.sia_update_button.clicked.connect(lambda: self._show_downloads())
+        self.sia_import_button.clicked.connect(lambda: self.import_sia())
+        self.sia_page_button.clicked.connect(
+            lambda: QDesktopServices.openUrl(QUrl(sia_files.SIA_DOWNLOAD_URL))
+        )
         self.tree.itemClicked.connect(self._on_item_clicked)
         self.tree.itemChanged.connect(lambda *_: self._save_checks())
 
-    def _show_downloads(self) -> None:
-        if self._open_downloads is not None:
-            self._open_downloads()
+    def import_sia(self, path: str | None = None):
+        """Import a UAS zones dataset (ZIP or JSON file of the SIA).
+
+        :param path: file to import without asking (tests).
+        :return: the GeoJSON file written, or ``None``.
+        """
+        if path is None:
+            path, _ = QFileDialog.getOpenFileName(
+                self,
+                self.tr("UAS geographical zones of the SIA"),
+                str(Path.home()),
+                self.tr("SIA dataset (*.zip *.json)"),
+            )
+            if not path:
+                return None
+        target = sia_files.import_dataset(Path(path), self._project)
+        if target is not None:
+            self.refresh_sia_status()
+            self.siaImported.emit()
+        return target
 
     def _on_item_clicked(self, item, column: int) -> None:
         """A click on the info icon opens the page of the source."""
@@ -371,7 +409,7 @@ class LayersPage(QWidget):
             PlgLogger.log(
                 self.tr(
                     "No UAS zones dataset imported yet: download it from the SIA "
-                    "(free), then import it on the Download page."
+                    "(free), then import it with Import… under the layers."
                 ),
                 WARNING,
                 push=True,
@@ -382,13 +420,12 @@ class LayersPage(QWidget):
     def _outdated_message(self) -> str:
         return self.tr(
             "The imported UAS zones are outdated: download the dataset of the "
-            "current cycle from the SIA and import it on the Download page."
+            "current cycle from the SIA and import it with Import… under the "
+            "layers."
         )
 
     def refresh_sia_status(self, today: date | None = None) -> str:
-        """Show which UAS zones cycle is imported; return the status
-        (called again by the plugin after each import on the Download
-        page)."""
+        """Show which UAS zones cycle is imported; return the status."""
         text, state = sia_files.status_text(today)
         self.sia_label.setText(text)
         return state

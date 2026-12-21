@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The imported UAS zones of the SIA: where they are kept, which cycle.
+"""The imported UAS zones of the SIA: import, where they are kept, which
+cycle.
 
-Shared by the Download page, where the dataset is imported, and the
-Layers page, which shows the cycle in force next to the layers.
+The dataset is imported from the Layers page (next to the cycle in force)
+and read by the layer of the UAS zones and by the Verification page.
 """
 
 from __future__ import annotations
@@ -15,7 +16,9 @@ from qgis.PyQt.QtCore import QCoreApplication
 
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import sia
+from Telepilot_FR.gui import layer_loader
 from Telepilot_FR.toolbelt import preferences
+from Telepilot_FR.toolbelt.log_handler import CRITICAL, SUCCESS, WARNING, PlgLogger
 
 #: Page of the SIA shop where the UAS zones are downloaded (free). The
 #: shop cannot be used by a program reliably: the file is downloaded by
@@ -61,3 +64,57 @@ def status_text(today: date | None = None) -> tuple[str, str]:
             "UAS zones: cycle of {} outdated since {}: import the current one.",
         ).format(effective.isoformat(), last)
     return text, state
+
+
+def import_dataset(path: Path, project=None) -> Path | None:
+    """Import a UAS zones dataset (ZIP or JSON file of the SIA).
+
+    The dataset is converted to GeoJSON in :func:`sia_folder`; if it is the
+    cycle to use today and the project already shows the UAS zones, that
+    layer is switched to the new file. The result is reported in the
+    message bar.
+
+    :param project: the project whose UAS zones layer follows the import
+        (the current one by default).
+    :return: the GeoJSON file written, or ``None`` if the file could not
+        be read.
+    """
+    path = Path(path)
+    folder = sia_folder()
+    try:
+        dataset = sia.read_dataset(path)
+        target, count, skipped = sia.write_geojson(dataset, folder)
+    except (OSError, sia.SiaFormatError) as exc:
+        PlgLogger.log(
+            QCoreApplication.translate("SiaFiles", "Could not import {}: {}").format(
+                path.name, str(exc)
+            ),
+            CRITICAL,
+            push=True,
+        )
+        return None
+    PlgLogger.log(
+        QCoreApplication.translate(
+            "SiaFiles",
+            "UAS zones of the cycle starting {} imported: {} zones ({} volumes), "
+            "valid until {}.",
+        ).format(
+            dataset.effective.isoformat(),
+            dataset.zone_count,
+            count,
+            dataset.last_day.isoformat(),
+        ),
+        SUCCESS,
+        push=True,
+    )
+    if skipped:
+        PlgLogger.log(
+            QCoreApplication.translate(
+                "SiaFiles", "{} volumes without a readable geometry were skipped."
+            ).format(skipped),
+            WARNING,
+        )
+    best = sia.best_file(folder)
+    if best is not None and best[1] == target:
+        layer_loader.replace_sia_source(project, target, dataset.effective)
+    return target

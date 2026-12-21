@@ -141,7 +141,7 @@ def test_check_at_the_map_centre(qgis_app, personal_root, project, canvas):
         assert not by_check["restrictions"].isExpanded()
         # No SIA data imported: unknown, with the way to get them.
         assert by_check["sia"].text(0).startswith("?")
-        assert "Download" in by_check["sia"].text(1)
+        assert "Layers" in by_check["sia"].text(1)
         # The INPN page of the park, opened on a double click.
         park = by_check["protected"].child(0)
         assert "Cévennes" in park.text(1)
