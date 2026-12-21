@@ -42,10 +42,12 @@ from qgis.PyQt.QtCore import QCoreApplication
 from qgis.PyQt.QtGui import QColor
 
 from Telepilot_FR.core import wind
-from Telepilot_FR.gui.layer_styles import _halo, _property_key
+from Telepilot_FR.gui.layer_styles import _halo
 
 #: Custom property marking the wind layer of the plugin in a project.
 LAYER_PROPERTY = "telepilote_fr_wind_map"
+#: Custom property: the limit the classes of the layer were made with.
+LIMIT_PROPERTY = "telepilote_fr_wind_limit"
 
 #: Colours of the classes: calm, near the limit, above it.
 COLOURS = {
@@ -103,18 +105,17 @@ def _arrow(colour: str) -> QgsMarkerSymbol:
             "size": str(SIZE_MIN),
         }
     )
-    layer = symbol.symbolLayer(0)
     # The arrow shape points up (north) at 0°; the forecast gives where
-    # the wind comes from: turned by 180° to show where it goes.
-    layer.setDataDefinedProperty(
-        _property_key("Angle"),
-        QgsProperty.fromExpression('("direction_deg" + 180) % 360'),
+    # the wind comes from: turned by 180° to show where it goes. Set on the
+    # symbol (QgsMarkerSymbol API), not through a Python reference to its
+    # symbol layer.
+    symbol.setDataDefinedAngle(
+        QgsProperty.fromExpression('("direction_deg" + 180) % 360')
     )
-    layer.setDataDefinedProperty(
-        _property_key("Size"),
+    symbol.setDataDefinedSize(
         QgsProperty.fromExpression(
             f'min({SIZE_MAX}, {SIZE_MIN} + {SIZE_PER_KMH} * coalesce("speed_kmh", 0))'
-        ),
+        )
     )
     return symbol
 
@@ -187,7 +188,11 @@ def show(cells, time: str, height: int, limit: float, project=None, add=True):
         project.addMapLayer(layer, False)
         project.layerTreeRoot().insertLayer(0, layer)
     layer.setName(layer_name(time, height))
-    layer.setRenderer(renderer(limit))
+    # The classes depend on the limit only: the renderer is made once, and
+    # again only when the limit of the settings changed.
+    if layer.customProperty(LIMIT_PROPERTY) != float(limit):
+        layer.setRenderer(renderer(limit))
+        layer.setCustomProperty(LIMIT_PROPERTY, float(limit))
     provider = layer.dataProvider()
     provider.truncate()
     features = []

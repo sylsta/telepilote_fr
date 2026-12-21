@@ -186,8 +186,9 @@ def test_wind_map(qgis_app, personal_root, project, canvas):
         first = next(layer.getFeatures())
         assert first["speed_kmh"] == 21.0 and first["direction_deg"] == 230
         assert first["level"] == wind.CALM and first["label"] == "21 km/h"
-        rules = layer.renderer().rootRule().children()
-        assert len(rules) == 3 and rules[2].label() == "Above 36 km/h"
+        # Labels read at once: the rules belong to the renderer of the layer.
+        labels = [rule.label() for rule in layer.renderer().rootRule().children()]
+        assert labels[1:] == ["27 to 36 km/h", "Above 36 km/h"]
 
         # Another hour: the same layer, updated without a request.
         page.table.selectRow(1)
