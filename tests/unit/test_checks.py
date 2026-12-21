@@ -117,3 +117,19 @@ def test_centipede():
     assert found.items[0]["horizontal_gap_m"] == 0.01
     far = checks.centipede([{"mp": "F", "ping": "active", "distance_km": 45}])
     assert far.status == NOTE
+
+
+def test_public_forests():
+    assert checks.public_forests([]).status == checks.CLEAR
+    found = checks.public_forests(
+        [
+            {"iidtn_frt": "F2", "llib_frt": "Forêt communale de Y", "cdom_frt": "NON"},
+            {"iidtn_frt": "F2", "llib_frt": "Forêt communale de Y"},
+            {"iidtn_frt": "F3", "cdom_frt": "oui"},
+        ]
+    )
+    assert found.status == checks.NOTE
+    assert [(f["name"], f["state"]) for f in found.items] == [
+        ("Forêt communale de Y", False),
+        ("F3", True),  # no name: its code
+    ]

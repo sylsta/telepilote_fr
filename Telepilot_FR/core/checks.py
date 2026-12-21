@@ -219,6 +219,31 @@ def protected_areas(found: Mapping[str, Iterable[Mapping[str, Any]] | None]) -> 
     return Finding(UNKNOWN if unknown else CLEAR)
 
 
+def public_forests(forests: Iterable[Mapping[str, Any]]) -> Finding:
+    """Public forests (ONF) containing the point, or meeting the area:
+    taking pictures there for broadcast or for a commercial use needs the
+    written agreement of the ONF (core/procedures.py). Attributes of the
+    ONF layer: ``llib_frt`` (name), ``iidtn_frt`` (code), ``cdom_frt``
+    (``OUI`` for a forest of the State), ``cinse_dep`` (department).
+    """
+    items = [
+        {
+            "status": NOTE,
+            "name": _text(forest.get("llib_frt")) or _text(forest.get("iidtn_frt")),
+            "code": _text(forest.get("iidtn_frt")),
+            "state": _text(forest.get("cdom_frt")).upper() == "OUI",
+            "department": _text(forest.get("cinse_dep")),
+        }
+        for forest in forests
+    ]
+    # One line per forest (a forest may be cut in several objects): the
+    # first object read gives it.
+    unique: dict[str, dict] = {}
+    for item in items:
+        unique.setdefault(item["code"] or item["name"], item)
+    return Finding(NOTE, tuple(unique.values())) if unique else Finding(CLEAR)
+
+
 # ----------------------------------------------------------------------
 # Distances
 # ----------------------------------------------------------------------

@@ -743,6 +743,7 @@ class VerificationPage(QWidget):
             verification.RESTRICTIONS: self.tr("Drone restrictions"),
             verification.ZICAD: self.tr("ZICAD"),
             verification.PROTECTED: self.tr("Protected areas"),
+            verification.FOREST: self.tr("Public forests"),
             verification.RESIDENTIAL: self.tr("Residential areas"),
             verification.SENSITIVE: self.tr("Activity or interest areas"),
             verification.OBSTACLES: self.tr("Obstacles"),
@@ -787,6 +788,7 @@ class VerificationPage(QWidget):
             verification.RESTRICTIONS: self._describe_restrictions,
             verification.ZICAD: self._describe_zicad,
             verification.PROTECTED: self._describe_protected,
+            verification.FOREST: self._describe_forest,
             verification.RESIDENTIAL: self._describe_residential,
             verification.SENSITIVE: self._describe_sensitive,
             verification.OBSTACLES: self._describe_obstacles,
@@ -948,6 +950,39 @@ class VerificationPage(QWidget):
                 + " "
                 + self.tr("Some could not be read: {}").format(result.error)
             )
+        return text, details
+
+    def _describe_forest(self, result, report):
+        """The public forests met: State forests (domaniales) and others."""
+        items = result.finding.items
+        details = [
+            (
+                self.tr("{} (State forest)").format(f["name"])
+                if f.get("state")
+                else self.tr("{} (other public forest)").format(f["name"]),
+                "",
+                f.get("code", ""),
+            )
+            for f in items
+        ]
+        if not details:
+            text = (
+                self.tr("The area meets no public forest managed by the ONF.")
+                if report.is_area
+                else self.tr("In no public forest managed by the ONF.")
+            )
+        else:
+            text = (
+                self.tr(
+                    "The area meets {} public forest(s) managed by the ONF: "
+                    "pictures for broadcast or commercial use need its agreement."
+                )
+                if report.is_area
+                else self.tr(
+                    "In {} public forest(s) managed by the ONF: pictures for "
+                    "broadcast or commercial use need its agreement."
+                )
+            ).format(len(details))
         return text, details
 
     def _describe_residential(self, result, report):
@@ -1219,6 +1254,72 @@ class VerificationPage(QWidget):
                     "signalling device. Choose the drone to check its card."
                 ).format(facts.get("operator_g"), facts.get("aircraft_g")),
                 [(self.tr("AlphaTango"), link, link)],
+            )
+        if code == procedures.PUBLIC_FOREST:
+            name = facts.get("name", "")
+            return (
+                self.tr("Public forest"),
+                self.tr(
+                    "{}: taking pictures for broadcast or commercial use (or any "
+                    "communication) needs the written agreement of the ONF, "
+                    "obtained before any other request (prefecture...), asked at "
+                    "least {} days before. Private pictures without broadcast "
+                    "are exempt. Ask the ONF agency of the forest; local rules "
+                    "may forbid take-off or flight (reserves, Natura 2000)."
+                ).format(name, facts.get("days")),
+                [
+                    (
+                        self.tr("Online procedure (forests of eastern Île-de-France)"),
+                        link,
+                        link,
+                    )
+                ],
+            )
+        if code == procedures.PREFECTURE:
+            departments = facts.get("departments") or []
+            text = self.tr(
+                "Read the orders of the prefect before flying (collection of "
+                "administrative acts, site of the prefecture): some departments "
+                "make take-off and flight in natural areas subject to "
+                "authorisation, and temporary bans are taken (prisons, events). "
+                "No dataset holds them."
+            )
+            if departments:
+                text += " " + self.tr("Department(s): {}.").format(
+                    ", ".join(departments)
+                )
+            return (
+                self.tr("Orders of the prefect"),
+                text,
+                [
+                    (self.tr("The prefectures"), link, link),
+                    (
+                        self.tr("Example: order of the Ariège of 28 July 2026"),
+                        procedures.ARIEGE_ORDER,
+                        procedures.ARIEGE_ORDER,
+                    ),
+                ],
+            )
+        if code == procedures.GATHERINGS:
+            return (
+                self.tr("Gatherings of people"),
+                self.tr(
+                    "Never fly over a gathering of people in the open category "
+                    "(markets, events, busy beaches or streets…): no data shows "
+                    "them."
+                ),
+                [(self.tr("Open category"), link, link)],
+            )
+        if code == procedures.PRIVATE_PROPERTY:
+            return (
+                self.tr("Private property"),
+                self.tr(
+                    "Flying over a property is allowed if it does not hinder its "
+                    "owner (code des transports, L. 6211-3): ask the agreement of "
+                    "the owner to take off from it or to fly low over it, and "
+                    "respect privacy and the right to one's image."
+                ),
+                [(self.tr("Notice of a prefecture"), link, link)],
             )
         if code == procedures.NOT_OPEN:
             return (

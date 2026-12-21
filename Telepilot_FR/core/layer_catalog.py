@@ -87,6 +87,8 @@ OSM = "© OpenStreetMap contributors"
 #: Address of the standard OpenStreetMap tiles.
 OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 PATRINAT = "PatriNat (OFB, MNHN) – IGN Géoplateforme"
+#: Public forests: delimited by the Office national des forêts.
+ONF = "ONF – IGN Géoplateforme"
 #: The INPN data are open data, free of charge, with no named licence on
 #: data.gouv.fr ("Other (Open)"): the source must be cited.
 LICENCE_INPN = QT_TRANSLATE_NOOP("Layers", "Open data of the INPN (source to be cited)")
@@ -134,6 +136,7 @@ STYLE_RESIDENTIAL = "residential"
 STYLE_SENSITIVE_SITES = "sensitive_sites"
 STYLE_RUNWAY = "runway"
 STYLE_RPG = "rpg"
+STYLE_PUBLIC_FORESTS = "public_forests"
 
 STYLE_RGP = "rgp"
 STYLE_RTK_BASE = "rtk_base"
@@ -183,6 +186,15 @@ ACTIVITY_CATEGORIES = (
     "Religieux",
     "Gestion des eaux",
 )
+
+#: Public forests (ONF, Géoplateforme WFS): name, code and "domaniale"
+#: flag (``cdom_frt``: OUI for the forests of the State, NON for the other
+#: public forests: communal, departmental, of public bodies). Read on
+#: 21 December 2026.
+PUBLIC_FORESTS_NAME_FIELD = "llib_frt"
+PUBLIC_FORESTS_CODE_FIELD = "iidtn_frt"
+PUBLIC_FORESTS_STATE_FIELD = "cdom_frt"
+PUBLIC_FORESTS_STATE_FILTER = "\"cdom_frt\" = 'OUI'"
 
 #: Range drawn around each Centipède base, in km, by default (the "Buffer
 #: 50km" of the Centipède map); set in the settings.
@@ -873,6 +885,26 @@ CATALOG: tuple[LayerSource, ...] = (
         min_scale=25_000,
     ),
     LayerSource(
+        id="public_forests",
+        theme="cadastre",
+        title=QT_TRANSLATE_NOOP("Layers", "Public forests"),
+        description=QT_TRANSLATE_NOOP(
+            "Layers",
+            "Forests of the State (domaniales) and other public forests "
+            "managed by the ONF (communal, departmental...), with their name "
+            "as label: aerial shots for broadcast or commercial use need the "
+            "written agreement of the ONF there; drawn from 1:250,000.",
+        ),
+        kind=WFS,
+        url=GEOPF_WFS,
+        layer="ONF.FORETS_PUBLIQUES:ONF_FORETS_PUBLIQUES",
+        crs="EPSG:4326",
+        min_scale=250_000,
+        vector_style=STYLE_PUBLIC_FORESTS,
+        label_field=PUBLIC_FORESTS_NAME_FIELD,
+        attribution=ONF,
+    ),
+    LayerSource(
         id="admin_regions",
         theme="cadastre",
         title=QT_TRANSLATE_NOOP("Layers", "Regions"),
@@ -1165,6 +1197,7 @@ PAGE_OSM = "https://www.openstreetmap.org/copyright"
 PAGE_PLAN_IGN = CARTES_GOUV + "IGNF_PLAN-IGN"
 PAGE_BD_ORTHO = CARTES_GOUV + "IGNF_BD-ORTHO"
 PAGE_CLC = "https://land.copernicus.eu/en/products/corine-land-cover"
+PAGE_PUBLIC_FORESTS = "https://www.geoportail.gouv.fr/donnees/forets-publiques"
 
 #: Page of the source, by catalogue id.
 INFO_URLS: dict[str, str] = {
@@ -1183,6 +1216,7 @@ INFO_URLS: dict[str, str] = {
     "levelling": PAGE_GEODESY,
     "cadastre_parcels": PAGE_PARCELLAIRE,
     "cadastre_map": PAGE_PARCELLAIRE,
+    "public_forests": PAGE_PUBLIC_FORESTS,
     **{s.id: PAGE_ADMIN_EXPRESS for s in CATALOG if s.id.startswith("admin_")},
     "rpg": PAGE_RPG,
     "lidar_dtm": PAGE_MNT_LIDAR,

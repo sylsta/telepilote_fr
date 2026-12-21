@@ -129,13 +129,14 @@ def test_administrative_boundaries():
     assert [s.id for s in theme] == [
         "cadastre_parcels",
         "cadastre_map",
+        "public_forests",
         "admin_regions",
         "admin_departements",
         "admin_epci",
         "admin_communes",
         "rpg",
     ]
-    for source in theme[2:6]:
+    for source in theme[3:7]:
         assert not source.flight_prep
         uri, provider = catalog.qgis_uri(source)
         assert provider == "WFS"
@@ -449,11 +450,22 @@ def test_visibility_scales_of_the_other_layers():
         "geodesy_map": 0,
         "cadastre_map": 25_000,
         "cadastre_parcels": 5_000,
+        "public_forests": 250_000,
         "admin_regions": 0,
         "admin_departements": 0,
         "admin_epci": 1_000_000,
         "admin_communes": 250_000,
     }
+
+
+def test_public_forests():
+    # The ONF layer of the Géoplateforme: its own producer and page.
+    forests = catalog.BY_ID["public_forests"]
+    assert forests.layer == "ONF.FORETS_PUBLIQUES:ONF_FORETS_PUBLIQUES"
+    assert forests.attribution == catalog.ONF
+    assert forests.licence == catalog.LICENCE_OUVERTE
+    assert catalog.info_url(forests) == catalog.PAGE_PUBLIC_FORESTS
+    assert not forests.flight_prep
 
 
 def test_labels():
@@ -464,6 +476,7 @@ def test_labels():
         "centipede": "mp",
         "centipede_control": "mount_point",
         "cadastre_parcels": "numero",
+        "public_forests": "llib_frt",
         "admin_regions": "nom_officiel",
         "admin_departements": "nom_officiel",
         "admin_epci": "nom_officiel",

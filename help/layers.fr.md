@@ -170,6 +170,7 @@ en bleu en dessous (jusqu'au 1:6 000 000), en mètres.
 | --- | --- |
 | Parcelles cadastrales (carte) | tuiles ; affichées à partir du 1:25 000 (illisibles en dessous) |
 | Parcelles cadastrales (objets) | parcelles avec leur section et leur numéro ; affichées à partir du 1:5 000, avec leur numéro (champ `numero`) en étiquette |
+| Forêts publiques | les forêts de l'État (domaniales, contour vert foncé plein) et les autres forêts publiques gérées par l'ONF (communales, départementales…, contour tireté), avec leur nom ; WFS de l'ONF sur la Géoplateforme, Licence Ouverte 2.0 ; affichées à partir du 1:250 000 : les prises de vue aériennes diffusées ou commerciales y demandent l'accord de l'ONF (voir les [vérifications](verification.md)) |
 | Régions | Admin Express (WFS, Lambert-93), dernière édition ; limites en traits épais gris violet, nom à l'intérieur ; toutes échelles |
 | Départements | de même, traits plus fins ; toutes échelles |
 | Intercommunalités (EPCI) | de même, traits tiretés ; affichées à partir du 1:1 000 000 |

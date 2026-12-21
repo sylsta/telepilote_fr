@@ -19,17 +19,27 @@ def _report(**found):
     return verification.Report(3.88, 43.61, day, results, sun_times(day, 43.61, 3.88))
 
 
+#: Reminders given whatever the checks found: no dataset holds them.
+ALWAYS = [
+    procedures.PREFECTURE,
+    procedures.GATHERINGS,
+    procedures.PRIVATE_PROPERTY,
+]
+
+
 def _codes(found):
     return [p.code for p in found]
 
 
 def test_nothing_found_general_reminders():
     found = procedures.procedures(_report())
-    assert _codes(found) == [procedures.NIGHT, procedures.ALPHATANGO]
+    assert _codes(found) == [procedures.NIGHT, *ALWAYS, procedures.ALPHATANGO]
     night = found[0]
     assert night.facts["days"] == 30
     assert night.source in procedures.SOURCES
-    assert found[1].facts == {"operator_g": 250, "aircraft_g": 800}
+    assert found[-1].facts == {"operator_g": 250, "aircraft_g": 800}
+    # No contacts nor forest: no department known.
+    assert found[1].facts == {"departments": []}
 
 
 def test_every_procedure_has_a_dated_source():
@@ -70,6 +80,7 @@ def test_every_procedure_has_a_dated_source():
         procedures.AGGLOMERATION,
         procedures.A3_DISTANCE,
         procedures.NIGHT,
+        *ALWAYS,
         procedures.ALPHATANGO,
     ]
     for procedure in found:
@@ -104,6 +115,7 @@ def test_drone_reminders():
     found = procedures.procedures(_report(), heavy)
     assert _codes(found) == [
         procedures.NIGHT,
+        *ALWAYS,
         procedures.OPERATOR,
         procedures.REGISTRATION,
         procedures.SIGNALLING,
@@ -114,6 +126,47 @@ def test_drone_reminders():
         mass_g=249,
         operator_number="FRA1234567890ABC",
     )
-    assert _codes(procedures.procedures(_report(), ready)) == [procedures.NIGHT]
+    assert _codes(procedures.procedures(_report(), ready)) == [
+        procedures.NIGHT,
+        *ALWAYS,
+    ]
     specific = Drone(name="S", class_mark="C6", mass_g=3000)
     assert procedures.NOT_OPEN in _codes(procedures.procedures(_report(), specific))
+
+
+def test_public_forest_and_departments():
+    from dataclasses import replace
+
+    from Telepilot_FR.core import contacts
+
+    forest = checks.public_forests(
+        [
+            {
+                "iidtn_frt": "F1",
+                "llib_frt": "Forêt domaniale X",
+                "cdom_frt": "OUI",
+                "cinse_dep": "48",
+            }
+        ]
+    )
+    report = _report(forest=forest)
+    found = procedures.procedures(report)
+    first = found[0]
+    assert first.code == procedures.PUBLIC_FOREST
+    assert first.facts == {"name": "Forêt domaniale X", "state": True, "days": 60}
+    assert first.link == procedures.SOURCES["onf"][1]
+    # The departments of the communes and of the forests.
+    report = replace(
+        report,
+        contacts=contacts.Contacts(
+            communes=(
+                ("34172", "Montpellier"),
+                ("2A004", "A"),
+                ("97411", "Saint-Denis"),
+            )
+        ),
+    )
+    prefecture = next(
+        p for p in procedures.procedures(report) if p.code == procedures.PREFECTURE
+    )
+    assert prefecture.facts["departments"] == ["2A", "34", "48", "974"]

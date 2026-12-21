@@ -718,6 +718,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Water management</source>
         <translation>Gestion des eaux</translation>
     </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="280"/>
+        <source>State forest (domaniale)</source>
+        <translation>Forêt domaniale</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_styles.py" line="281"/>
+        <source>Other public forest</source>
+        <translation>Autre forêt publique</translation>
+    </message>
 </context>
 <context>
     <name>Layers</name>
@@ -1220,6 +1230,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../core/layer_catalog.py" line="531"/>
         <source>Regional nature parks: for information, the charter of the park may set local rules; drawn from 1:1,000,000.</source>
         <translation>Parcs naturels régionaux : pour information, la charte du parc peut fixer des règles locales ; affichés à partir du 1:1 000 000.</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="890"/>
+        <source>Public forests</source>
+        <translation>Forêts publiques</translation>
+    </message>
+    <message>
+        <location filename="../../core/layer_catalog.py" line="891"/>
+        <source>Forests of the State (domaniales) and other public forests managed by the ONF (communal, departmental...), with their name as label: aerial shots for broadcast or commercial use need the written agreement of the ONF there; drawn from 1:250,000.</source>
+        <translation>Forêts de l&apos;État (domaniales) et autres forêts publiques gérées par l&apos;ONF (communales, départementales…), avec leur nom en étiquette : les prises de vue aériennes diffusées ou commerciales y demandent l&apos;accord écrit de l&apos;ONF ; affichées à partir du 1:250 000.</translation>
     </message>
 </context>
 <context>
@@ -3644,6 +3664,106 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="679"/>
         <source>Source: Annuaire de l&apos;administration, {}; read on {}</source>
         <translation>Source : Annuaire de l&apos;administration, {} ; lu le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="746"/>
+        <source>Public forests</source>
+        <translation>Forêts publiques</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="960"/>
+        <source>{} (State forest)</source>
+        <translation>{} (forêt domaniale)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="962"/>
+        <source>{} (other public forest)</source>
+        <translation>{} (autre forêt publique)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="970"/>
+        <source>The area meets no public forest managed by the ONF.</source>
+        <translation>La zone ne touche aucune forêt publique gérée par l&apos;ONF.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="972"/>
+        <source>In no public forest managed by the ONF.</source>
+        <translation>Dans aucune forêt publique gérée par l&apos;ONF.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="976"/>
+        <source>The area meets {} public forest(s) managed by the ONF: pictures for broadcast or commercial use need its agreement.</source>
+        <translation>La zone touche {} forêt(s) publique(s) gérée(s) par l&apos;ONF : les prises de vue diffusées ou commerciales demandent son accord.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="981"/>
+        <source>In {} public forest(s) managed by the ONF: pictures for broadcast or commercial use need its agreement.</source>
+        <translation>Dans {} forêt(s) publique(s) gérée(s) par l&apos;ONF : les prises de vue diffusées ou commerciales demandent son accord.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1261"/>
+        <source>Public forest</source>
+        <translation>Forêt publique</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1262"/>
+        <source>{}: taking pictures for broadcast or commercial use (or any communication) needs the written agreement of the ONF, obtained before any other request (prefecture...), asked at least {} days before. Private pictures without broadcast are exempt. Ask the ONF agency of the forest; local rules may forbid take-off or flight (reserves, Natura 2000).</source>
+        <translation>{} : les prises de vue diffusées ou commerciales (ou toute opération de communication) demandent l&apos;accord écrit de l&apos;ONF, obtenu avant toute autre demande (préfecture…), demandé au moins {} jours avant. Les prises de vue privées sans diffusion en sont dispensées. Adressez-vous à l&apos;agence ONF de la forêt ; des règles locales peuvent interdire décollage ou survol (réserves, Natura 2000).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1272"/>
+        <source>Online procedure (forests of eastern Île-de-France)</source>
+        <translation>Démarche en ligne (forêts de l&apos;Est francilien)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1280"/>
+        <source>Read the orders of the prefect before flying (collection of administrative acts, site of the prefecture): some departments make take-off and flight in natural areas subject to authorisation, and temporary bans are taken (prisons, events). No dataset holds them.</source>
+        <translation>Lisez les arrêtés du préfet avant de voler (recueil des actes administratifs, site de la préfecture) : certains départements soumettent à autorisation le décollage et le vol dans les espaces naturels, et des interdictions temporaires sont prises (prisons, événements). Aucun jeu de données ne les contient.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1288"/>
+        <source>Department(s): {}.</source>
+        <translation>Département(s) : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1292"/>
+        <source>Orders of the prefect</source>
+        <translation>Arrêtés du préfet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1295"/>
+        <source>The prefectures</source>
+        <translation>Les préfectures</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1297"/>
+        <source>Example: order of the Ariège of 28 July 2026</source>
+        <translation>Exemple : arrêté de l&apos;Ariège du 28 juillet 2026</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1305"/>
+        <source>Gatherings of people</source>
+        <translation>Rassemblements de personnes</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1306"/>
+        <source>Never fly over a gathering of people in the open category (markets, events, busy beaches or streets…): no data shows them.</source>
+        <translation>Ne survolez jamais un rassemblement de personnes en catégorie Ouverte (marchés, événements, plages ou rues fréquentées…) : aucune donnée ne les montre.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1315"/>
+        <source>Private property</source>
+        <translation>Propriété privée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1316"/>
+        <source>Flying over a property is allowed if it does not hinder its owner (code des transports, L. 6211-3): ask the agreement of the owner to take off from it or to fly low over it, and respect privacy and the right to one&apos;s image.</source>
+        <translation>Survoler une propriété est permis s&apos;il n&apos;entrave pas son propriétaire (code des transports, L. 6211-3) : demandez l&apos;accord du propriétaire pour y décoller ou la survoler à basse hauteur, et respectez la vie privée et le droit à l&apos;image.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1322"/>
+        <source>Notice of a prefecture</source>
+        <translation>Notice d&apos;une préfecture</translation>
     </message>
 </context>
 <context>

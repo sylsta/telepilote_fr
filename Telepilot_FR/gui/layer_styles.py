@@ -273,6 +273,39 @@ def _activity_areas_renderer():
     return QgsRuleBasedRenderer(root)
 
 
+def public_forest_labels() -> tuple[str, str]:
+    """Legend texts of the forests of the State and of the other public
+    forests."""
+    return (
+        QCoreApplication.translate("LayerStyles", "State forest (domaniale)"),
+        QCoreApplication.translate("LayerStyles", "Other public forest"),
+    )
+
+
+def _public_forests_renderer():
+    """Public forests: a dark green outline over a light tint for the
+    forests of the State, a dashed one for the other public forests (both
+    managed by the ONF). The ELSE rule draws the other ones, whatever the
+    value of the flag."""
+    state_label, other_label = public_forest_labels()
+    root = QgsRuleBasedRenderer.Rule(None)
+    root.appendChild(
+        QgsRuleBasedRenderer.Rule(
+            _area("56,118,29,35", "39,89,19,240", "0.6", False),
+            0,
+            0,
+            catalog.PUBLIC_FORESTS_STATE_FILTER,
+            state_label,
+        )
+    )
+    other = QgsRuleBasedRenderer.Rule(
+        _area("56,118,29,15", "56,118,29,220", "0.5", True), 0, 0, "", other_label
+    )
+    other.setIsElse(True)
+    root.appendChild(other)
+    return QgsRuleBasedRenderer(root)
+
+
 #: Reference points: (shape, colour, size in mm, white dot in the centre).
 #: Each kind has its own shape and colour, so that they can be told apart
 #: when shown together; the geodetic marks keep the triangle of the maps.
@@ -646,6 +679,8 @@ def renderer_for(style: str):
     if style == catalog.STYLE_RUNWAY:
         # Dark grey, as runways on aeronautical charts.
         return _single(_fill("70,70,70,200", "40,40,40,255", "0.2"))
+    if style == catalog.STYLE_PUBLIC_FORESTS:
+        return _public_forests_renderer()
     if style == catalog.STYLE_RPG:
         # Light green parcels.
         return _single(_fill("110,170,60,25", "90,140,40,200", "0.25"))

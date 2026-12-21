@@ -150,6 +150,22 @@ def _answers():
             ({"nom_site": "Cévennes", "url_fiche": "https://inpn.mnhn.fr/1"}, here)
         ),
         "patrinat_zps:zps": _collection(({"nom_site": "Gorges"}, here)),
+        # A forest of the State cut in two objects: one line.
+        verification.FOREST_TYPE: _collection(
+            (
+                {
+                    "iidtn_frt": "F10491M",
+                    "llib_frt": "Forêt domaniale de l'Aigoual",
+                    "cdom_frt": "OUI",
+                    "cinse_dep": "30",
+                },
+                here,
+            ),
+            (
+                {"iidtn_frt": "F10491M", "llib_frt": "Forêt domaniale de l'Aigoual"},
+                _square(X + 2 * K, Y, 5 * K),
+            ),
+        ),
         verification.RESIDENTIAL_TYPE: _collection(
             ({"toponyme": "Hameau"}, _square(X + 110 * K, Y, 10 * K))
         ),
@@ -216,6 +232,7 @@ def test_run(tmp_path):
         "restrictions": checks.LIMITED,
         "zicad": checks.FORBIDDEN,
         "protected": checks.NOTE,
+        "forest": checks.NOTE,
         "residential": checks.LIMITED,
         "sensitive": checks.NOTE,
         "obstacles": checks.NOTE,
@@ -228,6 +245,10 @@ def test_run(tmp_path):
     assert report.result("restrictions").finding.facts["max_height_m"] == 50
     names = [i["name"] for i in report.result("protected").finding.items]
     assert names == ["Cévennes", "Gorges"]
+    forests = report.result("forest").finding.items
+    assert [(f["name"], f["state"], f["department"]) for f in forests] == [
+        ("Forêt domaniale de l'Aigoual", True, "30")
+    ]
     residential = report.result("residential").finding.facts
     assert residential["distance_m"] == pytest.approx(100, abs=1)
     assert residential["name"] == "Hameau"

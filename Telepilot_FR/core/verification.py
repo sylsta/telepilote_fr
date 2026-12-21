@@ -20,6 +20,8 @@ What is asked, all at the point (or over the area) or around it:
 * the drone restrictions of the open category, the ZICAD and the protected
   areas: the objects of the Géoplateforme WFS around the point, then those
   containing it;
+* the public forests of the ONF containing the point (or meeting the
+  area);
 * the residential areas, the activity or interest areas and the obstacles
   of the BD TOPO around the point, with their distance;
 * the Centipède RTK bases (whole list, about 2,000 points) and their
@@ -58,6 +60,7 @@ SIA = "sia"
 RESTRICTIONS = "restrictions"
 ZICAD = "zicad"
 PROTECTED = "protected"
+FOREST = "forest"
 RESIDENTIAL = "residential"
 SENSITIVE = "sensitive"
 OBSTACLES = "obstacles"
@@ -68,6 +71,7 @@ ORDER = (
     RESTRICTIONS,
     ZICAD,
     PROTECTED,
+    FOREST,
     RESIDENTIAL,
     SENSITIVE,
     OBSTACLES,
@@ -98,6 +102,7 @@ RESIDENTIAL_TYPE = catalog.BY_ID["residential_areas"].layer
 SENSITIVE_TYPE = catalog.BY_ID["sensitive_sites"].layer
 POWER_LINES_TYPE = catalog.BY_ID["power_lines"].layer
 POINT_STRUCTURES_TYPE = catalog.BY_ID["point_structures"].layer
+FOREST_TYPE = catalog.BY_ID["public_forests"].layer
 
 #: Protected areas: kind (the catalogue id without "protected_") → feature
 #: type, in the order of the catalogue.
@@ -665,6 +670,20 @@ def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
             tuple(PROTECTED_TYPES.values()),
         )
     )
+
+    step(FOREST)
+    try:
+        inside, truncated = ask.touching(FOREST_TYPE)
+        results.append(
+            Result(
+                FOREST,
+                checks.public_forests(inside),
+                sources=(FOREST_TYPE,),
+                truncated=truncated,
+            )
+        )
+    except Exception as exc:  # noqa: BLE001
+        results.append(_unknown(FOREST, exc, (FOREST_TYPE,)))
 
     step(RESIDENTIAL)
     try:

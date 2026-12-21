@@ -163,6 +163,7 @@ height gap in blue below (up to 1:6,000,000), in metres.
 | --- | --- |
 | Cadastral parcels (map) | tiles; drawn from 1:25,000 (unreadable below) |
 | Cadastral parcels (objects) | parcels with their section and number; drawn from 1:5,000, labelled with their number (field `numero`) |
+| Public forests | the forests of the State (domaniales, solid dark green outline) and the other public forests managed by the ONF (communal, departmental…, dashed outline), with their name; WFS of the ONF on the Géoplateforme, Licence Ouverte 2.0; drawn from 1:250,000: aerial pictures for broadcast or commercial use need the agreement of the ONF there (see the [checks](verification.md)) |
 | Regions | Admin Express (WFS, Lambert-93), latest edition; boundaries as thick violet grey lines, name inside; every scale |
 | Departments | the same, thinner lines; every scale |
 | Intermunicipalities (EPCI) | the same, dashed lines; drawn from 1:1,000,000 |

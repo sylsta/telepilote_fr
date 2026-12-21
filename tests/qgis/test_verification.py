@@ -66,6 +66,12 @@ ANSWERS = {
     verification.RESIDENTIAL_TYPE: _collection(
         ({"toponyme": "Hameau"}, _square(X + 110 * K, Y, 10 * K))
     ),
+    verification.FOREST_TYPE: _collection(
+        (
+            {"iidtn_frt": "F1", "llib_frt": "Forêt domaniale X", "cdom_frt": "OUI"},
+            _square(X, Y, 5 * K),
+        )
+    ),
     "basesrtk": _collection(
         (
             {"mp": "MTP", "ping": "active"},
@@ -157,6 +163,9 @@ def test_check_at_the_map_centre(qgis_app, personal_root, project, canvas):
         label = by_check["protected"].detail_labels[0]
         assert label.openExternalLinks() and 'href="https://inpn' in label.text()
         assert "MTP" in by_check["centipede"].summary_label.text()
+        # A forest of the State.
+        assert "1 public forest(s)" in by_check["forest"].summary_label.text()
+        assert by_check["forest"].details[0][0] == "Forêt domaniale X (State forest)"
         assert by_check["sun"].title_label.text().startswith("☀")
         # The source of each row in its tooltip.
         assert "UAS.OPEN.040" in by_check["residential"].toolTip()
@@ -241,7 +250,14 @@ def test_procedures_and_drone(qgis_app, personal_root, project, canvas):
         # ZICAD and park core found, residential area at 100 m: their
         # procedures, then the night and the general AlphaTango reminder.
         assert codes[:2] == ["zicad", "park_core"]
-        assert codes[-2:] == ["night", "alphatango"]
+        assert codes[-5:] == [
+            "night",
+            "prefecture",
+            "gatherings",
+            "private_property",
+            "alphatango",
+        ]
+        assert "public_forest" in codes
         assert page.procedures_label.isVisibleTo(page)
         a3 = next(c for c in page.procedure_cards if c.check == "a3_distance")
         assert "Choose the drone" in a3.summary_label.text()

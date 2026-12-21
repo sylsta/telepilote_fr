@@ -40,6 +40,23 @@ Rules (December 2026):
   low speed mode); otherwise, the A3 subcategory needs the 150 m;
 * **night**: flying at night is forbidden in the open category; a
   derogation of the prefect is asked at least 30 days before;
+* **public forest** (ONF): taking pictures for broadcast or commercial
+  use needs the written agreement of the ONF, obtained before any other
+  request (prefecture...); asked at least two months before (online
+  procedure of the forests of eastern Île-de-France; elsewhere, the ONF
+  agency of the forest); private pictures are exempt;
+* **orders of the prefect**: some departments make take-off and flight in
+  natural areas subject to authorisation (for example the order of the
+  Ariège of 28 July 2026: massifs above 1,000 m, reserves, Natura 2000),
+  and temporary bans are taken (prisons, events): they are published in
+  the collection of administrative acts of the prefecture, in no
+  dataset; always reminded;
+* **gatherings of people**: never flown over in the open category; always
+  reminded;
+* **private property**: overflight allowed if it does not hinder the
+  owner (code des transports, L. 6211-3); the agreement of the owner is
+  asked to take off from a property and to fly low over it; always
+  reminded;
 * **AlphaTango**: operator registered from 250 g or with a camera; drone
   registered, with an electronic signalling device, from 800 g (the
   checks of the drone card itself: core/drone.py, ``reminders``).
@@ -91,7 +108,35 @@ SOURCES: dict[str, tuple[str, str]] = {
         "AlphaTango (DGAC)",
         "https://alphatango.aviation-civile.gouv.fr",
     ),
+    "onf": (
+        "ONF : organiser un événement (manifestation ou tournage) dans les "
+        "forêts domaniales de l'Est francilien (démarche numérique)",
+        "https://demarche.numerique.gouv.fr/commencer/gestiondesautorisationsenforet",
+    ),
+    "prefectures": (
+        "Les préfectures (ministère de l'Intérieur) ; exemple : arrêté "
+        "préfectoral de l'Ariège du 28 juillet 2026 portant réglementation de "
+        "survol d'aéronefs sans pilotes en espaces naturels",
+        "https://www.interieur.gouv.fr/prefectures",
+    ),
+    "training": (
+        "Formation catégorie Ouverte UAS (ministère chargé des transports)",
+        "https://www.ecologie.gouv.fr/politiques-publiques/formation-categorie-ouverte-uas",
+    ),
+    "private": (
+        "Notice aéronef sans équipage à bord (préfecture d'Indre-et-Loire) ; "
+        "code des transports, article L. 6211-3",
+        "https://www.indre-et-loire.gouv.fr/index.php/contenu/telechargement/"
+        "40881/288412/file/Notice_Aeronef_Sans_Equipage_a_Bord.pdf",
+    ),
 }
+
+#: Order of the prefect of the Ariège given as example (PDF published by
+#: the Parc naturel régional des Pyrénées ariégeoises).
+ARIEGE_ORDER = (
+    "https://www.parc-pyrenees-ariegeoises.fr/wp-content/uploads/2026/08/"
+    "2026_AP_ARIEGE_reglementation-survol-drones-espaces-nat.pdf"
+)
 
 # Codes of the procedures, in the order of the page.
 ZICAD = "zicad"
@@ -107,6 +152,10 @@ REGISTRATION = "registration"
 SIGNALLING = "signalling"
 ALPHATANGO = "alphatango"
 NOT_OPEN = "not_open"
+PUBLIC_FOREST = "public_forest"
+PREFECTURE = "prefecture"
+GATHERINGS = "gatherings"
+PRIVATE_PROPERTY = "private_property"
 
 #: Subcategory possible near residential areas, by class marking.
 SUBCATEGORY_A1, SUBCATEGORY_A2, SUBCATEGORY_A3 = "A1", "A2", "A3"
@@ -126,6 +175,8 @@ A2_LOW_SPEED_M = 5
 #: Notice of a ZICAD derogation and of a night derogation (days).
 ZICAD_NOTICE_DAYS = 60
 NIGHT_NOTICE_DAYS = 30
+#: Notice of a request to the ONF (days).
+ONF_NOTICE_DAYS = 60
 
 
 @dataclass(frozen=True)
@@ -182,6 +233,22 @@ def procedures(
                 {"name": area.get("name", ""), "kind": area.get("kind", "")},
                 _text(area.get("url")),
                 "park" if core else "inpn",
+            )
+        )
+
+    forests = found.get(verification.FOREST)
+    for forest in forests.items if forests is not None else ():
+        out.append(
+            Procedure(
+                PUBLIC_FOREST,
+                checks.NOTE,
+                {
+                    "name": forest.get("name", ""),
+                    "state": bool(forest.get("state")),
+                    "days": ONF_NOTICE_DAYS,
+                },
+                SOURCES["onf"][1],
+                "onf",
             )
         )
 
@@ -252,8 +319,49 @@ def procedures(
         )
     )
 
+    # Always: what no dataset holds.
+    out.append(
+        Procedure(
+            PREFECTURE,
+            checks.NOTE,
+            {"departments": departments(report)},
+            SOURCES["prefectures"][1],
+            "prefectures",
+        )
+    )
+    out.append(
+        Procedure(GATHERINGS, checks.NOTE, {}, SOURCES["training"][1], "training")
+    )
+    out.append(
+        Procedure(PRIVATE_PROPERTY, checks.NOTE, {}, SOURCES["private"][1], "private")
+    )
+
     out.extend(_drone_procedures(aircraft))
     return out
+
+
+def department(insee: str) -> str:
+    """Department of a commune code: 2 characters (2A, 2B for Corsica), 3
+    for the overseas departments (97x)."""
+    code = _text(insee).upper()
+    return code[:3] if code.startswith("97") else code[:2]
+
+
+def departments(report: verification.Report) -> list[str]:
+    """Departments of the communes of the contacts (core/contacts.py) and
+    of the public forests found, sorted, without repeats."""
+    found = set()
+    communes = getattr(report.contacts, "communes", ()) or ()
+    for code, _name in communes:
+        if code:
+            found.add(department(code))
+    forests = next(
+        (r.finding for r in report.results if r.check == verification.FOREST), None
+    )
+    for forest in forests.items if forests is not None else ():
+        if forest.get("department"):
+            found.add(_text(forest["department"]))
+    return sorted(found)
 
 
 def _drone_procedures(aircraft: drone.Drone | None) -> list[Procedure]:
