@@ -1,14 +1,17 @@
 # Mission area
 
 The **Zone** tab gathers what concerns the area of the mission. The area is
-chosen once, at the top of the tab, and used by its three sections:
+chosen once, at the top of the tab, and used by its first three sections:
 
 - **Offline**: the visible layers of the project for the area, to
   [work in the field without network](offline.md);
 - **Data**: the [data of the area](download.md) to keep and process:
   LiDAR HD models and point clouds, RGE ALTI, BD TOPO;
 - **Checks**: [what the data say](verification.md) over the area, and the
-  procedures to plan, as for a take-off point.
+  procedures to plan, as for a take-off point;
+- **Profile**: the [ground, the buildings and trees and the drone](profile.md)
+  along the flight path of the FlyPath mission (it reads the mission
+  itself, not the area).
 
 ## Choosing the area
 

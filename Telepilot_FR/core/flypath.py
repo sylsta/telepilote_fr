@@ -5,8 +5,10 @@
 Télépilote FR works without FlyPath. When FlyPath is loaded, the drone
 dialog offers FlyPath's list of drone models, so that the model of a card
 is written exactly as FlyPath names it (handy for anything linking a
-FlyPath mission to a drone of the inventory). Nothing else is read, and
-nothing of FlyPath is ever changed.
+FlyPath mission to a drone of the inventory). The profile of a mission
+(Zone tab) also reads the flight altitude set in FlyPath (:func:`altitude`).
+Nothing else is read from the panel, and nothing of FlyPath is ever
+changed.
 
 FlyPath keeps its main panel in the ``panel`` attribute of its plugin
 object, and the list of drone models in that panel's ``droneModelCombo``
@@ -56,3 +58,37 @@ def drone_models(utils: Any = None) -> tuple[list[str], str]:
     except (AttributeError, RuntimeError, TypeError):
         # RuntimeError: FlyPath was unloaded and its widgets destroyed.
         return [], ""
+
+
+def _panel(plugins: dict[str, Any]) -> Any | None:
+    """FlyPath's main panel among loaded plugins (the one with a combo box
+    of drone models), if any."""
+    combo = _model_combo(plugins)
+    if combo is None:
+        return None
+    keys = [k for k in PREFERRED_KEYS if k in plugins]
+    keys += [k for k in plugins if k not in keys]
+    for key in keys:
+        panel = getattr(plugins.get(key), "panel", None)
+        if getattr(panel, "droneModelCombo", None) is combo:
+            return panel
+    return None
+
+
+def altitude(utils: Any = None) -> float | None:
+    """The flight altitude set in FlyPath (its ``altitudeSpin``: metres
+    above the take-off point), or None when FlyPath is not loaded.
+
+    FlyPath writes the height of each waypoint in its waypoint layer only
+    with terrain follow; otherwise all the waypoints fly at this altitude.
+    """
+    if utils is None:
+        from qgis import utils  # lazy: keeps the module importable in tests
+    plugins = getattr(utils, "plugins", None) or {}
+    try:
+        spin = getattr(_panel(dict(plugins)), "altitudeSpin", None)
+        if spin is None:
+            return None
+        return float(spin.value())
+    except (AttributeError, RuntimeError, TypeError, ValueError):
+        return None

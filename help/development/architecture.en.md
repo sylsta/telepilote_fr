@@ -25,6 +25,8 @@ Telepilot_FR/
 │   │                     (Annuaire de l'administration)
 │   ├── procedures.py     procedures to plan from the checks and the drone,
 │   │                     each rule dated and linked to its source
+│   ├── profile.py        profile of a FlyPath flight: samples, ground (RGE
+│   │                     ALTI service), obstacles, heights above the ground
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
@@ -46,11 +48,14 @@ Telepilot_FR/
 │   ├── offline.py        offline areas: download task, switch, extents
 │   ├── offline_page.py   the Offline section (prepare, list, switch, delete)
 │   ├── point_page.py     the Point page: the point, Checks and Wind sections
-│   ├── zone_page.py      the Zone page: the area, Offline and Data sections
+│   ├── zone_page.py      the Zone page: the area, Offline, Data, Checks and
+│   │                     Profile sections
 │   ├── point_picker.py   the take-off point (buttons, marker), shared
 │   ├── wind_page.py      the Wind section (request, table)
 │   ├── verification_page.py  the Checks section and its task
 │   ├── check_sheet.py    the PDF sheet of the checks (HTML, map extract)
+│   ├── profile_page.py   the Profile section: FlyPath flights, LiDAR HD
+│   │                     surface, chart drawn with QPainter, its task
 │   ├── about_page.py     the About window: purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels
@@ -250,3 +255,16 @@ gives "unknown", never "clear". `core/sun.py` computes the sun times
 `QgsTask` (`QgsBlockingNetworkRequest`: proxy, SSL), stacks one card per
 check (`CheckCard`, the most serious first) with its source in the tooltip, and cancels a task still running
 when the plugin is unloaded.
+
+The profile of a mission (`core/profile.py`) reads FlyPath's waypoint
+layer (custom property `flypath_kind` = `waypoints` in FlyPath's group;
+fields `seq`, `mission`, `flight_height_m`) and the altitude set in
+FlyPath's panel (`altitudeSpin`), samples the path every 10 m (1,000
+samples at most), asks the ground to the elevation service of the
+Géoplateforme (`elevation.json`, resource `ign_rge_alti_wld`, 150 points a
+request), reads the LiDAR HD surface models downloaded in the Data section
+(`gui/profile_page.py`, `mns_sampler`), and finds the power lines crossed
+(segment intersections in Web Mercator) and the point structures within
+50 m. The take-off point is the first waypoint of the flight, from which
+FlyPath measures its heights. The chart is drawn with QPainter (no
+plotting library).

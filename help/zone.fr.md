@@ -1,14 +1,17 @@
 # Zone de mission
 
 L'onglet **Zone** réunit ce qui concerne la zone de la mission. La zone se
-choisit une fois, en haut de l'onglet, et sert à ses trois sections :
+choisit une fois, en haut de l'onglet, et sert à ses trois premières sections :
 
 - **Hors ligne** : les couches visibles du projet pour la zone, pour
   [travailler sur le terrain sans réseau](offline.md) ;
 - **Données** : les [données de la zone](download.md) à garder et à
   traiter : modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO ;
 - **Vérifications** : [ce que disent les données](verification.md) sur la
-  zone, et les démarches à prévoir, comme pour un point de décollage.
+  zone, et les démarches à prévoir, comme pour un point de décollage ;
+- **Profil** : [le sol, les bâtiments et les arbres, et le drone](profile.md)
+  le long du trajet de la mission FlyPath (il lit la mission elle-même,
+  pas la zone).
 
 ## Choisir la zone
 

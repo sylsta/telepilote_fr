@@ -32,7 +32,7 @@ from Telepilot_FR.__about__ import (
     __uri_repository__,
     __version__,
 )
-from Telepilot_FR.core import contacts
+from Telepilot_FR.core import contacts, profile
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import layer_loader
 from Telepilot_FR.toolbelt.compat import qenum
@@ -118,6 +118,19 @@ class AboutPage(QWidget):
                     self.tr(
                         "contacts of the town halls, gendarmerie and police in the "
                         "checks (Annuaire de l'administration, Licence Ouverte 2.0)"
+                    )
+                ),
+            )
+        )
+        # Not a layer either: the elevation service of the mission profile.
+        items.append(
+            '<li><a href="{}">{}</a>: {}</li>'.format(
+                esc(profile.ALTI_PAGE),
+                esc(profile.ALTI_ATTRIBUTION),
+                esc(
+                    self.tr(
+                        "ground along the flight path in the mission profile "
+                        "(elevation service, RGE ALTI, Licence Ouverte 2.0)"
                     )
                 ),
             )

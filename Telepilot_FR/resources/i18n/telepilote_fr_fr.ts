@@ -53,6 +53,11 @@
         <source>contacts of the town halls, gendarmerie and police in the checks (Annuaire de l&apos;administration, Licence Ouverte 2.0)</source>
         <translation>coordonnées des mairies, de la gendarmerie et de la police dans les vérifications (Annuaire de l&apos;administration, Licence Ouverte 2.0)</translation>
     </message>
+    <message>
+        <location filename="../../gui/about_page.py" line="131"/>
+        <source>ground along the flight path in the mission profile (elevation service, RGE ALTI, Licence Ouverte 2.0)</source>
+        <translation>sol le long du trajet dans le profil de mission (service de calcul altimétrique, RGE ALTI, Licence Ouverte 2.0)</translation>
+    </message>
 </context>
 <context>
     <name>DroneDialog</name>
@@ -3734,6 +3739,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>What the data say over the area, and the procedures to plan</source>
         <translation>Ce que disent les données sur la zone, et les démarches à prévoir</translation>
     </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="109"/>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="112"/>
+        <source>Ground, buildings and trees, and the drone along the flight path of the FlyPath mission</source>
+        <translation>Sol, bâtiments et arbres, et drone le long du trajet de la mission FlyPath</translation>
+    </message>
 </context>
 <context>
     <name>CheckSheet</name>
@@ -3826,6 +3841,187 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/check_sheet.py" line="305"/>
         <source>Annuaire de l&apos;administration, {} (Licence Ouverte 2.0)</source>
         <translation>Annuaire de l&apos;administration, {} (Licence Ouverte 2.0)</translation>
+    </message>
+</context>
+<context>
+    <name>ProfilePage</name>
+    <message>
+        <location filename="../../gui/profile_page.py" line="217"/>
+        <source>Télépilote FR: profile of the mission</source>
+        <translation>Télépilote FR : profil de la mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="559"/>
+        <source>The ground, the buildings and trees, and the drone along the flight path of the FlyPath mission. From data of a few metres of accuracy: look at the place before flying.</source>
+        <translation>Le sol, les bâtiments et les arbres, et le drone le long du trajet de la mission FlyPath. Données précises à quelques mètres : allez voir les lieux avant de voler.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="566"/>
+        <source>Flight of the FlyPath mission</source>
+        <translation>Vol de la mission FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="568"/>
+        <source>Read the mission of FlyPath again</source>
+        <translation>Relire la mission de FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="578"/>
+        <source>Height of the drone above the take-off point, for the waypoints whose height FlyPath does not give (without terrain follow): the altitude set in FlyPath by default</source>
+        <translation>Hauteur du drone au-dessus du point de décollage, pour les points de passage dont FlyPath ne donne pas la hauteur (sans suivi de terrain) : l&apos;altitude réglée dans FlyPath par défaut</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="585"/>
+        <source>Flight</source>
+        <translation>Vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="586"/>
+        <source>Height</source>
+        <translation>Hauteur</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="587"/>
+        <source>Compute the profile</source>
+        <translation>Calculer le profil</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="589"/>
+        <source>Ask the ground along the path (RGE ALTI) and the obstacles (BD TOPO), read the LiDAR HD surface models downloaded in the Data section, in the background</source>
+        <translation>Demander le sol le long du trajet (RGE ALTI) et les obstacles (BD TOPO), lire les modèles de surface LiDAR HD téléchargés dans la section Données, en arrière-plan</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="629"/>
+        <source>Flight {} ({} waypoints)</source>
+        <translation>Vol {} ({} points de passage)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="651"/>
+        <source>No FlyPath mission shown: plan one in FlyPath (its flight path and waypoints on the map), then read it again.</source>
+        <translation>Aucune mission FlyPath affichée : préparez-en une dans FlyPath (son trajet et ses points de passage sur la carte), puis relisez-la.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="675"/>
+        <source>Asking the services…</source>
+        <translation>Interrogation des services…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="686"/>
+        <source>The profile failed: {}.</source>
+        <translation>Le profil a échoué : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="686"/>
+        <source>no answer</source>
+        <translation>pas de réponse</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="700"/>
+        <source>Could not be read: {}</source>
+        <translation>Lecture impossible : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="702"/>
+        <source>Many obstacles: some may be missing.</source>
+        <translation>Beaucoup d&apos;obstacles : certains peuvent manquer.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="714"/>
+        <source>Flight path of {:.0f} m.</source>
+        <translation>Trajet de {:.0f} m.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="716"/>
+        <source>Flight path of {:.0f} m, take-off at {:.0f} m.</source>
+        <translation>Trajet de {:.0f} m, décollage à {:.0f} m.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="723"/>
+        <source>The ground could not be read: no height computed.</source>
+        <translation>Le sol n&apos;a pas pu être lu : aucune hauteur calculée.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="726"/>
+        <source>Drone from {:.0f} to {:.0f} m above the ground.</source>
+        <translation>Drone de {:.0f} à {:.0f} m au-dessus du sol.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="732"/>
+        <source>Up to {:.0f} m above the ground, at {:.0f} m from the start: above the 120 m of the open category.</source>
+        <translation>Jusqu&apos;à {:.0f} m au-dessus du sol, à {:.0f} m du départ : au-delà des 120 m de la catégorie Ouverte.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="739"/>
+        <source>The ground is above the drone at {:.0f} m from the start: the path goes into the ground (terrain follow off?).</source>
+        <translation>Le sol est au-dessus du drone à {:.0f} m du départ : le trajet entre dans le relief (suivi de terrain désactivé ?).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="747"/>
+        <source>No LiDAR HD surface model covers the path (Data section): buildings and trees are not taken into account.</source>
+        <translation>Aucun modèle de surface LiDAR HD ne couvre le trajet (section Données) : les bâtiments et les arbres ne sont pas pris en compte.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="754"/>
+        <source>Lowest clearance above buildings and trees: {:.0f} m, at {:.0f} m from the start (LiDAR HD).</source>
+        <translation>Plus petite marge au-dessus des bâtiments et des arbres : {:.0f} m, à {:.0f} m du départ (LiDAR HD).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="761"/>
+        <source>Buildings or trees are above the drone at {:.0f} m from the start.</source>
+        <translation>Des bâtiments ou des arbres sont au-dessus du drone à {:.0f} m du départ.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="768"/>
+        <source>No power line crossed, no point structure within {:.0f} m (BD TOPO).</source>
+        <translation>Aucune ligne électrique croisée, aucune construction ponctuelle à moins de {:.0f} m (BD TOPO).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="780"/>
+        <source>Power line {} crossed at {:.0f} m from the start.</source>
+        <translation>Ligne électrique {} croisée à {:.0f} m du départ.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="785"/>
+        <source>{}, {:.0f} m high, {:.0f} m from the path at {:.0f} m from the start.</source>
+        <translation>{}, {:.0f} m de haut, à {:.0f} m du trajet, à {:.0f} m du départ.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="788"/>
+        <source>Structure</source>
+        <translation>Construction</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="793"/>
+        <source>{}, {:.0f} m from the path at {:.0f} m from the start.</source>
+        <translation>{}, à {:.0f} m du trajet, à {:.0f} m du départ.</translation>
+    </message>
+</context>
+<context>
+    <name>ProfileChart</name>
+    <message>
+        <location filename="../../gui/profile_page.py" line="356"/>
+        <source>No profile computed yet</source>
+        <translation>Aucun profil calculé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="490"/>
+        <source>At {:.0f} m from the start</source>
+        <translation>À {:.0f} m du départ</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="493"/>
+        <source>Ground: {:.0f} m</source>
+        <translation>Sol : {:.0f} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="496"/>
+        <source>Drone: {:.0f} m above the ground</source>
+        <translation>Drone : {:.0f} m au-dessus du sol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="500"/>
+        <source>{:.0f} m above buildings and trees</source>
+        <translation>{:.0f} m au-dessus des bâtiments et des arbres</translation>
     </message>
 </context>
 </TS>

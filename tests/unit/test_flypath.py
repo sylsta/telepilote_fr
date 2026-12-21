@@ -4,7 +4,7 @@
 
 import types
 
-from Telepilot_FR.core.flypath import drone_models
+from Telepilot_FR.core.flypath import altitude, drone_models
 
 
 class FakeCombo:
@@ -48,3 +48,22 @@ def test_destroyed_widgets():
     panel = types.SimpleNamespace(droneModelCombo=Dead([], ""))
     utils = _utils(flypath=types.SimpleNamespace(panel=panel))
     assert drone_models(utils) == ([], "")
+
+
+class FakeSpin:
+    def __init__(self, value):
+        self._value = value
+
+    def value(self):
+        return self._value
+
+
+def test_flight_altitude():
+    assert altitude(_utils()) is None
+    panel = types.SimpleNamespace(
+        droneModelCombo=FakeCombo(["DJI Mini 4 Pro"], ""), altitudeSpin=FakeSpin(60)
+    )
+    assert altitude(_utils(FlyPath=types.SimpleNamespace(panel=panel))) == 60.0
+    # An older FlyPath without the spin box.
+    panel = types.SimpleNamespace(droneModelCombo=FakeCombo([], ""))
+    assert altitude(_utils(FlyPath=types.SimpleNamespace(panel=panel))) is None

@@ -87,6 +87,7 @@ def test_checks_of_the_area(qgis_app, personal_root, project, canvas):
     try:
         assert page.checks.is_area and page.checks.picker is None
         assert page.sections.tabText(2) == "Checks"
+        assert page.sections.tabText(3) == "Profile"
         # Checks without margin, like the data.
         page.show()
         page.sections.setCurrentWidget(page.checks)

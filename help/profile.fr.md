@@ -1,0 +1,57 @@
+# Profil de mission
+
+La section **Profil** de l'onglet [Zone](zone.md) trace, le long du trajet
+de la mission FlyPath, le sol, les bâtiments et les arbres, et le drone,
+avec les obstacles rencontrés.
+
+!!! warning "Une aide à la préparation, pas une garantie"
+    Les chiffres viennent de données précises à quelques mètres : le sol
+    du RGE ALTI, les modèles de surface du LiDAR HD (s'ils sont
+    téléchargés), les obstacles de la BD TOPO (incomplets : une ligne
+    récente ou une grue n'y est pas). Allez voir les lieux avant de voler,
+    et gardez une marge de sécurité.
+
+## Utilisation
+
+1. Préparez la mission dans FlyPath : son trajet et ses points de passage
+   sont sur la carte.
+2. Dans la section Profil, choisissez le **vol** (une mission découpée en
+   plusieurs vols, un par batterie, a une ligne par vol). Le bouton ⟳
+   relit la mission de FlyPath après une modification.
+3. Vérifiez la **hauteur** : la hauteur du drone au-dessus du point de
+   décollage pour les points de passage dont FlyPath ne donne pas la
+   hauteur (sans suivi de terrain, FlyPath n'écrit pas de hauteur sur ses
+   points : tous volent à l'altitude réglée dans FlyPath, lue ici par
+   défaut).
+4. Cliquez sur **Calculer le profil**. Les requêtes partent en arrière-plan
+   (la progression est dans la barre des tâches de QGIS).
+
+## Ce qui est tracé
+
+- **Sol** (brun) : l'altitude du sol tous les 10 m le long du trajet, par
+  le service de calcul altimétrique de la Géoplateforme (RGE ALTI) ;
+- **Bâtiments et arbres** (vert) : le modèle de surface (MNS) du LiDAR HD,
+  quand un téléchargement de la section [Données](download.md) couvre le
+  trajet ; sinon c'est dit, et ils ne sont pas pris en compte ;
+- **Drone** (bleu, points de passage en pastilles) : l'altitude du point
+  de décollage (le sol au premier point de passage, d'où FlyPath mesure
+  ses hauteurs) plus la hauteur du drone ;
+- **Obstacles** (rouge) : les lignes électriques croisées (en tirets) et
+  les constructions ponctuelles (pylônes, antennes, éoliennes…) à moins de
+  50 m du trajet, en barre de leur hauteur quand la BD TOPO la donne ;
+- **120 m au-dessus du sol** (orange, en tirets), quand le drone s'en
+  approche : la limite de la catégorie Ouverte.
+
+Survolez le graphique pour lire les valeurs en un point du trajet.
+
+## Résumé
+
+Sous le graphique : la longueur du trajet et l'altitude du point de
+décollage, les hauteurs du drone au-dessus du sol, la plus basse et la
+plus haute, la plus petite marge au-dessus des bâtiments et des arbres, et
+chaque obstacle avec sa distance au départ. Un avertissement, en rouge,
+signale quand le drone dépasse 120 m au-dessus du sol, quand le sol ou la
+surface passe au-dessus de lui (un trajet qui entre dans une pente : suivi
+de terrain désactivé), et une ligne dit ce qui n'a pas pu être lu.
+
+Rien n'est modifié dans FlyPath : la mission est seulement lue.

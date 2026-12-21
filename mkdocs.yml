@@ -68,6 +68,7 @@ plugins:
             Layers: Couches
             Data: Données
             Mission area: Zone de mission
+            Mission profile: Profil de mission
             Wind: Vent
             Take-off point: Point de décollage
             Checks: Vérifications
@@ -94,6 +95,7 @@ nav:
   - Checks: verification.md
   - Wind: wind.md
   - Mission area: zone.md
+  - Mission profile: profile.md
   - Working offline: offline.md
   - Data: download.md
   - Settings and libraries: settings.md

@@ -1,0 +1,233 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""The Profile section of the Zone tab: the FlyPath mission read from its
+layers, the LiDAR HD surface, the chart and its texts."""
+
+import json
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+from osgeo import gdal
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
+    QgsFeature,
+    QgsGeometry,
+    QgsPointXY,
+    QgsProject,
+    QgsVectorLayer,
+)
+from qgis.PyQt.QtCore import QRectF
+from qgis.PyQt.QtGui import QImage, QPainter
+from qt_helpers import destroy
+
+from Telepilot_FR.core import lidar, profile, verification
+from Telepilot_FR.gui import profile_page
+from Telepilot_FR.gui.profile_page import ProfilePage
+from Telepilot_FR.toolbelt.compat import qenum
+
+LON, LAT = 3.8767, 43.6108
+EAST = 3.8867  # about 805 m towards the east
+
+
+@pytest.fixture
+def project():
+    project = QgsProject()
+    yield project
+    project.clear()
+
+
+def _flypath_layers(project, kind="waypoints"):
+    """FlyPath's group and waypoint layer, as FlyPath 7 makes them: two
+    flights, the waypoints of the first written out of order."""
+    group = project.layerTreeRoot().addGroup("FlyPath")
+    group.setCustomProperty("flypath_group", True)
+    layer = QgsVectorLayer(
+        "Point?crs=EPSG:4326&field=seq:integer&field=wp_type:string(10)"
+        "&field=mission:integer&field=ground_elevation_m:double"
+        "&field=flight_height_m:double&field=display_offset:string(10)",
+        "FlyPath — Waypoints",
+        "memory",
+    )
+    if kind:
+        layer.setCustomProperty("flypath_kind", kind)
+    rows = [
+        (2, 0, EAST, 70.0),
+        (1, 0, LON, 60.0),
+        (1, 1, EAST, None),
+        (2, 1, EAST, None),
+        (3, 1, LON, None),
+    ]
+    features = []
+    for seq, mission, lon, height in rows:
+        feature = QgsFeature(layer.fields())
+        feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(lon, LAT)))
+        feature.setAttribute("seq", seq)
+        feature.setAttribute("mission", mission)
+        if height is not None:
+            feature.setAttribute("flight_height_m", height)
+        features.append(feature)
+    layer.dataProvider().addFeatures(features)
+    project.addMapLayer(layer, False)
+    group.addLayer(layer)
+    return layer
+
+
+def test_flights_of_the_flypath_mission(qgis_app, project):
+    assert profile_page.flypath_flights(project) == []
+    _flypath_layers(project)
+    flights = profile_page.flypath_flights(project)
+    assert len(flights) == 2
+    first, second = flights
+    # In the order of their sequence number, with their heights; NULL
+    # heights (no terrain follow) are None.
+    assert [(w.lon, w.height_m) for w in first] == [(LON, 60.0), (EAST, 70.0)]
+    assert len(second) == 3 and {w.height_m for w in second} == {None}
+
+
+def test_older_flypath_without_kind(qgis_app, project):
+    _flypath_layers(project, kind="")
+    assert len(profile_page.flypath_flights(project)) == 2
+
+
+def _fetch(url):
+    """Ground from 100 to 180 m eastwards, a power line in the middle."""
+    query = parse_qs(urlsplit(url).query)
+    if url.startswith(profile.ALTI_URL):
+        lons = [float(v) for v in query["lon"][0].split("|")]
+        return json.dumps(
+            {"elevations": [100 + (lon - LON) / (EAST - LON) * 80 for lon in lons]}
+        ).encode()
+    features = []
+    if query["TYPENAMES"][0] == verification.POWER_LINES_TYPE:
+        from Telepilot_FR.core.offline import lonlat_to_mercator
+
+        x, y = lonlat_to_mercator((LON + EAST) / 2, LAT)
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {"voltage": "63 kV"},
+                "geometry": {
+                    "type": "LineString",
+                    "coordinates": [[x, y - 300], [x, y + 300]],
+                },
+            }
+        )
+    return json.dumps({"type": "FeatureCollection", "features": features}).encode()
+
+
+class SyncRunner:
+    def __init__(self, fail=""):
+        self.calls = []
+        self.fail = fail
+
+    def __call__(self, waypoints, height, on_done):
+        self.calls.append((waypoints, height))
+        if self.fail:
+            on_done(None, self.fail)
+        else:
+            on_done(profile.run(waypoints, height, _fetch), "")
+
+
+def test_page_computes_and_describes(qgis_app):
+    flights = [
+        [profile.Waypoint(LON, LAT), profile.Waypoint(EAST, LAT)],
+        [profile.Waypoint(LON, LAT, 50), profile.Waypoint(EAST, LAT, 250)],
+    ]
+    runner = SyncRunner()
+    page = ProfilePage(runner=runner, flights=lambda: flights, altitude=lambda: 50)
+    try:
+        assert page.flight_combo.count() == 2
+        assert page.flight_combo.itemText(0) == "Flight 1 (2 waypoints)"
+        # The altitude set in FlyPath for the waypoints without height.
+        assert page.height_spin.value() == 50
+        # A height typed here is kept when the mission is read again.
+        page.height_spin.setValue(55)
+        page.read_mission()
+        assert page.height_spin.value() == 55
+        page.height_spin.setValue(50)
+        assert page.compute()
+        assert runner.calls[0] == (flights[0], 50)
+        summary = page.summary_label.text()
+        assert "take-off at 100 m" in summary
+        assert "from -30 to 50 m above the ground" in summary
+        assert "Power line 63 kV crossed at" in summary
+        assert "No LiDAR HD surface model" in summary
+        # Below the ground at the end: a warning.
+        assert page.warning_label.isVisibleTo(page)
+        assert "goes into the ground" in page.warning_label.text()
+
+        # The second flight climbs to 250 m above the take-off point.
+        page.flight_combo.setCurrentIndex(1)
+        page.compute()
+        assert "above the 120 m of the open category" in page.warning_label.text()
+        assert page.chart.ranges()[3]  # the 120 m line is drawn
+
+        # The chart draws itself in an image.
+        image = QImage(400, 240, qenum(QImage, "Format.Format_ARGB32"))
+        painter = QPainter(image)
+        page.chart.paint(painter, QRectF(0, 0, 400, 240))
+        painter.end()
+        assert "Ground: " in page.chart.describe_at(400)
+    finally:
+        page.shutdown()
+        destroy(page)
+
+
+def test_page_without_mission_or_network(qgis_app):
+    page = ProfilePage(
+        runner=SyncRunner("HTTP 503"), flights=list, altitude=lambda: None
+    )
+    try:
+        assert not page.compute_button.isEnabled()
+        assert "No FlyPath mission shown" in page.status_label.text()
+        assert page.height_spin.value() == profile_page.DEFAULT_HEIGHT_M
+        assert not page.compute()
+    finally:
+        destroy(page)
+    flights = [[profile.Waypoint(LON, LAT), profile.Waypoint(EAST, LAT)]]
+    page = ProfilePage(
+        runner=SyncRunner("HTTP 503"), flights=lambda: flights, altitude=lambda: None
+    )
+    try:
+        page.compute()
+        assert page.status_label.text() == "The profile failed: HTTP 503."
+    finally:
+        destroy(page)
+
+
+def test_surface_from_downloaded_mns(qgis_app, personal_root, tmp_path):
+    to_l93 = QgsCoordinateTransform(
+        QgsCoordinateReferenceSystem("EPSG:4326"),
+        QgsCoordinateReferenceSystem("EPSG:2154"),
+        QgsProject.instance(),
+    )
+    start = to_l93.transform(QgsPointXY(LON, LAT))
+    x0, y0 = int(start.x()) - 100, int(start.y()) + 100
+    # A surface model 400 m wide, at 120 m, over the first half of the path.
+    folder = lidar.new_download_folder(personal_root, "test")
+    (folder / "mns").mkdir(parents=True)
+    path = folder / "mns" / "mns.tif"
+    dataset = gdal.GetDriverByName("GTiff").Create(
+        str(path), 40, 40, 1, gdal.GDT_Float32
+    )
+    dataset.SetGeoTransform((x0, 10, 0, y0, 0, -10))
+    dataset.SetProjection(QgsCoordinateReferenceSystem("EPSG:2154").toWkt())
+    dataset.GetRasterBand(1).Fill(120.0)
+    dataset = None
+    lidar.write_download(
+        lidar.Download(
+            name="test",
+            folder=folder,
+            box_l93=(x0, y0 - 400, x0 + 400, y0),
+            vrts={"mns": "mns/mns.tif"},
+        )
+    )
+    samples = profile.sample_path(
+        [profile.Waypoint(LON, LAT), profile.Waypoint(EAST, LAT)], 50
+    )
+    values = profile_page.mns_sampler()(samples)
+    assert values[0] == pytest.approx(120)
+    assert values[-1] is None  # beyond the model
+    # No download: no surface at all.
+    assert profile_page.mns_sampler(tmp_path / "empty")(samples) is None

@@ -6,9 +6,9 @@ downloaded.
 Layout (narrow panel)::
 
     Area  [Drawn rectangle ▾] [Draw]                       outlined on
-    ┌ Offline ┬ Data ┬ Checks ┐                            the map
-    │ (gui/offline_page.py, gui/download_page.py, or       │
-    │  gui/verification_page.py)                           │
+    ┌ Offline ┬ Data ┬ Checks ┬ Profile ┐                  the map
+    │ (gui/offline_page.py, gui/download_page.py,          │
+    │  gui/verification_page.py or gui/profile_page.py)    │
     └──────────────────────────────────────────────────────┘
 
 The area is chosen once, at the top (gui/area_picker.py: drawn rectangle,
@@ -21,7 +21,10 @@ shown; the two sections below use it:
 * **Data**: the elevation models, point clouds and BD TOPO of the area to
   keep and process (gui/download_page.py), without margin;
 * **Checks**: what the data say over the area (gui/verification_page.py,
-  as for a take-off point), and the procedures to plan, without margin.
+  as for a take-off point), and the procedures to plan, without margin;
+* **Profile**: the ground, the buildings and trees and the drone along the
+  flight path of the FlyPath mission (gui/profile_page.py); it reads the
+  mission itself, not the area.
 
 Each section keeps its own name, estimate, button and list: they make
 different things (an offline area, a download).
@@ -35,19 +38,28 @@ from Telepilot_FR.core import offline
 from Telepilot_FR.gui.area_picker import AreaPicker
 from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.offline_page import OfflinePage
+from Telepilot_FR.gui.profile_page import ProfilePage
 from Telepilot_FR.gui.verification_page import VerificationPage
 
 
 class ZonePage(QWidget):
-    """The area of the mission, with the Offline and Data sections."""
+    """The area of the mission, with the Offline, Data, Checks and Profile
+    sections."""
 
     def __init__(
-        self, parent=None, project=None, canvas=None, task_manager=None, runner=None
+        self,
+        parent=None,
+        project=None,
+        canvas=None,
+        task_manager=None,
+        runner=None,
+        profile_runner=None,
     ):
         """
         :param task_manager: where the downloads run (QGIS's task manager
             by default; False: not started, the tests run them).
         :param runner: runner of the checks (VerificationPage; tests).
+        :param profile_runner: runner of the profile (ProfilePage; tests).
         """
         super().__init__(parent)
         self.picker = AreaPicker(
@@ -78,6 +90,7 @@ class ZonePage(QWidget):
         self.checks = VerificationPage(
             project=project, canvas=canvas, runner=runner, area_picker=self.picker
         )
+        self.profile = ProfilePage(project=project, runner=profile_runner)
         self.sections = QTabWidget()
         self.sections.addTab(self.offline, self.tr("Offline"))
         self.sections.setTabToolTip(
@@ -92,6 +105,14 @@ class ZonePage(QWidget):
         self.sections.addTab(self.checks, self.tr("Checks"))
         self.sections.setTabToolTip(
             2, self.tr("What the data say over the area, and the procedures to plan")
+        )
+        self.sections.addTab(self.profile, self.tr("Profile"))
+        self.sections.setTabToolTip(
+            3,
+            self.tr(
+                "Ground, buildings and trees, and the drone along the flight path "
+                "of the FlyPath mission"
+            ),
         )
         area = QFormLayout()
         area.addRow(self.tr("Area"), self.picker)
@@ -121,4 +142,5 @@ class ZonePage(QWidget):
         self.offline.shutdown()
         self.data.shutdown()
         self.checks.shutdown()
+        self.profile.shutdown()
         self.picker.shutdown()

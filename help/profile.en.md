@@ -1,0 +1,55 @@
+# Mission profile
+
+The **Profile** section of the [Zone](zone.md) tab draws, along the flight
+path of the FlyPath mission, the ground, the buildings and trees, and the
+drone, with the obstacles met on the way.
+
+!!! warning "A help to prepare, not a guarantee"
+    The figures come from data of a few metres of accuracy: the ground of
+    the RGE ALTI, the surface models of the LiDAR HD (when downloaded), the
+    obstacles of the BD TOPO (incomplete: a new line or a crane is not
+    there). Look at the place before flying, and keep a safe margin.
+
+## Use
+
+1. Plan the mission in FlyPath: its flight path and its waypoints are on
+   the map.
+2. In the Profile section, choose the **flight** (a mission split into
+   several flights, one per battery, has one line per flight). The
+   ⟳ button reads the mission of FlyPath again after a change.
+3. Check the **height**: the height of the drone above the take-off point
+   for the waypoints whose height FlyPath does not give (without terrain
+   follow, FlyPath writes no height on its waypoints: all of them fly at
+   the altitude set in FlyPath, read here by default).
+4. Click **Compute the profile**. The requests run in the background (the
+   progress is in the QGIS task bar).
+
+## What is drawn
+
+- **Ground** (brown): the altitude of the ground every 10 m along the path,
+  from the elevation service of the Géoplateforme (RGE ALTI);
+- **Buildings and trees** (green): the LiDAR HD surface model (MNS), when
+  a download of the [Data](download.md) section covers the path;
+  otherwise it is said, and they are not taken into account;
+- **Drone** (blue, waypoints as dots): the altitude of the take-off point
+  (the ground at the first waypoint, from which FlyPath measures its
+  heights) plus the height of the drone;
+- **Obstacles** (red): the power lines crossed (dashed) and the point
+  structures (pylons, antennas, wind turbines…) within 50 m of the path, as
+  a bar of their height when the BD TOPO gives it;
+- **120 m above the ground** (orange, dashed), when the drone comes near
+  it: the limit of the open category.
+
+Hover the chart to read the values at a point of the path.
+
+## Summary
+
+Under the chart: the length of the path and the altitude of the take-off
+point, the lowest and highest heights of the drone above the ground, the
+lowest clearance above the buildings and trees, and each obstacle with its
+distance from the start. A warning, in red, says when the drone goes
+higher than 120 m above the ground, when the ground or the surface is above
+it (a path that goes into a slope: terrain follow off), and a line says
+what could not be read.
+
+Nothing of FlyPath is changed: the mission is only read.
