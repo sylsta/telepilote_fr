@@ -233,7 +233,7 @@ def set_offline_thresholds(warn_mb: int, limit_mb: int) -> None:
 
 
 def download_thresholds() -> tuple[int, int]:
-    """``(warn, limit)`` in bytes for a download of the Download page
+    """``(warn, limit)`` in bytes for a download of the Data section
     (LiDAR HD tiles): above ``warn`` the user confirms, above ``limit`` it
     is refused (defaults: core.lidar.WARN_BYTES and MAX_BYTES, 1 and
     5 GiB). Stored in MiB; the limit is never below the warning."""
@@ -247,7 +247,7 @@ def download_thresholds() -> tuple[int, int]:
 
 
 def set_download_thresholds(warn_mb: int, limit_mb: int) -> None:
-    """Remember the thresholds of the Download page, in MiB."""
+    """Remember the thresholds of the Data section, in MiB."""
     settings = QgsSettings()
     settings.setValue(KEY_DOWNLOAD_WARN_MB, int(warn_mb))
     settings.setValue(KEY_DOWNLOAD_MAX_MB, max(int(warn_mb), int(limit_mb)))
@@ -257,7 +257,7 @@ def set_download_thresholds(warn_mb: int, limit_mb: int) -> None:
 # Wind (Open-Meteo)
 # ----------------------------------------------------------------------
 def wind_enabled() -> bool:
-    """The Wind page asks Open-Meteo for forecasts (on by default)."""
+    """The Wind section asks Open-Meteo for forecasts (on by default)."""
     return QgsSettings().value(KEY_WIND_ENABLED, True, type=bool)
 
 

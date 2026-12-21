@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Layers* page of the panel: the layers useful to prepare a flight.
+"""The *Layers* tab of the panel: the layers useful to prepare a flight.
 
 Layout (narrow panel)::
 

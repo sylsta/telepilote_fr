@@ -373,8 +373,8 @@ def power_line_crossings(
     for feature in lines:
         geometry = feature.get("geometry") or {}
         properties = feature.get("properties") or {}
-        label = verification._label(properties, "voltage", "nature")
-        for line in verification._lines(geometry):
+        label = verification.label_of(properties, "voltage", "nature")
+        for line in verification.line_parts(geometry):
             for c, d in zip(line, line[1:]):
                 for index, (a, b) in enumerate(zip(path, path[1:])):
                     t = _crossing(a, b, c, d)
@@ -412,7 +412,7 @@ def nearby_structures(
     for feature in points:
         geometry = feature.get("geometry") or {}
         properties = feature.get("properties") or {}
-        for point in verification._points(geometry):
+        for point in verification.point_parts(geometry):
             if len(point) < 2:
                 continue
             best = None
@@ -442,7 +442,7 @@ def nearby_structures(
                     Obstacle(
                         STRUCTURE,
                         best[1],
-                        verification._label(properties, "nature", "toponyme"),
+                        verification.label_of(properties, "nature", "toponyme"),
                         best[0],
                         _height(properties),
                     )

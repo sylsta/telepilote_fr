@@ -2277,9 +2277,9 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Téléchargements</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="259"/>
-        <source>Estimated volume of a download of the Download page. A LiDAR HD tile of 1 km² weighs about 16 MB per model.</source>
-        <translation>Volume estimé d&apos;un téléchargement de l&apos;onglet Téléchargement. Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.</translation>
+        <location filename="../../gui/settings_page.py" line="260"/>
+        <source>Estimated volume of a download of the Data section (Zone tab). A LiDAR HD tile of 1 km² weighs about 16 MB per model.</source>
+        <translation>Volume estimé d&apos;un téléchargement de la section Données (onglet Zone). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.</translation>
     </message>
 </context>
 <context>
@@ -3226,16 +3226,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Lever {}, coucher {} ; crépuscule civil de {} à {} (heure de cet ordinateur).</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="486"/>
-        <source>UAS zones of the SIA imported on the Layers page</source>
-        <translation>Zones UAS du SIA importées dans l&apos;onglet Couches</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="534"/>
-        <source>No UAS zones of the SIA imported: import them on the Layers page.</source>
-        <translation>Aucune zone UAS du SIA importée : importez-les dans l&apos;onglet Couches.</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="271"/>
         <source>⛔ forbidden by the data · ⚠ a constraint applies · ? could not be read · ℹ something to read · ○ nothing found</source>
         <translation>⛔ interdit par les données · ⚠ une contrainte s&apos;applique · ? illisible · ℹ à lire · ○ rien trouvé</translation>
@@ -3779,6 +3769,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="358"/>
         <source>Add a flight to the flight log, filled in from these checks: point or area, drone, result, PDF sheet</source>
         <translation>Ajouter un vol au carnet, rempli à partir de ces vérifications : point ou zone, drone, résultat, fiche PDF</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="785"/>
+        <source>UAS zones of the SIA imported in the Layers tab</source>
+        <translation>Zones UAS du SIA importées dans l&apos;onglet Couches</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="832"/>
+        <source>No UAS zones of the SIA imported: import them in the Layers tab.</source>
+        <translation>Aucune zone UAS du SIA importée : importez-les dans l&apos;onglet Couches.</translation>
     </message>
 </context>
 <context>

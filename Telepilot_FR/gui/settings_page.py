@@ -243,7 +243,8 @@ class SettingsPage(QgsOptionsPageWidget):
         offline_layout.addWidget(offline_help)
 
         # --- Downloads -----------------------------------------------------
-        # Thresholds of the Download page (LiDAR HD tiles): much heavier
+        # Thresholds of the Data section of the Zone tab (LiDAR HD tiles):
+        # much heavier
         # than the offline areas, hence their own limits.
         download_box = QGroupBox(self.tr("Downloads"))
         self.download_warn_spin = QSpinBox()
@@ -257,8 +258,8 @@ class SettingsPage(QgsOptionsPageWidget):
         download_form.addRow(self.tr("Refuse above"), self.download_max_spin)
         download_help = style.help_label(
             self.tr(
-                "Estimated volume of a download of the Download page. A LiDAR "
-                "HD tile of 1 km² weighs about 16 MB per model."
+                "Estimated volume of a download of the Data section (Zone tab). "
+                "A LiDAR HD tile of 1 km² weighs about 16 MB per model."
             )
         )
         download_layout = QVBoxLayout(download_box)

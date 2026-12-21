@@ -63,7 +63,7 @@ ICON_SIZE = 16
 PADDING = 6
 
 
-def _flags(*members) -> int:
+def text_flags(*members) -> int:
     """Combine Qt flag members into the int that QPainter.drawText takes."""
     value = 0
     for member in members:
@@ -142,7 +142,7 @@ class TwoLineDelegate(QStyledItemDelegate):
             sub_font.setPointSizeF(sub_font.pointSizeF() * 0.9)
 
         elide = qenum(Qt, "TextElideMode.ElideRight")
-        align = _flags(
+        align = text_flags(
             qenum(Qt, "AlignmentFlag.AlignLeft"),
             qenum(Qt, "AlignmentFlag.AlignVCenter"),
         )
@@ -187,7 +187,9 @@ class TwoLineDelegate(QStyledItemDelegate):
             return
         painter.setPen(color)
         painter.drawText(
-            target, _flags(qenum(Qt, "AlignmentFlag.AlignCenter")), style.icon_text(key)
+            target,
+            text_flags(qenum(Qt, "AlignmentFlag.AlignCenter")),
+            style.icon_text(key),
         )
 
 

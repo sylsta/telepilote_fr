@@ -73,7 +73,7 @@ from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui.dialogs import ask_yes_no
-from Telepilot_FR.gui.layer_styles import _halo
+from Telepilot_FR.gui.layer_styles import halo
 from Telepilot_FR.gui.list_view import (
     BADGES_ROLE,
     PATH_ROLE,
@@ -154,7 +154,7 @@ def show_on_map(flights, project=None, name: str = ""):
         text = QgsTextFormat()
         text.setSize(7.5)
         text.setColor(QColor(30, 30, 30))
-        _halo(text)
+        halo(text)
         settings.setFormat(text)
         layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
         layer.setLabelsEnabled(True)

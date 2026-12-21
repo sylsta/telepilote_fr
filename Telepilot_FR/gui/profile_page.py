@@ -60,7 +60,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR.core import flypath, lidar, profile
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui import style
-from Telepilot_FR.gui.list_view import _flags
+from Telepilot_FR.gui.list_view import text_flags
 from Telepilot_FR.gui.verification_page import json_get
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
@@ -88,7 +88,7 @@ def _number(value) -> float | None:
 
 
 def _waypoint_layer(project):
-    group = offline_gui._flypath_group(project)
+    group = offline_gui.flypath_group(project)
     if group is None:
         return None
     layers = [
@@ -352,7 +352,7 @@ class ProfileChart(QWidget):
             painter.setPen(text_colour)
             painter.drawText(
                 rect,
-                _flags(qenum(Qt, "AlignmentFlag.AlignCenter")),
+                text_flags(qenum(Qt, "AlignmentFlag.AlignCenter")),
                 self.tr("No profile computed yet"),
             )
             return
@@ -383,7 +383,7 @@ class ProfileChart(QWidget):
             painter.setPen(text_colour)
             painter.drawText(
                 QRectF(rect.left(), py(value) - 8, left - 4, 16),
-                _flags(
+                text_flags(
                     qenum(Qt, "AlignmentFlag.AlignRight"),
                     qenum(Qt, "AlignmentFlag.AlignVCenter"),
                 ),
@@ -401,7 +401,7 @@ class ProfileChart(QWidget):
             label = f"{value / 1000:g} km" if xmax >= 2000 else f"{value:.0f} m"
             painter.drawText(
                 QRectF(px(value) - 40, plot.bottom() + 2, 80, bottom - 2),
-                _flags(
+                text_flags(
                     qenum(Qt, "AlignmentFlag.AlignHCenter"),
                     qenum(Qt, "AlignmentFlag.AlignTop"),
                 ),

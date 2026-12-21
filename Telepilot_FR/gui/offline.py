@@ -421,7 +421,7 @@ def canvas_box(canvas, project=None) -> offline.Box | None:
     return to_box(canvas.extent(), crs, project or QgsProject.instance())
 
 
-def _flypath_group(project):
+def flypath_group(project):
     """FlyPath's group in the layer tree, if any."""
     stack = list(project.layerTreeRoot().children())
     while stack:
@@ -441,7 +441,7 @@ def flypath_box(project=None) -> offline.Box | None:
     """
     project = project or QgsProject.instance()
     try:
-        group = _flypath_group(project)
+        group = flypath_group(project)
         if group is None:
             return None
         union = None

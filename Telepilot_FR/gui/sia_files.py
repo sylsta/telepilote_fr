@@ -3,8 +3,8 @@
 """The imported UAS zones of the SIA: import, where they are kept, which
 cycle.
 
-The dataset is imported from the Layers page (next to the cycle in force)
-and read by the layer of the UAS zones and by the Verification page.
+The dataset is imported from the Layers tab (next to the cycle in force)
+and read by the layer of the UAS zones and by the checks.
 """
 
 from __future__ import annotations

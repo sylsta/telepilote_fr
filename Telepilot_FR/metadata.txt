@@ -95,6 +95,9 @@ changelog=
         - About is no longer a tab: Help and About are under a "?" button at the end of the tab bar, next to a Settings button; About Télépilote FR is also in the Plugins menu
         - the activity or interest areas have one colour per category of the BD TOPO (administrative or military, health, science and education, sport, culture and leisure, industry and trade, religious, water management), each with its check box in the legend, to hide the categories of no use for a flight; the checks still look at all of them. A layer added with an earlier version keeps its single style: remove it and add it again
         - the "Range" entry in the legend of the Centipède bases is unfolded when the layer is added, so that its circles (active and off bases) are seen at once
+        Fixed:
+        - texts still naming the former Download page or the Layers "page" (settings, checks): they name the Data section of the Zone tab and the Layers tab
+        - an answer of Open-Meteo arriving after the plugin was unloaded (wind forecast, wind map) is ignored instead of reaching a destroyed page
     0.1.2 (2026-12-19)
         Removed:
         - the "Aeronautical and radio easements" layer: the Géoportail de l'urbanisme publishes no T5, T7 nor PT2 easement yet (checked in December 2026), and an empty layer would suggest that there is none; it comes back with the data (see the roadmap)

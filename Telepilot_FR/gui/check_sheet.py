@@ -15,7 +15,7 @@ Content, on A4 pages:
   sources and the day they were read;
 * the version of Télépilote FR.
 
-Built as HTML (:func:`sheet_html`, the texts of the Verification page,
+Built as HTML (:func:`sheet_html`, the texts of the Checks section,
 every text of the data escaped), printed to PDF by Qt
 (:func:`write_pdf`). Nothing is asked to the services again: the sheet is
 the report shown.

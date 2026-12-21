@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Wind* page of the panel: wind forecast at the take-off point.
+"""The *Wind* section of the Point tab: wind forecast at the take-off point.
 
 Layout (narrow panel)::
 
@@ -109,6 +109,9 @@ class WindPage(QWidget):
         self.picker = picker or PointPicker(self, project, canvas)
         self._busy = False
         self._grid_busy = False
+        # True once the plugin is unloaded: an answer arriving later (the
+        # requests are not blocking) is then ignored.
+        self._closed = False
         self.forecast: wind.Forecast | None = None
         #: The forecasts of the last wind map and their points.
         self.grid: tuple[list[wind.Forecast], list[tuple[float, float]]] | None = None
@@ -286,6 +289,8 @@ class WindPage(QWidget):
         return True
 
     def _received(self, content: bytes | None, error: str) -> None:
+        if self._closed:
+            return
         self._busy = False
         retrieved = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
@@ -438,6 +443,8 @@ class WindPage(QWidget):
         return True
 
     def _grid_received(self, points, content: bytes | None, error: str) -> None:
+        if self._closed:
+            return
         self._grid_busy = False
         self._update_map_button()
         retrieved = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -486,5 +493,6 @@ class WindPage(QWidget):
     def shutdown(self) -> None:
         """The plugin is unloaded: the page's own picker leaves the map
         (a shared one is shut down by the Point page)."""
+        self._closed = True
         if self._own_picker:
             self.picker.shutdown()

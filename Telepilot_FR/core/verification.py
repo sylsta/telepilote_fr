@@ -16,7 +16,7 @@ the area (0 inside it).
 What is asked, all at the point (or over the area) or around it:
 
 * the UAS geographical zones of the SIA: the GeoJSON imported in the
-  Download page (local, no request), the volumes containing the point;
+  Layers tab (local, no request), the volumes containing the point;
 * the drone restrictions of the open category, the ZICAD and the protected
   areas: the objects of the Géoplateforme WFS around the point, then those
   containing it;
@@ -363,7 +363,7 @@ def _segment_distance(px, py, ax, ay, bx, by) -> float:
     return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
 
 
-def _lines(geometry: Mapping[str, Any]) -> Iterable[list[list[float]]]:
+def line_parts(geometry: Mapping[str, Any]) -> Iterable[list[list[float]]]:
     kind = geometry.get("type")
     coordinates = geometry.get("coordinates") or []
     if kind == "LineString":
@@ -375,10 +375,10 @@ def _lines(geometry: Mapping[str, Any]) -> Iterable[list[list[float]]]:
             yield from polygon
     elif kind == "GeometryCollection":
         for part in geometry.get("geometries") or []:
-            yield from _lines(part)
+            yield from line_parts(part)
 
 
-def _points(geometry: Mapping[str, Any]) -> Iterable[list[float]]:
+def point_parts(geometry: Mapping[str, Any]) -> Iterable[list[float]]:
     kind = geometry.get("type")
     coordinates = geometry.get("coordinates") or []
     if kind == "Point":
@@ -387,7 +387,7 @@ def _points(geometry: Mapping[str, Any]) -> Iterable[list[float]]:
         yield from coordinates
     elif kind == "GeometryCollection":
         for part in geometry.get("geometries") or []:
-            yield from _points(part)
+            yield from point_parts(part)
 
 
 def distance(geometry: Mapping[str, Any] | None, x: float, y: float) -> float | None:
@@ -398,11 +398,11 @@ def distance(geometry: Mapping[str, Any] | None, x: float, y: float) -> float | 
     if contains(geometry, x, y):
         return 0.0
     best = None
-    for point in _points(geometry):
+    for point in point_parts(geometry):
         if len(point) >= 2:
             d = math.hypot(point[0] - x, point[1] - y)
             best = d if best is None else min(best, d)
-    for line in _lines(geometry):
+    for line in line_parts(geometry):
         for a, b in zip(line, line[1:]):
             d = _segment_distance(x, y, a[0], a[1], b[0], b[1])
             best = d if best is None else min(best, d)
@@ -467,11 +467,11 @@ def touches(geometry: Mapping[str, Any] | None, rect: Rect) -> bool:
     For a rectangle of no size: the polygon contains the point."""
     if not geometry:
         return False
-    for point in _points(geometry):
+    for point in point_parts(geometry):
         if len(point) >= 2 and _in_rect(point[0], point[1], rect):
             return True
     edges = _edges(rect)
-    for line in _lines(geometry):
+    for line in line_parts(geometry):
         for vertex in line:
             if _in_rect(vertex[0], vertex[1], rect):
                 return True
@@ -497,11 +497,11 @@ def meets_outline(geometry: Mapping[str, Any] | None, outline) -> bool:
     the polygon inside it, or crossing edges."""
     if not geometry or not outline:
         return False
-    for point in _points(geometry):
+    for point in point_parts(geometry):
         if len(point) >= 2 and _in_outline(point[0], point[1], outline):
             return True
     edges = _outline_edges(outline)
-    for line in _lines(geometry):
+    for line in line_parts(geometry):
         for vertex in line:
             if _in_outline(vertex[0], vertex[1], outline):
                 return True
@@ -526,11 +526,11 @@ def outline_distance(geometry: Mapping[str, Any] | None, outline) -> float | Non
         nonlocal best
         best = d if best is None else min(best, d)
 
-    for point in _points(geometry):
+    for point in point_parts(geometry):
         if len(point) >= 2:
             for c, d in edges:
                 keep(_segment_distance(point[0], point[1], c[0], c[1], d[0], d[1]))
-    for line in _lines(geometry):
+    for line in line_parts(geometry):
         for vertex in line:
             for c, d in edges:
                 keep(_segment_distance(vertex[0], vertex[1], c[0], c[1], d[0], d[1]))
@@ -555,11 +555,11 @@ def rect_distance(geometry: Mapping[str, Any] | None, rect: Rect) -> float | Non
     if touches(geometry, rect):
         return 0.0
     best = None
-    for point in _points(geometry):
+    for point in point_parts(geometry):
         if len(point) >= 2:
             d = _point_rect_distance(point[0], point[1], rect)
             best = d if best is None else min(best, d)
-    for line in _lines(geometry):
+    for line in line_parts(geometry):
         for vertex in line:
             d = _point_rect_distance(vertex[0], vertex[1], rect)
             best = d if best is None else min(best, d)
@@ -670,7 +670,7 @@ def _sia(area: Area, folder: Path | None, day: date):
     )
 
 
-def _label(properties: Mapping[str, Any], *names: str) -> str:
+def label_of(properties: Mapping[str, Any], *names: str) -> str:
     parts = [str(properties.get(n)).strip() for n in names if properties.get(n)]
     return " – ".join(p for p in parts if p and p != "None")
 
@@ -678,7 +678,7 @@ def _label(properties: Mapping[str, Any], *names: str) -> str:
 def _listed(near, label_fields: tuple[str, ...], kind: str = "") -> list[dict]:
     return [
         {
-            "label": _label(properties, *label_fields) or kind,
+            "label": label_of(properties, *label_fields) or kind,
             "kind": kind,
             "distance_m": round(d),
             "height_m": properties.get("hauteur"),
@@ -793,7 +793,7 @@ def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
         near, truncated = ask.around(RESIDENTIAL_TYPE, checks.RESIDENTIAL_SEARCH_M)
         finding = checks.residential(near[0][1] if near else None)
         if near:
-            name = _label(near[0][0], "toponyme", "nature")
+            name = label_of(near[0][0], "toponyme", "nature")
             finding = replace(finding, facts={**finding.facts, "name": name})
         results.append(
             Result(
@@ -843,7 +843,7 @@ def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
     try:
         bases = []
         for f in features(fetch(centipede_bases_url())):
-            point = list(_points(f.get("geometry") or {}))
+            point = list(point_parts(f.get("geometry") or {}))
             if point and len(point[0]) >= 2:
                 properties = dict(f.get("properties") or {})
                 properties["distance_km"] = haversine_km(

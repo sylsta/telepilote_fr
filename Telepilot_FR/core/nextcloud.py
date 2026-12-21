@@ -265,11 +265,8 @@ def pending_files(directory: Path, suffix: str = ".json") -> list[Path]:
     pending = []
     for path in directory.iterdir():
         name = path.name
-        if (
-            any(name.endswith(suffix + ph) for ph in PLACEHOLDER_SUFFIXES)
-            or name.endswith(suffix)
-            and not name.startswith(".")
-            and is_online_only(path)
+        if any(name.endswith(suffix + ph) for ph in PLACEHOLDER_SUFFIXES) or (
+            name.endswith(suffix) and not name.startswith(".") and is_online_only(path)
         ):
             pending.append(path)
     return sorted(pending)

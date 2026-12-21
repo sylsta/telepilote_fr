@@ -778,7 +778,7 @@ def _control_labeling(field: str):
     text = QgsTextFormat()
     text.setSize(8)
     text.setColor(QColor(50, 50, 50))
-    _halo(text)
+    halo(text)
     name.setFormat(text)
     root.appendChild(
         QgsRuleBasedLabeling.Rule(name, 0, CONTROL_NAME_MIN_SCALE, "", "mount point")
@@ -792,7 +792,7 @@ def _control_labeling(field: str):
         text = QgsTextFormat()
         text.setSize(7)
         text.setColor(QColor(*colour))
-        _halo(text)
+        halo(text)
         gap.setFormat(text)
         # Positional arguments: settings, maximum scale, minimum scale,
         # filter, description. No filter: also where the value is missing
@@ -809,7 +809,7 @@ def _contour_labeling(field: str):
     text = QgsTextFormat()
     text.setSize(7)
     text.setColor(QColor(140, 85, 40))
-    _halo(text)
+    halo(text)
     settings = QgsPalLayerSettings()
     settings.fieldName = f'format_number(round("{field}"), 0)'
     settings.isExpression = True
@@ -818,7 +818,7 @@ def _contour_labeling(field: str):
     return QgsVectorLayerSimpleLabeling(settings)
 
 
-def _halo(text) -> None:
+def halo(text) -> None:
     """A white halo around ``text``, readable on any map."""
     buffer = QgsTextBufferSettings()
     buffer.setEnabled(True)
@@ -868,7 +868,7 @@ def labeling_for(field: str, style: str = ""):
         settings.maximumScale = 0
     else:
         text.setColor(QColor(60, 60, 60))
-        _halo(text)
+        halo(text)
     settings.setFormat(text)
     return QgsVectorLayerSimpleLabeling(settings)
 

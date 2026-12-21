@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Verification* page of the panel: what the data say at a take-off
-point.
+"""The *Checks* sections of the Point and Zone tabs: what the data say at
+a take-off point, or over the area of a mission.
 
 Layout (narrow panel)::
 
@@ -782,7 +782,7 @@ class VerificationPage(QWidget):
             return self.tr("Computed (NOAA algorithm), about one minute accurate")
         if result.check == verification.SIA:
             if not result.sources:
-                return self.tr("UAS zones of the SIA imported on the Layers page")
+                return self.tr("UAS zones of the SIA imported in the Layers tab")
             return self.tr("UAS zones of the SIA, file {}").format(result.sources[0])
         if result.check == verification.CENTIPEDE:
             return self.tr("Centipède RTK map (map.centipede-rtk.org), ODbL")
@@ -830,7 +830,7 @@ class VerificationPage(QWidget):
         if report.sia_cycle is None:
             return (
                 self.tr(
-                    "No UAS zones of the SIA imported: import them on the Layers page."
+                    "No UAS zones of the SIA imported: import them in the Layers tab."
                 ),
                 [],
             )

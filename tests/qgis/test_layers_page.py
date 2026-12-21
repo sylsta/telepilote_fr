@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The Layers page: ticks, adding to the project, info icons, the import of
+"""The Layers tab: ticks, adding to the project, info icons, the import of
 the UAS zones of the SIA; the info icons of the QGIS layer tree.
 
 The online layers are replaced by memory layers (``fake_factory``): these
@@ -127,7 +127,7 @@ def test_add_layers_in_theme_subgroups(page, project):
 
 
 def test_sia_missing_then_imported(page, project, tmp_path):
-    # Imported on the Layers page, next to the cycle in force.
+    # Imported in the Layers tab, next to the cycle in force.
     imported = []
     page.siaImported.connect(lambda: imported.append(True))
     page.set_checked(["sia_uas_zones"])

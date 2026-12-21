@@ -30,6 +30,8 @@ Changed: the UAS zones of the SIA are imported on the Layers page (Import… and
 Changed: About is no longer a tab: Help and About are under a "?" button at the end of the tab bar, next to a Settings button; About Télépilote FR is also in the Plugins menu
 Changed: the activity or interest areas have one colour per category of the BD TOPO (administrative or military, health, science and education, sport, culture and leisure, industry and trade, religious, water management), each with its check box in the legend, to hide the categories of no use for a flight; the checks still look at all of them. A layer added with an earlier version keeps its single style: remove it and add it again
 Changed: the "Range" entry in the legend of the Centipède bases is unfolded when the layer is added, so that its circles (active and off bases) are seen at once
+Fixed: texts still naming the former Download page or the Layers "page" (settings, checks): they name the Data section of the Zone tab and the Layers tab
+Fixed: an answer of Open-Meteo arriving after the plugin was unloaded (wind forecast, wind map) is ignored instead of reaching a destroyed page
 
 ## 0.1.2 - 2026-12-19
 

@@ -7,12 +7,13 @@ One row of the page::
 
     [Drawn rectangle ▾]  [Draw]
 
-The area is kept in Web Mercator (core.offline.Box), as the Offline page
-does (gui/offline.py gives the helpers), and given back with a margin
-(:meth:`AreaPicker.area_box`) or in Lambert-93 (:meth:`AreaPicker.box_l93`).
-``changed`` is emitted whenever the area may have changed: another choice,
-a new rectangle, the map moved (for the map view). Used by the Download
-and Offline pages; the outline on the map includes the margin of the page
+The area is kept in Web Mercator (core.offline.Box), as the Offline
+section does (gui/offline.py gives the helpers), and given back with a
+margin (:meth:`AreaPicker.area_box`) or in Lambert-93
+(:meth:`AreaPicker.box_l93`). ``changed`` is emitted whenever the area may
+have changed: another choice, a new rectangle, the map moved (for the map
+view). Shared by the sections of the Zone tab (gui/zone_page.py); the
+outline on the map includes the margin of the section shown
 (``margin_m``), the area that is really taken.
 """
 

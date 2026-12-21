@@ -42,7 +42,7 @@ from qgis.PyQt.QtCore import QCoreApplication
 from qgis.PyQt.QtGui import QColor
 
 from Telepilot_FR.core import wind
-from Telepilot_FR.gui.layer_styles import _halo
+from Telepilot_FR.gui.layer_styles import halo
 
 #: Custom property marking the wind layer of the plugin in a project.
 LAYER_PROPERTY = "telepilote_fr_wind_map"
@@ -144,7 +144,7 @@ def labeling() -> QgsVectorLayerSimpleLabeling:
     text = QgsTextFormat()
     text.setSize(8)
     text.setColor(QColor(30, 30, 30))
-    _halo(text)
+    halo(text)
     settings.setFormat(text)
     return QgsVectorLayerSimpleLabeling(settings)
 

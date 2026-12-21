@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""What the Verification page finds at a take-off point, check by check.
+"""What the checks find at a take-off point or over an area, check by
+check.
 
-Pure Python (no QGIS): the page (gui/verification_page.py) asks the
-services in the background (gui/verification_task.py), measures the
-distances with QGIS, and hands the attributes of the objects found here.
+Pure Python (no QGIS): core/verification.py asks the services (in a QGIS
+task of gui/verification_page.py), keeps the objects at the point or
+meeting the area, measures their distances, and hands their attributes
+here.
 Each function returns a :class:`Finding`: a status and the facts the page
 turns into sentences (translated there, with the numbers).
 

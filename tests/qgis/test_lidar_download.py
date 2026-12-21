@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""LiDAR HD downloads of the Download page, without the network: the
+"""LiDAR HD downloads of the Data section, without the network: the
 tile index and the tiles are given by the tests (small GeoTIFF files)."""
 
 import pytest

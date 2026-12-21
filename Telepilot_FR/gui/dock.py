@@ -4,8 +4,8 @@
 
 Télépilote FR works on its own: it has its own panel rather than tabs in
 FlyPath's, which it does not need. Each
-feature adds a page with :meth:`TelepiloteDock.add_page`: the drone
-inventory, the layers, the regulatory memo...
+feature adds a page with :meth:`TelepiloteDock.add_page`: the layers,
+the take-off point, the area of the mission, the drones.
 
 When FlyPath is installed, the panel is placed, the first time, as a tab
 next to FlyPath's panel (see :mod:`Telepilot_FR.Telepilot_FR_main`), so that both

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Offline* page of the panel: prepare areas, switch the project.
+"""The *Offline* section of the Zone tab: prepare areas, switch the project.
 
 Layout (narrow panel)::
 

@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Download* page of the panel: data to keep and to process.
+"""The *Data* section of the Zone tab: data to keep and to process.
 
-Unlike the Offline page, which takes map layers into the field, this page
+Unlike the Offline section, which takes map layers into the field, this one
 gets source data of an area: the LiDAR HD elevation models and point
 clouds, the RGE ALTI and the BD TOPO. (The UAS geographical zones of the
 SIA are imported on the Layers page.)

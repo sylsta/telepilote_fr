@@ -11,9 +11,9 @@ latitudes of France, which is what a remote pilot needs; refraction and
 the radius of the sun are in the standard zenith angle of 90.833°.
 
 Times are returned in UTC (``datetime`` with ``timezone.utc``): the
-Verification page shows them in the time zone of the computer.
+Checks section shows them in the time zone of the computer.
 
-Used by the Verification page: sunrise and sunset, and the beginning and
+Used by the checks (core/verification.py): sunrise and sunset, and the beginning and
 end of civil twilight (sun 6° below the horizon), which frame the day.
 No rule about flying at night is stated here: the page shows the times.
 """

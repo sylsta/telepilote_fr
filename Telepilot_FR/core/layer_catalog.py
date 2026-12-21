@@ -390,7 +390,7 @@ CATALOG: tuple[LayerSource, ...] = (
     # nature reserves and Natura 2000 bird areas are ticked by default.
     # Objects (WFS) rather than the image tiles of the WMTS: they can be
     # queried (name, INPN page in the attributes, "url_fiche"), have a
-    # real legend, and the Verification page reads the same feature types.
+    # real legend, and the checks read the same feature types.
     # All share the schema of the INPN ("nom_site", "id_mnhn",
     # "url_fiche"...). The feature types with many or detailed polygons
     # are drawn from 1:1,000,000 only, so that the whole of France is not

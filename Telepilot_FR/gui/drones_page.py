@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Drones* page of the panel: the team's drone inventory.
+"""The *Inventory* section of the Drones tab: the team's drone inventory.
 
 Layout (for a narrow panel, often tabified next to FlyPath's)::
 

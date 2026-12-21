@@ -10,9 +10,9 @@ Layout (narrow panel)::
 * the point: the centre of the map, a point clicked on the map (**Pick on
   map**), or the centre of the FlyPath mission shown in the project;
 * it is marked on the map (an orange circle) while the picker is shown;
-* :class:`PointPicker` is shared by the two sections of the Point page
-  (gui/point_page.py); the Wind and Verification pages also make their
-  own when used alone (tests).
+* :class:`PointPicker` is shared by the two sections of the Point tab
+  (gui/point_page.py); the Wind and Checks sections also make their own
+  when used alone (tests).
 """
 
 from __future__ import annotations
