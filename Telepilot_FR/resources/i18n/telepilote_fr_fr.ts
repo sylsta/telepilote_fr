@@ -2856,16 +2856,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Jour</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="245"/>
-        <source>Result</source>
-        <translation>Résultat</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="255"/>
-        <source>Double-click a row with a page to open it</source>
-        <translation>Double-cliquez une ligne qui a une page pour l&apos;ouvrir</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="300"/>
         <source>Choose the take-off point and the day, then click Check.</source>
         <translation>Choisissez le point de décollage et le jour, puis cliquez sur Vérifier.</translation>
@@ -2889,11 +2879,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="414"/>
         <source>no answer</source>
         <translation>pas de réponse</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="447"/>
-        <source>Checked at {}, with the data of the services at that time. Hover a row for its source.</source>
-        <translation>Vérifié à {}, avec les données des services à ce moment. Survolez une ligne pour sa source.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="470"/>
@@ -3041,11 +3026,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Dans aucun des espaces protégés de l&apos;INPN.</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="633"/>
-        <source>In {} protected area(s): read their rules (double-click for their INPN page).</source>
-        <translation>Dans {} espace(s) protégé(s) : lisez leurs règles (double-clic pour leur fiche INPN).</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="642"/>
         <source>Some could not be read: {}</source>
         <translation>Certains n&apos;ont pas pu être lus : {}</translation>
@@ -3154,6 +3134,21 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="534"/>
         <source>No UAS zones of the SIA imported: import them on the Layers page.</source>
         <translation>Aucune zone UAS du SIA importée : importez-les dans l&apos;onglet Couches.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="271"/>
+        <source>⛔ forbidden by the data · ⚠ a constraint applies · ? could not be read · ℹ something to read · ○ nothing found</source>
+        <translation>⛔ interdit par les données · ⚠ une contrainte s&apos;applique · ? illisible · ℹ à lire · ○ rien trouvé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="398"/>
+        <source>Checked at {}, with the data of the services at that time. Hover a card for its source.</source>
+        <translation>Vérifié à {}, avec les données des services à ce moment. Survolez une carte pour sa source.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="578"/>
+        <source>In {} protected area(s): read their rules (their INPN page is linked).</source>
+        <translation>Dans {} espace(s) protégé(s) : lisez leurs règles (leur fiche INPN est en lien).</translation>
     </message>
 </context>
 <context>

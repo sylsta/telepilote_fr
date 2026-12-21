@@ -8,43 +8,48 @@ Layout (narrow panel)::
     What the data say at the point. "Nothing found" never means that the
     flight is allowed: the regulations and the decision stay with you.
     Day [21/12/2026]          [          Check          ]
-    ┌─────────────────────────┬──────────────────────────────────────┐
-    │ ⛔ ZICAD                 │ In a ZICAD: no aerial data capture…  │
-    │   ⤷ Prison – X          │ since 26-06-2024                      │
-    │ ⚠ Residential areas     │ Residential area at 100 m: less …     │
-    │ ○ Drone restrictions    │ Nothing found at the point            │
-    │ ☀ Sun                   │ Sunrise 08:14, sunset 17:10…          │
-    └─────────────────────────┴──────────────────────────────────────┘
+    ⛔ 1 · ⚠ 2 · ℹ 3 · ○ 2                                   (summary)
+    ┌────────────────────────────────────────────────────┐
+    │ ⛔ ZICAD                                            │  one card per
+    │ In a ZICAD: no photo, video or other data captured  │  check, the
+    │ from the aircraft without a derogation.             │  most serious
+    │   Prison – X                                        │  first
+    └────────────────────────────────────────────────────┘
+    ┌────────────────────────────────────────────────────┐
+    │ ○ Drone restrictions                                │
+    │ Nothing at the point on the drone restriction map.  │
+    └────────────────────────────────────────────────────┘
     Checked at 16:40, with the data of the services at that time.
 
 * the checks are run only on **Check**, in the background
   (:class:`VerificationTask`): about fifteen requests to the Géoplateforme
   and Centipède, the UAS zones of the SIA read from the imported file;
-* the statuses (core/checks.py) never say that a flight is allowed;
-  each row gives the data it was read in, in its tooltip, and a row with
-  a page (INPN, authority of a UAS zone) opens it on a double click;
+* the statuses (core/checks.py) never say that a flight is allowed; the
+  cards are stacked, the most serious first (the sun last), their text
+  wrapped on the whole width of the narrow panel; each card gives the
+  data it was read in, in its tooltip, and a detail with a page (INPN,
+  authority of a UAS zone) is a link;
 * the point is the take-off point of the Point page (gui/point_picker.py,
   shared with the wind); used alone (tests), the page makes its own.
 """
 
 from __future__ import annotations
 
+import html
 from collections.abc import Callable
 from datetime import date, datetime
 
 from qgis.core import QgsApplication, QgsBlockingNetworkRequest, QgsTask
 from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt, QUrl
-from qgis.PyQt.QtGui import QBrush, QColor, QDesktopServices, QFont
+from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
-    QAbstractItemView,
     QDateEdit,
+    QFrame,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QPushButton,
-    QTreeWidget,
-    QTreeWidgetItem,
+    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
@@ -66,8 +71,62 @@ MARKS = {
     checks.CLEAR: "○",
 }
 
-#: Item data role holding the page opened by a double click.
-LINK_ROLE = qenum(Qt, "ItemDataRole.UserRole")
+#: Order of the cards: the most serious first; the sun, not a status,
+#: last.
+CARD_ORDER = (
+    checks.FORBIDDEN,
+    checks.LIMITED,
+    checks.UNKNOWN,
+    checks.NOTE,
+    checks.CLEAR,
+)
+
+
+class CheckCard(QFrame):
+    """One check: its mark and title, its summary, its details.
+
+    :ivar check: the id of the check (core/verification.py).
+    :ivar status: its status (core/checks.py).
+    :ivar details: ``[(text, link), ...]``, as shown.
+    """
+
+    def __init__(self, check, status, mark, title, summary, details, source, colour):
+        super().__init__()
+        self.check = check
+        self.status = status
+        self.details = [(text, link) for text, link, _tip in details]
+        self.setFrameShape(qenum(QFrame, "Shape.StyledPanel"))
+        self.setToolTip(source)
+        self.title_label = QLabel(f"{mark} {title}")
+        font = self.title_label.font()
+        font.setBold(True)
+        self.title_label.setFont(font)
+        if colour is not None:
+            self.title_label.setStyleSheet(f"color: {style.css(colour)};")
+        self.summary_label = QLabel(summary)
+        self.summary_label.setWordWrap(True)
+        self.summary_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(6, 4, 6, 4)
+        layout.setSpacing(2)
+        layout.addWidget(self.title_label)
+        layout.addWidget(self.summary_label)
+        self.detail_labels = []
+        for text, link, tip in details:
+            label = QLabel()
+            label.setWordWrap(True)
+            label.setContentsMargins(12, 0, 0, 0)
+            if link:
+                # The text of the data is escaped: only the link is HTML.
+                label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
+                label.setText(f'<a href="{html.escape(link)}">{html.escape(text)}</a>')
+                label.setOpenExternalLinks(True)
+            else:
+                label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+                label.setText(text)
+            label.setToolTip(tip or text)
+            layout.addWidget(label)
+            self.detail_labels.append(label)
 
 
 def json_get(url: str) -> bytes:
@@ -207,19 +266,29 @@ class VerificationPage(QWidget):
         day_row.addWidget(self.day_edit)
         day_row.addWidget(self.check_button, 1)
 
-        self.tree = QTreeWidget()
-        self.tree.setColumnCount(2)
-        self.tree.setHeaderLabels([self.tr("Check"), self.tr("Result")])
-        self.tree.setEditTriggers(
-            qenum(QAbstractItemView, "EditTrigger.NoEditTriggers")
+        self.summary_label = QLabel()
+        self.summary_label.setToolTip(
+            self.tr(
+                "⛔ forbidden by the data · ⚠ a constraint applies · ? could not "
+                "be read · ℹ something to read · ○ nothing found"
+            )
         )
-        self.tree.setWordWrap(True)
-        header = self.tree.header()
-        header.setSectionResizeMode(
-            0, qenum(QHeaderView, "ResizeMode.ResizeToContents")
+        self.summary_label.setVisible(False)
+        # The cards, stacked in a scroll area as wide as the panel: their
+        # text wraps instead of being cut.
+        self.cards: list[CheckCard] = []
+        holder = QWidget()
+        self.cards_layout = QVBoxLayout(holder)
+        self.cards_layout.setContentsMargins(0, 0, 0, 0)
+        self.cards_layout.setSpacing(4)
+        self.cards_layout.addStretch(1)
+        self.cards_area = QScrollArea()
+        self.cards_area.setWidgetResizable(True)
+        self.cards_area.setFrameShape(qenum(QFrame, "Shape.NoFrame"))
+        self.cards_area.setHorizontalScrollBarPolicy(
+            qenum(Qt, "ScrollBarPolicy.ScrollBarAlwaysOff")
         )
-        header.setStretchLastSection(True)
-        self.tree.setToolTip(self.tr("Double-click a row with a page to open it"))
+        self.cards_area.setWidget(holder)
 
         self.status_label = style.help_label("")
         layout = QVBoxLayout(self)
@@ -227,11 +296,11 @@ class VerificationPage(QWidget):
         if self._own_picker:
             layout.addWidget(self.picker)
         layout.addLayout(day_row)
-        layout.addWidget(self.tree, 1)
+        layout.addWidget(self.summary_label)
+        layout.addWidget(self.cards_area, 1)
         layout.addWidget(self.status_label)
 
         self.check_button.clicked.connect(lambda: self.check())
-        self.tree.itemDoubleClicked.connect(self._open_link)
         self.picker.failed.connect(self.status_label.setText)
 
     def showEvent(self, event):  # noqa: N802 - Qt override
@@ -278,43 +347,57 @@ class VerificationPage(QWidget):
         self._busy = False
         self.refresh_state()
         if report is None:
+            self.clear_cards()
             self.status_label.setText(
                 self.tr("The checks failed: {}.").format(error or self.tr("no answer"))
             )
             return
         self.show_report(report)
 
+    def clear_cards(self) -> None:
+        for card in self.cards:
+            self.cards_layout.removeWidget(card)
+            card.deleteLater()
+        self.cards = []
+        self.summary_label.setVisible(False)
+
     def show_report(self, report: verification.Report) -> None:
-        """Fill the tree: one row per check, its details below it."""
+        """Stack one card per check, the most serious first, the sun last;
+        the count of each status on top."""
         self.report = report
-        self.tree.clear()
-        bold = QFont(self.font())
-        bold.setBold(True)
-        for result in report.results:
+        self.clear_cards()
+        results = [r for r in report.results if r.check != verification.SUN]
+        results.sort(key=lambda r: CARD_ORDER.index(r.finding.status))
+        results += [r for r in report.results if r.check == verification.SUN]
+        for result in results:
             text, details = self.describe(result, report)
             status = result.finding.status
-            mark = "☀" if result.check == verification.SUN else MARKS[status]
-            row = QTreeWidgetItem([f"{mark} {self.title(result.check)}", text])
-            row.setToolTip(0, self.source_text(result))
-            row.setToolTip(1, text)
-            colour = self._colour(status)
-            if colour is not None and result.check != verification.SUN:
-                row.setForeground(0, QBrush(colour))
-                row.setFont(0, bold)
-            for detail, link, tip in details:
-                child = QTreeWidgetItem(["", detail])
-                child.setToolTip(1, tip or detail)
-                if link:
-                    child.setData(1, LINK_ROLE, link)
-                    child.setForeground(1, QBrush(style.accent_color(self)))
-                row.addChild(child)
-            self.tree.addTopLevelItem(row)
-            # Something to read: unfolded; nothing found: folded.
-            row.setExpanded(status in (checks.FORBIDDEN, checks.LIMITED, checks.NOTE))
+            sun = result.check == verification.SUN
+            card = CheckCard(
+                result.check,
+                status,
+                "☀" if sun else MARKS[status],
+                self.title(result.check),
+                text,
+                details,
+                self.source_text(result),
+                None if sun else self._colour(status),
+            )
+            # Before the stretch that keeps the cards at the top.
+            self.cards_layout.insertWidget(len(self.cards), card)
+            self.cards.append(card)
+        statuses = [r.finding.status for r in results if r.check != verification.SUN]
+        counts = [
+            f"{MARKS[status]} {statuses.count(status)}"
+            for status in CARD_ORDER
+            if status in statuses
+        ]
+        self.summary_label.setText(" · ".join(counts))
+        self.summary_label.setVisible(bool(counts))
         self.status_label.setText(
             self.tr(
                 "Checked at {}, with the data of the services at that time. "
-                "Hover a row for its source."
+                "Hover a card for its source."
             ).format(datetime.now().strftime("%H:%M"))
         )
 
@@ -324,11 +407,6 @@ class VerificationPage(QWidget):
         if status in (checks.LIMITED, checks.UNKNOWN):
             return style.warning_color(self)
         return None
-
-    def _open_link(self, item, column) -> None:
-        link = item.data(1, LINK_ROLE)
-        if link:
-            QDesktopServices.openUrl(QUrl(link))
 
     # ------------------------------------------------------------------
     # Texts
@@ -498,8 +576,7 @@ class VerificationPage(QWidget):
             text = self.tr("In none of the protected areas of the INPN.")
         else:
             text = self.tr(
-                "In {} protected area(s): read their rules (double-click for "
-                "their INPN page)."
+                "In {} protected area(s): read their rules (their INPN page is linked)."
             ).format(len(details))
         if result.error:
             text = (

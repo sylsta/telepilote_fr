@@ -24,7 +24,8 @@ around, the nearest Centipède RTK base, and the times of the sun.
 3. Click **Check**. About fifteen requests are sent in the background (the
    progress is in the QGIS task bar); the panel stays usable.
 
-Each check is a row, marked by its status:
+Each check is a card, marked by its status; the cards are stacked, the
+most serious first, the sun last, under a line counting each status:
 
 | Mark | Meaning |
 | --- | --- |
@@ -34,10 +35,10 @@ Each check is a row, marked by its status:
 | ○ | nothing found in that source |
 | ? | the source could not be read (no network, service down, UAS zones not imported): nothing can be said |
 
-The rows with something to read are unfolded, with the details below them;
-hover a row for the source it was read in. A row with a page (the INPN
-page of a protected area, the site of the authority of a UAS zone) opens
-it on a double click. Nothing is kept: run the checks again on the day of
+Each card gives what was found, then the details (zones, sites,
+distances). Hover a card for the source it was read in. A detail with a
+page (the INPN page of a protected area, the site of the authority of a
+UAS zone) is a link. Nothing is kept: run the checks again on the day of
 the flight.
 
 ## The checks
@@ -62,4 +63,4 @@ on the map. The distances are measured from the point to the outline of
 the objects.
 
 The checks need a network; in the field without network, the UAS zones
-and the sun are still given, the other rows are marked ?.
+and the sun are still given, the other cards are marked ?.

@@ -239,6 +239,6 @@ turns what is found into statuses (forbidden, limited, note, clear,
 unknown), none of which says that a flight is allowed; a failed request
 gives "unknown", never "clear". `core/sun.py` computes the sun times
 (NOAA solar calculator). `gui/verification_page.py` runs the checks in a
-`QgsTask` (`QgsBlockingNetworkRequest`: proxy, SSL), shows one row per
-check with its source in the tooltip, and cancels a task still running
+`QgsTask` (`QgsBlockingNetworkRequest`: proxy, SSL), stacks one card per
+check (`CheckCard`, the most serious first) with its source in the tooltip, and cancels a task still running
 when the plugin is unloaded.

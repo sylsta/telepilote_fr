@@ -27,7 +27,9 @@ proche, et les heures du soleil.
    arrière-plan (l'avancement est dans la barre des tâches de QGIS) ; le
    panneau reste utilisable.
 
-Chaque vérification est une ligne, marquée par son statut :
+Chaque vérification est une carte, marquée par son statut ; les cartes
+sont empilées, les plus graves d'abord, le soleil en dernier, sous une
+ligne qui compte chaque statut :
 
 | Marque | Sens |
 | --- | --- |
@@ -37,11 +39,11 @@ Chaque vérification est une ligne, marquée par son statut :
 | ○ | rien trouvé dans cette source |
 | ? | la source n'a pas pu être lue (pas de réseau, service en panne, zones UAS non importées) : rien ne peut être dit |
 
-Les lignes qui ont quelque chose à lire sont dépliées, avec le détail en
-dessous ; survolez une ligne pour la source où elle a été lue. Une ligne
-qui a une page (la fiche INPN d'un espace protégé, le site de l'autorité
-d'une zone UAS) l'ouvre par un double-clic. Rien n'est conservé :
-relancez les vérifications le jour du vol.
+Chaque carte donne ce qui a été trouvé, puis le détail (zones, sites,
+distances). Survolez une carte pour la source où elle a été lue. Un
+détail qui a une page (la fiche INPN d'un espace protégé, le site de
+l'autorité d'une zone UAS) est un lien. Rien n'est conservé : relancez
+les vérifications le jour du vol.
 
 ## Les vérifications
 
@@ -65,5 +67,5 @@ types de zones sont à vérifier sur la carte. Les distances sont mesurées
 du point au contour des objets.
 
 Les vérifications demandent du réseau ; sur le terrain sans réseau, les
-zones UAS et le soleil sont toujours donnés, les autres lignes sont
+zones UAS et le soleil sont toujours donnés, les autres cartes sont
 marquées ?.

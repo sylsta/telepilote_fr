@@ -13,7 +13,7 @@ from qt_helpers import destroy
 
 from Telepilot_FR.core import checks, offline, verification
 from Telepilot_FR.gui import verification_page
-from Telepilot_FR.gui.verification_page import LINK_ROLE, VerificationPage
+from Telepilot_FR.gui.verification_page import CARD_ORDER, VerificationPage
 
 LON, LAT = 3.8767, 43.6108
 X, Y = offline.lonlat_to_mercator(LON, LAT)
@@ -112,9 +112,8 @@ def canvas():
     destroy(canvas)
 
 
-def _rows(page):
-    tree = page.tree
-    return [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
+def _cards(page):
+    return {card.check: card for card in page.cards}
 
 
 def test_check_at_the_map_centre(qgis_app, personal_root, project, canvas):
@@ -128,30 +127,37 @@ def test_check_at_the_map_centre(qgis_app, personal_root, project, canvas):
             LAT, abs=1e-6
         )
         assert day == date(2026, 12, 21)
-        rows = _rows(page)
-        assert len(rows) == len(verification.ORDER)
-        by_check = dict(zip(verification.ORDER, rows))
+        by_check = _cards(page)
+        assert set(by_check) == set(verification.ORDER)
+        # The most serious first, the sun last.
+        order = [CARD_ORDER.index(card.status) for card in page.cards[:-1]]
+        assert order == sorted(order)
+        assert page.cards[0].check == "zicad"
+        assert page.cards[-1].check == "sun"
+        assert page.summary_label.text().startswith("⛔ 1 · ⚠ 1")
         # Forbidden and limited: marked, unfolded.
-        assert by_check["zicad"].text(0).startswith("⛔")
-        assert by_check["zicad"].isExpanded()
-        assert by_check["residential"].text(0).startswith("⚠")
-        assert "100 m" in by_check["residential"].text(1)
+        assert by_check["zicad"].title_label.text().startswith("⛔")
+        assert by_check["zicad"].details[0][0].startswith("Prison")
+        assert by_check["residential"].title_label.text().startswith("⚠")
+        assert "100 m" in by_check["residential"].summary_label.text()
         # Nothing found: never a tick, folded.
-        assert by_check["restrictions"].text(0).startswith("○")
-        assert not by_check["restrictions"].isExpanded()
+        assert by_check["restrictions"].title_label.text().startswith("○")
+        assert by_check["restrictions"].details == []
         # No SIA data imported: unknown, with the way to get them.
-        assert by_check["sia"].text(0).startswith("?")
-        assert "Layers" in by_check["sia"].text(1)
+        assert by_check["sia"].title_label.text().startswith("?")
+        assert "Layers" in by_check["sia"].summary_label.text()
         # The INPN page of the park, opened on a double click.
-        park = by_check["protected"].child(0)
-        assert "Cévennes" in park.text(1)
-        assert park.data(1, LINK_ROLE).startswith("https://inpn.mnhn.fr/")
-        assert "MTP" in by_check["centipede"].text(1)
-        assert by_check["sun"].text(0).startswith("☀")
+        text, link = by_check["protected"].details[0]
+        assert "Cévennes" in text
+        assert link.startswith("https://inpn.mnhn.fr/")
+        label = by_check["protected"].detail_labels[0]
+        assert label.openExternalLinks() and 'href="https://inpn' in label.text()
+        assert "MTP" in by_check["centipede"].summary_label.text()
+        assert by_check["sun"].title_label.text().startswith("☀")
         # The source of each row in its tooltip.
-        assert "UAS.OPEN.040" in by_check["residential"].toolTip(0)
-        for row in rows:
-            assert "allowed" not in row.text(1).lower()
+        assert "UAS.OPEN.040" in by_check["residential"].toolTip()
+        for card in page.cards:
+            assert "allowed" not in card.summary_label.text().lower()
     finally:
         page.shutdown()
         destroy(page)
@@ -166,7 +172,8 @@ def test_failure_and_points(qgis_app, personal_root, project, canvas):
         assert runner.calls[0][:2] == (2.35, 48.85)
         assert "boom" in page.status_label.text()
         assert page.check_button.isEnabled()
-        assert page.tree.topLevelItemCount() == 0
+        assert page.cards == []
+        assert not page.summary_label.isVisibleTo(page)
         # No FlyPath mission: said, the point stays.
         assert not page.picker.use_flypath()
         assert "FlyPath" in page.status_label.text()
@@ -186,9 +193,9 @@ def test_unknown_service_is_said(qgis_app, personal_root, project, canvas, monke
     page = VerificationPage(project=project, canvas=canvas, runner=runner)
     try:
         page.check()
-        zicad = _rows(page)[verification.ORDER.index("zicad")]
-        assert zicad.text(0).startswith("?")
-        assert "Host not found" in zicad.text(1)
+        zicad = _cards(page)["zicad"]
+        assert zicad.title_label.text().startswith("?")
+        assert "Host not found" in zicad.summary_label.text()
         assert page.report.result("zicad").finding.status == checks.UNKNOWN
     finally:
         page.shutdown()
