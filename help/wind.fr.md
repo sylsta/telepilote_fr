@@ -1,6 +1,6 @@
 # Vent
 
-L'onglet **Vent** donne, heure par heure pour les deux jours à venir, la
+La section **Vent** de l'onglet [Point](point.md) donne, heure par heure pour les deux jours à venir, la
 prévision du vent au point de décollage : sa vitesse à **10 m, 80 m et
 120 m** au-dessus du sol (120 m : la hauteur maximale habituelle d'un vol de
 drone), les **rafales** à 10 m et la **direction**.
@@ -24,10 +24,8 @@ drone), les **rafales** à 10 m et la **direction**.
 
 ## Utilisation
 
-1. Choisissez le point : **Centre de la carte** (par défaut), **Choisir sur
-   la carte** (cliquez le point de décollage), ou **Mission FlyPath** (le
-   centre de la mission affichée par FlyPath). Le point est marqué en
-   orange sur la carte tant que l'onglet est affiché.
+1. Choisissez le point en haut de l'onglet [Point](point.md) (centre de
+   la carte par défaut, point choisi sur la carte, ou mission FlyPath).
 2. Cliquez sur **Actualiser**. Une requête est envoyée à Open-Meteo :
    jamais d'elle-même, ni quand la carte bouge.
 

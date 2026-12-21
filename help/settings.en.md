@@ -161,8 +161,8 @@ follow the new value when the settings are saved.
 
 ## Wind (Open-Meteo)
 
-- **Show the wind forecast**: on by default; off, the [Wind](wind.md) tab
-  sends no request at all.
+- **Show the wind forecast**: on by default; off, the [Wind](wind.md) section of
+  the Point tab sends no request at all.
 - **Highlight above**: the indicative limit (36 km/h by default; *none*
   for no highlight). Indicative only: the limit is the one of the drone's
   manual.

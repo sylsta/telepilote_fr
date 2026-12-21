@@ -25,17 +25,16 @@ sites, obstacles of the BD TOPO, Centipède RTK bases and their range,
 geodesy, cadastre and administrative boundaries, relief and base maps;
 each layer links to the page of its source.
 
-Its **Download** page imports the UAS zones of the SIA and gets data of an
+Its **Download** page gets data of an
 area to keep and process: LiDAR HD models and point clouds, RGE ALTI, BD
 TOPO ([download](download.md)).
 
-Its **Wind** page gives the forecast of the wind at the take-off point,
-hour by hour, at 10, 80 and 120 m above the ground ([wind](wind.md)).
-
-Its **Verification** page says what the data say at the take-off point:
-UAS zones, drone restrictions, ZICAD, protected areas, distance to the
-residential areas, sites and obstacles around, nearest Centipède base,
-times of the sun ([verification](verification.md)).
+Its **Point** page is about the [take-off point](point.md), chosen once:
+what the data say there (UAS zones, drone restrictions, ZICAD, protected
+areas, distance to the residential areas, sites and obstacles around,
+nearest Centipède base, times of the sun: [checks](verification.md)), and
+the forecast of the wind, hour by hour, at 10, 80 and 120 m above the
+ground ([wind](wind.md)).
 
 Its **Offline** page downloads the layers of the project for an area, and
 switches the project to the local copies, to
@@ -53,8 +52,7 @@ switches the project to the local copies, to
 - [Drone inventory](drones.md)
 - [Layers](layers.md)
 - [Download](download.md)
-- [Wind](wind.md)
-- [Verification](verification.md)
+- [Take-off point](point.md): [checks](verification.md), [wind](wind.md)
 - [Working offline](offline.md)
 - [Settings and libraries](settings.md)
 - [Troubleshooting](troubleshooting.md)

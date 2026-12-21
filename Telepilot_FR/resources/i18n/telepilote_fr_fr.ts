@@ -2225,16 +2225,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Couches utiles pour préparer un vol</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="163"/>
-        <source>Wind</source>
-        <translation>Vent</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="163"/>
-        <source>Wind forecast at the take-off point</source>
-        <translation>Prévision du vent au point de décollage</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="170"/>
         <source>Offline</source>
         <translation>Hors ligne</translation>
@@ -2295,16 +2285,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Téléchargement</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="199"/>
-        <source>Verification</source>
-        <translation>Vérification</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="200"/>
-        <source>What the data say at the take-off point</source>
-        <translation>Ce que disent les données au point de décollage</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="174"/>
         <source>Data of an area to keep and process: LiDAR HD, RGE ALTI, BD TOPO</source>
         <translation>Données d&apos;une zone à garder et à traiter : LiDAR HD, RGE ALTI, BD TOPO</translation>
@@ -2318,6 +2298,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../Telepilot_FR_main.py" line="243"/>
         <source>Help and about</source>
         <translation>Aide et à propos</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="174"/>
+        <source>Point</source>
+        <translation>Point</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="175"/>
+        <source>The take-off point: checks of the data and wind</source>
+        <translation>Le point de décollage : vérification des données et vent</translation>
     </message>
 </context>
 <context>
@@ -2336,36 +2326,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="152"/>
         <source>The wind forecast is turned off in the settings.</source>
         <translation>La prévision du vent est désactivée dans les réglages.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="157"/>
-        <source>Map centre</source>
-        <translation>Centre de la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="158"/>
-        <source>Forecast at the centre of the map</source>
-        <translation>Prévision au centre de la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="159"/>
-        <source>Pick on map</source>
-        <translation>Choisir sur la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="160"/>
-        <source>Click the take-off point on the map</source>
-        <translation>Cliquez le point de décollage sur la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="161"/>
-        <source>FlyPath mission</source>
-        <translation>Mission FlyPath</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="162"/>
-        <source>Forecast at the centre of the mission shown by FlyPath</source>
-        <translation>Prévision au centre de la mission affichée par FlyPath</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="169"/>
@@ -2426,41 +2386,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="202"/>
         <source>Data: {} (CC BY 4.0), Météo-France models</source>
         <translation>Données : {} (CC BY 4.0), modèles Météo-France</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="288"/>
-        <source>FlyPath shows no mission in the project.</source>
-        <translation>FlyPath n'affiche aucune mission dans le projet.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="321"/>
-        <source>Point: centre of the map</source>
-        <translation>Point : centre de la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="324"/>
-        <source>Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}</source>
-        <translation>Point : {lat:.4f}° {ns}, {lon:.4f}° {ew}</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="324"/>
-        <source>N</source>
-        <translation>N</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="324"/>
-        <source>S</source>
-        <translation>S</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="324"/>
-        <source>E</source>
-        <translation>E</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="324"/>
-        <source>W</source>
-        <translation>O</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="356"/>
@@ -2911,36 +2836,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Ce que disent les données au point. « Rien trouvé » ne veut jamais dire que le vol est autorisé : la réglementation en vigueur et la décision restent au télépilote.</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="215"/>
-        <source>Map centre</source>
-        <translation>Centre de la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="216"/>
-        <source>Check the centre of the map</source>
-        <translation>Vérifier le centre de la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="217"/>
-        <source>Pick on map</source>
-        <translation>Choisir sur la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="218"/>
-        <source>Click the take-off point on the map</source>
-        <translation>Cliquez le point de décollage sur la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="219"/>
-        <source>Wind point</source>
-        <translation>Point du vent</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="220"/>
-        <source>The point chosen in the Wind page</source>
-        <translation>Le point choisi dans l&apos;onglet Vent</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="229"/>
         <source>Day of the flight: sun times and cycle of the UAS zones</source>
         <translation>Jour du vol : heures du soleil et cycle des zones UAS</translation>
@@ -2974,41 +2869,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="300"/>
         <source>Choose the take-off point and the day, then click Check.</source>
         <translation>Choisissez le point de décollage et le jour, puis cliquez sur Vérifier.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="333"/>
-        <source>The Wind page has no point yet.</source>
-        <translation>L&apos;onglet Vent n&apos;a pas encore de point.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="359"/>
-        <source>Point: centre of the map</source>
-        <translation>Point : centre de la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="363"/>
-        <source>Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}</source>
-        <translation>Point : {lat:.4f}° {ns}, {lon:.4f}° {ew}</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="365"/>
-        <source>N</source>
-        <translation>N</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="365"/>
-        <source>S</source>
-        <translation>S</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="367"/>
-        <source>E</source>
-        <translation>E</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="367"/>
-        <source>W</source>
-        <translation>O</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="398"/>
@@ -3294,6 +3154,97 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="534"/>
         <source>No UAS zones of the SIA imported: import them on the Layers page.</source>
         <translation>Aucune zone UAS du SIA importée : importez-les dans l&apos;onglet Couches.</translation>
+    </message>
+</context>
+<context>
+    <name>PointPage</name>
+    <message>
+        <location filename="../../gui/point_page.py" line="47"/>
+        <source>Checks</source>
+        <translation>Vérifications</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_page.py" line="49"/>
+        <source>What the data say at the point, for a day</source>
+        <translation>Ce que disent les données au point, pour un jour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_page.py" line="51"/>
+        <source>Wind</source>
+        <translation>Vent</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_page.py" line="53"/>
+        <source>Wind forecast at the point, hour by hour</source>
+        <translation>Prévision du vent au point, heure par heure</translation>
+    </message>
+</context>
+<context>
+    <name>PointPicker</name>
+    <message>
+        <location filename="../../gui/point_picker.py" line="70"/>
+        <source>Map centre</source>
+        <translation>Centre de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="71"/>
+        <source>Use the centre of the map</source>
+        <translation>Prendre le centre de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="72"/>
+        <source>Pick on map</source>
+        <translation>Choisir sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="73"/>
+        <source>Click the take-off point on the map</source>
+        <translation>Cliquez le point de décollage sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="74"/>
+        <source>FlyPath mission</source>
+        <translation>Mission FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="76"/>
+        <source>The centre of the mission shown by FlyPath</source>
+        <translation>Le centre de la mission affichée par FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="143"/>
+        <source>FlyPath shows no mission in the project.</source>
+        <translation>FlyPath n&apos;affiche aucune mission dans le projet.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="174"/>
+        <source>Point: centre of the map</source>
+        <translation>Point : centre de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="178"/>
+        <source>Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}</source>
+        <translation>Point : {lat:.4f}° {ns}, {lon:.4f}° {ew}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="180"/>
+        <source>N</source>
+        <translation>N</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="180"/>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="182"/>
+        <source>E</source>
+        <translation>E</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="182"/>
+        <source>W</source>
+        <translation>O</translation>
     </message>
 </context>
 </TS>

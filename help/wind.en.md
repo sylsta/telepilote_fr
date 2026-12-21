@@ -1,6 +1,6 @@
 # Wind
 
-The **Wind** tab shows, hour by hour for the next two days, the forecast
+The **Wind** section of the [Point](point.md) tab shows, hour by hour for the next two days, the forecast
 of the wind at the take-off point: its speed at **10 m, 80 m and 120 m**
 above the ground (120 m: the usual maximum height of a drone flight), the
 **gusts** at 10 m and the **direction**.
@@ -23,10 +23,8 @@ above the ground (120 m: the usual maximum height of a drone flight), the
 
 ## Using it
 
-1. Choose the point: **Map centre** (the default), **Pick on map** (click
-   the take-off point), or **FlyPath mission** (the centre of the mission
-   shown by FlyPath). The point is marked in orange on the map while the
-   tab is shown.
+1. Choose the point at the top of the [Point](point.md) tab (map centre
+   by default, a point picked on the map, or the FlyPath mission).
 2. Click **Refresh**. One request is sent to Open-Meteo: never on its own,
    nor when the map moves.
 

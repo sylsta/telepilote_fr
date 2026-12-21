@@ -226,8 +226,8 @@ objet par volume) dans votre bibliothèque personnelle (dossier `sia`). La
 ligne sous la liste des couches indique le cycle importé et jusqu'à quand
 il est en vigueur ; elle devient un avertissement une fois le cycle
 terminé. Si le projet affiche déjà les zones, la couche passe au nouveau
-cycle quand c'est celui en vigueur. L'onglet
-[Vérification](verification.md) lit le même fichier.
+cycle quand c'est celui en vigueur. Les
+[vérifications](verification.md) de l'onglet Point lisent le même fichier.
 
 Limites du jeu de données, selon le SIA : pas d'horaires d'activation
 (seulement « permanente » oui ou non), ni NOTAM ni suppléments AIP ; les

@@ -1,6 +1,6 @@
 # Vérification
 
-L'onglet **Vérification** dit ce que disent les données en un point de
+La section **Vérifications** de l'onglet [Point](point.md) dit ce que disent les données en un point de
 décollage, vérification par vérification : les zones géographiques UAS du
 SIA, les restrictions drones de la catégorie Ouverte, les ZICAD, les
 espaces protégés, la distance aux zones d'habitation, les zones d'activité
@@ -14,14 +14,13 @@ proche, et les heures du soleil.
     règles ne sont dans aucune donnée (rassemblements de personnes, arrêté
     préfectoral, NOTAM, accord du propriétaire du terrain), et la
     réglementation en vigueur, la décision de voler et sa responsabilité
-    restent au télépilote. L'onglet ne dit jamais qu'un vol est autorisé.
+    restent au télépilote. Rien ici ne dit jamais qu'un vol est autorisé.
 
 ## Utilisation
 
-1. Choisissez le point : **Centre de la carte** (par défaut), **Choisir
-   sur la carte** (cliquez le point de décollage), ou **Point du vent** (le
-   point choisi dans l'onglet [Vent](wind.md)). Le point est marqué d'une
-   croix violette sur la carte tant que l'onglet est affiché.
+1. Choisissez le point en haut de l'onglet [Point](point.md) (centre de
+   la carte par défaut, point choisi sur la carte, ou mission FlyPath) : le
+   [vent](wind.md) utilise le même.
 2. Choisissez le **jour** du vol : il fixe les heures du soleil et le
    cycle des zones UAS du SIA utilisé.
 3. Cliquez sur **Vérifier**. Une quinzaine de requêtes partent en

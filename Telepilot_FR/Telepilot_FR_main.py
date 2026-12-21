@@ -64,10 +64,9 @@ from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.drones_page import DronesPage
 from Telepilot_FR.gui.layers_page import LayersPage
 from Telepilot_FR.gui.offline_page import OfflinePage
+from Telepilot_FR.gui.point_page import PointPage
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from Telepilot_FR.gui.source_indicators import SourceIndicators
-from Telepilot_FR.gui.verification_page import VerificationPage
-from Telepilot_FR.gui.wind_page import WindPage
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.events import events
@@ -155,9 +154,9 @@ class TelepiloteFrPlugin:
 
         self.dock = TelepiloteDock(main_window)
         self.dock.setWindowIcon(icon)
-        # Pages in the order of a flight preparation: the layers, the data
-        # to get (UAS zones of the SIA…), the areas for the field, then the
-        # wind of the day.
+        # Pages in the order of a flight preparation: the layers of the map,
+        # the take-off point (checks, wind), the data of an area, the areas
+        # for the field, then the drones.
         self.download_page = DownloadPage(canvas=self.iface.mapCanvas())
         self.layers_page = LayersPage(
             canvas=self.iface.mapCanvas(),
@@ -167,6 +166,13 @@ class TelepiloteFrPlugin:
             self.layers_page,
             self.tr("Layers"),
             self.tr("Layers useful to prepare a flight"),
+        )
+        # The take-off point: what the data say there, and the wind.
+        self.point_page = PointPage(canvas=self.iface.mapCanvas())
+        self.dock.add_page(
+            self.point_page,
+            self.tr("Point"),
+            self.tr("The take-off point: checks of the data and wind"),
         )
         self.dock.add_page(
             self.download_page,
@@ -179,23 +185,6 @@ class TelepiloteFrPlugin:
             self.offline_page,
             self.tr("Offline"),
             self.tr("Layers of an area for use without network"),
-        )
-        # Wind at the take-off point: "can I fly at that hour?".
-        self.wind_page = WindPage(canvas=self.iface.mapCanvas())
-        self.dock.add_page(
-            self.wind_page,
-            self.tr("Wind"),
-            self.tr("Wind forecast at the take-off point"),
-        )
-        # What the data say at the take-off point, the Wind point at hand.
-        self.verification_page = VerificationPage(
-            canvas=self.iface.mapCanvas(),
-            wind_point=lambda: self.wind_page.point() if self.wind_page else None,
-        )
-        self.dock.add_page(
-            self.verification_page,
-            self.tr("Verification"),
-            self.tr("What the data say at the take-off point"),
         )
         # Info icons next to the catalogue layers in the QGIS layer tree.
         self.source_indicators = SourceIndicators(self.iface.layerTreeView())
@@ -280,14 +269,11 @@ class TelepiloteFrPlugin:
             with contextlib.suppress(TypeError, RuntimeError):
                 events().librariesChanged.disconnect(self.drones_page.reload_libraries)
             self.drones_page = None
-        if getattr(self, "wind_page", None) is not None:
-            self.wind_page.shutdown()  # marker and map tool off the map
-            self.wind_page = None
-        if getattr(self, "verification_page", None) is not None:
+        if getattr(self, "point_page", None) is not None:
             # Marker and map tool off the map; a check still running is
             # cancelled and its end ignored.
-            self.verification_page.shutdown()
-            self.verification_page = None
+            self.point_page.shutdown()
+            self.point_page = None
         if getattr(self, "download_page", None) is not None:
             # A LiDAR HD download still running is cancelled.
             self.download_page.shutdown()

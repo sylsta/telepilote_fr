@@ -21,10 +21,9 @@ panel automatically again.
 | Tab | Content |
 | --- | --- |
 | Layers | the [layers](layers.md) useful to prepare a flight, added to the project in one click, and the import of the UAS geographical zones of the SIA |
+| Point | the [take-off point](point.md), chosen once, with two sections: Checks ([what the data say](verification.md) there: UAS zones, restrictions, ZICAD, protected areas, distances, Centipède base, sun) and Wind ([forecast](wind.md) hour by hour at 10, 80 and 120 m) |
 | Download | [data of an area to keep and process](download.md): the LiDAR HD models, the RGE ALTI and the BD TOPO of an area |
 | Offline | [offline areas](offline.md): the layers of an area downloaded for the field, the project switched to them and back |
-| Wind | the [wind forecast](wind.md) at the take-off point, hour by hour, at 10, 80 and 120 m |
-| Verification | [what the data say](verification.md) at the take-off point: UAS zones, restrictions, ZICAD, protected areas, distances, Centipède base, sun |
 | Drones | the team's [drone inventory](drones.md) |
 
 At the right end of the tab bar, two small buttons: **?** (this

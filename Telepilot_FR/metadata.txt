@@ -27,7 +27,7 @@ about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en
 
 	Il donne la prévision du vent au point de décollage, heure par heure à 10, 80 et 120 m (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial).
 
-	Son onglet Vérification dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
+	Son onglet Point dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
 	Il tient l'inventaire des drones de l'équipe dans une bibliothèque personnelle ou dans des dossiers d'équipe partagés avec Nextcloud. Il fonctionne seul, et à côté du planificateur de missions FlyPath quand il est installé.
 
@@ -39,7 +39,7 @@ about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en
 
 	It gives the forecast of the wind at the take-off point, hour by hour at 10, 80 and 120 m (Météo-France models via Open-Meteo; its free service is for non-commercial use only).
 
-	Its Verification tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
+	Its Point tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
 
 	It keeps the team's drone inventory in a personal library or in team folders shared with Nextcloud. It works on its own, and next to the FlyPath mission planner when it is installed.
 
@@ -53,7 +53,7 @@ about[en]=Télépilote FR helps remote pilots prepare drone flights in France wi
 
 	It gives the forecast of the wind at the take-off point, hour by hour at 10, 80 and 120 m (Météo-France models via Open-Meteo; its free service is for non-commercial use only).
 
-	Its Verification tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
+	Its Point tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
 
 	It keeps the team's drone inventory in a personal library or in team folders shared with Nextcloud. It works on its own, and next to the FlyPath mission planner when it is installed.
 
@@ -66,7 +66,7 @@ about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de dron
 
 	Il donne la prévision du vent au point de décollage, heure par heure à 10, 80 et 120 m (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial).
 
-	Son onglet Vérification dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
+	Son onglet Point dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
 	Il tient l'inventaire des drones de l'équipe dans une bibliothèque personnelle ou dans des dossiers d'équipe partagés avec Nextcloud. Il fonctionne seul, et à côté du planificateur de missions FlyPath quand il est installé.
 
@@ -76,8 +76,9 @@ about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de dron
 changelog=
     0.2.0 (2026-12-21)
         Added:
-        - "Verification" tab, next to Wind: what the data say at a take-off point (map centre, point clicked on the map or point of the Wind tab) for a chosen day, one row per check: UAS zones of the SIA containing the point (imported cycle in force that day), drone restrictions of the open category (prohibited, maximum height), ZICAD, protected areas (with their INPN page), nearest residential area within 1 km (flagged closer than the 150 m of the A3 subcategory), activity or interest areas and obstacles (power lines, point structures) within 500 m, nearest active Centipède base and its position control, sunrise, sunset and civil twilight. Run in the background on request; each row gives its source; "nothing found" is never presented as an authorisation, and a source that cannot be read is said so
+        - checks at the take-off point (Checks section of the Point tab): what the data say at the point for a chosen day, one row per check: UAS zones of the SIA containing the point (imported cycle in force that day), drone restrictions of the open category (prohibited, maximum height), ZICAD, protected areas (with their INPN page), nearest residential area within 1 km (flagged closer than the 150 m of the A3 subcategory), activity or interest areas and obstacles (power lines, point structures) within 500 m, nearest active Centipède base and its position control, sunrise, sunset and civil twilight. Run in the background on request; each row gives its source; "nothing found" is never presented as an authorisation, and a source that cannot be read is said so
         Changed:
+        - the Wind and Verification tabs are the two sections, Checks and Wind, of one "Point" tab, second after Layers: the take-off point (map centre, point clicked on the map or FlyPath mission) is chosen once at the top and marked once on the map
         - the UAS zones of the SIA are imported on the Layers page (Import… and a button to the download page of the SIA, next to the line of the cycle in force), no longer on the Download page, which keeps the data of an area
         - About is no longer a tab: Help and About are under a "?" button at the end of the tab bar, next to a Settings button; About Télépilote FR is also in the Plugins menu
         - the "Range" entry in the legend of the Centipède bases is unfolded when the layer is added, so that its circles (active and off bases) are seen at once

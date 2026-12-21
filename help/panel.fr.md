@@ -23,10 +23,9 @@ replace plus jamais son panneau automatiquement.
 | Onglet | Contenu |
 | --- | --- |
 | Couches | les [couches](layers.md) utiles pour préparer un vol, ajoutées au projet en un clic, et l'import des zones géographiques UAS du SIA |
+| Point | le [point de décollage](point.md), choisi une fois, avec deux sections : Vérifications ([ce que disent les données](verification.md) en ce point : zones UAS, restrictions, ZICAD, espaces protégés, distances, base Centipède, soleil) et Vent ([prévision](wind.md) heure par heure à 10, 80 et 120 m) |
 | Téléchargement | les [données d'une zone à garder et à traiter](download.md) : les modèles LiDAR HD, le RGE ALTI et la BD TOPO d'une zone |
 | Hors ligne | les [zones hors ligne](offline.md) : les couches d'une zone téléchargées pour le terrain, le projet basculé vers elles et inversement |
-| Vent | la [prévision du vent](wind.md) au point de décollage, heure par heure, à 10, 80 et 120 m |
-| Vérification | [ce que disent les données](verification.md) au point de décollage : zones UAS, restrictions, ZICAD, espaces protégés, distances, base Centipède, soleil |
 | Drones | l'[inventaire des drones](drones.md) de l'équipe |
 
 Au bout de la barre d'onglets, deux petits boutons : **?** (cette

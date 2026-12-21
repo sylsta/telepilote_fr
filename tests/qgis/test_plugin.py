@@ -31,10 +31,9 @@ def test_without_flypath_the_panel_goes_right(iface):
     assert not QgsSettings().value(KEY_DOCK_PLACED, False, type=bool)
     assert [plugin.dock.tabs.tabText(i) for i in range(plugin.dock.tabs.count())] == [
         "Layers",
+        "Point",
         "Download",
         "Offline",
-        "Wind",
-        "Verification",
         "Drones",
     ]
     # Help, About and Settings: buttons at the end of the tab bar.

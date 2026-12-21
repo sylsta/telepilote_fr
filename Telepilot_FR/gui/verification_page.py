@@ -7,8 +7,6 @@ Layout (narrow panel)::
 
     What the data say at the point. "Nothing found" never means that the
     flight is allowed: the regulations and the decision stay with you.
-    Point  43.6108° N, 3.8767° E                             marked on
-    [Map centre] [Pick on map] [Wind point]                  the map
     Day [21/12/2026]          [          Check          ]
     ┌─────────────────────────┬──────────────────────────────────────┐
     │ ⛔ ZICAD                 │ In a ZICAD: no aerial data capture…  │
@@ -25,8 +23,8 @@ Layout (narrow panel)::
 * the statuses (core/checks.py) never say that a flight is allowed;
   each row gives the data it was read in, in its tooltip, and a row with
   a page (INPN, authority of a UAS zone) opens it on a double click;
-* the point: the centre of the map, a point clicked on the map, or the
-  point of the Wind page; it is marked on the map while the page is shown.
+* the point is the take-off point of the Point page (gui/point_picker.py,
+  shared with the wind); used alone (tests), the page makes its own.
 """
 
 from __future__ import annotations
@@ -34,18 +32,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import date, datetime
 
-from qgis.core import (
-    Qgis,
-    QgsApplication,
-    QgsBlockingNetworkRequest,
-    QgsCoordinateReferenceSystem,
-    QgsCoordinateTransform,
-    QgsGeometry,
-    QgsPointXY,
-    QgsProject,
-    QgsTask,
-)
-from qgis.gui import QgsMapToolEmitPoint, QgsRubberBand
+from qgis.core import QgsApplication, QgsBlockingNetworkRequest, QgsTask
 from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt, QUrl
 from qgis.PyQt.QtGui import QBrush, QColor, QDesktopServices, QFont
 from qgis.PyQt.QtNetwork import QNetworkRequest
@@ -66,9 +53,8 @@ from Telepilot_FR.core import checks, sia, verification
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import sia_files, style
 from Telepilot_FR.gui.layer_styles import restriction_label
+from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt.compat import qenum
-
-WGS84 = "EPSG:4326"
 
 #: Mark of each status in the first column: no tick for "nothing found",
 #: which must not read as "allowed".
@@ -167,38 +153,31 @@ class VerificationPage(QWidget):
         project=None,
         canvas=None,
         runner: Callable | None = None,
-        wind_point: Callable | None = None,
+        picker: PointPicker | None = None,
     ):
         """
         :param canvas: the map canvas (its centre is the default point).
         :param runner: ``runner(lon, lat, day, sia_folder, on_done)``
             (:func:`task_runner`; the tests give a synchronous one).
-        :param wind_point: returns the point of the Wind page, or None.
+        :param picker: the shared :class:`PointPicker` of the Point page;
+            None: the page makes and shows its own.
         """
         super().__init__(parent)
         self._project = project
-        self._canvas = canvas
         self._runner = runner or task_runner
-        self._wind_point = wind_point
-        self._point: tuple[float, float] | None = None  # (lon, lat) WGS 84
-        self._pick_tool = None
-        self._previous_tool = None
+        self._own_picker = picker is None
+        self.picker = picker or PointPicker(self, project, canvas)
         self._busy = False
         self._closed = False
         self.report: verification.Report | None = None
-        self.marker = None
-        if canvas is not None:
-            self.marker = QgsRubberBand(canvas, Qgis.GeometryType.Point)
-            self.marker.setColor(QColor(150, 40, 150))
-            self.marker.setIcon(qenum(QgsRubberBand, "IconType.ICON_X"))
-            self.marker.setIconSize(14)
-            self.marker.setWidth(3)
-            self.marker.hide()
         self._build_ui()
         self.refresh_state()
 
-    def project(self):
-        return self._project or QgsProject.instance()
+    def point(self) -> tuple[float, float] | None:
+        return self.picker.point()
+
+    def set_point(self, lon: float, lat: float) -> None:
+        self.picker.set_point(lon, lat)
 
     # ------------------------------------------------------------------
     # User interface
@@ -211,18 +190,6 @@ class VerificationPage(QWidget):
                 "decision stay with the remote pilot."
             )
         )
-        self.point_label = QLabel()
-        self.centre_button = QPushButton(self.tr("Map centre"))
-        self.centre_button.setToolTip(self.tr("Check the centre of the map"))
-        self.pick_button = QPushButton(self.tr("Pick on map"))
-        self.pick_button.setToolTip(self.tr("Click the take-off point on the map"))
-        self.wind_button = QPushButton(self.tr("Wind point"))
-        self.wind_button.setToolTip(self.tr("The point chosen in the Wind page"))
-        point_row = QHBoxLayout()
-        point_row.addWidget(self.centre_button)
-        point_row.addWidget(self.pick_button)
-        point_row.addWidget(self.wind_button)
-
         self.day_edit = QDateEdit(QDate.currentDate())
         self.day_edit.setCalendarPopup(True)
         self.day_edit.setToolTip(
@@ -257,128 +224,29 @@ class VerificationPage(QWidget):
         self.status_label = style.help_label("")
         layout = QVBoxLayout(self)
         layout.addWidget(self.caveat_label)
-        layout.addWidget(self.point_label)
-        layout.addLayout(point_row)
+        if self._own_picker:
+            layout.addWidget(self.picker)
         layout.addLayout(day_row)
         layout.addWidget(self.tree, 1)
         layout.addWidget(self.status_label)
 
-        self.centre_button.clicked.connect(lambda: self.use_map_centre())
-        self.pick_button.clicked.connect(lambda: self.start_picking())
-        self.wind_button.clicked.connect(lambda: self.use_wind_point())
         self.check_button.clicked.connect(lambda: self.check())
         self.tree.itemDoubleClicked.connect(self._open_link)
+        self.picker.failed.connect(self.status_label.setText)
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
         self.refresh_state()
-        self._show_marker()
-
-    def hideEvent(self, event):  # noqa: N802 - Qt override
-        super().hideEvent(event)
-        if self.marker is not None:
-            self.marker.hide()
 
     def refresh_state(self) -> None:
-        for widget in (
-            self.centre_button,
-            self.pick_button,
-            self.wind_button,
-            self.check_button,
-            self.day_edit,
-        ):
+        for widget in (self.check_button, self.day_edit):
             widget.setEnabled(not self._busy)
-        self.pick_button.setEnabled(
-            self.pick_button.isEnabled() and self._canvas is not None
-        )
-        self.wind_button.setEnabled(
-            self.wind_button.isEnabled() and self._wind_point is not None
-        )
-        self._show_point()
+        if self._own_picker:
+            self.picker.set_enabled(not self._busy)
         if self.report is None and not self._busy:
             self.status_label.setText(
                 self.tr("Choose the take-off point and the day, then click Check.")
             )
-
-    # ------------------------------------------------------------------
-    # Point
-    # ------------------------------------------------------------------
-    def set_point(self, lon: float, lat: float) -> None:
-        """Use (lon, lat), WGS 84 degrees, as the take-off point."""
-        self._point = (lon, lat)
-        self._show_point()
-        self._show_marker()
-
-    def point(self) -> tuple[float, float] | None:
-        return self._point
-
-    def _to_wgs84(self, x: float, y: float, crs) -> tuple[float, float]:
-        transform = QgsCoordinateTransform(
-            crs, QgsCoordinateReferenceSystem(WGS84), self.project()
-        )
-        point = transform.transform(QgsPointXY(x, y))
-        return point.x(), point.y()
-
-    def use_map_centre(self) -> bool:
-        if self._canvas is None:
-            return False
-        centre = self._canvas.extent().center()
-        crs = self._canvas.mapSettings().destinationCrs()
-        self.set_point(*self._to_wgs84(centre.x(), centre.y(), crs))
-        return True
-
-    def use_wind_point(self) -> bool:
-        point = self._wind_point() if self._wind_point is not None else None
-        if point is None:
-            self.status_label.setText(self.tr("The Wind page has no point yet."))
-            return False
-        self.set_point(*point)
-        return True
-
-    def start_picking(self) -> None:
-        if self._canvas is None:
-            return
-        if self._pick_tool is None:
-            self._pick_tool = QgsMapToolEmitPoint(self._canvas)
-            self._pick_tool.canvasClicked.connect(self._picked)
-        current = self._canvas.mapTool()
-        if current is not self._pick_tool:
-            self._previous_tool = current
-        self._canvas.setMapTool(self._pick_tool)
-
-    def _picked(self, point, _button=None) -> None:
-        crs = self._canvas.mapSettings().destinationCrs()
-        self.set_point(*self._to_wgs84(point.x(), point.y(), crs))
-        if self._previous_tool is not None:
-            self._canvas.setMapTool(self._previous_tool)
-        else:
-            self._canvas.unsetMapTool(self._pick_tool)
-
-    def _show_point(self) -> None:
-        if self._point is None:
-            self.point_label.setText(self.tr("Point: centre of the map"))
-            return
-        lon, lat = self._point
-        self.point_label.setText(
-            self.tr("Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}").format(
-                lat=abs(lat),
-                ns=self.tr("N") if lat >= 0 else self.tr("S"),
-                lon=abs(lon),
-                ew=self.tr("E") if lon >= 0 else self.tr("W"),
-            )
-        )
-
-    def _show_marker(self) -> None:
-        if self.marker is None:
-            return
-        if self._point is None or not self.isVisible():
-            self.marker.hide()
-            return
-        self.marker.setToGeometry(
-            QgsGeometry.fromPointXY(QgsPointXY(*self._point)),
-            QgsCoordinateReferenceSystem(WGS84),
-        )
-        self.marker.show()
 
     # ------------------------------------------------------------------
     # Checks
@@ -394,13 +262,13 @@ class VerificationPage(QWidget):
         """
         if self._busy:
             return False
-        if self._point is None and not self.use_map_centre():
+        if self.point() is None and not self.picker.use_map_centre():
             self.status_label.setText(self.tr("Choose a point first."))
             return False
         self._busy = True
         self.refresh_state()
         self.status_label.setText(self.tr("Asking the services…"))
-        lon, lat = self._point
+        lon, lat = self.point()
         self._runner(lon, lat, self.day(), sia_files.sia_folder(), self._received)
         return True
 
@@ -761,14 +629,11 @@ class VerificationPage(QWidget):
         )
 
     def shutdown(self) -> None:
-        """The plugin is unloaded: remove the marker and the map tool,
-        cancel a check still running."""
+        """The plugin is unloaded: cancel a check still running; the
+        page's own picker leaves the map (a shared one is shut down by the
+        Point page)."""
         self._closed = True
         for task in list(_RUNNING):
             task.cancel()
-        if self.marker is not None and self._canvas is not None:
-            self._canvas.scene().removeItem(self.marker)
-            self.marker = None
-        if self._pick_tool is not None and self._canvas is not None:
-            self._canvas.unsetMapTool(self._pick_tool)
-            self._pick_tool = None
+        if self._own_picker:
+            self.picker.shutdown()

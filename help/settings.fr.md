@@ -174,7 +174,7 @@ valeur à l'enregistrement des réglages.
 ## Vent (Open-Meteo)
 
 - **Afficher la prévision du vent** : activé par défaut ; désactivé,
-  l'onglet [Vent](wind.md) n'envoie plus aucune requête.
+  la section [Vent](wind.md) de l'onglet Point n'envoie plus aucune requête.
 - **Mettre en évidence au-delà de** : la limite indicative (36 km/h par
   défaut ; *aucune* pour ne rien mettre en évidence). Seulement
   indicative : la limite est celle du manuel du drone.

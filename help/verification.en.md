@@ -1,6 +1,6 @@
 # Verification
 
-The **Verification** tab says what the data say at a take-off point, check
+The **Checks** section of the [Point](point.md) tab says what the data say at a take-off point, check
 by check: the UAS geographical zones of the SIA, the drone restrictions of
 the open category, the ZICAD, the protected areas, the distance to the
 residential areas, the activity or interest areas and the obstacles
@@ -12,14 +12,13 @@ around, the nearest Centipède RTK base, and the times of the sun.
     or late, some rules are in no data at all (gatherings of people, an
     order of the prefect, a NOTAM, the consent of the landowner), and the
     regulations in force, the decision to fly and its responsibility stay
-    with the remote pilot. The tab never says that a flight is allowed.
+    with the remote pilot. Nothing here ever says that a flight is allowed.
 
 ## Use
 
-1. Choose the point: **Map centre** (by default), **Pick on map** (click
-   the take-off point), or **Wind point** (the point chosen in the
-   [Wind](wind.md) tab). The point is marked with a purple cross on the
-   map while the tab is shown.
+1. Choose the point at the top of the [Point](point.md) tab (map centre
+   by default, a point picked on the map, or the FlyPath mission): the
+   [wind](wind.md) uses the same one.
 2. Choose the **day** of the flight: it sets the times of the sun and the
    cycle of the UAS zones of the SIA used.
 3. Click **Check**. About fifteen requests are sent in the background (the

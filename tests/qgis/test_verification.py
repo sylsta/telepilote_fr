@@ -159,26 +159,18 @@ def test_check_at_the_map_centre(qgis_app, personal_root, project, canvas):
 
 def test_failure_and_points(qgis_app, personal_root, project, canvas):
     runner = SyncRunner(fail="boom")
-    page = VerificationPage(
-        project=project, canvas=canvas, runner=runner, wind_point=lambda: (2.35, 48.85)
-    )
+    page = VerificationPage(project=project, canvas=canvas, runner=runner)
     try:
-        assert page.use_wind_point()
-        assert page.point() == (2.35, 48.85)
+        page.set_point(2.35, 48.85)
         assert page.check()
+        assert runner.calls[0][:2] == (2.35, 48.85)
         assert "boom" in page.status_label.text()
         assert page.check_button.isEnabled()
         assert page.tree.topLevelItemCount() == 0
-    finally:
-        page.shutdown()
-        destroy(page)
-
-
-def test_no_wind_point(qgis_app, personal_root, project, canvas):
-    page = VerificationPage(project=project, canvas=canvas, wind_point=lambda: None)
-    try:
-        assert not page.use_wind_point()
-        assert page.point() is None
+        # No FlyPath mission: said, the point stays.
+        assert not page.picker.use_flypath()
+        assert "FlyPath" in page.status_label.text()
+        assert page.point() == (2.35, 48.85)
     finally:
         page.shutdown()
         destroy(page)

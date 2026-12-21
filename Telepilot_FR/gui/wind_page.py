@@ -6,8 +6,6 @@ Layout (narrow panel)::
 
     ⚠ Free Open-Meteo service: non-commercial use only…   (until a key)
     Forecast for a model cell, not a measurement…          (always)
-    Point  43.611 N, 3.877 E                                 marked on
-    [Map centre] [Pick on map] [FlyPath mission]             the map
     [                    Refresh                    ]
     ┌──────┬──────┬──────┬───────┬────────┬───────────┐
     │ Hour │ 10 m │ 80 m │ 120 m │ Gusts  │ Direction │  km/h; above
@@ -19,9 +17,8 @@ Layout (narrow panel)::
 
 * a forecast is asked only on **Refresh** (one request), never on its
   own nor when the map moves: the free service has fair-use limits;
-* the point: the centre of the map (default), a point clicked on the map
-  (**Pick on map**), or the centre of the FlyPath mission shown in the
-  project; it is marked on the map while the page is shown;
+* the point is the take-off point of the Point page (gui/point_picker.py,
+  shared with the checks); used alone (tests), the page makes its own;
 * the last forecast is kept (personal library) and shown again without
   network, with its age, never as a fresh one;
 * the indicative limit and the Open-Meteo key are in the settings; the
@@ -33,22 +30,12 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from qgis.core import (
-    Qgis,
-    QgsCoordinateReferenceSystem,
-    QgsCoordinateTransform,
-    QgsGeometry,
-    QgsNetworkAccessManager,
-    QgsPointXY,
-    QgsProject,
-)
-from qgis.gui import QgsMapToolEmitPoint, QgsRubberBand
+from qgis.core import QgsNetworkAccessManager, QgsProject
 from qgis.PyQt.QtCore import QCoreApplication, QUrl
 from qgis.PyQt.QtGui import QBrush, QColor, QFont
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
-    QHBoxLayout,
     QHeaderView,
     QLabel,
     QPushButton,
@@ -58,13 +45,11 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from Telepilot_FR.core import offline, wind
-from Telepilot_FR.gui import offline as offline_gui
+from Telepilot_FR.core import wind
 from Telepilot_FR.gui import style
+from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
-
-WGS84 = "EPSG:4326"
 
 #: A forecast older than this (hours) is shown with a warning.
 OLD_FORECAST_HOURS = 3
@@ -100,29 +85,21 @@ def network_fetch(url: str, done) -> None:
 class WindPage(QWidget):
     """Hour by hour wind forecast at a point."""
 
-    def __init__(self, parent=None, project=None, canvas=None, fetch=None):
+    def __init__(self, parent=None, project=None, canvas=None, fetch=None, picker=None):
         """
         :param canvas: the map canvas (its centre is the default point).
         :param fetch: ``fetch(url, done)`` (:func:`network_fetch`; the
             tests give their own).
+        :param picker: the shared :class:`PointPicker` of the Point page;
+            None: the page makes and shows its own.
         """
         super().__init__(parent)
         self._project = project
-        self._canvas = canvas
         self._fetch = fetch or network_fetch
-        self._point: tuple[float, float] | None = None  # (lon, lat) WGS 84
-        self._pick_tool = None
-        self._previous_tool = None
+        self._own_picker = picker is None
+        self.picker = picker or PointPicker(self, project, canvas)
         self._busy = False
         self.forecast: wind.Forecast | None = None
-        self.marker = None
-        if canvas is not None:
-            self.marker = QgsRubberBand(canvas, Qgis.GeometryType.Point)
-            self.marker.setColor(QColor(230, 120, 0))
-            self.marker.setIcon(qenum(QgsRubberBand, "IconType.ICON_CIRCLE"))
-            self.marker.setIconSize(12)
-            self.marker.setWidth(3)
-            self.marker.hide()
         self._build_ui()
         # The last forecast kept, shown again (with its age).
         self.show_forecast(wind.load_last(preferences.personal_root()))
@@ -130,6 +107,30 @@ class WindPage(QWidget):
 
     def project(self):
         return self._project or QgsProject.instance()
+
+    # The point is the picker's (kept here for the callers and the tests).
+    @property
+    def marker(self):
+        return self.picker.marker
+
+    @property
+    def point_label(self):
+        return self.picker.point_label
+
+    def point(self) -> tuple[float, float] | None:
+        return self.picker.point()
+
+    def set_point(self, lon: float, lat: float) -> None:
+        self.picker.set_point(lon, lat)
+
+    def use_map_centre(self) -> bool:
+        return self.picker.use_map_centre()
+
+    def use_flypath(self) -> bool:
+        return self.picker.use_flypath()
+
+    def _picked(self, point, button=None) -> None:
+        self.picker._picked(point, button)
 
     # ------------------------------------------------------------------
     # User interface
@@ -153,19 +154,6 @@ class WindPage(QWidget):
             self.tr("The wind forecast is turned off in the settings.")
         )
 
-        self.point_label = QLabel()
-        self.centre_button = QPushButton(self.tr("Map centre"))
-        self.centre_button.setToolTip(self.tr("Forecast at the centre of the map"))
-        self.pick_button = QPushButton(self.tr("Pick on map"))
-        self.pick_button.setToolTip(self.tr("Click the take-off point on the map"))
-        self.flypath_button = QPushButton(self.tr("FlyPath mission"))
-        self.flypath_button.setToolTip(
-            self.tr("Forecast at the centre of the mission shown by FlyPath")
-        )
-        point_row = QHBoxLayout()
-        point_row.addWidget(self.centre_button)
-        point_row.addWidget(self.pick_button)
-        point_row.addWidget(self.flypath_button)
         self.refresh_button = QPushButton(self.tr("Refresh"))
         self.refresh_button.setToolTip(
             self.tr("Ask Open-Meteo for the forecast at the point (one request)")
@@ -211,27 +199,19 @@ class WindPage(QWidget):
         layout.addWidget(self.licence_label)
         layout.addWidget(self.caveat_label)
         layout.addWidget(self.off_label)
-        layout.addWidget(self.point_label)
-        layout.addLayout(point_row)
+        if self._own_picker:
+            layout.addWidget(self.picker)
         layout.addWidget(self.refresh_button)
         layout.addWidget(self.table, 1)
         layout.addWidget(self.status_label)
         layout.addWidget(self.attribution_label)
 
-        self.centre_button.clicked.connect(lambda: self.use_map_centre())
-        self.pick_button.clicked.connect(lambda: self.start_picking())
-        self.flypath_button.clicked.connect(lambda: self.use_flypath())
         self.refresh_button.clicked.connect(lambda: self.refresh())
+        self.picker.failed.connect(self.status_label.setText)
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
         self.refresh_state()
-        self._show_marker()
-
-    def hideEvent(self, event):  # noqa: N802 - Qt override
-        super().hideEvent(event)
-        if self.marker is not None:
-            self.marker.hide()
 
     def refresh_state(self) -> None:
         """Settings may have changed: warning, on/off, limit."""
@@ -241,106 +221,10 @@ class WindPage(QWidget):
             f"color: {style.css(style.warning_color(self))};"
         )
         self.off_label.setVisible(not enabled)
-        for widget in (
-            self.centre_button,
-            self.pick_button,
-            self.flypath_button,
-            self.refresh_button,
-        ):
-            widget.setEnabled(enabled and not self._busy)
-        self.pick_button.setEnabled(
-            self.pick_button.isEnabled() and self._canvas is not None
-        )
-        self._show_point()
+        self.refresh_button.setEnabled(enabled and not self._busy)
+        if self._own_picker:
+            self.picker.set_enabled(enabled and not self._busy)
         self.show_forecast(self.forecast)
-
-    # ------------------------------------------------------------------
-    # Point
-    # ------------------------------------------------------------------
-    def set_point(self, lon: float, lat: float) -> None:
-        """Use (lon, lat), WGS 84 degrees, as the take-off point."""
-        self._point = (lon, lat)
-        self._show_point()
-        self._show_marker()
-
-    def point(self) -> tuple[float, float] | None:
-        return self._point
-
-    def _to_wgs84(self, x: float, y: float, crs) -> tuple[float, float]:
-        transform = QgsCoordinateTransform(
-            crs, QgsCoordinateReferenceSystem(WGS84), self.project()
-        )
-        point = transform.transform(QgsPointXY(x, y))
-        return point.x(), point.y()
-
-    def use_map_centre(self) -> bool:
-        if self._canvas is None:
-            return False
-        centre = self._canvas.extent().center()
-        crs = self._canvas.mapSettings().destinationCrs()
-        self.set_point(*self._to_wgs84(centre.x(), centre.y(), crs))
-        return True
-
-    def use_flypath(self) -> bool:
-        """Centre of the FlyPath mission shown in the project."""
-        box = offline_gui.flypath_box(self.project())
-        if box is None:
-            self.status_label.setText(
-                self.tr("FlyPath shows no mission in the project.")
-            )
-            return False
-        self.set_point(
-            *offline.mercator_to_lonlat(
-                (box.xmin + box.xmax) / 2, (box.ymin + box.ymax) / 2
-            )
-        )
-        return True
-
-    def start_picking(self) -> None:
-        """Let the user click the take-off point on the map."""
-        if self._canvas is None:
-            return
-        if self._pick_tool is None:
-            self._pick_tool = QgsMapToolEmitPoint(self._canvas)
-            self._pick_tool.canvasClicked.connect(self._picked)
-        current = self._canvas.mapTool()
-        if current is not self._pick_tool:
-            self._previous_tool = current
-        self._canvas.setMapTool(self._pick_tool)
-
-    def _picked(self, point, _button=None) -> None:
-        crs = self._canvas.mapSettings().destinationCrs()
-        self.set_point(*self._to_wgs84(point.x(), point.y(), crs))
-        if self._previous_tool is not None:
-            self._canvas.setMapTool(self._previous_tool)
-        else:
-            self._canvas.unsetMapTool(self._pick_tool)
-
-    def _show_point(self) -> None:
-        if self._point is None:
-            self.point_label.setText(self.tr("Point: centre of the map"))
-            return
-        lon, lat = self._point
-        self.point_label.setText(
-            self.tr("Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}").format(
-                lat=abs(lat),
-                ns=self.tr("N") if lat >= 0 else self.tr("S"),
-                lon=abs(lon),
-                ew=self.tr("E") if lon >= 0 else self.tr("W"),
-            )
-        )
-
-    def _show_marker(self) -> None:
-        if self.marker is None:
-            return
-        if self._point is None or not self.isVisible():
-            self.marker.hide()
-            return
-        self.marker.setToGeometry(
-            QgsGeometry.fromPointXY(QgsPointXY(*self._point)),
-            QgsCoordinateReferenceSystem(WGS84),
-        )
-        self.marker.show()
 
     # ------------------------------------------------------------------
     # Forecast
@@ -352,10 +236,10 @@ class WindPage(QWidget):
         """
         if not preferences.wind_enabled() or self._busy:
             return False
-        if self._point is None and not self.use_map_centre():
+        if self.point() is None and not self.use_map_centre():
             self.status_label.setText(self.tr("Choose a point first."))
             return False
-        lon, lat = self._point
+        lon, lat = self.point()
         url = wind.forecast_url(lat, lon, preferences.open_meteo_key())
         self._busy = True
         self.refresh_state()
@@ -445,10 +329,7 @@ class WindPage(QWidget):
         return text
 
     def shutdown(self) -> None:
-        """The plugin is unloaded: remove the marker and the map tool."""
-        if self.marker is not None and self._canvas is not None:
-            self._canvas.scene().removeItem(self.marker)
-            self.marker = None
-        if self._pick_tool is not None and self._canvas is not None:
-            self._canvas.unsetMapTool(self._pick_tool)
-            self._pick_tool = None
+        """The plugin is unloaded: the page's own picker leaves the map
+        (a shared one is shut down by the Point page)."""
+        if self._own_picker:
+            self.picker.shutdown()

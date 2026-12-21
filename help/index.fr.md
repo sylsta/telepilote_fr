@@ -27,17 +27,16 @@ sites sensibles, obstacles de la BD TOPO, bases RTK Centipède et leur
 portée, géodésie, cadastre et limites administratives, relief et fonds de
 carte ; chaque couche renvoie à la page de sa source.
 
-Sa page **Téléchargement** importe les zones UAS du SIA et récupère des
+Sa page **Téléchargement** récupère des
 données d'une zone à garder et à traiter : modèles et nuages de points
 LiDAR HD, RGE ALTI, BD TOPO ([téléchargement](download.md)).
 
-Sa page **Vent** donne la prévision du vent au point de décollage, heure
-par heure, à 10, 80 et 120 m au-dessus du sol ([vent](wind.md)).
-
-Sa page **Vérification** dit ce que disent les données au point de
-décollage : zones UAS, restrictions drones, ZICAD, espaces protégés,
-distance aux zones d'habitation, sites et obstacles alentour, base
-Centipède la plus proche, heures du soleil ([vérification](verification.md)).
+Sa page **Point** porte sur le [point de décollage](point.md), choisi une
+fois : ce que disent les données en ce point (zones UAS, restrictions
+drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et
+obstacles alentour, base Centipède la plus proche, heures du soleil :
+[vérifications](verification.md)), et la prévision du vent, heure par
+heure, à 10, 80 et 120 m au-dessus du sol ([vent](wind.md)).
 
 Sa page **Hors ligne** télécharge les couches du projet pour une zone, et
 fait basculer le projet vers les copies locales, pour
@@ -55,8 +54,7 @@ fait basculer le projet vers les copies locales, pour
 - [Inventaire des drones](drones.md)
 - [Couches](layers.md)
 - [Téléchargement](download.md)
-- [Vent](wind.md)
-- [Vérification](verification.md)
+- [Point de décollage](point.md) : [vérifications](verification.md), [vent](wind.md)
 - [Travailler hors ligne](offline.md)
 - [Réglages et bibliothèques](settings.md)
 - [En cas de problème](troubleshooting.md)

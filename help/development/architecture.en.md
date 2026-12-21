@@ -41,8 +41,10 @@ Telepilot_FR/
 │   ├── layer_styles.py   styles of the vector layers
 │   ├── offline.py        offline areas: download task, switch, extents
 │   ├── offline_page.py   the Offline page (prepare, list, switch, delete)
-│   ├── wind_page.py      the Wind page (point, request, table)
-│   ├── verification_page.py  the Verification page and its task
+│   ├── point_page.py     the Point page: the point, Checks and Wind sections
+│   ├── point_picker.py   the take-off point (buttons, marker), shared
+│   ├── wind_page.py      the Wind section (request, table)
+│   ├── verification_page.py  the Checks section and its task
 │   ├── about_page.py     the About window: purpose, limits, links
 │   ├── settings_page.py  page of the QGIS options (libraries, user name)
 │   ├── style.py          palette colours, icons, help labels
@@ -216,8 +218,10 @@ stored encrypted in QGIS's authentication database
 exists, so that users without a key are never asked for the master
 password. `gui/wind_page.py` asks one forecast per click on Refresh,
 through `QgsNetworkAccessManager` (proxy, SSL), keeps the last answer in
-`<personal library>/wind/last.json` for use without network, and marks
-the point on the map with a `QgsRubberBand` while the page is shown. The
+`<personal library>/wind/last.json` for use without network. The point is
+the one of the Point page (`gui/point_picker.py`, shared with the
+checks), marked on the map with a `QgsRubberBand` while the page is
+shown. The
 weekly service check (`tests/qgis/test_layer_services.py`) calls the free
 service once.
 
