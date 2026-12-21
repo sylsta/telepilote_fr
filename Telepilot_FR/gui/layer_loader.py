@@ -47,6 +47,7 @@ from Telepilot_FR.gui.layer_styles import (
     apply_labels,
     apply_style,
     set_range_min_scale,
+    unfold_range_legend,
 )
 from Telepilot_FR.toolbelt import preferences
 
@@ -364,6 +365,8 @@ def add_layers(
             # service: folded by default, unfolded with the arrow when
             # needed. Vector legends (a few categories) stay unfolded.
             node.setExpanded(False)
+        if source.vector_style == catalog.STYLE_RTK_BASE:
+            unfold_range_legend(node)
         report.added.append(title_of(source))
     if pause is not None and not report.added:
         # Nothing reached the layer tree: the bridge will not update the

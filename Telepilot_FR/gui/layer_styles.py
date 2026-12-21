@@ -447,6 +447,29 @@ def _range_rule(min_scale: int):
     return rule
 
 
+#: Custom property of a layer tree node listing the keys of its unfolded
+#: legend nodes (read by QGIS's layer tree view).
+EXPANDED_LEGEND_NODES = "expandedLegendNodes"
+
+
+def unfold_range_legend(node) -> None:
+    """Unfold the "Range" entry in the legend of the Centipède bases, so
+    that its two circles (active, off bases) are seen at once.
+
+    :param node: the QgsLayerTreeLayer of the layer. QGIS keeps the keys
+        of the unfolded legend entries in a custom property of the node
+        (saved with the project); the key of the range rule is added to it.
+    """
+    if node is None:
+        return
+    keys = node.customProperty(EXPANDED_LEGEND_NODES) or []
+    if isinstance(keys, str):
+        keys = [keys]
+    keys = list(keys)
+    if RANGE_RULE_KEY not in keys:
+        node.setCustomProperty(EXPANDED_LEGEND_NODES, [*keys, RANGE_RULE_KEY])
+
+
 def range_rule_of(layer):
     """The rule of the range circles of a layer of the Centipède bases, or
     ``None`` (another renderer, or a layer of an earlier version)."""

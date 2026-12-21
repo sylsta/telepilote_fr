@@ -491,6 +491,18 @@ def test_range_circles_scale_is_a_setting(page, project):
         page.set_checked(["centipede"])
         page.add_checked()
         layer = layer_loader.layer_ids_in(project)["centipede"]
+        # The "Range" entry of the legend is unfolded: its circles are seen.
+        node = project.layerTreeRoot().findLayer(layer.id())
+        assert layer_styles.RANGE_RULE_KEY in node.customProperty(
+            layer_styles.EXPANDED_LEGEND_NODES
+        )
+        layer_styles.unfold_range_legend(node)  # twice: listed once
+        assert (
+            node.customProperty(layer_styles.EXPANDED_LEGEND_NODES).count(
+                layer_styles.RANGE_RULE_KEY
+            )
+            == 1
+        )
         # The circles, not the bases, follow the scale of the settings.
         assert not layer.hasScaleBasedVisibility()
         rule = layer_styles.range_rule_of(layer)
