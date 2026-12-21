@@ -227,7 +227,7 @@ without lateral limits are drawn as circles. It is for geo-awareness only.
 ## Working offline
 
 To use the layers in the field without network, prepare an area in the
-**Offline** tab: see [Working offline](offline.md).
+**Offline** section of the Zone tab: see [Working offline](offline.md).
 
 ## When a layer cannot be added
 

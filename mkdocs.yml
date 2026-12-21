@@ -66,7 +66,8 @@ plugins:
             The panel: Le panneau
             Drone inventory: Inventaire des drones
             Layers: Couches
-            Download: Téléchargement
+            Data: Données
+            Mission area: Zone de mission
             Wind: Vent
             Take-off point: Point de décollage
             Checks: Vérifications
@@ -92,8 +93,9 @@ nav:
   - Take-off point: point.md
   - Checks: verification.md
   - Wind: wind.md
-  - Download: download.md
+  - Mission area: zone.md
   - Working offline: offline.md
+  - Data: download.md
   - Settings and libraries: settings.md
   - Troubleshooting: troubleshooting.md
   - Changelog: changelog.md

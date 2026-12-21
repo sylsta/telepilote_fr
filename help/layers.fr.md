@@ -237,7 +237,7 @@ sert uniquement à la géovigilance.
 ## Travailler hors ligne
 
 Pour utiliser les couches sur le terrain sans réseau, préparez une zone
-dans l'onglet **Hors ligne** : voir [Travailler hors ligne](offline.md).
+dans la section **Hors ligne** de l'onglet Zone : voir [Travailler hors ligne](offline.md).
 
 ## Quand une couche ne peut pas être ajoutée
 

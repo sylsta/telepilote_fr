@@ -4,23 +4,22 @@ In the field there is often no network. Before leaving, prepare an
 **offline area**: the online layers of the project are downloaded for it,
 and the project can then use these copies without network. Add the layers
 you need to the project first, from the **Layers** tab, then open the
-**Offline** tab. The **visible** layers of the project are taken (those
+**Offline** section of the [Zone](zone.md) tab. The **visible** layers of the project are taken (those
 ticked in the layer tree; the ticks of the Layers tab do not count):
 untick the ones you do not need in the field, the estimate follows.
 
-The top of the tab tells whether the project uses the online services or
+The top of the section tells whether the project uses the online services or
 an offline area (with a warning if the area is old), with **Back online**.
 
 ## Preparing an area
 
 In **Prepare an area**:
 
-1. **Area**: a *Drawn rectangle* (the default: click **Draw** and drag
-   it on the map around the flight area), the *Map view* (the whole map
-   window, often much larger than the flight area), or the *FlyPath
-   mission* shown in the project. A margin of 1 km is added around it.
-   While the tab is shown, the area, margin included, is **outlined in
-   orange on the map**: what is outlined is what is downloaded.
+1. **Area**: chosen at the top of the [Zone](zone.md) tab (drawn
+   rectangle, map view or FlyPath mission). A margin of 1 km is added
+   around it. While the section is shown, the area, margin included, is
+   **outlined in orange on the map**: what is outlined is what is
+   downloaded.
 2. **Name** the area (by default *Area* and the date).
 3. Read the estimate (size of the area, number of layers, tiles, volume,
    duration; hover it for the detail per layer, heaviest first) and click **Prepare the area**. The download runs in the
@@ -39,7 +38,7 @@ old they are when they are older than 28 days (in the warning colour).
 - **Use offline** (or a double click): the layers of the project now read
   the files of the area. Save the project: it reopens offline. Layers of
   the project that are not in the area stay online (a message lists them).
-- **Back online** (top of the tab) points them to their services again.
+- **Back online** (top of the section) points them to their services again.
 - **Delete** removes the files of an area, after confirmation. The area
   the project uses cannot be deleted: go back online first.
 - **Open folder** shows its files.

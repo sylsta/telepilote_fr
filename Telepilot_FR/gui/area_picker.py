@@ -202,6 +202,12 @@ class AreaPicker(QWidget):
     # ------------------------------------------------------------------
     # Outline on the map
     # ------------------------------------------------------------------
+    def set_margin(self, margin_m: float) -> None:
+        """Margin outlined and used by default (the Zone page sets the one
+        of its section shown: offline areas have one, downloads none)."""
+        self.margin_m = margin_m
+        self._show_outline()
+
     def set_outline_visible(self, visible: bool) -> None:
         """Outline the area on the map (while the page is shown)."""
         self._outline_wanted = visible

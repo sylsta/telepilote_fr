@@ -60,13 +60,12 @@ from Telepilot_FR.core.nextcloud import read_sync_folders
 from Telepilot_FR.gui import style
 from Telepilot_FR.gui.about_page import AboutDialog
 from Telepilot_FR.gui.dock import TelepiloteDock
-from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.drones_page import DronesPage
 from Telepilot_FR.gui.layers_page import LayersPage
-from Telepilot_FR.gui.offline_page import OfflinePage
 from Telepilot_FR.gui.point_page import PointPage
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from Telepilot_FR.gui.source_indicators import SourceIndicators
+from Telepilot_FR.gui.zone_page import ZonePage
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.events import events
@@ -155,9 +154,8 @@ class TelepiloteFrPlugin:
         self.dock = TelepiloteDock(main_window)
         self.dock.setWindowIcon(icon)
         # Pages in the order of a flight preparation: the layers of the map,
-        # the take-off point (checks, wind), the data of an area, the areas
-        # for the field, then the drones.
-        self.download_page = DownloadPage(canvas=self.iface.mapCanvas())
+        # the take-off point (checks, wind), the area of the mission (offline,
+        # data), then the drones.
         self.layers_page = LayersPage(
             canvas=self.iface.mapCanvas(),
             bridge=self.iface.layerTreeCanvasBridge(),
@@ -174,17 +172,13 @@ class TelepiloteFrPlugin:
             self.tr("Point"),
             self.tr("The take-off point: checks of the data and wind"),
         )
+        # The area of the mission: taken offline for the field, or its data
+        # downloaded to keep and process.
+        self.zone_page = ZonePage(canvas=self.iface.mapCanvas())
         self.dock.add_page(
-            self.download_page,
-            self.tr("Download"),
-            self.tr("Data of an area to keep and process: LiDAR HD, RGE ALTI, BD TOPO"),
-        )
-        # Offline areas: prepared before leaving, used in the field.
-        self.offline_page = OfflinePage(canvas=self.iface.mapCanvas())
-        self.dock.add_page(
-            self.offline_page,
-            self.tr("Offline"),
-            self.tr("Layers of an area for use without network"),
+            self.zone_page,
+            self.tr("Zone"),
+            self.tr("The area of the mission: offline layers and data to download"),
         )
         # Info icons next to the catalogue layers in the QGIS layer tree.
         self.source_indicators = SourceIndicators(self.iface.layerTreeView())
@@ -274,18 +268,14 @@ class TelepiloteFrPlugin:
             # cancelled and its end ignored.
             self.point_page.shutdown()
             self.point_page = None
-        if getattr(self, "download_page", None) is not None:
-            # A LiDAR HD download still running is cancelled.
-            self.download_page.shutdown()
-            self.download_page = None
         if getattr(self, "source_indicators", None) is not None:
             self.source_indicators.unload()
             self.source_indicators = None
-        if getattr(self, "offline_page", None) is not None:
-            # A download still running is cancelled: its end would call a
+        if getattr(self, "zone_page", None) is not None:
+            # Downloads still running are cancelled: their end would call a
             # page about to be destroyed.
-            self.offline_page.shutdown()
-            self.offline_page = None
+            self.zone_page.shutdown()
+            self.zone_page = None
         if self.settings_factory is not None:
             self.iface.unregisterOptionsWidgetFactory(self.settings_factory)
             self.settings_factory = None

@@ -1,9 +1,10 @@
-# Download
+# Data of the area
 
-The **Download** tab gets source data of an area to keep and to process
-for your own work, in your personal library. (The UAS geographical zones of
-the SIA are imported in the [Layers](layers.md#uas-geographical-zones-of-the-sia) tab.) It complements the **Offline** tab, which
-takes map layers into the field.
+The **Data** section of the [Zone](zone.md) tab gets source data of the
+area to keep and to process for your own work, in your personal library.
+(The UAS geographical zones of the SIA are imported in the
+[Layers](layers.md#uas-geographical-zones-of-the-sia) tab.) It complements
+the **Offline** section, which takes map layers into the field.
 
 ## Elevation models: LiDAR HD and RGE ALTI
 
@@ -24,9 +25,9 @@ linear structures, aerodromes and runways, residential and activity
 areas) into one GeoPackage, added to the project with their styles
 (counted 2 MB per km²).
 
-1. Choose the **area**: a rectangle drawn on the map (**Draw**), the map
-   view, or the FlyPath mission. It is outlined on the map while the tab
-   is shown.
+1. Choose the **area** at the top of the [Zone](zone.md) tab: a rectangle
+   drawn on the map (**Draw**), the map view, or the FlyPath mission. It
+   is outlined on the map, without margin, while the section is shown.
 2. Give it a **name** and tick the **models** you want.
 3. The estimate gives the number of tiles of the grid and the volume at
    most (16 MB per tile and per LiDAR HD model, 4 MB for the RGE ALTI).

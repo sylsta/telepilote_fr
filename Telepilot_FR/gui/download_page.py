@@ -107,7 +107,9 @@ def megabytes(size: int) -> str:
 class DownloadPage(QWidget):
     """Get source data of an area (elevation models, BD TOPO)."""
 
-    def __init__(self, parent=None, project=None, canvas=None, task_manager=None):
+    def __init__(
+        self, parent=None, project=None, canvas=None, task_manager=None, picker=None
+    ):
         """
         :param parent: parent widget.
         :param project: the project where the models are added (the
@@ -115,11 +117,16 @@ class DownloadPage(QWidget):
         :param canvas: the map canvas (area drawn, map view, outline).
         :param task_manager: where the download task runs (QGIS's task
             manager by default; False: not started, the tests run it).
+        :param picker: the shared :class:`AreaPicker` of the Zone page
+            (it shows the area and its outline); None: the page makes and
+            shows its own.
         """
         super().__init__(parent)
         self._project = project
         self._canvas = canvas
         self._tasks = task_manager
+        self._own_picker = picker is None
+        self._shared_picker = picker
         self._task = None  # the running LidarDownloadTask (kept alive here)
         self.last_plan: lidar.Plan | None = None
         self._build_ui()
@@ -137,7 +144,7 @@ class DownloadPage(QWidget):
         intro.setToolTip(
             self.tr(
                 "Source data for your own work, kept in your personal library. "
-                "The map layers for the field are on the Offline page."
+                "The map layers for the field are in the Offline section."
             )
         )
 
@@ -153,7 +160,9 @@ class DownloadPage(QWidget):
                 "updated since 2024: for the areas without LiDAR HD."
             )
         )
-        self.picker = AreaPicker(canvas=self._canvas, project=self._project)
+        self.picker = self._shared_picker or AreaPicker(
+            canvas=self._canvas, project=self._project
+        )
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText(
             self.tr("LiDAR {}").format(date.today().isoformat())
@@ -215,7 +224,8 @@ class DownloadPage(QWidget):
         self.progress_bar.setVisible(False)
         self.cancel_button.setVisible(False)
         form = QFormLayout()
-        form.addRow(self.tr("Area"), self.picker)
+        if self._own_picker:
+            form.addRow(self.tr("Area"), self.picker)
         form.addRow(self.tr("Name"), self.name_edit)
         lidar_layout = QVBoxLayout(lidar_box)
         lidar_layout.addLayout(form)
@@ -269,17 +279,19 @@ class DownloadPage(QWidget):
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
-        self.picker.set_outline_visible(True)
+        if self._own_picker:  # a shared one is outlined by the Zone page
+            self.picker.set_outline_visible(True)
         self.refresh_estimate()
 
     def hideEvent(self, event):  # noqa: N802 - Qt override
         super().hideEvent(event)
-        self.picker.set_outline_visible(False)
+        if self._own_picker:
+            self.picker.set_outline_visible(False)
 
     def refresh_estimate(self, *_args) -> lidar.Plan | None:
         """Estimate the download of the area and show it."""
         self.last_plan = None
-        box = self.picker.box_l93()
+        box = self.picker.box_l93(0)
         running = self._task is not None
         if box is None:
             self.estimate_label.setText(self.tr("Choose the area on the map."))
@@ -325,7 +337,7 @@ class DownloadPage(QWidget):
         if self._task is not None:
             return None
         estimate = self.refresh_estimate()
-        box = self.picker.box_l93()
+        box = self.picker.box_l93(0)
         if estimate is None or box is None:
             return None
         warn, limit = preferences.download_thresholds()
@@ -427,7 +439,8 @@ class DownloadPage(QWidget):
     def shutdown(self) -> None:
         """The plugin is unloaded: cancel a running download and forget it,
         remove the outline and the drawing tool from the map."""
-        self.picker.shutdown()
+        if self._own_picker:  # a shared one: by the Zone page
+            self.picker.shutdown()
         task, self._task = self._task, None
         if task is not None:
             task._on_done = None

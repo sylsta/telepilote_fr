@@ -4,12 +4,12 @@ Sur le terrain, il n'y a souvent pas de réseau. Avant de partir, préparez
 une **zone hors ligne** : les couches en ligne du projet sont téléchargées
 pour elle, et le projet peut ensuite utiliser ces copies sans réseau.
 Ajoutez d'abord au projet les couches utiles, depuis l'onglet **Couches**,
-puis ouvrez l'onglet **Hors ligne**. Ce sont les couches **visibles** du
+puis ouvrez la section **Hors ligne** de l'onglet [Zone](zone.md). Ce sont les couches **visibles** du
 projet qui sont emportées (celles cochées dans l'arbre des couches ; les
 coches de l'onglet Couches ne comptent pas) : décochez celles dont vous
 n'avez pas besoin sur le terrain, l'estimation suit.
 
-Le haut de l'onglet indique si le projet utilise les services en ligne ou
+Le haut de la section indique si le projet utilise les services en ligne ou
 une zone hors ligne (avec un avertissement si la zone est ancienne), avec
 **Repasser en ligne**.
 
@@ -17,11 +17,9 @@ une zone hors ligne (avec un avertissement si la zone est ancienne), avec
 
 Dans **Préparer une zone** :
 
-1. **Zone** : un *Rectangle tracé* (par défaut : cliquez sur **Tracer** et
-   tracez-le sur la carte autour de la zone de vol), la *Vue de la carte*
-   (toute la fenêtre de la carte, souvent bien plus grande que la zone de
-   vol), ou la *Mission FlyPath* affichée dans le projet. Une marge de
-   1 km est ajoutée autour. Tant que l'onglet est affiché, la zone, marge
+1. **Zone** : choisie en haut de l'onglet [Zone](zone.md) (rectangle
+   tracé, vue de la carte ou mission FlyPath). Une marge de 1 km est
+   ajoutée autour. Tant que la section est affichée, la zone, marge
    comprise, est **entourée en orange sur la carte** : ce qui est entouré
    est ce qui est téléchargé.
 2. **Nommez** la zone (par défaut *Zone* et la date).
@@ -45,7 +43,7 @@ celle qu'utilise le projet, et leur âge quand elles ont plus de 28 jours
   lisent désormais les fichiers de la zone. Enregistrez le projet : il se
   rouvre hors ligne. Les couches du projet absentes de la zone restent en
   ligne (un message les liste).
-- **Repasser en ligne** (en haut de l'onglet) les fait pointer de nouveau
+- **Repasser en ligne** (en haut de la section) les fait pointer de nouveau
   vers leurs services.
 - **Supprimer** efface les fichiers d'une zone, après confirmation. La
   zone qu'utilise le projet ne peut pas être supprimée : repassez d'abord

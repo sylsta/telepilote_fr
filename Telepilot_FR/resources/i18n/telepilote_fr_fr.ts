@@ -2225,16 +2225,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Couches utiles pour préparer un vol</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="170"/>
-        <source>Offline</source>
-        <translation>Hors ligne</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="170"/>
-        <source>Layers of an area for use without network</source>
-        <translation>Couches d'une zone pour un usage sans réseau</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="176"/>
         <source>Drones</source>
         <translation>Drones</translation>
@@ -2280,16 +2270,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Les informations de {} sur les drones n'ont pas pu être affichées : {}</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="172"/>
-        <source>Download</source>
-        <translation>Téléchargement</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="174"/>
-        <source>Data of an area to keep and process: LiDAR HD, RGE ALTI, BD TOPO</source>
-        <translation>Données d&apos;une zone à garder et à traiter : LiDAR HD, RGE ALTI, BD TOPO</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="236"/>
         <source>About Télépilote FR…</source>
         <translation>À propos de Télépilote FR…</translation>
@@ -2308,6 +2288,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../Telepilot_FR_main.py" line="175"/>
         <source>The take-off point: checks of the data and wind</source>
         <translation>Le point de décollage : vérification des données et vent</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="180"/>
+        <source>Zone</source>
+        <translation>Zone</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="181"/>
+        <source>The area of the mission: offline layers and data to download</source>
+        <translation>La zone de la mission : couches hors ligne et données à télécharger</translation>
     </message>
 </context>
 <context>
@@ -2459,11 +2449,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/download_page.py" line="69"/>
         <source>Data to keep and process.</source>
         <translation>Données à garder et à traiter.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="71"/>
-        <source>Source data for your own work, kept in your personal library. The map layers for the field are on the Offline page.</source>
-        <translation>Données sources pour votre propre travail, gardées dans votre bibliothèque personnelle. Les couches de cartes pour le terrain sont dans l&apos;onglet Hors ligne.</translation>
     </message>
     <message>
         <location filename="../../gui/download_page.py" line="89"/>
@@ -2719,6 +2704,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/download_page.py" line="235"/>
         <source>The BD TOPO layers of the catalogue for the area (buildings, power lines, structures, aerodromes and runways, residential and activity areas), in one GeoPackage, added with their styles</source>
         <translation>Les couches BD TOPO du catalogue pour la zone (bâtiments, lignes électriques, constructions, aérodromes et pistes, zones d&apos;habitation et d&apos;activité), dans un seul GeoPackage, ajoutées avec leurs styles</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="145"/>
+        <source>Source data for your own work, kept in your personal library. The map layers for the field are in the Offline section.</source>
+        <translation>Données sources pour votre propre travail, gardées dans votre bibliothèque personnelle. Les couches de cartes pour le terrain sont dans la section Hors ligne.</translation>
     </message>
 </context>
 <context>
@@ -3240,6 +3230,39 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/point_picker.py" line="182"/>
         <source>W</source>
         <translation>O</translation>
+    </message>
+</context>
+<context>
+    <name>ZonePage</name>
+    <message>
+        <location filename="../../gui/zone_page.py" line="51"/>
+        <source>Area of the mission. Drawn rectangle: drag it on the map (Draw). Map view: the whole map window, often much larger than the flight area. FlyPath mission: the mission shown by FlyPath. Taken offline with a margin of {} m around it.</source>
+        <translation>Zone de la mission. Rectangle tracé : tracez-le sur la carte (Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : la mission affichée par FlyPath. Emportée hors ligne avec une marge de {} m autour.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="72"/>
+        <source>Offline</source>
+        <translation>Hors ligne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="75"/>
+        <source>The visible layers of the project, for the field without network</source>
+        <translation>Les couches visibles du projet, pour le terrain sans réseau</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="77"/>
+        <source>Data</source>
+        <translation>Données</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="80"/>
+        <source>Elevation models, point clouds and BD TOPO to keep and process</source>
+        <translation>Modèles d&apos;altitude, nuages de points et BD TOPO à garder et à traiter</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="83"/>
+        <source>Area</source>
+        <translation>Zone</translation>
     </message>
 </context>
 </TS>

@@ -40,8 +40,9 @@ Telepilot_FR/
 │   ├── layer_loader.py   adding catalogue layers to the project
 │   ├── layer_styles.py   styles of the vector layers
 │   ├── offline.py        offline areas: download task, switch, extents
-│   ├── offline_page.py   the Offline page (prepare, list, switch, delete)
+│   ├── offline_page.py   the Offline section (prepare, list, switch, delete)
 │   ├── point_page.py     the Point page: the point, Checks and Wind sections
+│   ├── zone_page.py      the Zone page: the area, Offline and Data sections
 │   ├── point_picker.py   the take-off point (buttons, marker), shared
 │   ├── wind_page.py      the Wind section (request, table)
 │   ├── verification_page.py  the Checks section and its task
@@ -196,9 +197,11 @@ tree; the online source is kept in the custom property
 new data (RGBA bands for MBTiles, one ARGB band for WMTS).
 `flypath_box` reads, without changing anything, the group of FlyPath's
 layers (custom property `flypath_group`). `gui/offline_page.py` is the
-Offline tab of the panel: extent (rectangle drawn with `QgsMapToolExtent`,
-map view or FlyPath mission) outlined on the map by a `QgsRubberBand`
-while the tab is shown, visible catalogue layers only, estimate detailed
+Offline section of the Zone tab (`gui/zone_page.py`): extent chosen once
+for the tab (`gui/area_picker.py`: rectangle drawn with `QgsMapToolExtent`,
+map view or FlyPath mission, shared with the Data section) outlined on the
+map by a `QgsRubberBand` while the tab is shown, margin included in this
+section only, visible catalogue layers only, estimate detailed
 per layer in its tooltip, state of the project, estimate, thresholds of
 the settings (`preferences.offline_thresholds`), list of the prepared
 areas (`area_size`), switch, deletion (`core.offline.delete_area`, which

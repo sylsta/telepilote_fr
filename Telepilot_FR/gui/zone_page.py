@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""The *Zone* page of the panel: the area of the mission, taken offline or
+downloaded.
+
+Layout (narrow panel)::
+
+    Area  [Drawn rectangle ▾] [Draw]                       outlined on
+    ┌ Offline ┬ Data ┐                                     the map
+    │ (gui/offline_page.py, or gui/download_page.py)       │
+    └──────────────────────────────────────────────────────┘
+
+The area is chosen once, at the top (gui/area_picker.py: drawn rectangle,
+map view or FlyPath mission), and outlined on the map while the page is
+shown; the two sections below use it:
+
+* **Offline**: the visible layers of the project for the field
+  (gui/offline_page.py), with a margin around the area: the outline
+  includes it while this section is shown;
+* **Data**: the elevation models, point clouds and BD TOPO of the area to
+  keep and process (gui/download_page.py), without margin.
+
+Each section keeps its own name, estimate, button and list: they make
+different things (an offline area, a download).
+"""
+
+from __future__ import annotations
+
+from qgis.PyQt.QtWidgets import QFormLayout, QTabWidget, QVBoxLayout, QWidget
+
+from Telepilot_FR.core import offline
+from Telepilot_FR.gui.area_picker import AreaPicker
+from Telepilot_FR.gui.download_page import DownloadPage
+from Telepilot_FR.gui.offline_page import OfflinePage
+
+
+class ZonePage(QWidget):
+    """The area of the mission, with the Offline and Data sections."""
+
+    def __init__(self, parent=None, project=None, canvas=None, task_manager=None):
+        """
+        :param task_manager: where the downloads run (QGIS's task manager
+            by default; False: not started, the tests run them).
+        """
+        super().__init__(parent)
+        self.picker = AreaPicker(
+            canvas=canvas,
+            project=project,
+            colour=(230, 120, 0),
+            margin_m=offline.DEFAULT_MARGIN_M,
+            tooltip=self.tr(
+                "Area of the mission. Drawn rectangle: drag it on the map "
+                "(Draw). Map view: the whole map window, often much larger "
+                "than the flight area. FlyPath mission: the mission shown by "
+                "FlyPath. Taken offline with a margin of {} m around it."
+            ).format(offline.DEFAULT_MARGIN_M),
+            parent=self,
+        )
+        self.offline = OfflinePage(
+            project=project,
+            canvas=canvas,
+            task_manager=task_manager,
+            picker=self.picker,
+        )
+        self.data = DownloadPage(
+            project=project,
+            canvas=canvas,
+            task_manager=task_manager,
+            picker=self.picker,
+        )
+        self.sections = QTabWidget()
+        self.sections.addTab(self.offline, self.tr("Offline"))
+        self.sections.setTabToolTip(
+            0,
+            self.tr("The visible layers of the project, for the field without network"),
+        )
+        self.sections.addTab(self.data, self.tr("Data"))
+        self.sections.setTabToolTip(
+            1,
+            self.tr("Elevation models, point clouds and BD TOPO to keep and process"),
+        )
+        area = QFormLayout()
+        area.addRow(self.tr("Area"), self.picker)
+        layout = QVBoxLayout(self)
+        layout.addLayout(area)
+        layout.addWidget(self.sections, 1)
+        self.sections.currentChanged.connect(lambda *_: self._section_changed())
+
+    def _section_changed(self) -> None:
+        """The outline shows what the section shown takes: offline areas
+        with their margin, downloads without."""
+        offline_shown = self.sections.currentWidget() is self.offline
+        self.picker.set_margin(offline.DEFAULT_MARGIN_M if offline_shown else 0)
+
+    def showEvent(self, event):  # noqa: N802 - Qt override
+        super().showEvent(event)
+        self._section_changed()
+        self.picker.set_outline_visible(True)
+
+    def hideEvent(self, event):  # noqa: N802 - Qt override
+        super().hideEvent(event)
+        self.picker.set_outline_visible(False)
+
+    def shutdown(self) -> None:
+        """The plugin is unloaded: downloads cancelled, outline and drawing
+        tool off the map."""
+        self.offline.shutdown()
+        self.data.shutdown()
+        self.picker.shutdown()

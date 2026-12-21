@@ -27,10 +27,6 @@ sites sensibles, obstacles de la BD TOPO, bases RTK Centipède et leur
 portée, géodésie, cadastre et limites administratives, relief et fonds de
 carte ; chaque couche renvoie à la page de sa source.
 
-Sa page **Téléchargement** récupère des
-données d'une zone à garder et à traiter : modèles et nuages de points
-LiDAR HD, RGE ALTI, BD TOPO ([téléchargement](download.md)).
-
 Sa page **Point** porte sur le [point de décollage](point.md), choisi une
 fois : ce que disent les données en ce point (zones UAS, restrictions
 drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et
@@ -38,9 +34,11 @@ obstacles alentour, base Centipède la plus proche, heures du soleil :
 [vérifications](verification.md)), et la prévision du vent, heure par
 heure, à 10, 80 et 120 m au-dessus du sol ([vent](wind.md)).
 
-Sa page **Hors ligne** télécharge les couches du projet pour une zone, et
-fait basculer le projet vers les copies locales, pour
-[travailler sur le terrain sans réseau](offline.md).
+Sa page **Zone** porte sur la [zone de la mission](zone.md), choisie une
+fois : ses couches téléchargées et le projet basculé vers les copies
+locales, pour [travailler sur le terrain sans réseau](offline.md), et ses
+données à garder et à traiter : modèles et nuages de points LiDAR HD, RGE
+ALTI, BD TOPO ([données](download.md)).
 
 !!! warning "Outil non officiel"
     Télépilote FR affiche des données ouvertes officielles mais ne donne
@@ -53,8 +51,7 @@ fait basculer le projet vers les copies locales, pour
 - [Le panneau](panel.md)
 - [Inventaire des drones](drones.md)
 - [Couches](layers.md)
-- [Téléchargement](download.md)
 - [Point de décollage](point.md) : [vérifications](verification.md), [vent](wind.md)
-- [Travailler hors ligne](offline.md)
+- [Zone de mission](zone.md) : [hors ligne](offline.md), [données](download.md)
 - [Réglages et bibliothèques](settings.md)
 - [En cas de problème](troubleshooting.md)

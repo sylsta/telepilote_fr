@@ -129,7 +129,7 @@ limits.
 
 ## Downloads
 
-The same two limits for a download of the [Download](download.md) tab
+The same two limits for a download of the [Data](download.md) section of the Zone tab
 (LiDAR HD models): **Ask to confirm above** (1,024 MB by default) and
 **Refuse above** (5,120 MB by default). A LiDAR HD tile of 1 km² weighs
 about 16 MB per model; a point cloud tile, 500 MB to 2 GB (counted 1 GB).

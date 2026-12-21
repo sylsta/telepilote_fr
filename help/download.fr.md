@@ -1,11 +1,11 @@
-# Téléchargement
+# Données de la zone
 
-L'onglet **Téléchargement** récupère des données sources d'une zone à
-garder et à traiter pour votre propre travail, dans votre bibliothèque
-personnelle. (Les zones géographiques UAS du SIA s'importent dans l'onglet
-[Couches](layers.md#zones-geographiques-uas-du-sia).) Il
-complète l'onglet **Hors ligne**, qui emporte des couches de cartes sur le
-terrain.
+La section **Données** de l'onglet [Zone](zone.md) récupère des données
+sources de la zone à garder et à traiter pour votre propre travail, dans
+votre bibliothèque personnelle. (Les zones géographiques UAS du SIA
+s'importent dans l'onglet [Couches](layers.md#zones-geographiques-uas-du-sia).)
+Elle complète la section **Hors ligne**, qui emporte des couches de cartes
+sur le terrain.
 
 ## Modèles d'altitude : LiDAR HD et RGE ALTI
 
@@ -27,9 +27,10 @@ ponctuelles et linéaires, aérodromes et pistes, zones d'habitation et
 d'activité) dans un seul GeoPackage, ajoutées au projet avec leurs styles
 (comptées 2 Mo par km²).
 
-1. Choisissez la **zone** : un rectangle tracé sur la carte (**Tracer**),
-   la vue de la carte, ou la mission FlyPath. Elle est entourée sur la
-   carte tant que l'onglet est affiché.
+1. Choisissez la **zone** en haut de l'onglet [Zone](zone.md) : un
+   rectangle tracé sur la carte (**Tracer**), la vue de la carte, ou la
+   mission FlyPath. Elle est entourée sur la carte, sans marge, tant que la
+   section est affichée.
 2. Donnez-lui un **nom** et cochez les **modèles** voulus.
 3. L'estimation donne le nombre de dalles de la grille et le volume au
    plus (16 Mo par dalle et par modèle LiDAR HD, 4 Mo pour le RGE ALTI).

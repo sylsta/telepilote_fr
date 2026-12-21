@@ -103,17 +103,24 @@ def _megabytes(size: int) -> str:
 class OfflinePage(QWidget):
     """Prepare offline areas and switch the project to them."""
 
-    def __init__(self, parent=None, project=None, canvas=None, task_manager=None):
+    def __init__(
+        self, parent=None, project=None, canvas=None, task_manager=None, picker=None
+    ):
         """
         :param project: the project (the current one by default).
         :param canvas: the map canvas (its view is the default extent).
         :param task_manager: where the download task runs (QGIS's task
             manager by default; False: not started, the tests run it).
+        :param picker: the shared :class:`AreaPicker` of the Zone page
+            (it shows the area and its outline); None: the page makes and
+            shows its own.
         """
         super().__init__(parent)
         self._project = project
         self._canvas = canvas
         self._tasks = task_manager
+        self._own_picker = picker is None
+        self._shared_picker = picker
         self._task = None  # the running DownloadTask (kept alive here)
         self.last_plan: offline.AreaPlan | None = None
         self._build_ui()
@@ -180,7 +187,7 @@ class OfflinePage(QWidget):
         )
         # The area (drawn rectangle, map view, FlyPath mission), outlined
         # with its margin while the page is shown (gui/area_picker.py).
-        self.picker = AreaPicker(
+        self.picker = self._shared_picker or AreaPicker(
             canvas=self._canvas,
             project=self._project,
             colour=(230, 120, 0),
@@ -219,7 +226,8 @@ class OfflinePage(QWidget):
         self.progress_bar.setVisible(False)
         self.cancel_button.setVisible(False)
         form = QFormLayout()
-        form.addRow(self.tr("Area"), self.picker)
+        if self._own_picker:
+            form.addRow(self.tr("Area"), self.picker)
         form.addRow(self.tr("Name"), self.name_edit)
         prepare_layout = QVBoxLayout(prepare_box)
         prepare_layout.addWidget(intro)
@@ -285,7 +293,7 @@ class OfflinePage(QWidget):
 
     def area_box(self) -> offline.Box | None:
         """Chosen extent, margin included (None if there is none)."""
-        return self.picker.area_box()
+        return self.picker.area_box(offline.DEFAULT_MARGIN_M)
 
     def set_drawn_extent(self, rect: QgsRectangle, crs) -> None:
         """Use ``rect`` (in ``crs``) as the drawn area."""
@@ -312,12 +320,14 @@ class OfflinePage(QWidget):
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
-        self.picker.set_outline_visible(True)
+        if self._own_picker:  # a shared one is outlined by the Zone page
+            self.picker.set_outline_visible(True)
         self.refresh_estimate()
 
     def hideEvent(self, event):  # noqa: N802 - Qt override
         super().hideEvent(event)
-        self.picker.set_outline_visible(False)
+        if self._own_picker:
+            self.picker.set_outline_visible(False)
 
     def refresh_estimate(self, *_args) -> offline.AreaPlan | None:
         """Plan the area and show the estimate (or why there is none)."""
@@ -490,8 +500,10 @@ class OfflinePage(QWidget):
     def shutdown(self) -> None:
         """The plugin is unloaded: cancel a running download, and forget it
         (its end must not reach this page any more); remove the outline and
-        the drawing tool from the map."""
-        self.picker.shutdown()
+        the drawing tool from the map (a shared picker: by the Zone
+        page)."""
+        if self._own_picker:
+            self.picker.shutdown()
         task, self._task = self._task, None
         if task is not None:
             task._on_done = None

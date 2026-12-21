@@ -39,11 +39,12 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   and their range, geodesy, cadastre and administrative boundaries,
   relief (LiDAR HD) and base maps; each with a link to the page of its
   source.
-- **Downloads**: data of an area to keep and process: LiDAR HD models and
-  point clouds, RGE ALTI at 1 m or 5 m, BD TOPO.
-- **Offline areas**: the layers of the project downloaded for an area
-  (drawn rectangle, map view or FlyPath mission), and the project switched
-  to the local copies for the field.
+- **Mission area** (drawn rectangle, map view or FlyPath mission), chosen
+  once for:
+  - **offline areas**: the layers of the project downloaded for the area,
+    and the project switched to the local copies for the field;
+  - **data** to keep and process: LiDAR HD models and point clouds, RGE
+    ALTI at 1 m or 5 m, BD TOPO.
 - **Take-off point**, chosen once for:
   - **checks**: what the data say there, check by check (UAS zones, drone
     restrictions, ZICAD, protected areas, distance to residential areas,

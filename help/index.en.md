@@ -25,10 +25,6 @@ sites, obstacles of the BD TOPO, Centipède RTK bases and their range,
 geodesy, cadastre and administrative boundaries, relief and base maps;
 each layer links to the page of its source.
 
-Its **Download** page gets data of an
-area to keep and process: LiDAR HD models and point clouds, RGE ALTI, BD
-TOPO ([download](download.md)).
-
 Its **Point** page is about the [take-off point](point.md), chosen once:
 what the data say there (UAS zones, drone restrictions, ZICAD, protected
 areas, distance to the residential areas, sites and obstacles around,
@@ -36,9 +32,11 @@ nearest Centipède base, times of the sun: [checks](verification.md)), and
 the forecast of the wind, hour by hour, at 10, 80 and 120 m above the
 ground ([wind](wind.md)).
 
-Its **Offline** page downloads the layers of the project for an area, and
-switches the project to the local copies, to
-[work in the field without network](offline.md).
+Its **Zone** page is about the [area of the mission](zone.md), chosen
+once: its layers downloaded and the project switched to the local copies,
+to [work in the field without network](offline.md), and its data to keep
+and process: LiDAR HD models and point clouds, RGE ALTI, BD TOPO
+([data](download.md)).
 
 !!! warning "Unofficial tool"
     Télépilote FR shows official open data but grants no authorisation.
@@ -51,8 +49,7 @@ switches the project to the local copies, to
 - [The panel](panel.md)
 - [Drone inventory](drones.md)
 - [Layers](layers.md)
-- [Download](download.md)
 - [Take-off point](point.md): [checks](verification.md), [wind](wind.md)
-- [Working offline](offline.md)
+- [Mission area](zone.md): [offline](offline.md), [data](download.md)
 - [Settings and libraries](settings.md)
 - [Troubleshooting](troubleshooting.md)
