@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import html
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, datetime
 from pathlib import Path
 
@@ -58,7 +59,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from Telepilot_FR.core import checks, procedures, sia, verification
+from Telepilot_FR.core import checks, contacts, procedures, sia, verification
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import check_sheet, sia_files, style
 from Telepilot_FR.gui.layer_styles import restriction_label
@@ -188,13 +189,15 @@ class VerificationTask(QgsTask):
 
         try:
             if area.is_point:
-                self.report = verification.run(
+                report = verification.run(
                     *area.centre(), self._fetch, folder, day, progress=progress
                 )
             else:
-                self.report = verification.run_area(
+                report = verification.run_area(
                     area, self._fetch, folder, day, progress=progress
                 )
+            # The town halls, gendarmerie and police of the communes.
+            self.report = replace(report, contacts=contacts.find(area, self._fetch))
         except Exception as exc:  # noqa: BLE001 - reported, never raised
             self.error = str(exc)
             return False
@@ -369,6 +372,19 @@ class VerificationPage(QWidget):
         )
         self.procedures_label.setVisible(False)
         self.cards_layout.addWidget(self.procedures_label)
+        # Contacts of the communes (core/contacts.py), last.
+        self.contact_cards: list[CheckCard] = []
+        self.contacts_label = QLabel(self.tr("Contacts"))
+        self.contacts_label.setFont(font)
+        self.contacts_label.setToolTip(
+            self.tr(
+                "Town halls, municipal police, gendarmerie and police competent "
+                "for the communes, from the Annuaire de l'administration "
+                "(Service-Public.gouv.fr / DILA, Licence Ouverte 2.0)"
+            )
+        )
+        self.contacts_label.setVisible(False)
+        self.cards_layout.addWidget(self.contacts_label)
         self.cards_layout.addStretch(1)
         self.cards_area = QScrollArea()
         self.cards_area.setWidgetResizable(True)
@@ -508,12 +524,14 @@ class VerificationPage(QWidget):
         self.show_report(report)
 
     def clear_cards(self) -> None:
-        for card in self.cards + self.procedure_cards:
+        for card in self.cards + self.procedure_cards + self.contact_cards:
             self.cards_layout.removeWidget(card)
             card.deleteLater()
         self.cards = []
         self.procedure_cards = []
+        self.contact_cards = []
         self.procedures_label.setVisible(False)
+        self.contacts_label.setVisible(False)
         self.summary_label.setVisible(False)
         self.pdf_button.setEnabled(False)
 
@@ -551,6 +569,7 @@ class VerificationPage(QWidget):
         self.summary_label.setText(" · ".join(counts))
         self.summary_label.setVisible(bool(counts))
         self.show_procedures(report)
+        self.show_contacts(report)
         self.pdf_button.setEnabled(True)
         self.status_label.setText(
             self.tr(
@@ -587,6 +606,86 @@ class VerificationPage(QWidget):
             self.cards_layout.insertWidget(index + len(self.procedure_cards), card)
             self.procedure_cards.append(card)
         self.procedures_label.setVisible(bool(found))
+
+    def contact_texts(self, report) -> list[tuple[str, str, list]]:
+        """``(title, text, details)`` of each contact, or of the reason why
+        there is none (also used by the PDF sheet)."""
+        found = report.contacts
+        if found is None:
+            return []
+        kinds = {
+            contacts.TOWN_HALL: self.tr("Town hall"),
+            contacts.MUNICIPAL_POLICE: self.tr("Municipal police"),
+            contacts.GENDARMERIE: self.tr("Gendarmerie"),
+            contacts.POLICE_STATION: self.tr("Police station"),
+        }
+        out = []
+        for contact in found.contacts:
+            details = [
+                (phone, f"tel:{phone.replace(' ', '')}", "") for phone in contact.phones
+            ]
+            details += [(email, f"mailto:{email}", "") for email in contact.emails]
+            if contact.website:
+                details.append((contact.website, contact.website, ""))
+            if contact.address:
+                details.append((contact.address, "", ""))
+            if contact.page:
+                details.append(
+                    (
+                        self.tr("Page on service-public.gouv.fr"),
+                        contact.page,
+                        contact.page,
+                    )
+                )
+            text = kinds.get(contact.kind, contact.kind)
+            if contact.commune:
+                text = self.tr("{}, for {}").format(text, contact.commune)
+            out.append((contact.name, text, details))
+        if found.truncated:
+            out.append(
+                (
+                    self.tr("More communes"),
+                    self.tr(
+                        "The area meets more than {} communes: only the first ones "
+                        "are listed."
+                    ).format(contacts.MAX_COMMUNES),
+                    [],
+                )
+            )
+        if found.error:
+            out.append(
+                (
+                    self.tr("Contacts not read"),
+                    self.tr("Could not be read: {}").format(found.error),
+                    [],
+                )
+            )
+        elif not found.contacts:
+            out.append(
+                (
+                    self.tr("No contact found"),
+                    self.tr(
+                        "No town hall, police or gendarmerie found in the directory "
+                        "for the communes ({})."
+                    ).format(", ".join(name for _code, name in found.communes) or "?"),
+                    [],
+                )
+            )
+        return out
+
+    def show_contacts(self, report) -> None:
+        """The contacts of the communes, after the procedures."""
+        index = self.cards_layout.indexOf(self.contacts_label) + 1
+        source = self.tr("Source: Annuaire de l'administration, {}; read on {}").format(
+            contacts.ATTRIBUTION, datetime.now().strftime("%Y-%m-%d")
+        )
+        for title, text, details in self.contact_texts(report):
+            card = CheckCard(
+                "contact", checks.NOTE, "☎", title, text, details, source, None
+            )
+            self.cards_layout.insertWidget(index + len(self.contact_cards), card)
+            self.contact_cards.append(card)
+        self.contacts_label.setVisible(bool(self.contact_cards))
 
     def export_pdf(self, path: str | None = None, open_it: bool = True):
         """Save the report shown as a PDF sheet (gui/check_sheet.py).

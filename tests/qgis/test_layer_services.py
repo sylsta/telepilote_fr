@@ -100,3 +100,36 @@ def test_open_meteo_wind_forecast():
     first = forecast.hours[0]
     assert all(first.speed[h] is not None for h in wind.HEIGHTS)
     assert first.gusts is not None and first.direction_10m is not None
+
+
+def _get(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": "telepilote_fr-ci"})
+    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310
+        return response.read()
+
+
+def test_checks_at_a_point():
+    """The services of the Verification page answer as expected: no check
+    is unknown at Montpellier (except the UAS zones, not imported here)."""
+    from Telepilot_FR.core import checks, verification
+
+    report = verification.run(3.8767, 43.6108, _get)
+    unknown = [
+        (r.check, r.error)
+        for r in report.results
+        if r.finding.status == checks.UNKNOWN and r.check != verification.SIA
+    ]
+    assert unknown == []
+
+
+def test_town_hall_contacts():
+    """The directory of Service-Public.gouv.fr gives the town hall of
+    Montpellier, with a phone number (the shape of its fields is read as
+    core/contacts.py expects)."""
+    from Telepilot_FR.core import contacts, verification
+
+    found = contacts.find(verification.Area.point(3.8767, 43.6108), _get)
+    assert found.error == ""
+    assert ("34172", "Montpellier") in found.communes
+    town_halls = [c for c in found.contacts if c.kind == contacts.TOWN_HALL]
+    assert town_halls and town_halls[0].phones

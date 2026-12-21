@@ -196,6 +196,8 @@ class Report:
     sia_status: str = ""
     #: The area checked (Web Mercator), or None for a point.
     area: Area | None = None
+    #: Contacts of the communes (core/contacts.py), added by the caller.
+    contacts: Any = None
 
     @property
     def is_area(self) -> bool:
@@ -488,7 +490,7 @@ def haversine_km(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
 # ----------------------------------------------------------------------
 # The run
 # ----------------------------------------------------------------------
-class _Asker:
+class Asker:
     """Asks the Géoplateforme over one area (or point)."""
 
     def __init__(self, fetch: Fetch, area: Area):
@@ -620,7 +622,7 @@ def run_area(
 def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
     day = day or date.today()
     lon, lat = area.centre()
-    ask = _Asker(fetch, area)
+    ask = Asker(fetch, area)
     step = progress or (lambda _check: None)
     results: list[Result] = []
 

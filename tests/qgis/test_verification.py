@@ -300,3 +300,47 @@ def test_pdf_sheet(qgis_app, personal_root, project, canvas, tmp_path):
     finally:
         page.shutdown()
         destroy(page)
+
+
+def test_contacts_cards_and_sheet(qgis_app, personal_root, project, canvas):
+    from dataclasses import replace
+
+    from Telepilot_FR.core import contacts
+    from Telepilot_FR.gui import check_sheet
+
+    page = VerificationPage(project=project, canvas=canvas, runner=SyncRunner())
+    try:
+        page.check()
+        found = contacts.Contacts(
+            (
+                contacts.Contact(
+                    "mairie",
+                    "Mairie - Montpellier",
+                    "Montpellier",
+                    phones=("04 67 34 70 00",),
+                    emails=("contact@montpellier.fr",),
+                    address="1 place Georges-Frêche, 34000 Montpellier",
+                    page="https://lannuaire.service-public.gouv.fr/x",
+                ),
+            ),
+            (("34172", "Montpellier"),),
+        )
+        page.show_report(replace(page.report, contacts=found))
+        assert page.contacts_label.isVisibleTo(page)
+        card = page.contact_cards[0]
+        assert card.title_label.text().endswith("Mairie - Montpellier")
+        assert card.summary_label.text() == "Town hall, for Montpellier"
+        links = [link for _text, link in card.details]
+        assert "tel:0467347000" in links and "mailto:contact@montpellier.fr" in links
+        assert "DILA" in card.toolTip()
+        text = check_sheet.sheet_html(page, page.report)
+        assert "Mairie - Montpellier" in text and 'href="tel:0467347000"' in text
+
+        # Nothing read: said, not hidden.
+        page.show_report(
+            replace(page.report, contacts=contacts.Contacts(error="HTTP 403"))
+        )
+        assert "HTTP 403" in page.contact_cards[0].summary_label.text()
+    finally:
+        page.shutdown()
+        destroy(page)

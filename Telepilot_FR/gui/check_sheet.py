@@ -39,7 +39,7 @@ from qgis.PyQt.QtGui import QColor, QImage, QPageSize, QPainter, QPen, QTextDocu
 from qgis.PyQt.QtPrintSupport import QPrinter
 
 from Telepilot_FR.__about__ import __title__, __version__
-from Telepilot_FR.core import checks, procedures, verification
+from Telepilot_FR.core import checks, contacts, procedures, verification
 from Telepilot_FR.core.offline import lonlat_to_mercator
 from Telepilot_FR.toolbelt.compat import qenum
 
@@ -180,14 +180,19 @@ def _link(text: str, url: str) -> str:
 
 def _card(status: str, title: str, text: str, details, source: str) -> str:
     colour = _COLOURS.get(status, "#000000")
+    word = (
+        f'<span style="color: {colour}; font-weight: bold">'
+        f"{_e(status_word(status))}</span> · "
+        if status
+        else ""
+    )
     rows = "".join(
         f"<li>{_link(detail, link)}</li>" for detail, link, _tip in details if detail
     )
     return (
         '<table width="100%" cellspacing="0" cellpadding="4" '
         'style="border: 1px solid #bbbbbb; margin-bottom: 6px">'
-        f'<tr><td><span style="color: {colour}; font-weight: bold">'
-        f"{_e(status_word(status))}</span> · <b>{_e(title)}</b><br/>"
+        f"<tr><td>{word}<b>{_e(title)}</b><br/>"
         f"{_e(text)}"
         + (f"<ul>{rows}</ul>" if rows else "")
         + f'<br/><span style="color: #666666; font-size: small">{_e(source)}</span>'
@@ -293,6 +298,15 @@ def sheet_html(page, report: verification.Report, map_uri: str = "") -> str:
                     ).format(source_title, procedures.CHECKED.isoformat()),
                 )
             )
+    contact_texts = page.contact_texts(report)
+    if contact_texts:
+        heading = QCoreApplication.translate("CheckSheet", "Contacts")
+        parts.append(f"<h3>{_e(heading)}</h3>")
+        source = QCoreApplication.translate(
+            "CheckSheet", "Annuaire de l'administration, {} (Licence Ouverte 2.0)"
+        ).format(contacts.ATTRIBUTION)
+        for title_text, text, details in contact_texts:
+            parts.append(_card("", title_text, text, details, source))
     parts.append(
         '<p style="color: #666666; font-size: small">'
         + _e(

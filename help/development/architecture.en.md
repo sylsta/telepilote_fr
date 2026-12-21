@@ -21,6 +21,8 @@ Telepilot_FR/
 │   ├── checks.py         statuses of the Verification checks
 │   ├── verification.py   the checks at a point or over an area (requests,
 │   │                     point in polygon, distances)
+│   ├── contacts.py       town halls, gendarmerie, police of the communes
+│   │                     (Annuaire de l'administration)
 │   ├── procedures.py     procedures to plan from the checks and the drone,
 │   │                     each rule dated and linked to its source
 │   ├── item.py           identifiers, timestamps, file names of JSON items

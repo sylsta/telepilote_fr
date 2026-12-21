@@ -32,6 +32,7 @@ from Telepilot_FR.__about__ import (
     __uri_repository__,
     __version__,
 )
+from Telepilot_FR.core import contacts
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import layer_loader
 from Telepilot_FR.toolbelt.compat import qenum
@@ -108,6 +109,19 @@ class AboutPage(QWidget):
             items.append(
                 f'<li><a href="{esc(url)}">{esc(producer)}</a>: {esc(titles)}</li>'
             )
+        # Not a layer: the directory read by the checks for the contacts.
+        items.append(
+            '<li><a href="{}">{}</a>: {}</li>'.format(
+                esc(contacts.ANNUAIRE_PAGE),
+                esc(contacts.ATTRIBUTION),
+                esc(
+                    self.tr(
+                        "contacts of the town halls, gendarmerie and police in the "
+                        "checks (Annuaire de l'administration, Licence Ouverte 2.0)"
+                    )
+                ),
+            )
+        )
         return "<h4>{}</h4><ul>{}</ul>".format(
             esc(self.tr("Sources of the data")), "".join(items)
         )

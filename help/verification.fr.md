@@ -79,6 +79,19 @@ Les vérifications demandent du réseau ; sur le terrain sans réseau, les
 zones UAS et le soleil sont toujours donnés, les autres cartes sont
 marquées ?.
 
+## Contacts
+
+Après les démarches, **Contacts** donne la mairie (et les mairies
+déléguées), la police municipale, la brigade de gendarmerie et le
+commissariat compétents pour la commune du point, ou pour chaque commune
+que touche la zone (20 au plus) : téléphone (un lien pour appeler),
+courriel, site, adresse et fiche sur service-public.gouv.fr. Ils viennent
+de l'[Annuaire de l'administration](https://www.data.gouv.fr/datasets/service-public-gouv-fr-annuaire-de-ladministration-base-de-donnees-locales)
+de Service-Public.gouv.fr (DILA, Licence Ouverte 2.0), interrogé avec les
+vérifications ; les communes viennent d'Admin Express (IGN). Ils sont
+donnés pour information : prévenir une mairie est une courtoisie, pas une
+démarche de la catégorie Ouverte. La fiche PDF les emporte sur le terrain.
+
 ## Fiche PDF
 
 **Fiche PDF…** enregistre ce qui est affiché dans un fichier PDF (A4), à

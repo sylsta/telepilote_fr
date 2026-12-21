@@ -48,6 +48,11 @@
         <source>About {}</source>
         <translation>À propos de {}</translation>
     </message>
+    <message>
+        <location filename="../../gui/about_page.py" line="118"/>
+        <source>contacts of the town halls, gendarmerie and police in the checks (Annuaire de l&apos;administration, Licence Ouverte 2.0)</source>
+        <translation>coordonnées des mairies, de la gendarmerie et de la police dans les vérifications (Annuaire de l&apos;administration, Licence Ouverte 2.0)</translation>
+    </message>
 </context>
 <context>
     <name>DroneDialog</name>
@@ -3485,6 +3490,76 @@ Cette version : modifiée le {} par {}.</translation>
         <source>PDF sheet saved: {}</source>
         <translation>Fiche PDF enregistrée : {}</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="377"/>
+        <source>Contacts</source>
+        <translation>Contacts</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="380"/>
+        <source>Town halls, municipal police, gendarmerie and police competent for the communes, from the Annuaire de l&apos;administration (Service-Public.gouv.fr / DILA, Licence Ouverte 2.0)</source>
+        <translation>Mairies, police municipale, gendarmerie et police compétentes pour les communes, d&apos;après l&apos;Annuaire de l&apos;administration (Service-Public.gouv.fr / DILA, Licence Ouverte 2.0)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="617"/>
+        <source>Town hall</source>
+        <translation>Mairie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="618"/>
+        <source>Municipal police</source>
+        <translation>Police municipale</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="619"/>
+        <source>Gendarmerie</source>
+        <translation>Gendarmerie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="620"/>
+        <source>Police station</source>
+        <translation>Commissariat de police</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="635"/>
+        <source>Page on service-public.gouv.fr</source>
+        <translation>Fiche sur service-public.gouv.fr</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="642"/>
+        <source>{}, for {}</source>
+        <translation>{}, pour {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="647"/>
+        <source>More communes</source>
+        <translation>Autres communes</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="648"/>
+        <source>The area meets more than {} communes: only the first ones are listed.</source>
+        <translation>La zone touche plus de {} communes : seules les premières sont listées.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="658"/>
+        <source>Contacts not read</source>
+        <translation>Contacts non lus</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="666"/>
+        <source>No contact found</source>
+        <translation>Aucun contact trouvé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="667"/>
+        <source>No town hall, police or gendarmerie found in the directory for the communes ({}).</source>
+        <translation>Aucune mairie, police ni gendarmerie trouvée dans l&apos;annuaire pour les communes ({}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="679"/>
+        <source>Source: Annuaire de l&apos;administration, {}; read on {}</source>
+        <translation>Source : Annuaire de l&apos;administration, {} ; lu le {}</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -3701,6 +3776,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/check_sheet.py" line="299"/>
         <source>Made with {} {}.</source>
         <translation>Fait avec {} {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="303"/>
+        <source>Contacts</source>
+        <translation>Contacts</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="305"/>
+        <source>Annuaire de l&apos;administration, {} (Licence Ouverte 2.0)</source>
+        <translation>Annuaire de l&apos;administration, {} (Licence Ouverte 2.0)</translation>
     </message>
 </context>
 </TS>

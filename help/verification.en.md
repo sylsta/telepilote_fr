@@ -73,6 +73,19 @@ the objects.
 The checks need a network; in the field without network, the UAS zones
 and the sun are still given, the other cards are marked ?.
 
+## Contacts
+
+After the procedures, **Contacts** gives the town hall (and the delegated
+town halls), the municipal police, the gendarmerie brigade and the police
+station competent for the commune of the point, or for each commune the
+area meets (20 at most): phone (a link to call), e-mail, website, address
+and page on service-public.gouv.fr. They come from the
+[Annuaire de l'administration](https://www.data.gouv.fr/datasets/service-public-gouv-fr-annuaire-de-ladministration-base-de-donnees-locales)
+of Service-Public.gouv.fr (DILA, Licence Ouverte 2.0), asked with the
+checks; the communes come from Admin Express (IGN). They are for
+information: informing a town hall is a courtesy, not a procedure of the
+open category. The PDF sheet takes them along for the field.
+
 ## PDF sheet
 
 **PDF sheet…** saves what is shown as a PDF file (A4), to take along or
