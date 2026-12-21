@@ -282,3 +282,56 @@ def test_crowded_box_is_reported(tmp_path, monkeypatch):
     report = verification.run(LON, LAT, Services(_answers()), None, date(2026, 12, 21))
     assert report.result("sensitive").truncated
     assert not report.result("protected").truncated
+
+
+def test_touches_and_rect_distance():
+    square = _square(0, 0, 10)
+    # A rectangle crossing the edge, inside, around, and away.
+    assert verification.touches(square, (5, -2, 20, 2))
+    assert verification.touches(square, (-1, -1, 1, 1))
+    assert verification.touches(square, (-50, -50, 50, 50))
+    assert not verification.touches(square, (20, 20, 30, 30))
+    assert verification.rect_distance(square, (13, 14, 30, 30)) == pytest.approx(5)
+    # A line crossing the rectangle without a vertex inside.
+    line = {"type": "LineString", "coordinates": [[-100, 0], [100, 0]]}
+    assert verification.touches(line, (-1, -1, 1, 1))
+    assert verification.rect_distance(line, (-1, 3, 1, 5)) == pytest.approx(3)
+    # A point is a rectangle of no size: same as contains / distance.
+    assert verification.touches(square, (0, 0, 0, 0))
+    assert verification.rect_distance(square, (13, 14, 13, 14)) == pytest.approx(5)
+    assert verification.rect_distance(None, (0, 0, 1, 1)) is None
+
+
+def test_run_area(tmp_path):
+    # An area of 600 m × 600 m whose corner reaches the ZICAD and the park
+    # (a square of 10 m on the point), with a house 100 m west of it.
+    area = verification.Area(X - 10 * K, Y - 10 * K, X + 590 * K, Y + 590 * K)
+    answers = _answers()
+    answers[verification.RESIDENTIAL_TYPE] = _collection(
+        ({"toponyme": "Ouest"}, _square(X - 120 * K, Y, 10 * K))
+    )
+    services = Services(answers)
+    report = verification.run_area(area, services, None, date(2026, 12, 21))
+    assert report.is_area and report.area == area
+    assert report.result("zicad").finding.status == checks.FORBIDDEN
+    assert [i["name"] for i in report.result("protected").finding.items] == [
+        "Cévennes",
+        "Gorges",
+    ]
+    residential = report.result("residential").finding
+    assert residential.status == checks.LIMITED
+    assert residential.facts["distance_m"] == pytest.approx(100, abs=1)
+    # The requests cover the area grown by the distances of the checks.
+    url = next(u for u in services.asked if "zone_d_habitation" in u)
+    box = [float(v) for v in parse_qs(urlsplit(url).query)["BBOX"][0].split(",")[:4]]
+    assert box[0] == pytest.approx(area.xmin - 1000 * K, abs=0.1)
+    assert box[2] == pytest.approx(area.xmax + 1000 * K, abs=0.1)
+    # The sun at the centre.
+    assert report.lon > LON and report.lat > LAT
+
+
+def test_area_too_large():
+    huge = verification.Area(X, Y, X + 20_000 * K, Y + 1_000 * K)
+    with pytest.raises(verification.AreaTooLargeError):
+        verification.run_area(huge, Services({}))
+    assert verification.Area.point(LON, LAT).is_point

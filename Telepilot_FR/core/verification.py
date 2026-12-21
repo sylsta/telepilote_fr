@@ -1,13 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The checks of the Verification page at a take-off point.
+"""The checks at a take-off point, or over the area of a mission.
 
 Pure Python (no QGIS), so that the whole run is tested without QGIS and
-without network: :func:`run` is given a ``fetch(url) -> bytes`` function
-(the page passes one that asks through QGIS's network manager, in a
-background task; the tests pass canned answers).
+without network: :func:`run` (a point) and :func:`run_area` (an area) are
+given a ``fetch(url) -> bytes`` function (the page passes one that asks
+through QGIS's network manager, in a background task; the tests pass
+canned answers).
 
-What is asked, all at the point or around it:
+A point is checked as an area of no size (:class:`Area`): an object
+"touches" the point when it contains it, and touches an area when it
+overlaps it; distances are measured from the point, or from the edge of
+the area (0 inside it).
+
+What is asked, all at the point (or over the area) or around it:
 
 * the UAS geographical zones of the SIA: the GeoJSON imported in the
   Download page (local, no request), the volumes containing the point;
@@ -44,7 +50,7 @@ from urllib.parse import urlencode
 
 from Telepilot_FR.core import checks, sia
 from Telepilot_FR.core import layer_catalog as catalog
-from Telepilot_FR.core.offline import lonlat_to_mercator
+from Telepilot_FR.core.offline import lonlat_to_mercator, mercator_to_lonlat
 from Telepilot_FR.core.sun import SunTimes, sun_times
 
 #: Identifiers of the checks, in the order of the page.
@@ -81,6 +87,10 @@ MAX_OBJECTS = 500
 #: Most objects of a list kept in a result (the nearest).
 MAX_LISTED = 8
 
+#: Largest side of an area checked, in metres on the ground: beyond, the
+#: requests would bring too many objects to be read whole.
+AREA_MAX_SIDE_M = 10_000
+
 #: Feature types of the Géoplateforme WFS read by the checks.
 RESTRICTIONS_TYPE = catalog.BY_ID["drone_restrictions_objects"].layer
 ZICAD_TYPE = catalog.BY_ID["zicad"].layer
@@ -98,6 +108,48 @@ PROTECTED_TYPES: dict[str, str] = {
 }
 
 Fetch = Callable[[str], bytes]
+
+
+@dataclass(frozen=True)
+class Area:
+    """A rectangle in Web Mercator metres; a point is a rectangle of no
+    size."""
+
+    xmin: float
+    ymin: float
+    xmax: float
+    ymax: float
+
+    @classmethod
+    def point(cls, lon: float, lat: float) -> Area:
+        x, y = lonlat_to_mercator(lon, lat)
+        return cls(x, y, x, y)
+
+    @property
+    def is_point(self) -> bool:
+        return self.xmin == self.xmax and self.ymin == self.ymax
+
+    def centre(self) -> tuple[float, float]:
+        """Longitude and latitude of the centre."""
+        return mercator_to_lonlat(
+            (self.xmin + self.xmax) / 2, (self.ymin + self.ymax) / 2
+        )
+
+    def lonlat(self) -> tuple[float, float, float, float]:
+        """The rectangle in degrees (Web Mercator keeps it a rectangle)."""
+        west, south = mercator_to_lonlat(self.xmin, self.ymin)
+        east, north = mercator_to_lonlat(self.xmax, self.ymax)
+        return west, south, east, north
+
+    def grown(self, ground_m: float) -> tuple[float, float, float, float]:
+        """The rectangle grown by ``ground_m`` metres on the ground."""
+        half = ground_m / ground_scale(self.centre()[1])
+        return (self.xmin - half, self.ymin - half, self.xmax + half, self.ymax + half)
+
+    def sides_m(self) -> tuple[float, float]:
+        """Width and height on the ground, in metres."""
+        scale = ground_scale(self.centre()[1])
+        return (self.xmax - self.xmin) * scale, (self.ymax - self.ymin) * scale
 
 
 @dataclass(frozen=True)
@@ -122,10 +174,11 @@ class Result:
 
 @dataclass(frozen=True)
 class Report:
-    """All the checks at a point.
+    """All the checks at a point, or over an area.
 
-    :ivar lon: longitude of the point (WGS 84 degrees).
-    :ivar lat: latitude of the point.
+    :ivar lon: longitude of the point, or of the centre of the area (WGS 84
+        degrees).
+    :ivar lat: its latitude.
     :ivar day: the day of the sun times.
     :ivar results: one :class:`Result` per check, in :data:`ORDER`.
     :ivar sun: the sun times at the point that day.
@@ -141,6 +194,12 @@ class Report:
     sun: SunTimes
     sia_cycle: date | None = None
     sia_status: str = ""
+    #: The area checked (Web Mercator), or None for a point.
+    area: Area | None = None
+
+    @property
+    def is_area(self) -> bool:
+        return self.area is not None
 
     def result(self, check: str) -> Result:
         return next(r for r in self.results if r.check == check)
@@ -161,9 +220,13 @@ def wfs_url(feature_type: str, lon: float, lat: float, half_side_m: float) -> st
     """GetFeature of the Géoplateforme WFS: the objects of ``feature_type``
     in a square of ``half_side_m`` (on the ground) around the point, in
     Web Mercator, as GeoJSON."""
-    x, y = lonlat_to_mercator(lon, lat)
-    half = half_side_m / ground_scale(lat)
-    box = ",".join(f"{v:.2f}" for v in (x - half, y - half, x + half, y + half))
+    return wfs_box_url(feature_type, Area.point(lon, lat).grown(half_side_m))
+
+
+def wfs_box_url(feature_type: str, bounds: tuple[float, float, float, float]) -> str:
+    """GetFeature of the objects of ``feature_type`` in ``bounds`` (Web
+    Mercator ``xmin, ymin, xmax, ymax``), as GeoJSON."""
+    box = ",".join(f"{v:.2f}" for v in bounds)
     params = {
         "SERVICE": "WFS",
         "VERSION": "2.0.0",
@@ -314,6 +377,106 @@ def distance(geometry: Mapping[str, Any] | None, x: float, y: float) -> float | 
     return best
 
 
+Rect = tuple[float, float, float, float]
+
+
+def _in_rect(x: float, y: float, rect: Rect) -> bool:
+    return rect[0] <= x <= rect[2] and rect[1] <= y <= rect[3]
+
+
+def _corners(rect: Rect) -> list[tuple[float, float]]:
+    xmin, ymin, xmax, ymax = rect
+    if xmin == xmax and ymin == ymax:
+        return [(xmin, ymin)]
+    return [(xmin, ymin), (xmax, ymin), (xmax, ymax), (xmin, ymax)]
+
+
+def _edges(rect: Rect):
+    corners = _corners(rect)
+    if len(corners) == 1:
+        return []
+    return list(zip(corners, corners[1:] + corners[:1]))
+
+
+def _orientation(ax, ay, bx, by, cx, cy) -> float:
+    return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+
+
+def _segments_cross(a, b, c, d) -> bool:
+    """True if segment ab meets segment cd (touching counts)."""
+    d1 = _orientation(c[0], c[1], d[0], d[1], a[0], a[1])
+    d2 = _orientation(c[0], c[1], d[0], d[1], b[0], b[1])
+    d3 = _orientation(a[0], a[1], b[0], b[1], c[0], c[1])
+    d4 = _orientation(a[0], a[1], b[0], b[1], d[0], d[1])
+    if ((d1 > 0) != (d2 > 0) and d1 != 0 and d2 != 0) and (
+        (d3 > 0) != (d4 > 0) and d3 != 0 and d4 != 0
+    ):
+        return True
+
+    def on(p, q, r):  # r on segment pq, knowing the three are aligned
+        return min(p[0], q[0]) <= r[0] <= max(p[0], q[0]) and min(p[1], q[1]) <= r[
+            1
+        ] <= max(p[1], q[1])
+
+    return (
+        (d1 == 0 and on(c, d, a))
+        or (d2 == 0 and on(c, d, b))
+        or (d3 == 0 and on(a, b, c))
+        or (d4 == 0 and on(a, b, d))
+    )
+
+
+def touches(geometry: Mapping[str, Any] | None, rect: Rect) -> bool:
+    """True if the geometry meets the rectangle ``(xmin, ymin, xmax, ymax)``:
+    a vertex inside it, a corner of it inside a polygon, or crossing edges.
+    For a rectangle of no size: the polygon contains the point."""
+    if not geometry:
+        return False
+    for point in _points(geometry):
+        if len(point) >= 2 and _in_rect(point[0], point[1], rect):
+            return True
+    edges = _edges(rect)
+    for line in _lines(geometry):
+        for vertex in line:
+            if _in_rect(vertex[0], vertex[1], rect):
+                return True
+        for a, b in zip(line, line[1:]):
+            for c, d in edges:
+                if _segments_cross(a, b, c, d):
+                    return True
+    return any(contains(geometry, x, y) for x, y in _corners(rect))
+
+
+def _point_rect_distance(x: float, y: float, rect: Rect) -> float:
+    dx = max(rect[0] - x, 0.0, x - rect[2])
+    dy = max(rect[1] - y, 0.0, y - rect[3])
+    return math.hypot(dx, dy)
+
+
+def rect_distance(geometry: Mapping[str, Any] | None, rect: Rect) -> float | None:
+    """Planar distance from the rectangle to the geometry, 0 if they meet,
+    ``None`` for an empty geometry. (Between two shapes that do not meet,
+    the shortest distance joins a vertex of one to an edge of the other.)"""
+    if not geometry:
+        return None
+    if touches(geometry, rect):
+        return 0.0
+    best = None
+    for point in _points(geometry):
+        if len(point) >= 2:
+            d = _point_rect_distance(point[0], point[1], rect)
+            best = d if best is None else min(best, d)
+    for line in _lines(geometry):
+        for vertex in line:
+            d = _point_rect_distance(vertex[0], vertex[1], rect)
+            best = d if best is None else min(best, d)
+        for a, b in zip(line, line[1:]):
+            for x, y in _corners(rect):
+                d = _segment_distance(x, y, a[0], a[1], b[0], b[1])
+                best = d if best is None else min(best, d)
+    return best
+
+
 def haversine_km(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
     """Great circle distance (km) on the mean Earth sphere."""
     p1, p2 = math.radians(lat1), math.radians(lat2)
@@ -326,36 +489,40 @@ def haversine_km(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
 # The run
 # ----------------------------------------------------------------------
 class _Asker:
-    """Asks the Géoplateforme around one point, remembering what it read."""
+    """Asks the Géoplateforme over one area (or point)."""
 
-    def __init__(self, fetch: Fetch, lon: float, lat: float):
+    def __init__(self, fetch: Fetch, area: Area):
         self.fetch = fetch
-        self.lon, self.lat = lon, lat
-        self.x, self.y = lonlat_to_mercator(lon, lat)
-        self.scale = ground_scale(lat)
+        self.area = area
+        self.rect = (area.xmin, area.ymin, area.xmax, area.ymax)
+        self.scale = ground_scale(area.centre()[1])
 
-    def objects(self, feature_type: str, half_side_m: float):
-        """``(features, truncated)``; raises on a failed request."""
+    def objects(self, feature_type: str, margin_m: float):
+        """``(features, truncated)`` in the area grown by ``margin_m``;
+        raises on a failed request."""
         found = features(
-            self.fetch(wfs_url(feature_type, self.lon, self.lat, half_side_m))
+            self.fetch(wfs_box_url(feature_type, self.area.grown(margin_m)))
         )
         return found, len(found) >= MAX_OBJECTS
 
-    def containing(self, feature_type: str):
+    def touching(self, feature_type: str):
+        """Properties of the objects containing the point, or meeting the
+        area."""
         found, truncated = self.objects(feature_type, CONTAINS_BOX_M)
         inside = [
             f.get("properties") or {}
             for f in found
-            if contains(f.get("geometry"), self.x, self.y)
+            if touches(f.get("geometry"), self.rect)
         ]
         return inside, truncated
 
     def around(self, feature_type: str, radius_m: float):
-        """``(feature, distance in m)`` within ``radius_m``, nearest first."""
+        """``(feature, distance in m)`` within ``radius_m`` of the point or
+        of the edge of the area (0 inside), nearest first."""
         found, truncated = self.objects(feature_type, radius_m)
         near = []
         for f in found:
-            d = distance(f.get("geometry"), self.x, self.y)
+            d = rect_distance(f.get("geometry"), self.rect)
             if d is not None and d * self.scale <= radius_m:
                 near.append((f.get("properties") or {}, d * self.scale))
         near.sort(key=lambda item: item[1])
@@ -368,8 +535,9 @@ def _unknown(check: str, exc: Exception, sources: tuple[str, ...]) -> Result:
     )
 
 
-def _sia(lon: float, lat: float, folder: Path | None, day: date):
-    """SIA volumes containing the point, from the imported GeoJSON."""
+def _sia(area: Area, folder: Path | None, day: date):
+    """SIA volumes containing the point or meeting the area, from the
+    imported GeoJSON (in degrees)."""
     best = sia.best_file(folder, day) if folder is not None else None
     if best is None:
         return Result(SIA, checks.sia_zones(None)), None, ""
@@ -381,7 +549,7 @@ def _sia(lon: float, lat: float, folder: Path | None, day: date):
         zones = [
             f.get("properties") or {}
             for f in collection.get("features") or []
-            if contains(f.get("geometry"), lon, lat)
+            if touches(f.get("geometry"), area.lonlat())
         ]
     except (OSError, ValueError, AttributeError) as exc:
         return _unknown(SIA, exc, sources), effective, sia.status(effective, day)
@@ -424,13 +592,40 @@ def run(
     :param day: day of the sun times and of the SIA cycle (today).
     :param progress: called with the id of each check before it is run.
     """
+    return _run(Area.point(lon, lat), fetch, sia_folder, day, progress)
+
+
+class AreaTooLargeError(ValueError):
+    """The area is larger than :data:`AREA_MAX_SIDE_M` on a side."""
+
+
+def run_area(
+    area: Area,
+    fetch: Fetch,
+    sia_folder: Path | None = None,
+    day: date | None = None,
+    progress: Callable[[str], None] | None = None,
+) -> Report:
+    """All the checks over ``area`` (Web Mercator): the objects meeting it,
+    and those within the distances of the checks around its edge; the sun
+    and the nearest Centipède base at its centre.
+
+    :raises AreaTooLargeError: a side over :data:`AREA_MAX_SIDE_M`.
+    """
+    if max(area.sides_m()) > AREA_MAX_SIDE_M:
+        raise AreaTooLargeError(f"{max(area.sides_m()) / 1000:.1f} km")
+    return _run(area, fetch, sia_folder, day, progress)
+
+
+def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
     day = day or date.today()
-    ask = _Asker(fetch, lon, lat)
+    lon, lat = area.centre()
+    ask = _Asker(fetch, area)
     step = progress or (lambda _check: None)
     results: list[Result] = []
 
     step(SIA)
-    sia_result, cycle, cycle_status = _sia(lon, lat, sia_folder, day)
+    sia_result, cycle, cycle_status = _sia(area, sia_folder, day)
     results.append(sia_result)
 
     for check, feature_type, interpret in (
@@ -439,7 +634,7 @@ def run(
     ):
         step(check)
         try:
-            inside, truncated = ask.containing(feature_type)
+            inside, truncated = ask.touching(feature_type)
             results.append(
                 Result(
                     check,
@@ -456,7 +651,7 @@ def run(
     errors = []
     for kind, feature_type in PROTECTED_TYPES.items():
         try:
-            found[kind] = ask.containing(feature_type)[0]
+            found[kind] = ask.touching(feature_type)[0]
         except Exception as exc:  # noqa: BLE001
             found[kind] = None
             errors.append(f"{feature_type}: {exc}")
@@ -551,4 +746,13 @@ def run(
     results.append(
         Result(SUN, checks.Finding(checks.CLEAR, facts={"day": day.isoformat()}))
     )
-    return Report(lon, lat, day, tuple(results), times, cycle, cycle_status)
+    return Report(
+        lon,
+        lat,
+        day,
+        tuple(results),
+        times,
+        cycle,
+        cycle_status,
+        None if area.is_point else area,
+    )

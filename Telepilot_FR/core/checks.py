@@ -211,6 +211,7 @@ def protected_areas(found: Mapping[str, Iterable[Mapping[str, Any]] | None]) -> 
                     "kind": kind,
                     "name": _text(area.get("nom_site")) or _text(area.get("id_mnhn")),
                     "url": _text(area.get("url_fiche")),
+                    "code": _text(area.get("id_mnhn")),
                 }
             )
     if items:
