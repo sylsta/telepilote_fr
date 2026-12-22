@@ -299,3 +299,41 @@ def test_use_and_last_checks(qgis_app, personal_root, project):
     finally:
         page.shutdown()
         destroy(page)
+
+
+def test_actions_of_other_plugins(qgis_app, personal_root, project):
+    from Telepilot_FR import api
+    from Telepilot_FR.core import zone_actions
+
+    sent = []
+    api.register_zone_action(
+        "other.survey",
+        "As survey area (Other)",
+        sent.append,
+        enabled=lambda zone: zone.has_outline,
+        tooltip="help",
+    )
+    page = _page(project)
+    try:
+        page.create([], [Takeoff(LON, LAT, "Seul")], "drawn")
+        page._fill_use_menu()
+        entries = [a for a in page.use_menu.actions() if not a.isSeparator()]
+        assert [a.text() for a in entries][2:] == ["As survey area (Other)"]
+        assert not entries[2].isEnabled()  # no outline
+        page.create(SQUARE, [], "drawn")
+        page._fill_use_menu()
+        entry = [a for a in page.use_menu.actions() if not a.isSeparator()][2]
+        assert entry.isEnabled() and entry.toolTip() == "help"
+        entry.trigger()
+        assert [z.id for z in sent] == [page.selected_zone().id]
+        # Unregistered: gone at the next opening; the plugin's own two kept.
+        api.unregister_zone_action("other.survey")
+        page._fill_use_menu()
+        assert [a.text() for a in page.use_menu.actions()] == [
+            "As take-off point (Point tab)",
+            "As mission area (Mission tab)",
+        ]
+    finally:
+        zone_actions._ACTIONS.clear()
+        page.shutdown()
+        destroy(page)

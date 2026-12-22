@@ -35,6 +35,11 @@ zones of every available library
 (:class:`~Telepilot_FR.core.zone.FlightZone`: outline, take-off points,
 height limit, procedures). Since API version 3.
 
+**Zone actions**: :func:`register_zone_action` adds an entry to the Use
+menu of the Flight zones tab, called with the zone selected (see
+:mod:`Telepilot_FR.core.zone_actions`); :func:`unregister_zone_action`
+removes it. Since API version 4.
+
 **Signals**: :func:`events` returns the object emitting
 ``librariesChanged`` (settings applied) and ``dronesChanged`` (inventory
 changed from the Drones page).
@@ -63,17 +68,19 @@ from __future__ import annotations
 from typing import Any
 
 from Telepilot_FR.core import annotators as _annotators
+from Telepilot_FR.core import zone_actions as _zone_actions
 from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.library import Library, register_item_folder
 from Telepilot_FR.core.zone import FlightZone
+from Telepilot_FR.core.zone_actions import ZoneAction
 from Telepilot_FR.toolbelt import preferences as _preferences
 from Telepilot_FR.toolbelt.events import events
 
 #: Version of this interface (1: libraries, drones, annotators, signals;
-#: 2: flight log; 3: flight zones).
-API_VERSION = 3  # 2: flights(); 3: zones(), find_zone()
+#: 2: flight log; 3: flight zones; 4: zone actions).
+API_VERSION = 4  # 2: flights(); 3: zones(), find_zone(); 4: zone actions
 
 __all__ = [
     "API_VERSION",
@@ -82,6 +89,7 @@ __all__ = [
     "Flight",
     "FlightZone",
     "Library",
+    "ZoneAction",
     "default_library",
     "drones",
     "add_team_library",
@@ -94,10 +102,12 @@ __all__ = [
     "personal_library",
     "register_drone_annotator",
     "register_item_folder",
+    "register_zone_action",
     "set_default_library",
     "set_user_name",
     "show_drones",
     "unregister_drone_annotator",
+    "unregister_zone_action",
     "user_name",
     "zones",
 ]
@@ -267,6 +277,33 @@ def unregister_drone_annotator(key: str) -> None:
     """Remove the annotator of ``key`` (call it from the plugin's unload)."""
     _annotators.unregister(key)
     _refresh_drones_page()
+
+
+def register_zone_action(
+    key: str,
+    label: str,
+    callback,
+    enabled=None,
+    tooltip: str = "",
+) -> ZoneAction:
+    """Add an entry to the Use menu of the Flight zones tab.
+
+    :param key: identifies the action, prefixed by the plugin folder name
+        (``my_plugin.survey_area``); registering again with the same key
+        replaces the previous action.
+    :param label: text of the entry (plain text, already translated).
+    :param callback: ``callback(zone)``, called with the
+        :class:`~Telepilot_FR.core.zone.FlightZone` selected.
+    :param enabled: ``enabled(zone) -> bool``, whether the entry applies to
+        the zone selected (None: always).
+    :param tooltip: help shown over the entry.
+    """
+    return _zone_actions.register(key, label, callback, enabled, tooltip)
+
+
+def unregister_zone_action(key: str) -> None:
+    """Remove the action of ``key`` (call it from the plugin's unload)."""
+    _zone_actions.unregister(key)
 
 
 # ----------------------------------------------------------------------

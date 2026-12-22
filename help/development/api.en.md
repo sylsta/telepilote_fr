@@ -117,6 +117,30 @@ Texts are plain text (never HTML). An annotator is called for each drone on
 every refresh of the page: it must be fast and change nothing. An
 annotator raising an exception is skipped, and reported once in the log.
 
+## Adding actions to the flight zones
+
+A plugin that can do something with a flight zone adds an entry to the
+**Use** menu of the Flight zones tab (`API_VERSION >= 4`):
+
+```python
+def send_to_my_tool(zone):
+    my_tool.set_area(zone.outline)  # WGS 84 (lon, lat) vertices
+
+
+api.register_zone_action(
+    "my_plugin.area",  # unique key, prefixed by the plugin
+    "As area of my tool",  # menu entry, already translated
+    send_to_my_tool,  # called with the zone selected
+    enabled=lambda zone: zone.has_outline,  # optional
+    tooltip="Give the outline of the zone to my tool",  # optional
+)  # in initGui
+api.unregister_zone_action("my_plugin.area")  # in unload
+```
+
+The menu is built each time it opens: the entries follow the plugin's own
+two (Point and Mission tabs), each enabled when `enabled(zone)` is true.
+An action raising an exception is skipped and reported in the log.
+
 ## Signals
 
 ```python

@@ -73,6 +73,10 @@ group is made once and then updated. **Zoom** moves the map to the zone.
 - **As mission area (Mission tab)**: its polygon, for the checks, the
   offline areas and the data (a zone with an outline).
 
+Other plugins may add their own entries after these two: with FlyPath
+Plus, **As survey area (FlyPath)** gives the outline of the zone to
+FlyPath.
+
 The zone can also be chosen in these tabs (**Flight zone**). The checks of
 a zone are kept with it: their result and their day are its *last
 checks*, the zone is named on the PDF sheet, and **Log this flight…**

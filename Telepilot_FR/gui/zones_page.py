@@ -28,7 +28,8 @@ Layout (narrow panel)::
 * the number of flights and hours of each zone come from the flight log.
 
 *Use* gives the zone to the Point tab (its first take-off point) or to the
-Mission tab (its polygon) through ``pointRequested`` and ``areaRequested``;
+Mission tab (its polygon) through ``pointRequested`` and ``areaRequested``,
+or to the actions registered by other plugins (core/zone_actions.py);
 the checks made there come back through :meth:`ZonesPage.record_checks`.
 The procedures of a zone (core/zone.py ``procedures``) get their interface
 with their deadlines next.
@@ -74,6 +75,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR import api
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import zone as zones
+from Telepilot_FR.core import zone_actions
 from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
@@ -329,10 +331,10 @@ class ZonesPage(QWidget):
         )
         self.use_point_action = QAction(self.tr("As take-off point (Point tab)"), self)
         self.use_area_action = QAction(self.tr("As mission area (Mission tab)"), self)
-        use_menu = QMenu(self)
-        use_menu.addAction(self.use_point_action)
-        use_menu.addAction(self.use_area_action)
-        self.use_button.setMenu(use_menu)
+        # Filled each time it opens (_fill_use_menu): the actions of other
+        # plugins (core/zone_actions.py) follow the two of the plugin.
+        self.use_menu = QMenu(self)
+        self.use_button.setMenu(self.use_menu)
         self.use_button.setToolTip(
             self.tr("Check the zone, see its wind, take it offline, download its data")
         )
@@ -383,6 +385,7 @@ class ZonesPage(QWidget):
         self.zoom_button.clicked.connect(lambda: self.zoom_to_selected())
         self.use_point_action.triggered.connect(lambda *_: self.use_as_point())
         self.use_area_action.triggered.connect(lambda *_: self.use_as_area())
+        self.use_menu.aboutToShow.connect(lambda: self._fill_use_menu())
         self.duplicate_action.triggered.connect(lambda *_: self.duplicate_selected())
         self.copy_action.triggered.connect(lambda *_: self.copy_selected())
         self.delete_action.triggered.connect(lambda *_: self.delete_selected())
@@ -948,6 +951,31 @@ class ZonesPage(QWidget):
         return True
 
     # Use at the other tabs ---------------------------------------------
+    def _fill_use_menu(self) -> None:
+        """The two actions of the plugin, then those registered by other
+        plugins (FlyPath Plus: the outline as FlyPath's survey area), each
+        enabled for the zone selected."""
+        self.use_menu.clear()
+        self.use_menu.addAction(self.use_point_action)
+        self.use_menu.addAction(self.use_area_action)
+        registered = zone_actions.actions()
+        if registered:
+            self.use_menu.addSeparator()
+        zone = self.selected_zone()
+        for action in registered:
+            entry = self.use_menu.addAction(action.label)
+            entry.setToolTip(action.tooltip)
+            entry.setEnabled(zone is not None and zone_actions.is_enabled(action, zone))
+            entry.triggered.connect(lambda *_, a=action: self.run_action(a))
+        self.use_menu.setToolTipsVisible(True)
+
+    def run_action(self, action) -> bool:
+        """Run an action of another plugin on the zone selected."""
+        zone = self.selected_zone()
+        if zone is None:
+            return False
+        return zone_actions.run(action, zone)
+
     def use_as_point(self) -> bool:
         zone = self.selected_zone()
         if zone is None or zone.takeoff() is None:

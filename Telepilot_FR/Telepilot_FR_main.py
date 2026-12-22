@@ -54,7 +54,7 @@ from Telepilot_FR.__about__ import (
     __title__,
     __uri_documentation__,
 )
-from Telepilot_FR.core import annotators
+from Telepilot_FR.core import annotators, zone_actions
 from Telepilot_FR.core.library_info import discover_libraries, find_moved
 from Telepilot_FR.core.nextcloud import read_sync_folders
 from Telepilot_FR.gui import style
@@ -102,6 +102,7 @@ class TelepiloteFrPlugin:
         self.zones_page: ZonesPage | None = None
         # Annotators already reported as failing (reported once each).
         self._failed_annotators: set[str] = set()
+        self._failed_zone_actions: set[tuple[str, str]] = set()
         self._actions: list = []
         self._translator = None
         self.settings_factory = None
@@ -226,6 +227,7 @@ class TelepiloteFrPlugin:
         # A flight noted changes the totals of the zones.
         self.drones_tab.log.flightsChanged.connect(self.zones_page.refresh)
         annotators.set_error_handler(self._annotator_failed)
+        zone_actions.set_error_handler(self._zone_action_failed)
         api._set_plugin(self)
 
         # The panel's own show/hide action, checked while it is visible.
@@ -292,6 +294,7 @@ class TelepiloteFrPlugin:
         self._unloaded = True
         api._set_plugin(None)
         annotators.set_error_handler(None)
+        zone_actions.set_error_handler(None)
         if getattr(self, "zones_page", None) is not None:
             with contextlib.suppress(TypeError, RuntimeError):
                 events().librariesChanged.disconnect(self.zones_page.reload_libraries)
@@ -508,6 +511,21 @@ class TelepiloteFrPlugin:
                 key, str(error)
             ),
             WARNING,
+        )
+
+    def _zone_action_failed(self, key: str, error: Exception) -> None:
+        """Report an action of another plugin raising an exception (once
+        per action and message: its test runs at each opening of the
+        menu)."""
+        if (key, str(error)) in self._failed_zone_actions:
+            return
+        self._failed_zone_actions.add((key, str(error)))
+        PlgLogger.log(
+            self.tr("The action {} of another plugin failed: {}").format(
+                key, str(error)
+            ),
+            WARNING,
+            push=True,
         )
 
     def show_about(self):

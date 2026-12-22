@@ -82,6 +82,10 @@ carte sur la zone.
   vérifications, les zones hors ligne et les données (une zone avec
   contour).
 
+D'autres extensions peuvent ajouter leurs propres entrées après ces deux
+là : avec FlyPath Plus, **Comme zone de levé (FlyPath)** donne le contour
+de la zone à FlyPath.
+
 La zone peut aussi être choisie dans ces onglets (**Zone de vol**). Les
 vérifications d'une zone sont gardées avec elle : leur résultat et leur
 jour sont ses *dernières vérifications*, la zone est nommée sur la fiche

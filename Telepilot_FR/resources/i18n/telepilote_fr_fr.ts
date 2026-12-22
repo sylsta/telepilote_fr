@@ -2384,6 +2384,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The sites where the team flies: outline, take-off points</source>
         <translation>Les sites où l&apos;équipe vole : contour, points de décollage</translation>
     </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="524"/>
+        <source>The action {} of another plugin failed: {}</source>
+        <translation>L&apos;action {} d&apos;une autre extension a échoué : {}</translation>
+    </message>
 </context>
 <context>
     <name>WindPage</name>

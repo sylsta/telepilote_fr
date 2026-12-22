@@ -34,6 +34,7 @@ Telepilot_FR/
 │   │                     sub-folder of the libraries), totals, CSV export
 │   ├── zone.py           flight zones: outline, take-off points, height
 │   │                     limit, procedures (zones sub-folder of the libraries)
+│   ├── zone_actions.py   actions added by other plugins to the flight zones
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
@@ -159,8 +160,9 @@ nothing else is read from FlyPath, and nothing of FlyPath is changed.
 ## Interface for other plugins
 
 `api.py` is the only module other plugins should use; it gathers the
-libraries, the drones, the signals (`toolbelt/events.py`) and the
-annotators (`core/annotators.py`). The plugin registers itself in `api`
+libraries, the drones, the flights, the flight zones, the signals
+(`toolbelt/events.py`), the annotators (`core/annotators.py`) and the
+zone actions (`core/zone_actions.py`). The plugin registers itself in `api`
 at `initGui` (for `show_drones` and `open_settings`) and unregisters at
 `unload`. See [Interface for other plugins](api.md).
 
@@ -351,7 +353,9 @@ of the point, dropped by any other point) and `AreaPicker.set_zones` (the
 zones with an outline: `box()` is their bounding rectangle for the
 sections that take a rectangle, `zone_area()` their polygon for the
 checks). *Use* of the Flight zones tab goes through `pointRequested` and
-`areaRequested`. The checks page adds the zone to the report
+`areaRequested`, then the actions other plugins register through the API
+(`core/zone_actions.py`, like the drone annotators: the menu is built at
+each opening, a failing action is reported and skipped). The checks page adds the zone to the report
 (`Report.zone_id`, `zone_name`), from which the PDF sheet names it and
 draws its polygon and `flight.from_report` fills the flight; its
 `zoneChecked` signal brings the result back to `ZonesPage.record_checks`,
