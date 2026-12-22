@@ -18,8 +18,8 @@ l'équipe.
 **Nouveau télépilote…** ouvre le formulaire : le nom (tel qu'il est écrit
 dans le [carnet de vol](flights.md)), les certificats et des notes. Chaque
 certificat a son type, son numéro, sa date d'obtention et sa date de fin
-de validité (dates au format `AAAA-MM-JJ` ; laissez vide ce que vous ne
-savez pas) :
+de validité (dates à saisir, `JJ/MM/AAAA`, ou à choisir avec le bouton du
+calendrier ; laissez vide ce que vous ne savez pas) :
 
 | Type | Validité |
 | --- | --- |

@@ -13,7 +13,8 @@ Pure Python, unit tested.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import re
+from datetime import date, datetime, timezone
 
 #: Forms returned by :func:`age`.
 AGE_NOW, AGE_MINUTES, AGE_HOURS, AGE_YESTERDAY, AGE_DAYS, AGE_DATE = (
@@ -49,6 +50,25 @@ def parse_iso(iso: str | None) -> datetime | None:
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=timezone.utc)
     return moment
+
+
+def typed_day(text: str | None) -> date | None:
+    """A date typed by the user: ``2028-04-01``, or the day first as in
+    France, ``1/4/2028``, ``01.04.28``; None for anything else."""
+    text = (text or "").strip()
+    iso = re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", text)
+    if iso:
+        year, month, day = (int(part) for part in iso.groups())
+    else:
+        found = re.fullmatch(r"(\d{1,2})[/. -](\d{1,2})[/. -](\d{4}|\d{2})", text)
+        if not found:
+            return None
+        day, month, year = (int(part) for part in found.groups())
+        year += 2000 if year < 100 else 0
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
 
 
 def age(iso: str | None, now: datetime | None = None) -> tuple[str, int]:

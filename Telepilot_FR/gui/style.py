@@ -292,11 +292,36 @@ class WrappedHelpLabel(HelpLabel):
             self.setFixedHeight(height)
 
 
+class IntroLabel(HelpLabel):
+    """A :class:`HelpLabel` without room to spare: outside a scroll area, a
+    layout keeps for a wrapped text the height of a narrower column."""
+
+    def __init__(self, text: str = "", parent=None):
+        super().__init__(text, parent)
+        policy = self.sizePolicy()
+        policy.setVerticalPolicy(qenum(QSizePolicy, "Policy.Fixed"))
+        policy.setHeightForWidth(True)
+        self.setSizePolicy(policy)
+
+    def sizeHint(self) -> QSize:  # noqa: N802 - Qt override
+        hint = super().sizeHint()
+        height = self.heightForWidth(self.width())
+        return QSize(hint.width(), height) if height > 0 else hint
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 - Qt override
+        return QSize(super().minimumSizeHint().width(), self.sizeHint().height())
+
+    def resizeEvent(self, event):  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        if event.oldSize().width() != event.size().width():
+            self.updateGeometry()
+
+
 def intro_label(text: str, tooltip: str = "") -> QLabel:
     """What a tab or a section does, first thing in it: two lines at most in
     a narrow panel (about 100 characters, French included), the rest in the
     tooltip."""
-    label = HelpLabel(text)
+    label = IntroLabel(text)
     label.setObjectName(INTRO)
     label.setToolTip(tooltip)
     return label

@@ -313,6 +313,31 @@ def test_missions_of_the_last_days_are_to_debrief(world):
         destroy(dialog)
 
 
+def test_texts_in_words_and_in_the_format_of_the_language(world, monkeypatch):
+    from Telepilot_FR.gui import messages
+
+    monkeypatch.setattr(messages, "date_format", lambda: "dd/MM/yyyy")
+    page = world.make()
+    bar = page.missions
+    page.picker.set_zone(world.zone)
+    page.header.day_edit.setDate(QDate(2030, 4, 1))
+    bar.save()
+    page.checks.check()
+    text = bar.status_label.text()
+    status = bar.current.last_checks["status"]
+    assert f"for 01/04/2030: {messages.status_text(status)}." in text
+    assert f"Checked on {TODAY:%d/%m/%Y}" in text
+    # The name keeps the ISO date; whole in the tooltip, with its library.
+    assert bar.current.name.startswith("2030-04-01")
+    assert bar.combo.toolTip().startswith(f"{bar.current.name}\nPersonal library")
+    bar.new()
+    assert bar.combo.toolTip().startswith("The missions to come")
+    # Days of the files, and time stamps in local time.
+    assert messages.day_text("2026-12-22") == "22/12/2026"
+    assert messages.day_text(None) == "" and messages.day_text("soon") == "soon"
+    assert messages.local_time("2026-12-22T10:00:00+00:00").startswith("22/12/2026 ")
+
+
 def test_a_copy_not_saved_is_not_lost(world):
     page = world.make()
     bar = page.missions

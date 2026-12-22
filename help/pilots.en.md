@@ -16,7 +16,8 @@ certificates of the team.
 **New pilot…** opens the form: the name (as it is written in the
 [flight log](flights.md)), the certificates, and notes. Each certificate
 has its kind, its number, the day it was obtained and its end of validity
-(dates as `YYYY-MM-DD`; leave empty what you do not know):
+(dates typed as `YYYY-MM-DD`, or chosen with the calendar button; leave empty
+what you do not know):
 
 | Kind | Validity |
 | --- | --- |

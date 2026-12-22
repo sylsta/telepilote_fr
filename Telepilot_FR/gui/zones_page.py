@@ -636,8 +636,8 @@ class ZonesPage(QWidget):
         if checks.get("status"):
             lines.append(
                 self.tr("Last checks: {} on {}").format(
-                    messages.status_mark(checks["status"]),
-                    str(checks.get("date", ""))[:10],
+                    messages.status_text(checks["status"]),
+                    messages.day_text(checks.get("date")),
                 )
             )
         totals = self._totals.get(zone.id)
@@ -662,10 +662,10 @@ class ZonesPage(QWidget):
         first, last = zone_plan.planned_days(zone)
         if first is not None:
             lines.append(
-                self.tr("Flights planned on {}").format(first.isoformat())
+                self.tr("Flights planned on {}").format(messages.day_text(first))
                 if last == first
                 else self.tr("Flights planned from {} to {}").format(
-                    first.isoformat(), last.isoformat()
+                    messages.day_text(first), messages.day_text(last)
                 )
             )
         today = self._today()

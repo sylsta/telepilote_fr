@@ -153,7 +153,7 @@ est ; rien n'est retiré.
 prévus**, du premier au dernier jour) et les démarches de la zone : où
 chacune en est (à faire, demandée, obtenue, inutile), les jours où elle a
 été demandée et obtenue, la fin de validité, une référence et une note
-(dates au format `AAAA-MM-JJ`). **Ajouter** propose les autres : dérogation
+(dates à saisir, `JJ/MM/AAAA`, ou à choisir dans le calendrier). **Ajouter** propose les autres : dérogation
 de nuit, ou une autre démarche saisie à la main. La colonne **Quand** dit
 avant quand demander chaque démarche, comptée depuis le premier jour des
 vols :

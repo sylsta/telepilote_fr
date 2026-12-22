@@ -73,19 +73,6 @@ _COLOURS = {
 }
 
 
-def status_word(status: str) -> str:
-    """The status in words (marks may be missing from the PDF fonts)."""
-    return {
-        checks.FORBIDDEN: QCoreApplication.translate(
-            "CheckSheet", "Forbidden by the data"
-        ),
-        checks.LIMITED: QCoreApplication.translate("CheckSheet", "Constraint"),
-        checks.UNKNOWN: QCoreApplication.translate("CheckSheet", "Could not be read"),
-        checks.NOTE: QCoreApplication.translate("CheckSheet", "To read"),
-        checks.CLEAR: QCoreApplication.translate("CheckSheet", "Nothing found"),
-    }.get(status, status)
-
-
 # ----------------------------------------------------------------------
 # Map extract
 # ----------------------------------------------------------------------
@@ -199,7 +186,7 @@ def _card(status: str, title: str, text: str, details, source: str) -> str:
     colour = _COLOURS.get(status, "#000000")
     word = (
         f'<span style="color: {colour}; font-weight: bold">'
-        f"{_e(status_word(status))}</span> · "
+        f"{_e(messages.status_word(status))}</span> · "
         if status
         else ""
     )
@@ -226,7 +213,7 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
         uninvolved persons of the zone: its image None), a list of them, or
         None.
     """
-    when = datetime.now().strftime("%Y-%m-%d %H:%M")
+    when = messages.time_text(datetime.now())
     if report.is_area:
         title = QCoreApplication.translate("CheckSheet", "Checks over the mission area")
         width, height = report.area.sides_m()
@@ -251,7 +238,7 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
         + _e(
             QCoreApplication.translate(
                 "CheckSheet", "Checked on {}; day of the flight: {}."
-            ).format(when, report.day.isoformat())
+            ).format(when, messages.day_text(report.day))
         )
         + "<br/>"
         + _e(where),
@@ -356,7 +343,7 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
                     details,
                     QCoreApplication.translate(
                         "CheckSheet", "Source: {}; read on {}"
-                    ).format(source_title, procedures.CHECKED.isoformat()),
+                    ).format(source_title, messages.day_text(procedures.CHECKED)),
                 )
             )
     if extra is not None and not isinstance(extra, list):

@@ -98,6 +98,7 @@ class DronesTab(QWidget):
         layout.addWidget(self.intro_label)
         # The sections go to the edges of the panel, not the text.
         self.intro_label.setContentsMargins(9, 6, 9, 0)
+        self.deadlines_label.setContentsMargins(9, 0, 9, 0)
         layout.addWidget(self.deadlines_label)
         layout.addWidget(self.sections, 1)
         annotators.register(ANNOTATOR_KEY, self.log.annotation)

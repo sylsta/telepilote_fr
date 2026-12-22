@@ -10,9 +10,10 @@ the list, the details and the dialogs always say the same thing.
 
 from __future__ import annotations
 
+from datetime import date
 from functools import lru_cache
 
-from qgis.PyQt.QtCore import QCoreApplication, QLocale
+from qgis.PyQt.QtCore import QCoreApplication, QDate, QLocale
 from qgis.PyQt.QtGui import QGuiApplication, QTextLayout
 
 from Telepilot_FR.core import checks, dates
@@ -49,6 +50,35 @@ def pending_label(library_label: str, count: int) -> str:
 # ----------------------------------------------------------------------
 # Dates and numbers
 # ----------------------------------------------------------------------
+def date_format() -> str:
+    """The one format of the dates of the interface, texts and fields (Qt
+    codes): ISO in English, day first in French. The names of the missions, of
+    the flights and of the files keep ISO dates, which sort well."""
+    # Translators: format of the dates, with the codes yyyy, MM and dd only.
+    return _translate("Messages", "yyyy-MM-dd")
+
+
+def date_hint() -> str:
+    """:func:`date_format` for the user."""
+    return _translate("Messages", "YYYY-MM-DD")
+
+
+def day_text(value) -> str:
+    """A day for display: a date, an ISO date, or the local day of an ISO time
+    stamp. What cannot be read is shown as it is."""
+    day = value
+    if not isinstance(value, date):
+        text = str(value or "")
+        try:
+            day = date.fromisoformat(text)
+        except ValueError:
+            moment = dates.parse_iso(text)
+            if moment is None:
+                return text
+            day = moment.astimezone().date()
+    return QDate(day.year, day.month, day.day).toString(date_format())
+
+
 def local_time(iso: str) -> str:
     """Format an ISO 8601 timestamp (stored in UTC) in local time.
 
@@ -60,7 +90,17 @@ def local_time(iso: str) -> str:
     moment = dates.parse_iso(iso)
     if moment is None:
         return iso or ""
-    return moment.astimezone().strftime("%Y-%m-%d %H:%M")
+    return time_text(moment.astimezone())
+
+
+def time_text(moment) -> str:
+    """A date and time, as they are (:func:`date_format`)."""
+    return f"{day_text(moment.date())} {moment:%H:%M}"
+
+
+def labelled(name: str, text: str) -> str:
+    """``name: text``, with the space of French before the colon."""
+    return _translate("Messages", "{}: {}").format(name, text)
 
 
 def relative_time(iso: str) -> str:
@@ -81,7 +121,7 @@ def relative_time(iso: str) -> str:
         return _translate("Messages", "yesterday")
     if form == dates.AGE_DAYS:
         return _translate("Messages", "{} days ago").format(number)
-    return local_time(iso)[:10]
+    return day_text(iso)
 
 
 def mass_text(mass_g: int | None) -> str:
@@ -225,17 +265,19 @@ def deadline_state_text(item, on) -> str:
     if state == deadlines.NO_DATE:
         return _translate("Messages", "no end date")
     if state == deadlines.EXPIRED:
-        return "✕ " + _translate("Messages", "expired on {}").format(item.until)
+        return "✕ " + _translate("Messages", "expired on {}").format(
+            day_text(item.until)
+        )
     if state == deadlines.SOON:
         return "⚠ " + _translate("Messages", "until {} ({} days)").format(
-            item.until, item.days_left(on)
+            day_text(item.until), item.days_left(on)
         )
-    return _translate("Messages", "until {}").format(item.until)
+    return _translate("Messages", "until {}").format(day_text(item.until))
 
 
 def deadline_line(item, on) -> str:
     """``OPEN A1/A3 certificate: until 2028-04-01``."""
-    return f"{deadline_kind_label(item.kind)}: {deadline_state_text(item, on)}"
+    return labelled(deadline_kind_label(item.kind), deadline_state_text(item, on))
 
 
 def pilot_issue_text(
@@ -324,9 +366,9 @@ def window_text(window) -> str:
         )
     if window.earliest is not None:
         return _translate("Messages", "from {} to {}").format(
-            window.earliest.isoformat(), window.latest.isoformat()
+            day_text(window.earliest), day_text(window.latest)
         )
-    return _translate("Messages", "by {}").format(window.latest.isoformat())
+    return _translate("Messages", "by {}").format(day_text(window.latest))
 
 
 def plan_state_text(step, today) -> str:
@@ -342,7 +384,7 @@ def plan_state_text(step, today) -> str:
     if state == zone_plan.ENDS:
         return "✕ " + _translate(
             "Messages", "valid until {}, before the last day of flights"
-        ).format(step.procedure.valid_until)
+        ).format(day_text(step.procedure.valid_until))
     if state == zone_plan.DUE:
         return "⚠ " + _translate("Messages", "to ask {} ({} days left)").format(
             window_text(window), (window.latest - today).days
@@ -356,14 +398,14 @@ def plan_state_text(step, today) -> str:
     if state == zone_plan.REQUESTED:
         if step.procedure.requested:
             return _translate("Messages", "requested on {}").format(
-                step.procedure.requested
+                day_text(step.procedure.requested)
             )
         return _translate("Messages", "requested")
     if step.procedure.status == zones.NOT_NEEDED:
         return _translate("Messages", "not needed")
     if step.procedure.valid_until:
         return "✓ " + _translate("Messages", "obtained, valid until {}").format(
-            step.procedure.valid_until
+            day_text(step.procedure.valid_until)
         )
     return "✓ " + _translate("Messages", "obtained")
 
@@ -374,7 +416,7 @@ def plan_line(step, today) -> str:
     name = zone_procedure_name(step.procedure.code)
     if step.procedure.label:
         name = f"{name} ({step.procedure.label})"
-    return f"{name}: {plan_state_text(step, today)}"
+    return labelled(name, plan_state_text(step, today))
 
 
 # ----------------------------------------------------------------------
@@ -534,7 +576,7 @@ def crossing_lines(found) -> list[str]:
         )
     lines.append(
         _translate("Messages", "Source: {}, on {}.").format(
-            crossing.SOURCE, found.date[:10] or "?"
+            crossing.SOURCE, day_text(found.date) or "?"
         )
     )
     return lines
@@ -556,7 +598,7 @@ def crossing_summary(found) -> str:
             _translate("Messages", "{} building(s)").format(found.building_count)
         )
     text = ", ".join(parts) or _translate("Messages", "nothing")
-    return f"{text} ({found.date[:10]})"
+    return f"{text} ({day_text(found.date)})"
 
 
 # ----------------------------------------------------------------------
@@ -615,3 +657,21 @@ def _has_glyph(text: str) -> bool:
 def status_mark(status: str) -> str:
     """The mark of a status of the checks ("" for an unknown one)."""
     return info_mark() if status == checks.NOTE else _STATUS_MARKS.get(status, "")
+
+
+def status_word(status: str) -> str:
+    """A status of the checks in words."""
+    return {
+        checks.FORBIDDEN: QCoreApplication.translate(
+            "CheckSheet", "Forbidden by the data"
+        ),
+        checks.LIMITED: QCoreApplication.translate("CheckSheet", "Constraint"),
+        checks.UNKNOWN: QCoreApplication.translate("CheckSheet", "Could not be read"),
+        checks.NOTE: QCoreApplication.translate("CheckSheet", "To read"),
+        checks.CLEAR: QCoreApplication.translate("CheckSheet", "Nothing found"),
+    }.get(status, status)
+
+
+def status_text(status: str) -> str:
+    """A status of the checks, its mark and its words."""
+    return f"{status_mark(status)} {status_word(status)}".strip()

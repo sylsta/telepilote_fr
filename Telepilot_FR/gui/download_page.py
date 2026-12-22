@@ -64,7 +64,7 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import lidar, terrain_models
-from Telepilot_FR.gui import dialogs, layer_loader, style
+from Telepilot_FR.gui import dialogs, layer_loader, messages, style
 from Telepilot_FR.gui.area_picker import AreaPicker
 from Telepilot_FR.gui.layer_styles import apply_labels, apply_style
 from Telepilot_FR.gui.lidar_download import LidarDownloadTask, LidarResult
@@ -299,7 +299,7 @@ class DownloadPage(QWidget):
             text = self.tr("Tick at least one model.")
         else:
             text = self.tr(
-                "{} tiles of 1 km², {} files, about {} at most (some tiles may "
+                "{} tile(s) of 1 km², {} file(s), about {} at most (some tiles may "
                 "not be published yet)."
             ).format(estimate.tiles, estimate.files, megabytes(estimate.bytes))
             if status == lidar.PLAN_TOO_BIG:
@@ -481,11 +481,11 @@ class DownloadPage(QWidget):
         for record in lidar.downloads(preferences.personal_root()):
             count = sum(len(files) for files in record.files.values())
             details = [
-                record.created[:10],
+                messages.day_text(record.created),
                 ", ".join(
                     product_title(p) for p in lidar.ALL_PRODUCTS if p in record.files
                 ),
-                self.tr("{} files").format(count),
+                self.tr("{} file(s)").format(count),
                 megabytes(lidar.download_size(record)),
             ]
             item = QTreeWidgetItem([record.name])

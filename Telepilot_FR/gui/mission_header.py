@@ -134,6 +134,7 @@ class MissionHeader(QWidget):
 
         self.day_edit = QDateEdit(QDate.currentDate())
         self.day_edit.setCalendarPopup(True)
+        self.day_edit.setDisplayFormat(messages.date_format())
         self.day_edit.setToolTip(
             self.tr(
                 "Day of the flight: sun times and cycle of the UAS zones, "
@@ -298,6 +299,8 @@ class MissionHeader(QWidget):
         index = self.pilot_combo.findText(name) if name else -1
         self.pilot_combo.setCurrentIndex(index)
         self.pilot_combo.setEditText(name)
+        # The start of a name too long for the field, not its end.
+        self.pilot_combo.lineEdit().setCursorPosition(0)
         self._pilot_name = name.strip()
 
     def choose_drone(self, drone_id: str) -> None:
@@ -386,6 +389,7 @@ class MissionHeader(QWidget):
 
     def _pilot_picked(self) -> None:
         if self.pilot_combo.currentData() != NEW:
+            self.pilot_combo.lineEdit().setCursorPosition(0)
             return
         self.pilot_combo.blockSignals(True)
         self._show_pilot(self._pilot_name)

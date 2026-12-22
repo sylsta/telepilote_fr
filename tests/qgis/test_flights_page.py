@@ -63,7 +63,7 @@ def test_log_flights_totals_and_filters(qgis_app, personal_root, project, tmp_pa
         page.new_flight(second)
         # Newest first, on two lines.
         item = page.tree.topLevelItem(0)
-        assert item.text(0) == "21/12/2026 14:30 – Montpellier"
+        assert item.text(0) == "2026-12-21 14:30 – Montpellier"
         assert "Ana" in item.data(0, SUBTITLE_ROLE)
         assert "25 min" in item.data(0, SUBTITLE_ROLE)
         # Prepared again in the Mission tab.

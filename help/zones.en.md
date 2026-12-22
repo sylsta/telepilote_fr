@@ -143,7 +143,7 @@ procedure the zone already has keeps where it stands; nothing is removed.
 planned**, from the first to the last day) and the procedures of the
 zone: where each stands (to do, requested, obtained, not needed), the
 days it was requested and obtained, the end of validity, a reference and
-a note (dates as `YYYY-MM-DD`). **Add** offers the others: night
+a note (dates typed as `YYYY-MM-DD`, or chosen in the calendar). **Add** offers the others: night
 derogation, or another procedure typed by hand. The column **When** says
 by when to ask each procedure, counted from the first day of the flights:
 

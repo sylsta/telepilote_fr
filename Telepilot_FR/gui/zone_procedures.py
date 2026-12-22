@@ -41,11 +41,12 @@ from qgis.PyQt.QtWidgets import (
     QVBoxLayout,
 )
 
+from Telepilot_FR.core import dates, zone_plan
 from Telepilot_FR.core import procedures as rules
 from Telepilot_FR.core import zone as zones
-from Telepilot_FR.core import zone_plan
 from Telepilot_FR.core.zone import FlightZone, ProcedureState
 from Telepilot_FR.gui import messages, style
+from Telepilot_FR.gui.date_cell import DateDelegate
 from Telepilot_FR.gui.list_view import user_role
 from Telepilot_FR.toolbelt.compat import qenum
 
@@ -60,7 +61,7 @@ from Telepilot_FR.toolbelt.compat import qenum
     COL_REFERENCE,
     COL_NOTE,
 ) = range(9)
-#: Columns of dates typed as YYYY-MM-DD.
+#: Columns of dates (gui/date_cell.py).
 DATE_COLUMNS = (COL_REQUESTED, COL_OBTAINED, COL_UNTIL)
 #: Role of the code of the procedure, on the cell of its name.
 CODE_ROLE = user_role(41)
@@ -82,7 +83,7 @@ class ZoneProceduresDialog(QDialog):
         self.zone = zone
         self.today = today or date.today()
         self.setWindowTitle(self.tr("Procedures of {}").format(zone.name))
-        self.resize(900, 420)
+        self.resize(1000, 440)
 
         first, last = zone_plan.planned_days(zone)
         self.planned_check = QCheckBox(self.tr("Flights planned"))
@@ -122,12 +123,24 @@ class ZoneProceduresDialog(QDialog):
             qenum(QAbstractItemView, "SelectionBehavior.SelectRows")
         )
         header = self.table.horizontalHeader()
+        # Nothing cut but the texts typed, which share what is left.
+        header.setSectionResizeMode(qenum(QHeaderView, "ResizeMode.ResizeToContents"))
+        for column in (COL_LABEL, COL_REFERENCE):
+            header.setSectionResizeMode(
+                column, qenum(QHeaderView, "ResizeMode.Interactive")
+            )
         header.setSectionResizeMode(COL_NOTE, qenum(QHeaderView, "ResizeMode.Stretch"))
+        dates_delegate = DateDelegate(self.table)
+        for column in DATE_COLUMNS:
+            self.table.setItemDelegateForColumn(column, dates_delegate)
+        self.table.setEditTriggers(
+            qenum(QAbstractItemView, "EditTrigger.AllEditTriggers")
+        )
         self.table.setToolTip(
             self.tr(
-                "Dates as YYYY-MM-DD; When: by when to ask it, from the first "
-                "day of the flights"
-            )
+                "Dates: typed ({}) or chosen in the calendar. When: by when to ask "
+                "it, from the first day of the flights"
+            ).format(messages.date_hint())
         )
         self.add_button = QToolButton()
         self.add_button.setText(self.tr("Add"))
@@ -180,7 +193,7 @@ class ZoneProceduresDialog(QDialog):
     def _date_edit(self, day: date) -> QDateEdit:
         edit = QDateEdit(_qdate(day))
         edit.setCalendarPopup(True)
-        edit.setDisplayFormat("yyyy-MM-dd")
+        edit.setDisplayFormat(messages.date_format())
         return edit
 
     # Rows ---------------------------------------------------------------
@@ -245,7 +258,7 @@ class ZoneProceduresDialog(QDialog):
         for row in range(self.table.rowCount()):
 
             def day(column: int, row=row) -> str:
-                parsed = zone_plan.parse_day(self._text(row, column))
+                parsed = dates.typed_day(self._text(row, column))
                 return parsed.isoformat() if parsed else ""
 
             found.append(
@@ -303,11 +316,11 @@ class ZoneProceduresDialog(QDialog):
                 lines.append(messages.plan_line(step, self.today))
             for column in DATE_COLUMNS:
                 typed = self._text(row, column)
-                if typed and zone_plan.parse_day(typed) is None:
+                if typed and dates.typed_day(typed) is None:
                     lines.append(
                         "⚠ "
-                        + self.tr("Row {}: '{}' is not a date (YYYY-MM-DD).").format(
-                            row + 1, typed
+                        + self.tr("Row {}: '{}' is not a date ({}).").format(
+                            row + 1, typed, messages.date_hint()
                         )
                     )
         self.table.blockSignals(False)

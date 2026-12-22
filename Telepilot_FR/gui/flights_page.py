@@ -112,7 +112,7 @@ LAYER_PROPERTY = "telepilote_fr_flight_log"
 
 def _start_text(flight: Flight) -> str:
     moment = flight.moment
-    return f"{moment:%d/%m/%Y %H:%M}" if moment else flight.start
+    return messages.time_text(moment) if moment else flight.start
 
 
 # ----------------------------------------------------------------------
@@ -305,7 +305,7 @@ class FlightDialog(QDialog):
         self.setWindowTitle(self.tr("Flight"))
         self.start_edit = QDateTimeEdit()
         self.start_edit.setCalendarPopup(True)
-        self.start_edit.setDisplayFormat("dd/MM/yyyy HH:mm")
+        self.start_edit.setDisplayFormat(messages.date_format() + " HH:mm")
         # The time of the place of the flight, as recorded (its offset is
         # kept when read back, see apply).
         moment = flight.moment or datetime.now().astimezone()
@@ -361,7 +361,7 @@ class FlightDialog(QDialog):
         self.point_label = QLabel(
             f"{flight.lat:.5f}° N, {flight.lon:.5f}° E"
             if flight.lat is not None and flight.lon is not None
-            else self.tr("none")
+            else self.tr("not recorded")
         )
         self.category_combo = QComboBox()
         self.category_combo.addItem("", "")
@@ -549,10 +549,12 @@ def checks_text(flight: Flight) -> str:
     """The result of the checks made before the flight, in words."""
     if not flight.checks_status:
         return QCoreApplication.translate("FlightDialog", "No checks recorded")
-    mark = messages.status_mark(flight.checks_status)
+    text = messages.status_text(flight.checks_status)
+    if not flight.checks_date:
+        return text
     return QCoreApplication.translate(
-        "FlightDialog", "{} worst result of the checks of {}"
-    ).format(mark, messages.local_time(flight.checks_date))
+        "FlightDialog", "{} (worst result of the checks of {})"
+    ).format(text, messages.local_time(flight.checks_date))
 
 
 # ----------------------------------------------------------------------

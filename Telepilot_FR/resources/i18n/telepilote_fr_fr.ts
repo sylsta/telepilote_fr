@@ -1977,6 +1977,21 @@ Cette version : modifiée le {} par {}.</translation>
         <source>No certificate of {} covers the category {} (pilots of the Team tab).</source>
         <translation>Aucun certificat de {} ne couvre la catégorie {} (télépilotes de l&apos;onglet Équipe).</translation>
     </message>
+    <message>
+        <location filename="../../gui/messages.py" line="58"/>
+        <source>yyyy-MM-dd</source>
+        <translation>dd/MM/yyyy</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="63"/>
+        <source>YYYY-MM-DD</source>
+        <translation>JJ/MM/AAAA</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="103"/>
+        <source>{}: {}</source>
+        <translation>{} : {}</translation>
+    </message>
 </context>
 <context>
     <name>Offline</name>
@@ -2317,6 +2332,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/offline_page.py" line="758"/>
         <source>Could not delete the area {}.</source>
         <translation>Impossible de supprimer la zone {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="558"/>
+        <source>{} layer(s)</source>
+        <translation>{} couche(s)</translation>
     </message>
 </context>
 <context>
@@ -3478,7 +3498,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/download_page.py" line="195"/>
         <source>Download</source>
-        <translation>Téléchargement</translation>
+        <translation>Télécharger</translation>
     </message>
     <message>
         <location filename="../../gui/download_page.py" line="198"/>
@@ -3699,6 +3719,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/download_page.py" line="146"/>
         <source>Source data for your own work, kept in your personal library. The map layers for the field are in Offline layers.</source>
         <translation>Données sources pour votre propre travail, gardées dans votre bibliothèque personnelle. Les couches de cartes pour le terrain sont dans Couches hors ligne.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="301"/>
+        <source>{} tile(s) of 1 km², {} file(s), about {} at most (some tiles may not be published yet).</source>
+        <translation>{} dalle(s) de 1 km², {} fichier(s), environ {} au plus (certaines dalles ne sont peut-être pas encore publiées).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="488"/>
+        <source>{} file(s)</source>
+        <translation>{} fichier(s)</translation>
     </message>
 </context>
 <context>
@@ -4223,7 +4253,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="408"/>
         <source>No drone chosen</source>
-        <translation>Aucun drone choisi</translation>
+        <translation>Aucun drone</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="446"/>
@@ -4799,6 +4829,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="373"/>
         <source>Add a flight to the flight log, filled in from these checks: point or area, drone, result, PDF sheet. For a saved mission, the checks need not be made again</source>
         <translation>Ajouter un vol au carnet de vol, rempli à partir de ces vérifications : point ou zone, drone, résultat, fiche PDF. Pour une mission enregistrée, les vérifications ne sont pas à refaire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="525"/>
+        <source>The line spans {:.1f} km: {} km at most can be checked. Draw it in several parts.</source>
+        <translation>La ligne s&apos;étend sur {:.1f} km : {} km au plus peuvent être vérifiés. La tracer en plusieurs parties.</translation>
     </message>
 </context>
 <context>
@@ -5697,6 +5732,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>{} of {} is out of date on the day of the flight ({}).</source>
         <translation>{} de {} n&apos;est plus valable le jour du vol ({}).</translation>
     </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="364"/>
+        <source>not recorded</source>
+        <translation>non noté</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="552"/>
+        <source>{} (worst result of the checks of {})</source>
+        <translation>{} (résultat le plus grave des vérifications du {})</translation>
+    </message>
 </context>
 <context>
     <name>FlightLogPage</name>
@@ -6575,6 +6620,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Row {}: &apos;{}&apos; is not a date (YYYY-MM-DD).</source>
         <translation>Ligne {} : « {} » n&apos;est pas une date (AAAA-MM-JJ).</translation>
     </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="84"/>
+        <source>Dates: typed ({}) or chosen in the calendar; leave empty what you do not know</source>
+        <translation>Dates : à saisir ({}) ou à choisir dans le calendrier ; laisser vide ce que vous ne savez pas</translation>
+    </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="193"/>
+        <source>Row {}: &apos;{}&apos; is not a date ({}).</source>
+        <translation>Ligne {} : « {} » n&apos;est pas une date ({}).</translation>
+    </message>
 </context>
 <context>
     <name>PilotDialog</name>
@@ -6824,6 +6879,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Indicative deadlines, from the rules read in their sources (Checks of the Mission tab): the authorities may answer later or ask for more. Working days: every day but Sunday and the public holidays of metropolitan France.</source>
         <translation>Échéances indicatives, d&apos;après les règles lues dans leurs sources (Vérifications de l&apos;onglet Mission) : les autorités peuvent répondre plus tard ou demander plus. Jours ouvrables : tous les jours sauf le dimanche et les jours fériés de métropole.</translation>
     </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="140"/>
+        <source>Dates: typed ({}) or chosen in the calendar. When: by when to ask it, from the first day of the flights</source>
+        <translation>Dates : à saisir ({}) ou à choisir dans le calendrier. Quand : avant quand la demander, depuis le premier jour des vols</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="322"/>
+        <source>Row {}: &apos;{}&apos; is not a date ({}).</source>
+        <translation>Ligne {} : « {} » n&apos;est pas une date ({}).</translation>
+    </message>
 </context>
 <context>
     <name>ExclusionDialog</name>
@@ -6956,6 +7021,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/exclusion_dialog.py" line="370"/>
         <source>The search failed: {}</source>
         <translation>La recherche a échoué : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="323"/>
+        <source>{}:</source>
+        <translation>{} :</translation>
     </message>
 </context>
 <context>
@@ -7135,7 +7205,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/mission_header.py" line="226"/>
         <source>No drone chosen</source>
-        <translation>Aucun drone choisi</translation>
+        <translation>Aucun drone</translation>
     </message>
     <message>
         <location filename="../../gui/mission_header.py" line="80"/>
@@ -7425,6 +7495,14 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/mission_bar.py" line="174"/>
         <source>Past, no flight logged</source>
         <translation>Passées, sans vol noté</translation>
+    </message>
+</context>
+<context>
+    <name>DateLineEdit</name>
+    <message>
+        <location filename="../../gui/date_cell.py" line="41"/>
+        <source>Choose in a calendar</source>
+        <translation>Choisir dans un calendrier</translation>
     </message>
 </context>
 </TS>

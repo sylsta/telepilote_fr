@@ -108,6 +108,7 @@ class MissionDialog(QDialog):
     def __init__(self, mission: Mission, libraries=(), default=None, parent=None):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Mission"))
+        self.setMinimumWidth(480)
         self.name_edit = QLineEdit(mission.name)
         self.notes_edit = QPlainTextEdit(mission.notes)
         self.library_combo = QComboBox()
@@ -192,6 +193,7 @@ class MissionsDialog(QDialog):
         header = self.tree.header()
         header.setSectionResizeMode(qenum(QHeaderView, "ResizeMode.ResizeToContents"))
         header.setSectionResizeMode(COL_NAME, qenum(QHeaderView, "ResizeMode.Stretch"))
+        header.setStretchLastSection(False)
         self.open_button = QPushButton(self.tr("Open"))
         self.delete_button = QPushButton(self.tr("Delete…"))
         self.close_button = QPushButton(self.tr("Close"))
@@ -236,14 +238,17 @@ class MissionsDialog(QDialog):
                 if entry.is_conflict:
                     name = self.tr("{} (conflict copy)").format(name)
                 checks = mission.last_checks
-                row.setText(COL_DAY, mission.day)
+                row.setText(COL_DAY, messages.day_text(mission.day))
                 row.setText(COL_NAME, name)
                 row.setText(COL_DRONE, mission.drone_name)
                 row.setText(COL_PILOT, mission.pilot)
                 row.setText(
                     COL_CHECKS,
                     f"{messages.status_mark(checks.get('status', ''))} "
-                    f"{str(checks.get('date', ''))[:10]}".strip(),
+                    f"{messages.day_text(checks.get('date'))}".strip(),
+                )
+                row.setToolTip(
+                    COL_CHECKS, messages.status_word(checks.get("status", ""))
                 )
                 count = self._flown.get(mission.id, 0)
                 row.setText(COL_FLIGHTS, str(count) if count else "")
@@ -355,13 +360,11 @@ class MissionBar(QWidget):
         self.combo.setSizePolicy(
             qenum(QSizePolicy, "Policy.Expanding"), qenum(QSizePolicy, "Policy.Fixed")
         )
-        self.combo.setToolTip(
-            self.tr(
-                "The missions to come, not flown yet, of your libraries, then "
-                "those of the last {} days to debrief. New mission: nothing is "
-                "saved until you click Save"
-            ).format(missions.DEBRIEF_DAYS)
-        )
+        self._combo_help = self.tr(
+            "The missions to come, not flown yet, of your libraries, then "
+            "those of the last {} days to debrief. New mission: nothing is "
+            "saved until you click Save"
+        ).format(missions.DEBRIEF_DAYS)
         self.save_button = QPushButton(self.tr("Save"))
         self.save_button.setToolTip(
             self.tr(
@@ -484,19 +487,34 @@ class MissionBar(QWidget):
         self.combo.blockSignals(True)
         self.combo.clear()
         self.combo.addItem(self.tr("New mission"), NEW)
+        libraries = {str(e.path): library for e, library in self._entries}
+        tooltip = qenum(Qt, "ItemDataRole.ToolTipRole")
         for mission in self.listed():
             name = mission.name
             if self._to_debrief(mission):
                 name = self.tr("{} (to debrief)").format(name)
             self.combo.addItem(name, str(mission.path))
+            # Whole, with its library: the panel is often narrow.
+            library = libraries.get(str(mission.path))
+            tip = [name]
+            if library is not None:
+                tip.append(library_label(library))
+            self.combo.setItemData(self.combo.count() - 1, "\n".join(tip), tooltip)
         self.combo.insertSeparator(self.combo.count())
         self.combo.addItem(self.tr("All missions…"), ALL)
         self._select_current()
         self.combo.blockSignals(False)
+        # The list opened shows the names whole, up to a reasonable width.
+        view = self.combo.view()
+        view.setMinimumWidth(min(560, view.sizeHintForColumn(0) + 30))
 
     def _select_current(self) -> None:
         wanted = str(self.current.path) if self.current is not None else NEW
         self.combo.setCurrentIndex(max(0, self.combo.findData(wanted)))
+        tip = self.combo.currentData(qenum(Qt, "ItemDataRole.ToolTipRole"))
+        self.combo.setToolTip(
+            f"{tip}\n\n{self._combo_help}" if tip else self._combo_help
+        )
 
     def _picked(self) -> None:
         data = self.combo.currentData()
@@ -559,9 +577,9 @@ class MissionBar(QWidget):
                     self.tr(
                         "Checked on {} for {}: {}. Check again before the flight."
                     ).format(
-                        str(checks.get("date", ""))[:10],
-                        checks.get("day", "?"),
-                        messages.status_mark(checks["status"]),
+                        messages.day_text(checks.get("date")),
+                        messages.day_text(checks.get("day")) or "?",
+                        messages.status_text(checks["status"]),
                     )
                 )
             else:

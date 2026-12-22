@@ -124,7 +124,7 @@ class LayersPage(QWidget):
     def _build_ui(self):
         # Short texts on the page, the details in tooltips: in the narrow
         # panel, the catalogue is what needs the room.
-        intro = style.help_label(self.tr("Tick the layers, then Add to project."))
+        intro = style.intro_label(self.tr("Tick the layers, then Add to project."))
         intro.setToolTip(
             self.tr(
                 "Layers useful to prepare a flight in France. They go into a "
@@ -134,7 +134,7 @@ class LayersPage(QWidget):
             )
         )
         # The warning stays visible: it is a matter of safety.
-        warning = style.help_label(
+        warning = style.IntroLabel(
             "⚠ " + self.tr("For geo-awareness only: the official sources prevail.")
         )
         warning.setToolTip(
@@ -150,14 +150,15 @@ class LayersPage(QWidget):
         self.tree.setHeaderHidden(True)
         self.tree.setRootIsDecorated(True)
         self._items: dict[str, QTreeWidgetItem] = {}
+        self._themes: list[tuple[QTreeWidgetItem, str]] = []
         tristate = qenum(Qt, "ItemFlag.ItemIsAutoTristate")
         checkable = qenum(Qt, "ItemFlag.ItemIsUserCheckable")
         unchecked = qenum(Qt, "CheckState.Unchecked")
         info_icon = QgsApplication.getThemeIcon(source_indicators.ICON)
         for _key, theme_title, sources in catalog.by_theme():
-            theme = QTreeWidgetItem(
-                [QCoreApplication.translate(catalog.CONTEXT, theme_title)]
-            )
+            title = QCoreApplication.translate(catalog.CONTEXT, theme_title)
+            theme = QTreeWidgetItem([title])
+            self._themes.append((theme, title))
             theme.setFlags(theme.flags() | tristate | checkable)
             font = theme.font(0)
             font.setBold(True)
@@ -176,8 +177,8 @@ class LayersPage(QWidget):
                     )
                 theme.addChild(item)
                 self._items[source.id] = item
-            # Folded: the themes hold on one screen, and the box of each one
-            # tells whether some or all of its layers are ticked.
+            # Folded: the themes hold on one screen, and each one tells how
+            # many of its layers are ticked.
             theme.setExpanded(False)
         header = self.tree.header()
         header.setStretchLastSection(False)
@@ -344,6 +345,17 @@ class LayersPage(QWidget):
 
     def _save_checks(self):
         QgsSettings().setValue(KEY_CHECKED, ",".join(self.checked_ids()))
+        self._show_counts()
+
+    def _show_counts(self) -> None:
+        """How many layers of each theme are ticked: ``Relief (2/5)``."""
+        checked = qenum(Qt, "CheckState.Checked")
+        blocked = self.tree.blockSignals(True)
+        for theme, title in self._themes:
+            total = theme.childCount()
+            ticked = sum(theme.child(i).checkState(0) == checked for i in range(total))
+            theme.setText(0, f"{title} ({ticked}/{total})")
+        self.tree.blockSignals(blocked)
 
     # ------------------------------------------------------------------
     # Actions

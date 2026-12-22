@@ -71,7 +71,7 @@ class PilotDialog(QDialog):
         super().__init__(parent)
         self.pilot = pilot
         self.setWindowTitle(self.tr("Remote pilot"))
-        self.setMinimumWidth(520)
+        self.setMinimumWidth(720)
         self.name_edit = QLineEdit(pilot.name)
         self.certificates = DeadlinesEditor(deadlines.PILOT_KINDS, pilot.certificates)
         self.notes_edit = QPlainTextEdit(pilot.notes)
@@ -92,7 +92,7 @@ class PilotDialog(QDialog):
             self.tr(
                 "OPEN A1/A3, OPEN A2 and CATS are valid 5 years: the end of "
                 "validity is proposed from the day obtained ({}, read on {})."
-            ).format(source, deadlines.CHECKED.isoformat())
+            ).format(source, messages.day_text(deadlines.CHECKED))
         )
         self.buttons = QDialogButtonBox(
             qenum(QDialogButtonBox, "StandardButton.Ok")

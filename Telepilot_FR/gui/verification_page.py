@@ -521,11 +521,19 @@ class VerificationPage(QWidget):
             area = self.target_area()
             side = max(area.sides_m())
             if side > verification.AREA_MAX_SIDE_M:
-                self.status_label.setText(
+                text = (
                     self.tr(
+                        "The line spans {:.1f} km: {} km at most can be checked. "
+                        "Draw it in several parts."
+                    )
+                    if self.area_picker.line()
+                    else self.tr(
                         "The area is {:.1f} km a side: {} km at most can be "
                         "checked. Draw a smaller rectangle or zone."
-                    ).format(side / 1000, verification.AREA_MAX_SIDE_M // 1000)
+                    )
+                )
+                self.status_label.setText(
+                    text.format(side / 1000, verification.AREA_MAX_SIDE_M // 1000)
                 )
                 return None
             return area
@@ -792,7 +800,7 @@ class VerificationPage(QWidget):
                 text,
                 details,
                 self.tr("Source: {}; read on {}").format(
-                    title_source, procedures.CHECKED.isoformat()
+                    title_source, messages.day_text(procedures.CHECKED)
                 ),
                 self._colour(procedure.status),
             )
@@ -870,7 +878,7 @@ class VerificationPage(QWidget):
         """The contacts of the communes, after the procedures."""
         index = self.cards_layout.indexOf(self.contacts_label) + 1
         source = self.tr("Source: Annuaire de l'administration, {}; read on {}").format(
-            contacts.ATTRIBUTION, datetime.now().strftime("%Y-%m-%d")
+            contacts.ATTRIBUTION, messages.day_text(date.today())
         )
         for title, text, details in self.contact_texts(report):
             card = CheckCard(
@@ -1006,7 +1014,7 @@ class VerificationPage(QWidget):
                 ),
                 [],
             )
-        cycle = report.sia_cycle.isoformat()
+        cycle = messages.day_text(report.sia_cycle)
         prefix = ""
         if report.sia_status == sia.OUTDATED:
             prefix = "⚠ " + self.tr("Outdated cycle.") + " "
@@ -1029,7 +1037,7 @@ class VerificationPage(QWidget):
             label = restriction_label(zone["restriction"])
             if zone["restriction"] == checks.SIA_NO_RESTRICTION:
                 label = self.tr("No restriction")
-            text = f"{zone['name']}: {label}"
+            text = messages.labelled(zone["name"], label)
             if zone["limits"]:
                 text += f" ({zone['limits']})"
             tip = "\n".join(

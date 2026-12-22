@@ -37,6 +37,9 @@ Added: missions of the last 7 days without a flight in the log stay in the list,
 Fixed: Debrief of a saved mission opened again no longer needs the checks to be made again
 Fixed: a copy of a mission (Duplicate, Fly it again) not saved yet was lost, with its FlyPath plan, when another mission was chosen: it is now asked
 Fixed: under Linux and macOS, the files of a team library on a network drive could only be read by the colleague who wrote them; a file written before takes the right permissions at its next save
+Changed: one format for the dates of the interface, texts and fields: day first in French, ISO in English (the names of missions, flights and files keep ISO dates); dates of certificates, papers and procedures can be chosen in a calendar, or typed the day first
+Changed: the tables of certificates, papers and procedures no longer cut their columns; the name of a mission is whole in the opened list and in its tooltip, with its library; each theme of the Layers tab tells how many of its layers are ticked
+Changed: the result of the checks of a mission is said in words, not only by its mark
 Changed: in French, the texts of the interface use the infinitive instead of the imperative
 Changed: the themes of the Layers tab are folded when it opens; the box of each one tells whether some or all of its layers are ticked
 Added: Fly it again, in the flight log: the same flight prepared for another day in the Mission tab, with what other plugins keep in its mission (its FlyPath plan)

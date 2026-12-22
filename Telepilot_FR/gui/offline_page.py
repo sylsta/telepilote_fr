@@ -73,7 +73,7 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import offline
-from Telepilot_FR.gui import area_picker, dialogs, layer_loader, style
+from Telepilot_FR.gui import area_picker, dialogs, layer_loader, messages, style
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.area_picker import AreaPicker
 from Telepilot_FR.gui.list_view import (
@@ -554,8 +554,8 @@ class OfflinePage(QWidget):
         self.areas_tree.clear()
         for area in offline.areas(preferences.personal_root()):
             details = [
-                area.created[:10],
-                self.tr("{} layers").format(len(area.layers)),
+                messages.day_text(area.created),
+                self.tr("{} layer(s)").format(len(area.layers)),
                 _megabytes(offline.area_size(area)),
             ]
             if str(area.folder) == in_use_folder:
@@ -604,7 +604,7 @@ class OfflinePage(QWidget):
             self.state_label.setText(self.tr("The project uses the online services."))
             return
         text = self.tr("Project offline: {} (prepared {}).").format(
-            area.name, area.created[:10]
+            area.name, messages.day_text(area.created)
         )
         if area.is_stale():
             text += " ⚠ " + self.tr(

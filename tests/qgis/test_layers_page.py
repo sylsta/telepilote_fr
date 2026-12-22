@@ -78,6 +78,12 @@ def test_first_use_ticks_the_flight_preparation_set(page):
     assert themes and not any(theme.isExpanded() for theme in themes)
     partly = qenum(Qt, "CheckState.PartiallyChecked")
     assert any(theme.checkState(0) == partly for theme in themes)
+    # How many layers of the theme are ticked.
+    theme = themes[0]
+    page.set_checked([])
+    assert theme.text(0).endswith(f"(0/{theme.childCount()})")
+    theme.child(0).setCheckState(0, qenum(Qt, "CheckState.Checked"))
+    assert theme.text(0).endswith(f"(1/{theme.childCount()})")
     page.set_checked([])
     again = LayersPage(factory=fake_factory)
     assert again.checked_ids() == []  # the user's choice, even empty
@@ -87,7 +93,8 @@ def test_first_use_ticks_the_flight_preparation_set(page):
 def test_page_lists_themes_in_layer_tree_order(page):
     # Same order as the sub-groups added to the project (GROUP_ORDER).
     titles = [
-        page.tree.topLevelItem(i).text(0) for i in range(page.tree.topLevelItemCount())
+        page.tree.topLevelItem(i).text(0).rpartition(" (")[0]
+        for i in range(page.tree.topLevelItemCount())
     ]
     assert titles == [
         "Regulation",

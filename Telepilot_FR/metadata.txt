@@ -150,6 +150,9 @@ changelog=
         - procedure in an agglomeration: since 1 January 2026 (arrêté of 23 December 2025), the open category allows a flight for a professional activity there, declared to the prefect 10 to 30 working days before the first day of the flights (CERFA 15476, AlphaTango in the specific category); the procedure said such flights belonged to the specific category
         Changed:
         - the weather layers (wind arrows, AROME maps) are in their own group of the layer tree, Weather
+        - one format for the dates of the interface, texts and fields: day first in French, ISO in English (the names of missions, flights and files keep ISO dates); dates of certificates, papers and procedures can be chosen in a calendar, or typed the day first
+        - the tables of certificates, papers and procedures no longer cut their columns; the name of a mission is whole in the opened list and in its tooltip, with its library; each theme of the Layers tab tells how many of its layers are ticked
+        - the result of the checks of a mission is said in words, not only by its mark
         - in French, the texts of the interface use the infinitive instead of the imperative
         - the themes of the Layers tab are folded when it opens; the box of each one tells whether some or all of its layers are ticked
         - the copy of a mission for another day keeps what other plugins keep in it (its FlyPath plan)

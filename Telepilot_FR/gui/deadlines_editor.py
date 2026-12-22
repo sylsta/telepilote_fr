@@ -9,7 +9,8 @@ or the papers of a drone (gui/drone_dialog.py), see core/deadline.py.
     [OPEN A1/A3 ▾]       FRA-RP…   2023-04-02   2028-04-01
     [+ Add] [− Remove]
 
-The dates are typed as ``YYYY-MM-DD`` (empty when unknown). When a
+The dates are typed or chosen in a calendar (gui/date_cell.py), and empty when
+unknown. When a
 certificate whose validity is known (OPEN A1/A3, OPEN A2, CATS: 5 years)
 gets a date of obtention and no end of validity, the end is proposed.
 """
@@ -30,9 +31,11 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from Telepilot_FR.core import dates
 from Telepilot_FR.core import deadline as deadlines
 from Telepilot_FR.core.deadline import Deadline
 from Telepilot_FR.gui import messages, style
+from Telepilot_FR.gui.date_cell import DateDelegate
 from Telepilot_FR.toolbelt.compat import qenum
 
 COL_KIND, COL_NUMBER, COL_OBTAINED, COL_UNTIL, COL_NOTE = range(5)
@@ -64,10 +67,29 @@ class DeadlinesEditor(QWidget):
             qenum(QAbstractItemView, "SelectionBehavior.SelectRows")
         )
         header = self.table.horizontalHeader()
+        # The kinds chosen and the dates are never cut (_fit_kinds).
+        for column, mode in (
+            (COL_KIND, "Interactive"),
+            (COL_NUMBER, "Interactive"),
+            (COL_OBTAINED, "ResizeToContents"),
+            (COL_UNTIL, "ResizeToContents"),
+        ):
+            header.setSectionResizeMode(
+                column, qenum(QHeaderView, f"ResizeMode.{mode}")
+            )
         header.setSectionResizeMode(COL_NOTE, qenum(QHeaderView, "ResizeMode.Stretch"))
+        dates_delegate = DateDelegate(self.table)
+        for column in (COL_OBTAINED, COL_UNTIL):
+            self.table.setItemDelegateForColumn(column, dates_delegate)
+        self.table.setEditTriggers(
+            qenum(QAbstractItemView, "EditTrigger.AllEditTriggers")
+        )
         self.table.setMinimumHeight(110)
         self.table.setToolTip(
-            self.tr("Dates as YYYY-MM-DD; leave empty what you do not know")
+            self.tr(
+                "Dates: typed ({}) or chosen in the calendar; leave empty what you "
+                "do not know"
+            ).format(messages.date_hint())
         )
         self.add_button = QPushButton(self.tr("Add"))
         self.remove_button = QPushButton(self.tr("Remove"))
@@ -96,11 +118,18 @@ class DeadlinesEditor(QWidget):
         self.table.blockSignals(True)
         self.table.insertRow(row)
         combo = QComboBox()
+        # As wide as the column, itself as wide as the kinds chosen; the list
+        # opened shows the longest ones whole.
+        combo.setSizeAdjustPolicy(
+            qenum(QComboBox, "SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon")
+        )
         for kind in self._kinds:
             combo.addItem(messages.deadline_kind_label(kind), kind)
         if combo.findData(item.kind) < 0:  # a kind of a newer version
             combo.addItem(item.kind, item.kind)
         combo.setCurrentIndex(combo.findData(item.kind))
+        view = combo.view()
+        view.setMinimumWidth(view.sizeHintForColumn(0) + 30)
         combo.currentIndexChanged.connect(lambda *_: self._propose_until())
         self.table.setCellWidget(row, COL_KIND, combo)
         for column, text in (
@@ -131,8 +160,8 @@ class DeadlinesEditor(QWidget):
         """The deadlines typed (dates that cannot be read left empty)."""
         found = []
         for row in range(self.table.rowCount()):
-            obtained = deadlines.parse_date(self._text(row, COL_OBTAINED))
-            until = deadlines.parse_date(self._text(row, COL_UNTIL))
+            obtained = dates.typed_day(self._text(row, COL_OBTAINED))
+            until = dates.typed_day(self._text(row, COL_UNTIL))
             found.append(
                 Deadline(
                     kind=self._kind(row),
@@ -156,7 +185,7 @@ class DeadlinesEditor(QWidget):
         for row in range(self.table.rowCount()):
             if self._text(row, COL_UNTIL):
                 continue
-            obtained = deadlines.parse_date(self._text(row, COL_OBTAINED))
+            obtained = dates.typed_day(self._text(row, COL_OBTAINED))
             until = deadlines.default_until(self._kind(row), obtained)
             if until is not None:
                 self.table.setItem(row, COL_UNTIL, QTableWidgetItem(until.isoformat()))
@@ -170,11 +199,11 @@ class DeadlinesEditor(QWidget):
         for row in range(self.table.rowCount()):
             for column in (COL_OBTAINED, COL_UNTIL):
                 text = self._text(row, column)
-                if text and deadlines.parse_date(text) is None:
+                if text and dates.typed_day(text) is None:
                     lines.append(
                         "⚠ "
-                        + self.tr("Row {}: '{}' is not a date (YYYY-MM-DD).").format(
-                            row + 1, text
+                        + self.tr("Row {}: '{}' is not a date ({}).").format(
+                            row + 1, text, messages.date_hint()
                         )
                     )
         for item in deadlines.urgent(self.deadlines(), today):
@@ -182,3 +211,15 @@ class DeadlinesEditor(QWidget):
         self.help_label.setText("\n".join(lines))
         self.help_label.setVisible(bool(lines))
         self.remove_button.setEnabled(self.table.rowCount() > 0)
+        self._fit_kinds()
+
+    def _fit_kinds(self) -> None:
+        """The column of the kinds as wide as those chosen, not as the longest
+        one offered."""
+        widths = [90]
+        for row in range(self.table.rowCount()):
+            combo = self.table.cellWidget(row, COL_KIND)
+            text = combo.currentText()
+            combo.setToolTip(text)
+            widths.append(combo.fontMetrics().horizontalAdvance(text) + 40)
+        self.table.setColumnWidth(COL_KIND, min(300, max(widths)))

@@ -16,7 +16,7 @@ from qgis.PyQt.QtCore import QCoreApplication
 
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import sia
-from Telepilot_FR.gui import layer_loader
+from Telepilot_FR.gui import layer_loader, messages
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.log_handler import CRITICAL, SUCCESS, WARNING, PlgLogger
 
@@ -49,20 +49,23 @@ def status_text(today: date | None = None) -> tuple[str, str]:
         )
     effective, _path = best
     state = sia.status(effective, today)
-    last = date.fromordinal(effective.toordinal() + sia.AIRAC_DAYS - 1).isoformat()
+    last = messages.day_text(
+        date.fromordinal(effective.toordinal() + sia.AIRAC_DAYS - 1)
+    )
+    first = messages.day_text(effective)
     if state == sia.CURRENT:
         text = QCoreApplication.translate(
             "SiaFiles", "UAS zones: cycle of {}, valid until {}."
-        ).format(effective.isoformat(), last)
+        ).format(first, last)
     elif state == sia.FUTURE:
         text = QCoreApplication.translate(
             "SiaFiles", "UAS zones: next cycle, in force from {}."
-        ).format(effective.isoformat())
+        ).format(first)
     else:
         text = "⚠ " + QCoreApplication.translate(
             "SiaFiles",
             "UAS zones: cycle of {} outdated since {}: import the current one.",
-        ).format(effective.isoformat(), last)
+        ).format(first, last)
     return text, state
 
 
@@ -99,10 +102,10 @@ def import_dataset(path: Path, project=None) -> Path | None:
             "UAS zones of the cycle starting {} imported: {} zones ({} volumes), "
             "valid until {}.",
         ).format(
-            dataset.effective.isoformat(),
+            messages.day_text(dataset.effective),
             dataset.zone_count,
             count,
-            dataset.last_day.isoformat(),
+            messages.day_text(dataset.last_day),
         ),
         SUCCESS,
         push=True,

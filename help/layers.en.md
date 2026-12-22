@@ -29,7 +29,8 @@ tree, in one sub-group per theme: *Regulation*, *Protected areas*,
 *RTK and geodesy*, *Cadastre and administrative boundaries*, *Relief* and *Base maps*, from the top down,
 so that the regulation and the obstacles stay visible above the base maps.
 The page lists the themes in the same order, **folded**: the arrow unfolds a
-theme, and its box tells whether all its layers are ticked, or only some.
+theme, and the number beside its name, "(2/6)", tells how many of its layers
+are ticked.
 A sub-group is created with its first layer; you can rename or move it,
 it is still used for the layers added later.
 

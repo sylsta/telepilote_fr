@@ -317,8 +317,13 @@ class ExclusionDialog(QDialog):
         ]
         if not lines:
             lines.append(self.tr("No ring around the zone."))
+        words = category_label(category)
         self.rings_label.setText(
-            self.tr("{} ({}):").format(found.scenario, category_label(category))
+            (
+                self.tr("{}:").format(found.scenario)
+                if words == found.scenario
+                else self.tr("{} ({}):").format(found.scenario, words)
+            )
             + "\n"
             + "\n".join(lines)
         )

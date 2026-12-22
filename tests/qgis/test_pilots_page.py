@@ -69,12 +69,45 @@ def test_deadlines_editor_proposes_the_end(qgis_app):
         editor.table.item(row, 2).setText("2023-04-02")  # obtained
         assert editor.deadlines()[0].until == "2028-04-01"  # 5 years
         row = editor.add(Deadline("insurance"))
-        editor.table.item(row, 3).setText("31/12/2027")  # not a date
+        editor.table.item(row, 3).setText("31/12/2027")  # the day first
+        assert editor.deadlines()[1].until == "2027-12-31"
+        editor.table.item(row, 3).setText("next year")
         assert editor.deadlines()[1].until == ""
         assert "is not a date" in editor.help_label.text()
         editor.table.selectRow(0)
         editor.remove_selected()
         assert [d.kind for d in editor.deadlines()] == ["insurance"]
+    finally:
+        destroy(editor)
+
+
+def test_dates_typed_or_picked(qgis_app):
+    """The cell keeps the ISO date, whatever is typed; empty stays empty."""
+    from qgis.PyQt.QtCore import QLocale
+    from qgis.PyQt.QtWidgets import QCalendarWidget, QStyleOptionViewItem
+
+    from Telepilot_FR.gui.date_cell import DateLineEdit
+
+    editor = DeadlinesEditor(["insurance"], [Deadline("insurance")])
+    try:
+        table = editor.table
+        index = table.model().index(0, 3)
+        delegate = table.itemDelegateForColumn(3)
+        field = delegate.createEditor(table, QStyleOptionViewItem(), index)
+        delegate.setEditorData(field, index)
+        assert isinstance(field, DateLineEdit) and field.text() == ""
+        delegate.setModelData(field, table.model(), index)
+        assert editor.deadlines()[0].until == ""
+        field.setText("1/4/2028")
+        delegate.setModelData(field, table.model(), index)
+        assert table.item(0, 3).text() == editor.deadlines()[0].until == "2028-04-01"
+        assert delegate.displayText("2028-04-01", QLocale()) == "2028-04-01"
+        assert delegate.displayText("next year", QLocale()) == "next year"
+        field.show_calendar()
+        calendar = field.findChild(QCalendarWidget)
+        assert calendar.selectedDate().month() == 4
+        calendar.clicked.emit(calendar.selectedDate().addDays(1))
+        assert field.iso() == "2028-04-02"
     finally:
         destroy(editor)
 

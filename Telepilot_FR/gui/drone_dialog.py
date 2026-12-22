@@ -90,7 +90,7 @@ class DroneDialog(QDialog):
             for key, names in (existing_names or {}).items()
         }
         self.setWindowTitle(self.tr("Edit drone") if drone else self.tr("New drone"))
-        self.setMinimumWidth(460)
+        self.setMinimumWidth(720)
         operator_numbers = [n for n in operator_numbers if n]
 
         # --- Identification ---------------------------------------------

@@ -56,3 +56,12 @@ def test_parse_iso_reads_a_trailing_z_as_utc():
     assert parse_iso("2026-12-17T13:34:00Z") == expected
     assert parse_iso("2026-12-17T13:34:00z") == expected
     assert parse_iso("2026-12-17T13:34:00+00:00") == expected
+
+
+def test_day_typed():
+    from datetime import date
+
+    for text in ("2028-04-01", "1/4/2028", "01.04.28", " 01-04-2028 ", "1 4 2028"):
+        assert display.typed_day(text) == date(2028, 4, 1), text
+    for text in ("", None, "2028", "31/02/2028", "04/2028", "next year", "1/4/2028 x"):
+        assert display.typed_day(text) is None, text
