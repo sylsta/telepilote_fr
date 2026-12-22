@@ -63,7 +63,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR.core import layer_catalog as catalog
-from Telepilot_FR.core import lidar
+from Telepilot_FR.core import lidar, terrain_models
 from Telepilot_FR.gui import dialogs, layer_loader, style
 from Telepilot_FR.gui.area_picker import AreaPicker
 from Telepilot_FR.gui.layer_styles import apply_labels, apply_style
@@ -130,6 +130,7 @@ class DownloadPage(QWidget):
         self._own_picker = picker is None
         self._shared_picker = picker
         self._task = None  # the running LidarDownloadTask (kept alive here)
+        self._asked_by = None  # another plugin waiting for it (on_done)
         self.last_plan: lidar.Plan | None = None
         self._build_ui()
         self.refresh_estimate()
@@ -347,13 +348,33 @@ class DownloadPage(QWidget):
             )
             if not ask(text):
                 return None
-        name = self.download_name()
+        return self._start(self.download_name(), box, estimate.products)
+
+    def download_terrain(self, name: str, box_l93, on_done) -> bool:
+        """Download the ground models of a Lambert-93 box for another plugin
+        (``api.download_terrain``), without its layers added to the project.
+
+        :param on_done: ``on_done(ok)`` once finished, cancelled or failed.
+        :return: False if nothing was started: a download is running, or the
+            box is over the limit of the settings.
+        """
+        if self._task is not None:
+            return False
+        estimate = lidar.plan(box_l93, terrain_models.DOWNLOADED)
+        status = estimate.status(*preferences.download_thresholds())
+        if status not in (lidar.PLAN_OK, lidar.PLAN_WARN):
+            return False
+        self._asked_by = on_done
+        self._start(name, box_l93, estimate.products)
+        return True
+
+    def _start(self, name: str, box, products):
         folder = lidar.new_download_folder(preferences.personal_root(), name)
         task = LidarDownloadTask(
             name,
             folder,
             box,
-            estimate.products,
+            products,
             on_done=self._download_done,
             transform_context=self.project().transformContext(),
         )
@@ -365,6 +386,9 @@ class DownloadPage(QWidget):
         if self._tasks is not False:  # False: the caller runs the task (tests)
             (self._tasks or QgsApplication.taskManager()).addTask(task)
         return task
+
+    def is_downloading(self) -> bool:
+        return self._task is not None
 
     def _set_downloading(self, running: bool) -> None:
         self.download_lidar_button.setVisible(not running)
@@ -388,6 +412,7 @@ class DownloadPage(QWidget):
 
     def _download_done(self, result: LidarResult) -> None:
         self._task = None
+        asked_by, self._asked_by = self._asked_by, None
         self._set_downloading(False)
         record = result.download
         if result.cancelled:
@@ -421,7 +446,7 @@ class DownloadPage(QWidget):
                     WARNING,
                     push=True,
                 )
-            if self.add_check.isChecked():
+            if self.add_check.isChecked() and asked_by is None:
                 self.add_to_project(record)
         for name, reason in result.failed:
             PlgLogger.log(
@@ -429,12 +454,18 @@ class DownloadPage(QWidget):
             )
         self.refresh_downloads(record.folder if record else None)
         self.refresh_estimate()
+        if asked_by is not None:
+            try:
+                asked_by(record is not None)
+            except Exception as exc:  # noqa: BLE001 - another plugin's bug
+                PlgLogger.log(f"{type(exc).__name__}: {exc}", WARNING)
 
     def shutdown(self) -> None:
         """The plugin is unloaded: cancel a running download and forget it,
         remove the outline and the drawing tool from the map."""
         if self._own_picker:  # a shared one: by the Zone page
             self.picker.shutdown()
+        self._asked_by = None
         task, self._task = self._task, None
         if task is not None:
             task._on_done = None

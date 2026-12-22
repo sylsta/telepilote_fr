@@ -183,7 +183,8 @@ button, the others are in its menu. They receive a `MissionContext`
 (`Telepilot_FR.core.mission_actions`): day, category, drone, pilot, flight
 zone, `outline` (empty for a point), `point`, `height_limit_m` (the lowest
 limit above the ground known: 120 m, the flight zone, the checks shown),
-`aerodrome_ceiling`, and `data`.
+`aerodrome_ceiling`, `name` and `proposed_name` (the name of a mission not
+saved yet), and `data`.
 
 `data` is what the plugin keeps in the mission, seen by the whole team when
 the mission is in a team library:
@@ -196,6 +197,28 @@ api.current_mission("my_plugin").data
 A mission not saved yet asks its name, and a change of a colleague is never
 overwritten without asking: `save_mission_data` returns False when nothing
 was written. In the file, it is under `plugins`, by plugin.
+
+## Terrain model of a place
+
+A plugin that follows the ground asks for the finest **ground** model
+downloaded in the Data section (MNT LiDAR HD, else RGE ALTI; never the surface
+model), with `API_VERSION >= 8`. A place is a list of WGS 84 `(lon, lat)`
+points: an outline, a line, a point.
+
+```python
+model = api.terrain_model(points)  # name, product, path; None if none covers it
+layer = api.terrain_layer(points)  # the raster layer, added to the project
+
+size = api.terrain_download_size(points)  # bytes at most, None if not possible
+if layer is None and size and ask_the_user(size):
+    api.download_terrain(points, "Vineyard", on_done=lambda ok: use_it())
+```
+
+The model covers the place and 100 m around it, tile by tile: a download
+lacking a tile is not used there. `download_terrain` takes 500 m around the
+place, in the background; `terrain_download_size` gives None outside
+metropolitan France, over the limit of the settings or while another download
+runs.
 
 ## Adding actions to the flight zones
 

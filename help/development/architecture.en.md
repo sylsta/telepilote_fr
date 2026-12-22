@@ -37,6 +37,7 @@ Telepilot_FR/
 │   │                     limit, procedures (zones sub-folder of the libraries)
 │   ├── mission.py        missions saved: place, day, team, last checks
 │   │                     (missions sub-folder of the libraries)
+│   ├── terrain_models.py which ground model downloaded covers a place
 │   ├── mission_actions.py  actions added by other plugins to the mission, and
 │   │                     the picture of the mission they receive
 │   ├── zone_actions.py   actions added by other plugins to the flight zones
@@ -87,6 +88,7 @@ Telepilot_FR/
 │   ├── offline.py        offline areas: download task, switch, extents
 │   ├── offline_page.py   the Offline page (prepare, list, switch, delete)
 │   ├── download_page.py  the Data page (LiDAR HD, RGE ALTI, BD TOPO)
+│   ├── terrain_layers.py the ground model of a place as a layer (api)
 │   ├── lidar_download.py the download task of the Data section, VRTs
 │   ├── area_picker.py    the place of the mission (area or point),
 │   │                     shared by the sections of the Mission tab

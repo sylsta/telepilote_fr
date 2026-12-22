@@ -51,7 +51,14 @@ from qgis.PyQt.QtCore import pyqtSignal
 from qgis.PyQt.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 
 from Telepilot_FR.core import offline, profile, verification, zone_plan
-from Telepilot_FR.core.mission import AREA, POINT, ZONE, Place, procedure_steps
+from Telepilot_FR.core.mission import (
+    AREA,
+    POINT,
+    ZONE,
+    Place,
+    default_name,
+    procedure_steps,
+)
 from Telepilot_FR.core.mission_actions import MissionContext
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui.area_picker import AreaPicker, PlacePoint
@@ -265,6 +272,11 @@ class ZonePage(QWidget):
         return MissionContext(
             mission_id=self.missions.mission_id(),
             name=current.name if current is not None else "",
+            proposed_name=default_name(
+                self.header.day().isoformat(),
+                zone.name if zone is not None else "",
+                self.header.drone().name if self.header.drone() else "",
+            ),
             day=self.header.day().isoformat(),
             category=self.header.category(),
             drone=self.header.drone(),

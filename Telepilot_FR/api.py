@@ -48,6 +48,11 @@ day, category, drone, pilot). Since API version 6.
 mission prepared there and :func:`save_mission_data` keeps what a plugin
 needs in it. Since API version 7.
 
+**Terrain**: :func:`terrain_model` tells which ground model downloaded
+(LiDAR HD, RGE ALTI) covers a place, :func:`terrain_layer` gives it as a layer
+of the project; :func:`terrain_download_size` and :func:`download_terrain` get
+it when there is none. Since API version 8.
+
 **Zone actions**: :func:`register_zone_action` adds an entry to the Use
 menu of the Flight zones tab, called with the zone selected (see
 :mod:`Telepilot_FR.core.zone_actions`); :func:`unregister_zone_action`
@@ -91,6 +96,7 @@ from Telepilot_FR.core.library import Library, register_item_folder
 from Telepilot_FR.core.mission import Mission
 from Telepilot_FR.core.mission_actions import MissionAction, MissionContext
 from Telepilot_FR.core.pilot import Pilot
+from Telepilot_FR.core.terrain_models import TerrainModel
 from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.core.zone_actions import ZoneAction
 from Telepilot_FR.toolbelt import preferences as _preferences
@@ -98,8 +104,8 @@ from Telepilot_FR.toolbelt.events import events
 
 #: Version of this interface (1: libraries, drones, annotators, signals;
 #: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots; 6: missions;
-#: 7: mission actions and data).
-API_VERSION = 7
+#: 7: mission actions and data; 8: terrain models).
+API_VERSION = 8
 
 __all__ = [
     "API_VERSION",
@@ -112,8 +118,10 @@ __all__ = [
     "MissionAction",
     "MissionContext",
     "Pilot",
+    "TerrainModel",
     "ZoneAction",
     "default_library",
+    "download_terrain",
     "drones",
     "add_team_library",
     "events",
@@ -136,6 +144,9 @@ __all__ = [
     "set_default_library",
     "set_user_name",
     "show_drones",
+    "terrain_download_size",
+    "terrain_layer",
+    "terrain_model",
     "unregister_drone_annotator",
     "unregister_mission_action",
     "unregister_zone_action",
@@ -456,6 +467,66 @@ def save_mission_data(plugin: str, data) -> bool:
     saved = page.missions.save_data(plugin, data)
     _refresh_mission_actions()
     return saved
+
+
+# ----------------------------------------------------------------------
+# Terrain models
+# ----------------------------------------------------------------------
+def terrain_model(points) -> TerrainModel | None:
+    """The finest **ground** model downloaded (MNT LiDAR HD, RGE ALTI) that
+    covers a place: its name, product and file, or None.
+
+    :param points: ``(lon, lat)`` WGS 84 points: an outline, a line, a point.
+    """
+    from Telepilot_FR.gui import terrain_layers
+
+    return terrain_layers.model_of(points)
+
+
+def terrain_layer(points):
+    """The raster layer of :func:`terrain_model` in the current project,
+    added (not shown) if it is not there; None if no model covers the
+    place."""
+    from Telepilot_FR.gui import terrain_layers
+
+    return terrain_layers.layer_of(points)
+
+
+def terrain_download_size(points) -> int | None:
+    """Bytes to download, at most, for a ground model of a place and 500 m
+    around it. None when it cannot be asked: outside metropolitan France, over
+    the limit of the settings, a download already running, or Télépilote FR
+    not loaded."""
+    from Telepilot_FR.core import lidar, terrain_models
+    from Telepilot_FR.gui import terrain_layers
+
+    page = getattr(getattr(_plugin, "zone_page", None), "data", None)
+    box = terrain_layers.place_box(points, terrain_models.DOWNLOAD_MARGIN_M)
+    if page is None or page.is_downloading() or box is None:
+        return None
+    estimate = lidar.plan(box, terrain_models.DOWNLOADED)
+    _warn, limit = _preferences.download_thresholds()
+    return estimate.bytes if estimate.bytes <= limit else None
+
+
+def download_terrain(points, name: str, on_done) -> bool:
+    """Download the ground model of a place in the background, as the Data
+    section of the Mission tab does (it is listed there, and can be cancelled
+    there). Ask the user first: :func:`terrain_download_size`.
+
+    :param name: name of the download.
+    :param on_done: ``on_done(ok)``, in the main thread; then ask
+        :func:`terrain_layer` (None if the service lacks tiles).
+    :return: False if nothing was started.
+    """
+    from Telepilot_FR.core import terrain_models
+    from Telepilot_FR.gui import terrain_layers
+
+    page = getattr(getattr(_plugin, "zone_page", None), "data", None)
+    box = terrain_layers.place_box(points, terrain_models.DOWNLOAD_MARGIN_M)
+    if page is None or box is None:
+        return False
+    return page.download_terrain(name, box, on_done)
 
 
 # ----------------------------------------------------------------------

@@ -36,6 +36,7 @@ class MissionContext:
 
     :ivar mission_id: identifier of the mission open, "" when not saved.
     :ivar name: its name ("" when not saved).
+    :ivar proposed_name: the name it would be given (day, flight zone, drone).
     :ivar day: ISO date of the flight.
     :ivar category: ``A1``… (``Telepilot_FR.core.flight.CATEGORIES``), or "".
     :ivar drone: the :class:`~Telepilot_FR.core.drone.Drone`, or None.
@@ -64,6 +65,7 @@ class MissionContext:
     point: tuple[float, float] | None = None
     height_limit_m: float = 120.0
     aerodrome_ceiling: bool = False
+    proposed_name: str = ""
     data: Any = None
     #: The data of every plugin, by key (see :func:`for_action`).
     all_data: dict[str, Any] = field(default_factory=dict, repr=False)
