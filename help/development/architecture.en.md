@@ -14,7 +14,7 @@ Telepilot_FR/
 │   ├── drone_store.py    the drone files of a library
 │   ├── flypath.py        FlyPath's drone models and flight altitude, when
 │   │                     FlyPath is loaded (read only)
-│   ├── layer_catalog.py  the layers of the Layers page, QGIS data sources
+│   ├── layer_catalog.py  the layers of the Layers tab, QGIS data sources
 │   ├── sia.py            UAS geographical zones of the SIA (ED-269 → GeoJSON)
 │   ├── offline.py        offline areas: tiles, estimates, MBTiles, offline.json
 │   ├── lidar.py          LiDAR HD, RGE ALTI and BD TOPO downloads: tile grid,
@@ -88,7 +88,7 @@ Telepilot_FR/
 │   ├── layer_loader.py   adding catalogue layers to the project
 │   ├── layer_styles.py   styles of the vector layers
 │   ├── offline.py        offline areas: download task, switch, extents
-│   ├── offline_page.py   the Offline page (prepare, list, switch, delete)
+│   ├── offline_page.py   the offline section (prepare, list, switch, delete)
 │   ├── download_page.py  the Data page (LiDAR HD, RGE ALTI, BD TOPO)
 │   ├── terrain_layers.py the ground model of a place as a layer (api)
 │   ├── lidar_download.py the download task of the Data section, VRTs
@@ -232,7 +232,7 @@ GeoJSON file in `<personal library>/sia`, one feature per volume, circles
 as 72-sided polygons computed on the sphere. The effective date comes
 from the file name (`UASZones_<date>_…`) or the title; a dataset is in
 force for 28 days (AIRAC cycle), and the page uses the most recent one in
-force. The import is started from the Layers page (`gui/sia_files.py`,
+force. The import is started from the Layers tab (`gui/sia_files.py`,
 `import_dataset`), next to the line of the cycle in force.
 
 ## Offline areas

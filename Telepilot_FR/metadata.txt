@@ -142,6 +142,7 @@ changelog=
         - Debrief of a saved mission opened again no longer needs the checks to be made again
         - a copy of a mission (Duplicate, Fly it again) not saved yet was lost, with its FlyPath plan, when another mission was chosen: it is now asked
         - under Linux and macOS, the files of a team library on a network drive could only be read by the colleague who wrote them; a file written before takes the right permissions at its next save
+        - names and notes containing < or & (typed by a colleague, for instance) are shown as they are in the labels, tooltips, menus and messages; the messages of several lines keep their lines
         - the Mission tab no longer forces a wide panel (the models to download are in two columns)
         - the Mission tab no longer forces a tall panel: the Profile and Field sections scroll
         - texts still naming the former Download page or the Layers "page" (settings, checks): they name the Data section of the Mission tab and the Layers tab

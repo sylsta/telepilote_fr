@@ -267,13 +267,6 @@ def ground_scale(lat: float) -> float:
     return math.cos(math.radians(lat))
 
 
-def wfs_url(feature_type: str, lon: float, lat: float, half_side_m: float) -> str:
-    """GetFeature of the Géoplateforme WFS: the objects of ``feature_type``
-    in a square of ``half_side_m`` (on the ground) around the point, in
-    Web Mercator, as GeoJSON."""
-    return wfs_box_url(feature_type, Area.point(lon, lat).grown(half_side_m))
-
-
 def wfs_box_url(feature_type: str, bounds: tuple[float, float, float, float]) -> str:
     """GetFeature of the objects of ``feature_type`` in ``bounds`` (Web
     Mercator ``xmin, ymin, xmax, ymax``), as GeoJSON."""
@@ -292,7 +285,7 @@ def wfs_box_url(feature_type: str, bounds: tuple[float, float, float, float]) ->
 
 
 def centipede_bases_url() -> str:
-    """The Centipède bases, whole (GeoJSON, WGS 84), as the Layers page."""
+    """The Centipède bases, whole (GeoJSON, WGS 84), as the Layers tab."""
     return catalog.qgis_uri(catalog.BY_ID["centipede"])[0].split("|")[0]
 
 

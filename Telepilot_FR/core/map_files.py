@@ -71,14 +71,6 @@ def same_path(first, second) -> bool:
     )
 
 
-def is_beside(path, project_file: str) -> bool:
-    """Whether ``path`` is in the folder of the project."""
-    folder = project_folder(project_file)
-    return (
-        folder is not None and path is not None and same_path(Path(path).parent, folder)
-    )
-
-
 def target(
     location: str,
     name: str,

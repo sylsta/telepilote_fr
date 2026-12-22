@@ -7,6 +7,12 @@ from datetime import date, timedelta
 from Telepilot_FR.core import workdays
 
 
+def _working_days_between(start, end):
+    """Counted one by one, neither day included."""
+    days = ((start + timedelta(days=n)) for n in range(1, (end - start).days))
+    return sum(workdays.is_working_day(day) for day in days)
+
+
 def test_easter_and_public_holidays():
     assert workdays.easter(2024) == date(2024, 3, 31)
     assert workdays.easter(2026) == date(2026, 4, 5)
@@ -29,8 +35,8 @@ def test_working_days():
     assert not workdays.is_working_day(date(2027, 1, 3))  # a Sunday
     assert not workdays.is_working_day(date(2027, 1, 1))  # 1 January
     assert workdays.is_working_day(date(2027, 1, 2))  # a Saturday counts
-    assert workdays.working_days_between(date(2027, 1, 3), date(2027, 1, 15)) == 10
-    assert workdays.working_days_between(date(2027, 1, 15), date(2027, 1, 3)) == 0
+    assert _working_days_between(date(2027, 1, 3), date(2027, 1, 15)) == 10
+    assert _working_days_between(date(2027, 1, 15), date(2027, 1, 3)) == 0
 
 
 def test_declaration_to_the_prefect():
@@ -39,13 +45,13 @@ def test_declaration_to_the_prefect():
     first = date(2027, 1, 15)  # a Friday
     latest = workdays.latest_declaration(first)
     assert latest == date(2027, 1, 3)
-    assert workdays.working_days_between(latest, first) == 10
-    assert workdays.working_days_between(latest + timedelta(days=1), first) == 9
+    assert _working_days_between(latest, first) == 10
+    assert _working_days_between(latest + timedelta(days=1), first) == 9
     earliest = workdays.earliest_declaration(first)
-    assert workdays.working_days_between(earliest, first) == 30
-    assert workdays.working_days_between(earliest - timedelta(days=1), first) == 31
+    assert _working_days_between(earliest, first) == 30
+    assert _working_days_between(earliest - timedelta(days=1), first) == 31
     # Easter Monday and Ascension are not counted.
     first = date(2027, 5, 14)
     latest = workdays.latest_declaration(first)
-    assert workdays.working_days_between(latest, first) == 10
+    assert _working_days_between(latest, first) == 10
     assert latest == date(2027, 4, 28)

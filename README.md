@@ -40,9 +40,10 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   around it (A2, A3, STS-01, STS-02, authorisation), drawn on the map with
   the roads and buildings that cross it.
 - **Mission**: a flight to prepare: its place (drawn rectangle, map view,
-  FlyPath mission, flight zone or take-off point), day, category, drone and
-  pilot, chosen once, with the certificates and papers out of date that day,
-  saved in the libraries and shared with the team; for:
+  FlyPath mission, flight zone, line for a corridor, or take-off point), day,
+  category, drone and pilot, chosen once, with the certificates and papers out
+  of date that day, saved in the libraries and shared with the team, noted in
+  the flight log on the return and **flown again** another day; for:
   - **checks**: what the data say there, check by check (UAS zones,
     restrictions, ZICAD, protected areas, public forests, residential
     areas, sites and obstacles, Centipède base, sun), never an
@@ -73,10 +74,12 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
     and the result of the checks, totals by drone, CSV export, map;
   - the **flight zones**: sites used again and again (outline, take-off
     points, height limit, procedures);
+  - the **remote pilots** and their certificates, with their ends of validity;
   - the **missions** prepared.
 - A **public interface** (`Telepilot_FR.api`) for other plugins:
-  libraries, drones, flights, flight zones, signals, and their own
-  information shown on each drone.
+  libraries, drones, flights, flight zones, terrain models, signals, their own
+  information shown on each drone, and their own actions and data in the
+  missions.
 - Interface and documentation in English and French.
 
 **Unofficial tool.** Télépilote FR shows official open data but grants no

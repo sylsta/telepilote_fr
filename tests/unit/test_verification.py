@@ -66,7 +66,8 @@ class Services:
 
 
 def test_wfs_url():
-    url = verification.wfs_url("BDTOPO_V3:zone_d_habitation", LON, LAT, 1000)
+    bounds = verification.Area.point(LON, LAT).grown(1000)
+    url = verification.wfs_box_url("BDTOPO_V3:zone_d_habitation", bounds)
     query = parse_qs(urlsplit(url).query)
     assert url.startswith("https://data.geopf.fr/wfs/ows?")
     assert query["SRSNAME"] == ["EPSG:3857"]

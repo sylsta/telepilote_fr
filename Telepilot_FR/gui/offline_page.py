@@ -33,7 +33,7 @@ Layout (narrow panel)::
   layer in its tooltip) is computed again when the map view, the area,
   the zoom option, the layers of the project or their visibility change;
   the layers taken offline are the *visible* catalogue layers of the
-  project (not the ticks of the Layers page);
+  project (not the ticks of the Layers tab);
 * **Prepare the area** compares the estimate with the thresholds of the
   settings (confirm above, refuse above) and starts a background task
   (gui/offline.py); while it runs, a progress bar and **Cancel the
@@ -112,7 +112,7 @@ class OfflinePage(QWidget):
         :param canvas: the map canvas (its view is the default extent).
         :param task_manager: where the download task runs (QGIS's task
             manager by default; False: not started, the tests run it).
-        :param picker: the shared :class:`AreaPicker` of the Zone page
+        :param picker: the shared :class:`AreaPicker` of the Mission tab
             (it shows the area and its outline); None: the page makes and
             shows its own.
         """
@@ -320,7 +320,7 @@ class OfflinePage(QWidget):
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
-        if self._own_picker:  # a shared one is outlined by the Zone page
+        if self._own_picker:  # a shared one is outlined by the Mission tab
             self.picker.set_outline_visible(True)
         self.refresh_estimate()
 

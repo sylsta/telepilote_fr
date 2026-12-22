@@ -131,7 +131,7 @@ class CheckCard(QFrame):
             else:
                 label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
                 label.setText(text)
-            label.setToolTip(tip or text)
+            label.setToolTip(style.tooltip(tip or text))
             layout.addWidget(label)
             self.detail_labels.append(label)
 
@@ -258,7 +258,7 @@ class VerificationPage(QWidget):
             (:func:`task_runner`; the tests give a synchronous one).
         :param picker: a shared :class:`PointPicker`; None: the page makes
             and shows its own.
-        :param area_picker: the :class:`AreaPicker` of the Zone page: the
+        :param area_picker: the :class:`AreaPicker` of the Mission tab: the
             page then checks the place chosen there, an area or a point.
         :param drones: returns the drones of the inventory, as
             ``[(drone, library), ...]`` (``api.drones`` by default).
@@ -1638,7 +1638,7 @@ class VerificationPage(QWidget):
     def shutdown(self) -> None:
         """The plugin is unloaded: cancel a check still running; the
         page's own picker leaves the map (a shared one is shut down by the
-        Zone page)."""
+        Mission tab)."""
         self._closed = True
         for task in list(_RUNNING):
             task.cancel()

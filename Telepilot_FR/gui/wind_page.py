@@ -396,6 +396,7 @@ class WindPage(QWidget):
                 '<a href="https://open-meteo.com">Open-Meteo.com</a>'
             )
         )
+        self.attribution_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
         self.attribution_label.setOpenExternalLinks(True)
 
         layout = QVBoxLayout(box)
@@ -1096,7 +1097,7 @@ class WindPage(QWidget):
 
     def shutdown(self) -> None:
         """The plugin is unloaded: the page's own picker leaves the map
-        (a shared one is shut down by the Zone page)."""
+        (a shared one is shut down by the Mission tab)."""
         self._closed = True
         if self._own_picker:
             self.picker.shutdown()

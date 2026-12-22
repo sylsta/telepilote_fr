@@ -716,3 +716,26 @@ def test_the_profile_follows_the_limits_of_the_place(world):
     assert page.profile.limit.height_m == 50
     page.picker.set_point(LON + 1, LAT)
     assert page.profile.limit.height_m == 120 and page.profile.fit is None
+
+
+def test_names_are_never_read_as_html(world):
+    """Names come from colleagues: shown as typed."""
+    from Telepilot_FR.gui import style
+    from Telepilot_FR.toolbelt.log_handler import bar_text
+
+    name = "<b>A & B</b>"
+    zone = world.zone.copy()
+    zone.name = name
+    page = world.make(zones=[zone])
+    page.picker.set_point(LON, LAT, zone, "x")
+    label = page.picker.points.point_label
+    plain = style.plain_label().textFormat()
+    assert name in label.text() and label.textFormat() == plain
+    page.missions.save()
+    page.missions.current.notes = name
+    page.missions.update_state()
+    for tip in (page.missions.combo.toolTip(), page.missions.status_label.toolTip()):
+        assert "&lt;b&gt;A &amp; B&lt;/b&gt;" in tip and "<b>" not in tip
+    assert style.tooltip("A & B") == "A & B"  # no tag: plain for Qt
+    assert style.menu_text(name) == "<b>A && B</b>"
+    assert bar_text(f"{name}\nline 2") == "&lt;b&gt;A &amp; B&lt;/b&gt;<br>line 2"

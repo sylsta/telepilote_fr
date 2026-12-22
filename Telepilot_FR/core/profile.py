@@ -214,10 +214,6 @@ class Profile:
             return None
         return best(found, key=lambda pair: pair[0])[1]
 
-    def above_open_limit(self) -> bool:
-        """True if the drone goes higher than the open category allows."""
-        return self.above(OPEN_MAX_HEIGHT_M)
-
     def allowed(self, limit: HeightLimit | float) -> list[float | None]:
         """Height allowed above the ground at each sample by ``limit`` (a
         :class:`HeightLimit`, or a height in metres)."""

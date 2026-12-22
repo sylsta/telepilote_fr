@@ -39,7 +39,7 @@ roads and buildings that cross it), and the flights logged there point at
 it.
 
 **Mission**: a [flight to prepare](mission.md): its place (drawn rectangle,
-map view, FlyPath mission, flight zone or take-off point), its day, its
+map view, FlyPath mission, flight zone, line or take-off point), its day, its
 category, its drone and its pilot, with what is out of date that day,
 saved as a mission if needed, for four sections:
 

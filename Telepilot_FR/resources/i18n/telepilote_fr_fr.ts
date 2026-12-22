@@ -5,11 +5,6 @@
     <name>AboutPage</name>
     <message>
         <location filename="../../gui/about_page.py" line="41"/>
-        <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight, offline areas for the field, and the team&apos;s drone inventory, shared with Nextcloud.</source>
-        <translation>Préparer des vols de drone en France avec QGIS : les couches utiles pour préparer un vol, des zones hors ligne pour le terrain, et l'inventaire des drones de l'équipe, partagé avec Nextcloud.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/about_page.py" line="41"/>
         <source>Unofficial tool.</source>
         <translation>Outil non officiel.</translation>
     </message>
@@ -1280,11 +1275,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Cocher les couches, puis Ajouter au projet.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="133"/>
-        <source>Layers useful to prepare a flight in France. They go into a Télépilote FR group of the project. Hover a layer for its source and licence.</source>
-        <translation>Couches utiles pour préparer un vol en France. Elles vont dans un groupe Télépilote FR du projet. Survolez une couche pour sa source et sa licence.</translation>
-    </message>
-    <message>
         <location filename="../../gui/layers_page.py" line="141"/>
         <source>For geo-awareness only: the official sources prevail.</source>
         <translation>Pour la géovigilance uniquement : les sources officielles font foi.</translation>
@@ -1295,19 +1285,9 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Pour la géovigilance uniquement : les sources officielles (AIP, NOTAM, arrêtés) font foi, et le télépilote reste responsable.</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="178"/>
-        <source>Import the SIA dataset…</source>
-        <translation>Importer le jeu du SIA…</translation>
-    </message>
-    <message>
         <location filename="../../gui/layers_page.py" line="179"/>
         <source>Read the ZIP file of the UAS geographical zones downloaded from the SIA</source>
         <translation>Lire le fichier ZIP des zones géographiques UAS téléchargé auprès du SIA</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layers_page.py" line="185"/>
-        <source>SIA download page</source>
-        <translation>Page de téléchargement du SIA</translation>
     </message>
     <message>
         <location filename="../../gui/layers_page.py" line="186"/>
@@ -1370,16 +1350,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Impossible d'ajouter {} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="355"/>
-        <source>No UAS zones dataset imported yet: download it from the SIA (free), then click Import the SIA dataset…</source>
-        <translation>Aucun jeu de zones UAS importé : téléchargez-le auprès du SIA (gratuit), puis cliquez sur Importer le jeu du SIA…</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layers_page.py" line="367"/>
-        <source>The imported UAS zones are outdated: download the dataset of the current cycle from the SIA and import it.</source>
-        <translation>Les zones UAS importées sont périmées : téléchargez le jeu du cycle en cours auprès du SIA et importez-le.</translation>
-    </message>
-    <message>
         <location filename="../../gui/layers_page.py" line="379"/>
         <source>UAS geographical zones of the SIA</source>
         <translation>Zones géographiques UAS du SIA</translation>
@@ -1388,41 +1358,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/layers_page.py" line="379"/>
         <source>SIA dataset (*.zip *.json)</source>
         <translation>Jeu de données du SIA (*.zip *.json)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layers_page.py" line="391"/>
-        <source>Could not import {}: {}</source>
-        <translation>Impossible d'importer {} : {}</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layers_page.py" line="397"/>
-        <source>UAS zones of the cycle starting {} imported: {} zones ({} volumes), valid until {}.</source>
-        <translation>Zones UAS du cycle commençant le {} importées : {} zones ({} volumes), valables jusqu'au {}.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layers_page.py" line="411"/>
-        <source>{} volumes without a readable geometry were skipped.</source>
-        <translation>{} volumes sans géométrie lisible ont été ignorés.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layers_page.py" line="427"/>
-        <source>UAS zones of the SIA: none imported yet.</source>
-        <translation>Zones UAS du SIA : aucun jeu importé.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layers_page.py" line="434"/>
-        <source>UAS zones: cycle of {}, valid until {}.</source>
-        <translation>Zones UAS : cycle du {}, valable jusqu'au {}.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layers_page.py" line="438"/>
-        <source>UAS zones: next cycle, in force from {}.</source>
-        <translation>Zones UAS : prochain cycle, en vigueur à partir du {}.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/layers_page.py" line="442"/>
-        <source>UAS zones: cycle of {} outdated since {}: import the current one.</source>
-        <translation>Zones UAS : cycle du {} périmé depuis le {} : importer le cycle en cours.</translation>
     </message>
     <message>
         <location filename="../../gui/layers_page.py" line="125"/>
@@ -1633,11 +1568,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Le certificat de {} pour {} n&apos;est plus valable le jour du vol.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="243"/>
-        <source>No certificate of {} covers the category {} (Pilots section).</source>
-        <translation>Aucun certificat de {} ne couvre la catégorie {} (section Télépilotes).</translation>
-    </message>
-    <message>
         <location filename="../../gui/messages.py" line="202"/>
         <source>Practical training STS-01</source>
         <translation>Formation pratique STS-01</translation>
@@ -1666,11 +1596,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/messages.py" line="250"/>
         <source>The practical training certificate {} of {} is out of date on the day of the flight.</source>
         <translation>L&apos;attestation de formation pratique {} de {} n&apos;est plus valable le jour du vol.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="255"/>
-        <source>No practical training certificate {} for {} (Pilots section): a standard scenario needs it besides the CATS.</source>
-        <translation>Aucune attestation de formation pratique {} pour {} (section Télépilotes) : un scénario standard l&apos;exige en plus du CATS.</translation>
     </message>
     <message>
         <location filename="../../gui/messages.py" line="278"/>
@@ -2054,34 +1979,9 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Télécharger les couches en ligne du projet pour une zone, pour les utiliser sur le terrain sans réseau. Ce sont les couches visibles du projet qui sont emportées : les ajouter depuis l'onglet Couches, décocher dans l'arbre des couches celles dont vous n'avez pas besoin. La zone est entourée sur la carte tant que cet onglet est affiché.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="182"/>
-        <source>Drawn rectangle</source>
-        <translation>Rectangle tracé</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_page.py" line="183"/>
-        <source>Map view</source>
-        <translation>Vue de la carte</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_page.py" line="184"/>
-        <source>FlyPath mission</source>
-        <translation>Mission FlyPath</translation>
-    </message>
-    <message>
         <location filename="../../gui/offline_page.py" line="185"/>
         <source>Extent to prepare, plus a margin of {} m around it. Drawn rectangle: drag it on the map (Draw). Map view: the whole map window, often much larger than the flight area. FlyPath mission: the layers of the mission shown by FlyPath.</source>
         <translation>Emprise à préparer, plus une marge de {} m autour. Rectangle tracé : le tracer sur la carte (bouton Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_page.py" line="193"/>
-        <source>Draw</source>
-        <translation>Tracer</translation>
-    </message>
-    <message>
-        <location filename="../../gui/offline_page.py" line="194"/>
-        <source>Drag a rectangle on the map around the flight area</source>
-        <translation>Tracez à la souris un rectangle autour de la zone de vol</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="214"/>
@@ -2264,11 +2164,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Non téléchargée : {} ({}).</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="623"/>
-        <source>{} layers</source>
-        <translation>{} couches</translation>
-    </message>
-    <message>
         <location filename="../../gui/offline_page.py" line="627"/>
         <source>in use</source>
         <translation>utilisée</translation>
@@ -2345,11 +2240,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/settings_page.py" line="111"/>
         <source>Libraries</source>
         <translation>Bibliothèques</translation>
-    </message>
-    <message>
-        <location filename="../../gui/settings_page.py" line="112"/>
-        <source>Drones are stored in libraries. The personal library is in your QGIS profile. A team library is a folder shared by your team, for instance a Nextcloud folder: everyone who adds it here sees and edits the same drones.</source>
-        <translation>Les drones sont rangés dans des bibliothèques. La bibliothèque personnelle est dans votre profil QGIS. Une bibliothèque d'équipe est un dossier partagé par votre équipe, par exemple un dossier Nextcloud : toutes les personnes qui l'ajoutent ici voient et modifient les mêmes drones.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="122"/>
@@ -2462,16 +2352,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Volume estimé des couches téléchargées pour une zone. Les photographies aériennes pèsent le plus : réduire la zone plutôt que de relever ces limites.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="249"/>
-        <source>Wind (Open-Meteo)</source>
-        <translation>Vent (Open-Meteo)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/settings_page.py" line="250"/>
-        <source>Show the wind forecast</source>
-        <translation>Afficher la prévision du vent</translation>
-    </message>
-    <message>
         <location filename="../../gui/settings_page.py" line="254"/>
         <source>km/h</source>
         <translation>km/h</translation>
@@ -2497,19 +2377,9 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Oublier la clé</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="275"/>
-        <source>Highlight above</source>
-        <translation>Mettre en évidence au-delà de</translation>
-    </message>
-    <message>
         <location filename="../../gui/settings_page.py" line="276"/>
         <source>API key</source>
         <translation>Clé d'API</translation>
-    </message>
-    <message>
-        <location filename="../../gui/settings_page.py" line="277"/>
-        <source>The free Open-Meteo service is for non-commercial use only. For a professional use, take an Open-Meteo subscription and enter its key here.</source>
-        <translation>Le service gratuit d'Open-Meteo est réservé à un usage non commercial. Pour un usage professionnel, prenez un abonnement Open-Meteo et saisissez sa clé ici.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="481"/>
@@ -2732,11 +2602,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Téléchargements</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="260"/>
-        <source>Estimated volume of a download of the Data section (Mission tab). A LiDAR HD tile of 1 km² weighs about 16 MB per model.</source>
-        <translation>Volume estimé d&apos;un téléchargement de la section Données (onglet Mission). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.</translation>
-    </message>
-    <message>
         <location filename="../../gui/settings_page.py" line="326"/>
         <source>Layers of the zones and flight log</source>
         <translation>Couches des zones et du carnet de vol</translation>
@@ -2767,21 +2632,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Clé du portail de Météo-France, avec abonnement à l&apos;API AROME. Conservée chiffrée dans la base d&apos;authentification de QGIS.</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="401"/>
-        <source>Météo-France key</source>
-        <translation>Clé Météo-France</translation>
-    </message>
-    <message>
-        <location filename="../../gui/settings_page.py" line="403"/>
-        <source>Optional. With a free key of {}, subscribed to the “AROME model” API, the wind map shows every cell of the model (about 1 km) at 10, 20, 50 or 100 m, straight from Météo-France. The hourly table stays on Open-Meteo.</source>
-        <translation>Facultatif. Avec une clé gratuite de {}, abonnée à l&apos;API « Modèle AROME », la carte du vent montre chaque maille du modèle (environ 1 km) à 10, 20, 50 ou 100 m, directement depuis Météo-France. Le tableau heure par heure reste sur Open-Meteo.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/settings_page.py" line="899"/>
-        <source>No key: wind map from Open-Meteo</source>
-        <translation>Pas de clé : carte du vent par Open-Meteo</translation>
-    </message>
-    <message>
         <location filename="../../gui/settings_page.py" line="954"/>
         <source>The Météo-France key could not be saved: set a master password for the QGIS authentication database first.</source>
         <translation>La clé Météo-France n&apos;a pas pu être enregistrée : définir d&apos;abord un mot de passe principal pour la base d&apos;authentification de QGIS.</translation>
@@ -2790,11 +2640,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/settings_page.py" line="380"/>
         <source>Weather</source>
         <translation>Météo</translation>
-    </message>
-    <message>
-        <location filename="../../gui/settings_page.py" line="382"/>
-        <source>Show the Wind section (forecast and maps)</source>
-        <translation>Afficher la section Vent (prévision et cartes)</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="397"/>
@@ -2817,11 +2662,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Cartes AROME (Météo-France)</translation>
     </message>
     <message>
-        <location filename="../../gui/settings_page.py" line="434"/>
-        <source>Optional: a free key of {} (“AROME model” API), professional use included. It adds the temperature, precipitation and visibility maps, and draws the wind on every cell of the model (about 1 km). The hourly table still comes from Open-Meteo.</source>
-        <translation>Facultative : une clé gratuite de {} (API « Modèle AROME »), usage professionnel compris. Elle ajoute les cartes de température, de précipitations et de visibilité, et dessine le vent sur chaque maille du modèle (environ 1 km). Le tableau heure par heure reste sur Open-Meteo.</translation>
-    </message>
-    <message>
         <location filename="../../gui/settings_page.py" line="926"/>
         <source>No key: wind map only, from Open-Meteo</source>
         <translation>Pas de clé : seulement la carte du vent, par Open-Meteo</translation>
@@ -2841,6 +2681,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Estimated volume of a download of data to keep (Mission tab). A LiDAR HD tile of 1 km² weighs about 16 MB per model.</source>
         <translation>Volume estimé d&apos;un téléchargement de données à garder (onglet Mission). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.</translation>
     </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="114"/>
+        <source>The missions, flight zones, drones, flights and pilots are stored in libraries. The personal library is in your QGIS profile. A team library is a folder shared by your team, for instance a Nextcloud folder: everyone who adds it here sees and edits the same data.</source>
+        <translation>Les missions, les zones de vol, les drones, les vols et les télépilotes sont rangés dans des bibliothèques. La bibliothèque personnelle est dans votre profil QGIS. Une bibliothèque d&apos;équipe est un dossier partagé par votre équipe, par exemple un dossier Nextcloud : toutes les personnes qui l&apos;ajoutent ici voient et modifient les mêmes données.</translation>
+    </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>
@@ -2853,16 +2698,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../Telepilot_FR_main.py" line="156"/>
         <source>Layers useful to prepare a flight</source>
         <translation>Couches utiles pour préparer un vol</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="176"/>
-        <source>Drones</source>
-        <translation>Drones</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="176"/>
-        <source>The team&apos;s drone inventory</source>
-        <translation>L'inventaire des drones de l'équipe</translation>
     </message>
     <message>
         <location filename="../../Telepilot_FR_main.py" line="193"/>
@@ -2910,21 +2745,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Aide et à propos</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="174"/>
-        <source>Point</source>
-        <translation>Point</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="175"/>
-        <source>The take-off point: checks of the data and wind</source>
-        <translation>Le point de décollage : vérification des données et vent</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="181"/>
-        <source>The area of the mission: offline layers, data to download, checks</source>
-        <translation>La zone de la mission : couches hors ligne, données à télécharger, vérifications</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="183"/>
         <source>Mission</source>
         <translation>Mission</translation>
@@ -2943,16 +2763,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../Telepilot_FR_main.py" line="524"/>
         <source>The action {} of another plugin failed: {}</source>
         <translation>L&apos;action {} d&apos;une autre extension a échoué : {}</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="209"/>
-        <source>The team&apos;s drone inventory, flight log and remote pilots</source>
-        <translation>L&apos;inventaire des drones de l&apos;équipe, le carnet de vol et les télépilotes</translation>
-    </message>
-    <message>
-        <location filename="../../Telepilot_FR_main.py" line="192"/>
-        <source>The take-off point: checks of the data and weather</source>
-        <translation>Le point de décollage : vérifications des données et météo</translation>
     </message>
     <message>
         <location filename="../../Telepilot_FR_main.py" line="192"/>
@@ -2988,11 +2798,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Prévision pour une maille de modèle de 1,5 à 2,5 km, pas une mesure : l'anémomètre sur place fait foi.</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="152"/>
-        <source>The wind forecast is turned off in the settings.</source>
-        <translation>La prévision du vent est désactivée dans les réglages.</translation>
-    </message>
-    <message>
         <location filename="../../gui/wind_page.py" line="169"/>
         <source>Refresh</source>
         <translation>Actualiser</translation>
@@ -3026,11 +2831,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="175"/>
         <source>Gusts</source>
         <translation>Raf.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="175"/>
-        <source>Direction</source>
-        <translation>Direction</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="185"/>
@@ -3128,11 +2928,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Hauteur du vent sur la carte</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="211"/>
-        <source>Wind map</source>
-        <translation>Carte du vent</translation>
-    </message>
-    <message>
         <location filename="../../gui/wind_page.py" line="213"/>
         <source>Arrows of the wind on a grid of {0} × {0} points around the point, for the hour selected in the table (one request)</source>
         <translation>Flèches du vent sur une grille de {0} × {0} points autour du point, pour l&apos;heure sélectionnée dans le tableau (une requête)</translation>
@@ -3156,31 +2951,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="446"/>
         <source>No wind map: the hour selected is not in the forecast.</source>
         <translation>Pas de carte du vent : l&apos;heure sélectionnée n&apos;est pas dans la prévision.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="278"/>
-        <source>Arrows of the wind on the cells of the AROME model around the point, for the hour selected in the table (Météo-France)</source>
-        <translation>Flèches du vent sur les mailles du modèle AROME autour du point, pour l&apos;heure sélectionnée dans le tableau (Météo-France)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="292"/>
-        <source>map: Météo-France AROME (Licence Ouverte 2.0)</source>
-        <translation>carte : Météo-France AROME (Licence Ouverte 2.0)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="562"/>
-        <source>No wind map: the Météo-France key cannot be read.</source>
-        <translation>Pas de carte du vent : la clé Météo-France ne peut pas être lue.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="568"/>
-        <source>Asking Météo-France for the wind map…</source>
-        <translation>Demande de la carte du vent à Météo-France…</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="616"/>
-        <source>AROME map: run of {}.</source>
-        <translation>Carte AROME : passage du {}.</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="621"/>
@@ -3231,16 +3001,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="245"/>
         <source>Show</source>
         <translation>Afficher</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="298"/>
-        <source>maps: Météo-France AROME (Licence Ouverte 2.0)</source>
-        <translation>cartes : Météo-France AROME (Licence Ouverte 2.0)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/wind_page.py" line="484"/>
-        <source>Coloured grid of the AROME model, 30 km wide around the point, for the hour selected in the table (Météo-France)</source>
-        <translation>Grille colorée du modèle AROME, sur 30 km de côté autour du point, à l&apos;heure choisie dans le tableau (Météo-France)</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="556"/>
@@ -3476,16 +3236,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>{} Mo</translation>
     </message>
     <message>
-        <location filename="../../gui/download_page.py" line="171"/>
-        <source>LiDAR HD elevation models (IGN)</source>
-        <translation>Modèles d&apos;altitude LiDAR HD (IGN)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="173"/>
-        <source>Models of the LiDAR HD programme at 0.5 m, in tiles of 1 km² (Lambert-93): terrain (ground only), surface (with buildings and trees), height (surface minus terrain). Published progressively: some areas have no tiles yet.</source>
-        <translation>Modèles du programme LiDAR HD au pas de 50 cm, en dalles de 1 km² (Lambert-93) : terrain (sol seul), surface (avec bâtiments et arbres), hauteur (surface moins terrain). Publiés progressivement : certaines zones n&apos;ont pas encore de dalles.</translation>
-    </message>
-    <message>
         <location filename="../../gui/download_page.py" line="183"/>
         <source>LiDAR {}</source>
         <translation>LiDAR {}</translation>
@@ -3571,11 +3321,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Cocher au moins un modèle.</translation>
     </message>
     <message>
-        <location filename="../../gui/download_page.py" line="352"/>
-        <source>{} tiles of 1 km², {} files, about {} at most (some tiles may not be published yet).</source>
-        <translation>{} dalles de 1 km², {} fichiers, environ {} au plus (certaines dalles ne sont peut-être pas encore publiées).</translation>
-    </message>
-    <message>
         <location filename="../../gui/download_page.py" line="361"/>
         <source>Above the limit of {} set in the settings: choose a smaller area or fewer models.</source>
         <translation>Au-delà de la limite de {} fixée dans les réglages : choisir une zone plus petite ou moins de modèles.</translation>
@@ -3629,11 +3374,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/download_page.py" line="475"/>
         <source>Not downloaded: {} ({}).</source>
         <translation>Non téléchargée : {} ({}).</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="501"/>
-        <source>{} files</source>
-        <translation>{} fichiers</translation>
     </message>
     <message>
         <location filename="../../gui/download_page.py" line="510"/>
@@ -3709,11 +3449,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/download_page.py" line="235"/>
         <source>The BD TOPO layers of the catalogue for the area (buildings, power lines, structures, aerodromes and runways, residential and activity areas), in one GeoPackage, added with their styles</source>
         <translation>Les couches BD TOPO du catalogue pour la zone (bâtiments, lignes électriques, constructions, aérodromes et pistes, zones d&apos;habitation et d&apos;activité), dans un seul GeoPackage, ajoutées avec leurs styles</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="145"/>
-        <source>Source data for your own work, kept in your personal library. The map layers for the field are in the Offline section.</source>
-        <translation>Données sources pour votre propre travail, gardées dans votre bibliothèque personnelle. Les couches de cartes pour le terrain sont dans la section Hors ligne.</translation>
     </message>
     <message>
         <location filename="../../gui/download_page.py" line="146"/>
@@ -3916,11 +3651,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Télépilote FR : vérifications au point de décollage</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="229"/>
-        <source>Day of the flight: sun times and cycle of the UAS zones</source>
-        <translation>Jour du vol : heures du soleil et cycle des zones UAS</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="231"/>
         <source>Check</source>
         <translation>Vérifier</translation>
@@ -3929,16 +3659,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="233"/>
         <source>Ask the services about the point (about fifteen requests, in the background)</source>
         <translation>Interroger les services sur le point (une quinzaine de requêtes, en arrière-plan)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="239"/>
-        <source>Day</source>
-        <translation>Jour</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="300"/>
-        <source>Choose the take-off point and the day, then click Check.</source>
-        <translation>Choisissez le point de décollage et le jour, puis cliquez sur Vérifier.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="398"/>
@@ -4226,16 +3946,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Interroger les services sur la zone de mission (une quinzaine de requêtes, en arrière-plan) ; 10 km de côté au plus</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="314"/>
-        <source>Drone of the flight, from the inventory: the procedures follow its class and its card</source>
-        <translation>Drone du vol, pris dans l&apos;inventaire : les démarches suivent sa classe et sa fiche</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="320"/>
-        <source>Drone</source>
-        <translation>Drone</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="344"/>
         <source>Procedures to plan</source>
         <translation>Démarches à prévoir</translation>
@@ -4244,16 +3954,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="349"/>
         <source>Reminders for the open category, from what was found and the drone chosen; each one gives its official source and the day it was read. Never an authorisation.</source>
         <translation>Rappels pour la catégorie Ouverte, d&apos;après ce qui a été trouvé et le drone choisi ; chacun donne sa source officielle et le jour où elle a été lue. Jamais une autorisation.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="395"/>
-        <source>Choose the mission area and the day, then click Check.</source>
-        <translation>Choisissez la zone de mission et le jour, puis cliquez sur Vérifier.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="408"/>
-        <source>No drone chosen</source>
-        <translation>Aucun drone</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="446"/>
@@ -4716,16 +4416,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Notice d&apos;une préfecture</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="356"/>
-        <source>Log this flight…</source>
-        <translation>Noter ce vol…</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="358"/>
-        <source>Add a flight to the flight log, filled in from these checks: point or area, drone, result, PDF sheet</source>
-        <translation>Ajouter un vol au carnet, rempli à partir de ces vérifications : point ou zone, drone, résultat, fiche PDF</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="785"/>
         <source>UAS zones of the SIA imported in the Layers tab</source>
         <translation>Zones UAS du SIA importées dans l&apos;onglet Couches</translation>
@@ -4837,39 +4527,6 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
 </context>
 <context>
-    <name>PointPage</name>
-    <message>
-        <location filename="../../gui/point_page.py" line="47"/>
-        <source>Checks</source>
-        <translation>Vérifications</translation>
-    </message>
-    <message>
-        <location filename="../../gui/point_page.py" line="49"/>
-        <source>What the data say at the point, for a day</source>
-        <translation>Ce que disent les données au point, pour un jour</translation>
-    </message>
-    <message>
-        <location filename="../../gui/point_page.py" line="51"/>
-        <source>Wind</source>
-        <translation>Vent</translation>
-    </message>
-    <message>
-        <location filename="../../gui/point_page.py" line="53"/>
-        <source>Wind forecast at the point, hour by hour</source>
-        <translation>Prévision du vent au point, heure par heure</translation>
-    </message>
-    <message>
-        <location filename="../../gui/point_page.py" line="68"/>
-        <source>Weather</source>
-        <translation>Météo</translation>
-    </message>
-    <message>
-        <location filename="../../gui/point_page.py" line="70"/>
-        <source>Forecast at the point hour by hour, and weather maps</source>
-        <translation>Prévision au point heure par heure, et cartes météo</translation>
-    </message>
-</context>
-<context>
     <name>PointPicker</name>
     <message>
         <location filename="../../gui/point_picker.py" line="70"/>
@@ -4970,39 +4627,9 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>ZonePage</name>
     <message>
-        <location filename="../../gui/zone_page.py" line="72"/>
-        <source>Offline</source>
-        <translation>Hors ligne</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zone_page.py" line="75"/>
-        <source>The visible layers of the project, for the field without network</source>
-        <translation>Les couches visibles du projet, pour le terrain sans réseau</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zone_page.py" line="77"/>
-        <source>Data</source>
-        <translation>Données</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zone_page.py" line="80"/>
-        <source>Elevation models, point clouds and BD TOPO to keep and process</source>
-        <translation>Modèles d&apos;altitude, nuages de points et BD TOPO à garder et à traiter</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zone_page.py" line="83"/>
-        <source>Area</source>
-        <translation>Zone</translation>
-    </message>
-    <message>
         <location filename="../../gui/zone_page.py" line="92"/>
         <source>Checks</source>
         <translation>Vérifications</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zone_page.py" line="94"/>
-        <source>What the data say over the area, and the procedures to plan</source>
-        <translation>Ce que disent les données sur la zone, et les démarches à prévoir</translation>
     </message>
     <message>
         <location filename="../../gui/zone_page.py" line="109"/>
@@ -5013,11 +4640,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/zone_page.py" line="112"/>
         <source>Ground, buildings and trees, and the drone along the flight path of the FlyPath mission</source>
         <translation>Sol, bâtiments et arbres, et drone le long du trajet de la mission FlyPath</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zone_page.py" line="70"/>
-        <source>Area of the mission. Drawn rectangle: drag it on the map (Draw). Map view: the whole map window, often much larger than the flight area. FlyPath mission: the mission shown by FlyPath. Flight zone: a zone of the Flight zones tab, its polygon for the checks. Taken offline with a margin of {} m around it.</source>
-        <translation>Zone de la mission. Rectangle tracé : le tracer sur la carte (bouton Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : la mission affichée par FlyPath. Zone de vol : une zone de l&apos;onglet Zones de vol, son polygone pour les vérifications. Emportée hors ligne avec une marge de {} m autour.</translation>
     </message>
     <message>
         <location filename="../../gui/zone_page.py" line="87"/>
@@ -5236,11 +4858,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Calculer le profil</translation>
     </message>
     <message>
-        <location filename="../../gui/profile_page.py" line="589"/>
-        <source>Ask the ground along the path (RGE ALTI) and the obstacles (BD TOPO), read the LiDAR HD surface models downloaded in the Data section, in the background</source>
-        <translation>Demander le sol le long du trajet (RGE ALTI) et les obstacles (BD TOPO), lire les modèles de surface LiDAR HD téléchargés dans la section Données, en arrière-plan</translation>
-    </message>
-    <message>
         <location filename="../../gui/profile_page.py" line="629"/>
         <source>Flight {} ({} waypoints)</source>
         <translation>Vol {} ({} points de passage)</translation>
@@ -5299,11 +4916,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/profile_page.py" line="739"/>
         <source>The ground is above the drone at {:.0f} m from the start: the path goes into the ground (terrain follow off?).</source>
         <translation>Le sol est au-dessus du drone à {:.0f} m du départ : le trajet entre dans le relief (suivi de terrain désactivé ?).</translation>
-    </message>
-    <message>
-        <location filename="../../gui/profile_page.py" line="747"/>
-        <source>No LiDAR HD surface model covers the path (Data section): buildings and trees are not taken into account.</source>
-        <translation>Aucun modèle de surface LiDAR HD ne couvre le trajet (section Données) : les bâtiments et les arbres ne sont pas pris en compte.</translation>
     </message>
     <message>
         <location filename="../../gui/profile_page.py" line="754"/>
@@ -5490,11 +5102,6 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>DronesTab</name>
     <message>
-        <location filename="../../gui/drones_tab.py" line="42"/>
-        <source>Inventory</source>
-        <translation>Inventaire</translation>
-    </message>
-    <message>
         <location filename="../../gui/drones_tab.py" line="43"/>
         <source>The drones of the libraries</source>
         <translation>Les drones des bibliothèques</translation>
@@ -5566,11 +5173,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/flights_page.py" line="239"/>
         <source>Commune or name of the site</source>
         <translation>Commune ou nom du site</translation>
-    </message>
-    <message>
-        <location filename="../../gui/flights_page.py" line="243"/>
-        <source>none</source>
-        <translation>aucune</translation>
     </message>
     <message>
         <location filename="../../gui/flights_page.py" line="266"/>
@@ -5703,11 +5305,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Aucune vérification enregistrée</translation>
     </message>
     <message>
-        <location filename="../../gui/flights_page.py" line="397"/>
-        <source>{} worst result of the checks of {}</source>
-        <translation>{} résultat le plus grave des vérifications du {}</translation>
-    </message>
-    <message>
         <location filename="../../gui/flights_page.py" line="241"/>
         <source>No flight zone</source>
         <translation>Aucune zone de vol</translation>
@@ -5721,16 +5318,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/flights_page.py" line="300"/>
         <source>Flight zone</source>
         <translation>Zone de vol</translation>
-    </message>
-    <message>
-        <location filename="../../gui/flights_page.py" line="405"/>
-        <source>{} is not in the Pilots section: their certificate is not checked.</source>
-        <translation>{} n&apos;est pas dans la section Télépilotes : son certificat n&apos;est pas vérifié.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/flights_page.py" line="412"/>
-        <source>{} of {} is out of date on the day of the flight ({}).</source>
-        <translation>{} de {} n&apos;est plus valable le jour du vol ({}).</translation>
     </message>
     <message>
         <location filename="../../gui/flights_page.py" line="364"/>
@@ -5941,19 +5528,9 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Aucun des vols affichés n&apos;a de point de décollage.</translation>
     </message>
     <message>
-        <location filename="../../gui/flights_page.py" line="463"/>
-        <source>No flight yet. Add one with New flight…, or with Log this flight… after the checks of the Point or Mission tab. In a team library, everyone sees the same log.</source>
-        <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec Noter ce vol… après les vérifications de l&apos;onglet Point ou Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
-    </message>
-    <message>
         <location filename="../../gui/flights_page.py" line="1111"/>
         <source>The layer of the flight log could not be written: {}</source>
         <translation>La couche du carnet de vol n&apos;a pas pu être écrite : {}</translation>
-    </message>
-    <message>
-        <location filename="../../gui/flights_page.py" line="641"/>
-        <source>No flight yet. Add one with New flight…, or with Log this flight… after the checks of the Mission tab. In a team library, everyone sees the same log.</source>
-        <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec Noter ce vol… après les vérifications de l&apos;onglet Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
     </message>
     <message>
         <location filename="../../gui/flights_page.py" line="641"/>
@@ -6410,16 +5987,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Utiliser</translation>
     </message>
     <message>
-        <location filename="../../gui/zones_page.py" line="329"/>
-        <source>As take-off point (Point tab)</source>
-        <translation>Comme point de décollage (onglet Point)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zones_page.py" line="330"/>
-        <source>As mission area (Mission tab)</source>
-        <translation>Comme zone de mission (onglet Mission)</translation>
-    </message>
-    <message>
         <location filename="../../gui/zones_page.py" line="336"/>
         <source>Check the zone, see its wind, take it offline, download its data</source>
         <translation>Vérifier la zone, voir son vent, l&apos;emporter hors ligne, télécharger ses données</translation>
@@ -6601,11 +6168,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Remarque</translation>
     </message>
     <message>
-        <location filename="../../gui/deadlines_editor.py" line="70"/>
-        <source>Dates as YYYY-MM-DD; leave empty what you do not know</source>
-        <translation>Dates au format AAAA-MM-JJ ; laisser vide ce que vous ne savez pas</translation>
-    </message>
-    <message>
         <location filename="../../gui/deadlines_editor.py" line="72"/>
         <source>Add</source>
         <translation>Ajouter</translation>
@@ -6614,11 +6176,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/deadlines_editor.py" line="73"/>
         <source>Remove</source>
         <translation>Retirer</translation>
-    </message>
-    <message>
-        <location filename="../../gui/deadlines_editor.py" line="176"/>
-        <source>Row {}: &apos;{}&apos; is not a date (YYYY-MM-DD).</source>
-        <translation>Ligne {} : « {} » n&apos;est pas une date (AAAA-MM-JJ).</translation>
     </message>
     <message>
         <location filename="../../gui/deadlines_editor.py" line="84"/>
@@ -6840,11 +6397,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Remarque</translation>
     </message>
     <message>
-        <location filename="../../gui/zone_procedures.py" line="127"/>
-        <source>Dates as YYYY-MM-DD; When: by when to ask it, from the first day of the flights</source>
-        <translation>Dates au format AAAA-MM-JJ ; Quand : avant quand la demander, depuis le premier jour des vols</translation>
-    </message>
-    <message>
         <location filename="../../gui/zone_procedures.py" line="133"/>
         <source>Add</source>
         <translation>Ajouter</translation>
@@ -6853,16 +6405,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/zone_procedures.py" line="143"/>
         <source>Remove</source>
         <translation>Retirer</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zone_procedures.py" line="150"/>
-        <source>Indicative deadlines, from the rules read in their sources (Checks of the Point and Mission tabs): the authorities may answer later or ask for more. Working days: every day but Sunday and the public holidays of metropolitan France.</source>
-        <translation>Échéances indicatives, d&apos;après les règles lues dans leurs sources (Vérifications des onglets Point et Mission) : les autorités peuvent répondre plus tard ou demander davantage. Jours ouvrables : tous les jours sauf le dimanche et les jours fériés de métropole.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zone_procedures.py" line="309"/>
-        <source>Row {}: &apos;{}&apos; is not a date (YYYY-MM-DD).</source>
-        <translation>Ligne {} : « {} » n&apos;est pas une date (AAAA-MM-JJ).</translation>
     </message>
     <message>
         <location filename="../../gui/zone_procedures.py" line="316"/>
@@ -7143,11 +6685,6 @@ Cette version : modifiée le {} par {}.</translation>
 <context>
     <name>MissionHeader</name>
     <message>
-        <location filename="../../gui/mission_header.py" line="66"/>
-        <source>{} is not in the Pilots section: their certificate is not checked.</source>
-        <translation>{} n&apos;est pas dans la section Télépilotes : son certificat n&apos;est pas vérifié.</translation>
-    </message>
-    <message>
         <location filename="../../gui/mission_header.py" line="74"/>
         <source>{} of {} is out of date on the day of the flight ({}).</source>
         <translation>{} de {} n&apos;est plus valable le jour du vol ({}).</translation>
@@ -7229,11 +6766,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/mission_bar.py" line="101"/>
         <source>Personal library</source>
         <translation>Bibliothèque personnelle</translation>
-    </message>
-    <message>
-        <location filename="../../gui/mission_bar.py" line="351"/>
-        <source>The missions to come, not flown yet, of your libraries. New mission: nothing is saved until you click Save</source>
-        <translation>Les missions à venir, pas encore volées, de vos bibliothèques. Nouvelle mission : rien n&apos;est enregistré tant que vous ne cliquez pas sur Enregistrer</translation>
     </message>
     <message>
         <location filename="../../gui/mission_bar.py" line="356"/>

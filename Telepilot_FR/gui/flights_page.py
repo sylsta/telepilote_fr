@@ -804,7 +804,7 @@ class FlightLogPage(QWidget):
             item.setText(COL_FLIGHT, entry.path.name)
             item.setData(COL_FLIGHT, SUBTITLE_ROLE, self.tr("Unreadable file"))
             item.setData(COL_FLIGHT, STATE_ROLE, STATE_ERROR)
-            item.setToolTip(COL_FLIGHT, entry.error or "")
+            item.setToolTip(COL_FLIGHT, style.tooltip(entry.error or ""))
             return item
         flight = entry.item
         item.setText(
@@ -833,7 +833,7 @@ class FlightLogPage(QWidget):
         tooltip = [flight.name, checks_text(flight)]
         if flight.notes:
             tooltip.append(flight.notes)
-        item.setToolTip(COL_FLIGHT, "\n".join(tooltip))
+        item.setToolTip(COL_FLIGHT, style.tooltip("\n".join(tooltip)))
         return item
 
     def _fill_filters(self, flights, drone_choice, pilot_choice) -> None:

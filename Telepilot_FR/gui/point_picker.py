@@ -32,7 +32,6 @@ from qgis.PyQt.QtCore import pyqtSignal
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import (
     QHBoxLayout,
-    QLabel,
     QMenu,
     QPushButton,
     QToolButton,
@@ -42,6 +41,7 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR.core import offline
 from Telepilot_FR.gui import offline as offline_gui
+from Telepilot_FR.gui import style
 from Telepilot_FR.toolbelt.compat import qenum
 
 WGS84 = "EPSG:4326"
@@ -81,7 +81,7 @@ class PointPicker(QWidget):
             self.marker.setWidth(3)
             self.marker.hide()
 
-        self.point_label = QLabel()
+        self.point_label = style.plain_label()
         self.centre_button = QPushButton(self.tr("Map centre"))
         self.centre_button.setToolTip(self.tr("Use the centre of the map"))
         self.pick_button = QPushButton(self.tr("Pick on map"))
@@ -209,7 +209,7 @@ class PointPicker(QWidget):
             sub.deleteLater()
         for zone in self._zones:
             if len(zone.takeoffs) > 1:
-                sub = self.zone_menu.addMenu(zone.name)
+                sub = self.zone_menu.addMenu(style.menu_text(zone.name))
                 for index, takeoff in enumerate(zone.takeoffs):
                     action = sub.addAction(
                         takeoff.name or self.tr("Take-off {}").format(index + 1)
@@ -218,7 +218,7 @@ class PointPicker(QWidget):
                         lambda *_, z=zone, i=index: self.use_zone(z, i)
                     )
             else:
-                action = self.zone_menu.addAction(zone.name)
+                action = self.zone_menu.addAction(style.menu_text(zone.name))
                 action.triggered.connect(lambda *_, z=zone: self.use_zone(z))
 
     def _to_wgs84(self, x: float, y: float, crs) -> tuple[float, float]:

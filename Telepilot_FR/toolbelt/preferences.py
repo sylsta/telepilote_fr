@@ -39,7 +39,6 @@ KEY_TEAM_LIBRARIES = f"{__slug__}/team_libraries"
 KEY_DEFAULT_LIBRARY = f"{__slug__}/default_library"
 KEY_USER_NAME = f"{__slug__}/user_name"
 KEY_ANNOUNCED = f"{__slug__}/announced_libraries"
-KEY_SORT = f"{__slug__}/sort"
 KEY_OFFLINE_WARN_MB = f"{__slug__}/offline/warn_mb"
 KEY_OFFLINE_MAX_MB = f"{__slug__}/offline/max_mb"
 KEY_DOWNLOAD_WARN_MB = f"{__slug__}/downloads/warn_mb"
@@ -242,25 +241,6 @@ def mark_announced(ids) -> None:
     QgsSettings().setValue(
         KEY_ANNOUNCED, ",".join(sorted(announced_libraries() | set(ids)))
     )
-
-
-#: Sort orders offered by the lists of the pages.
-SORT_ORDERS = ("name", "last_used", "modified", "type")
-
-
-def sort_order(tab: str) -> str:
-    """Sort order chosen in a list ("name" by default).
-
-    :param tab: name of the list (``"drones"``...); each remembers its own.
-    """
-    value = QgsSettings().value(f"{KEY_SORT}/{tab}", "name", type=str)
-    return value if value in SORT_ORDERS else "name"
-
-
-def set_sort_order(tab: str, value: str) -> None:
-    """Remember the sort order of a tab's list (unknown values ignored)."""
-    if value in SORT_ORDERS:
-        QgsSettings().setValue(f"{KEY_SORT}/{tab}", value)
 
 
 # ----------------------------------------------------------------------

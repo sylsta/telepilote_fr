@@ -45,7 +45,7 @@ from Telepilot_FR.toolbelt.compat import qenum
 
 
 def catalogue_layer(source):
-    """The QGIS layer of a catalogue entry (as the Layers page builds it)."""
+    """The QGIS layer of a catalogue entry (as the Layers tab builds it)."""
     layer, _ = layer_loader.make_layer(source, Path())
     return layer
 

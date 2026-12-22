@@ -122,7 +122,7 @@ def test_point_cloud_estimate():
     # limit of 5 GB.
     box = (770_500, 6_278_500, 772_500, 6_280_500)
     estimate = lidar.plan(box, ["npl"])
-    assert estimate.bytes == 9 * 1_000_000_000 and estimate.needs_index
+    assert estimate.bytes == 9 * 1_000_000_000
     assert estimate.status() == lidar.PLAN_TOO_BIG
     one = lidar.plan((771_100, 6_279_100, 771_900, 6_279_900), ["npl"])
     assert one.tiles == 1 and one.status() == lidar.PLAN_OK
@@ -143,8 +143,6 @@ def test_rge_alti():
     estimate = lidar.plan(box, ["rgealti", "mnt"])
     assert estimate.products == ("mnt", "rgealti")
     assert estimate.bytes == 9 * (16_000_000 + 4_000_000)
-    assert estimate.needs_index
-    assert not lidar.plan(box, ["rgealti"]).needs_index
     # At 5 m: the same tile at 200 × 200 px, 25 times lighter.
     url5 = lidar.rge_alti_url("0771_6280", lidar.RGE_ALTI_5M)
     params5 = {k: v[0] for k, v in parse_qs(urlparse(url5).query).items()}
@@ -154,7 +152,6 @@ def test_rge_alti():
     estimate5 = lidar.plan(box, ["rgealti5", "rgealti"])
     assert estimate5.products == ("rgealti", "rgealti5")
     assert estimate5.bytes == 9 * (4_000_000 + 160_000)
-    assert not estimate5.needs_index
 
 
 def test_bd_topo_estimate():
@@ -162,7 +159,7 @@ def test_bd_topo_estimate():
 
     box = (770_500, 6_278_500, 772_500, 6_280_500)  # 9 km² of grid
     estimate = lidar.plan(box, ["bdtopo"])
-    assert estimate.bytes == 9 * 2_000_000 and not estimate.needs_index
+    assert estimate.bytes == 9 * 2_000_000
     # Only BD TOPO layers of the catalogue.
     assert all(
         catalog.BY_ID[i].layer.startswith("BDTOPO_V3:") for i in lidar.BD_TOPO_IDS

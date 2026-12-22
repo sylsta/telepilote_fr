@@ -3,10 +3,10 @@
 """The *Data to keep* page of the Mission tab (Field section): data to keep and
 to process.
 
-Unlike the Offline page, which takes map layers into the field, this one
+Unlike the offline section, which takes map layers into the field, this one
 gets source data of an area: the LiDAR HD elevation models and point
 clouds, the RGE ALTI and the BD TOPO. (The UAS geographical zones of the
-SIA are imported on the Layers page.)
+SIA are imported on the Layers tab.)
 
 Layout (narrow panel)::
 
@@ -119,7 +119,7 @@ class DownloadPage(QWidget):
         :param canvas: the map canvas (area drawn, map view, outline).
         :param task_manager: where the download task runs (QGIS's task
             manager by default; False: not started, the tests run it).
-        :param picker: the shared :class:`AreaPicker` of the Zone page
+        :param picker: the shared :class:`AreaPicker` of the Mission tab
             (it shows the area and its outline); None: the page makes and
             shows its own.
         """
@@ -274,7 +274,7 @@ class DownloadPage(QWidget):
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
-        if self._own_picker:  # a shared one is outlined by the Zone page
+        if self._own_picker:  # a shared one is outlined by the Mission tab
             self.picker.set_outline_visible(True)
         self.refresh_estimate()
 
@@ -463,7 +463,7 @@ class DownloadPage(QWidget):
     def shutdown(self) -> None:
         """The plugin is unloaded: cancel a running download and forget it,
         remove the outline and the drawing tool from the map."""
-        if self._own_picker:  # a shared one: by the Zone page
+        if self._own_picker:  # a shared one: by the Mission tab
             self.picker.shutdown()
         self._asked_by = None
         task, self._task = self._task, None

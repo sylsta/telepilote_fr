@@ -157,11 +157,6 @@ class Plan:
     def bytes(self) -> int:
         return self.tiles * sum(TILE_BYTES_BY_PRODUCT[p] for p in self.products)
 
-    @property
-    def needs_index(self) -> bool:
-        """A LiDAR HD product is asked: the tile index is read."""
-        return any(p in PRODUCTS for p in self.products)
-
     def status(self, warn: int = WARN_BYTES, limit: int = MAX_BYTES) -> str:
         """:data:`PLAN_EMPTY`, :data:`PLAN_OK`, :data:`PLAN_WARN` (ask) or
         :data:`PLAN_TOO_BIG`."""

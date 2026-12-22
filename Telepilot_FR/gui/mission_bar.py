@@ -232,7 +232,7 @@ class MissionsDialog(QDialog):
                 row.setText(
                     COL_NAME, self.tr("{} (unreadable)").format(entry.path.name)
                 )
-                row.setToolTip(COL_NAME, entry.error or "")
+                row.setToolTip(COL_NAME, style.tooltip(entry.error or ""))
             else:
                 name = mission.name
                 if entry.is_conflict:
@@ -252,7 +252,7 @@ class MissionsDialog(QDialog):
                 )
                 count = self._flown.get(mission.id, 0)
                 row.setText(COL_FLIGHTS, str(count) if count else "")
-                row.setToolTip(COL_NAME, mission.notes)
+                row.setToolTip(COL_NAME, style.tooltip(mission.notes))
             row.setText(COL_LIBRARY, library_label(library))
             row.setData(COL_DAY, qenum(Qt, "ItemDataRole.UserRole"), str(entry.path))
             self.tree.addTopLevelItem(row)
@@ -351,6 +351,7 @@ class MissionBar(QWidget):
         self._data: dict = {}  # data of other plugins to write (save_data)
         self._copy_of = ""  # what the new mission is a copy of, not saved yet
         self._stale = ""  # who changed the mission open meanwhile
+        self._tips: dict[str, str] = {}  # name and library, by path
 
         self.combo = QComboBox()
         self.combo.setSizeAdjustPolicy(
@@ -489,6 +490,7 @@ class MissionBar(QWidget):
         self.combo.addItem(self.tr("New mission"), NEW)
         libraries = {str(e.path): library for e, library in self._entries}
         tooltip = qenum(Qt, "ItemDataRole.ToolTipRole")
+        self._tips = {}
         for mission in self.listed():
             name = mission.name
             if self._to_debrief(mission):
@@ -499,7 +501,10 @@ class MissionBar(QWidget):
             tip = [name]
             if library is not None:
                 tip.append(library_label(library))
-            self.combo.setItemData(self.combo.count() - 1, "\n".join(tip), tooltip)
+            self._tips[str(mission.path)] = "\n".join(tip)
+            self.combo.setItemData(
+                self.combo.count() - 1, style.tooltip("\n".join(tip)), tooltip
+            )
         self.combo.insertSeparator(self.combo.count())
         self.combo.addItem(self.tr("All missions…"), ALL)
         self._select_current()
@@ -511,9 +516,9 @@ class MissionBar(QWidget):
     def _select_current(self) -> None:
         wanted = str(self.current.path) if self.current is not None else NEW
         self.combo.setCurrentIndex(max(0, self.combo.findData(wanted)))
-        tip = self.combo.currentData(qenum(Qt, "ItemDataRole.ToolTipRole"))
+        tip = self._tips.get(self.combo.currentData())
         self.combo.setToolTip(
-            f"{tip}\n\n{self._combo_help}" if tip else self._combo_help
+            style.tooltip(f"{tip}\n\n{self._combo_help}") if tip else self._combo_help
         )
 
     def _picked(self) -> None:
@@ -602,7 +607,7 @@ class MissionBar(QWidget):
             )
         self.status_label.setText("\n".join(lines))
         self.status_label.setVisible(bool(lines))
-        self.status_label.setToolTip(self.current.notes if saved else "")
+        self.status_label.setToolTip(style.tooltip(self.current.notes) if saved else "")
 
     def _deleted(self) -> bool:
         return self.current is not None and self._find(self.current.path) is None

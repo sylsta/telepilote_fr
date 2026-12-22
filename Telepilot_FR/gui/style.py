@@ -22,6 +22,8 @@ Look and feel rules of Télépilote FR
 
 from __future__ import annotations
 
+import html
+
 from qgis.core import QgsApplication
 from qgis.PyQt.QtCore import QFile, QSize, Qt
 from qgis.PyQt.QtGui import QColor, QIcon, QPalette
@@ -70,17 +72,6 @@ def error_color(widget) -> QColor:
     return QColor("#ff8a80") if is_dark(widget) else QColor("#b3261e")
 
 
-def accent_color(widget) -> QColor:
-    """Colour of section titles: the palette's selection colour.
-
-    It follows the theme (blue in the default QGIS theme). On dark
-    backgrounds it is lightened a little, because the highlight colour is
-    designed as a *background* behind white text, not as a text colour.
-    """
-    color = widget.palette().color(palette_role("Highlight"))
-    return color.lighter(140) if is_dark(widget) else color
-
-
 def muted_color(widget, selected: bool = False) -> QColor:
     """Grey of secondary texts (second line of a list row, metadata).
 
@@ -126,10 +117,10 @@ IMAGES_DIR = DIR_PLUGIN_ROOT / "resources" / "images"
 #: * ``plugin``: the plugin itself (Plugins submenu, toolbar button,
 #:   settings page), the quadcopter on the navy square;
 #: * ``select_all``, ``select_none``: two stacked tick boxes, ticked or
-#:   empty (the Layers page). QGIS's own "select all" icons show selected
+#:   empty (the Layers tab). QGIS's own "select all" icons show selected
 #:   map features, a different idea, hence our own;
 #: * ``select_default``: a ticked box with a blue "restore" badge, to tick
-#:   the default layers again (the Layers page).
+#:   the default layers again (the Layers tab).
 #:
 #: Settings and Help keep the standard QGIS icons, known to every user.
 PLUGIN_ICONS: dict[str, str] = {
@@ -229,6 +220,26 @@ def tool_button(key: str, tooltip: str, parent=None, text: str = "") -> QToolBut
 INTRO = "intro"
 
 
+def plain_label(text: str = "") -> QLabel:
+    """A label whose text is never read as HTML: names, notes…"""
+    label = QLabel(text)
+    label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+    return label
+
+
+def tooltip(text: str) -> str:
+    """A tooltip shown as it is typed: Qt reads as HTML one that looks like
+    it, and tooltips have no text format to set."""
+    if "<" not in text:
+        return text
+    return f'<p style="white-space: pre-wrap">{html.escape(text)}</p>'
+
+
+def menu_text(name: str) -> str:
+    """A name in a menu, where ``&`` marks a shortcut."""
+    return name.replace("&", "&&")
+
+
 class HelpLabel(QLabel):
     """Wrapped, left-aligned explanatory text in the secondary colour.
 
@@ -243,6 +254,9 @@ class HelpLabel(QLabel):
     def __init__(self, text: str = "", parent=None):
         super().__init__(text, parent)
         self.setWordWrap(True)
+        # Names typed by the user or a colleague are shown as they are; a label
+        # with a link asks for RichText.
+        self.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
         self.setSizePolicy(
             qenum(QSizePolicy, "Policy.Preferred"),
             qenum(QSizePolicy, "Policy.Minimum"),

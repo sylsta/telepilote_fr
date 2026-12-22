@@ -125,7 +125,7 @@ class DownloadTask(QgsTask):
     :param fetch: ``fetch(url) -> bytes | None`` for the tiles
         (:func:`http_get`; the tests give their own).
     :param layer_factory: ``layer_factory(source) -> layer`` for the object
-        layers (the catalogue layer, built as the Layers page does).
+        layers (the catalogue layer, built as the Layers tab does).
     :param transform_context: coordinate transform context of the project.
     :param pause: seconds between two requests (politeness towards the
         services, see core.offline.REQUESTS_PER_SECOND); 0 in the tests.

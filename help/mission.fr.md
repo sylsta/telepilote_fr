@@ -73,9 +73,10 @@ le **jour** de l'onglet.
 
 ### Avec d'autres extensions
 
-D'autres extensions peuvent ajouter un bouton sous les choix : avec
-FlyPath Plus, **Préparer dans
-FlyPath** donne la zone et le drone à FlyPath, et garde le plan dans la
+D'autres extensions peuvent ajouter un bouton sous les choix. Avec
+FlyPath Plus, **Préparer dans FlyPath** donne à FlyPath le lieu (zone, ligne ou
+point), le drone, le nom de la mission et le [modèle de terrain](download.md)
+téléchargé ; sa flèche règle le point de décollage et garde le plan dans la
 mission. Sans extension de ce genre, rien ne s'affiche.
 
 ## Choisir le lieu

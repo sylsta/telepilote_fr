@@ -13,7 +13,7 @@ Signals:
 * ``librariesChanged()``: the list of libraries, the default library or
   the user name changed (the settings page was applied);
 * ``dronesChanged()``: a drone was added, changed, copied or deleted from
-  the Drones page (changes arriving through Nextcloud are only seen when
+  the Drones list (changes arriving through Nextcloud are only seen when
   the page reads the folders again: they emit nothing).
 """
 

@@ -47,7 +47,7 @@ import html
 from datetime import date
 
 from qgis.core import QgsCoordinateReferenceSystem, QgsRectangle
-from qgis.PyQt.QtCore import QDate, pyqtSignal
+from qgis.PyQt.QtCore import QDate, Qt, pyqtSignal
 from qgis.PyQt.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 
 from Telepilot_FR.core import offline, profile, verification, zone_plan
@@ -75,6 +75,7 @@ from Telepilot_FR.gui.offline_page import OfflinePage
 from Telepilot_FR.gui.profile_page import ProfilePage
 from Telepilot_FR.gui.verification_page import VerificationPage
 from Telepilot_FR.gui.wind_page import WindPage
+from Telepilot_FR.toolbelt.compat import qenum
 
 
 class ZonePage(QWidget):
@@ -198,6 +199,7 @@ class ZonePage(QWidget):
             self.sections.setTabToolTip(index, tooltip)
         # The procedures of the flight zone, for the day of the mission.
         self.procedures_label = style.WrappedHelpLabel("")
+        self.procedures_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
         self.procedures_label.linkActivated.connect(
             lambda *_: self.proceduresRequested.emit(self.picker.zone())
         )
@@ -468,7 +470,7 @@ class ZonePage(QWidget):
                 text += html.escape(self.tr(" (and {} more)").format(len(lines) - 1))
             text += f' <a href="procedures">{html.escape(self.tr("Procedures…"))}</a>'
         self.procedures_label.setText(text)
-        self.procedures_label.setToolTip("\n".join(lines))
+        self.procedures_label.setToolTip(style.tooltip("\n".join(lines)))
         self.procedures_label.setVisible(bool(lines))
 
     def _section_changed(self) -> None:

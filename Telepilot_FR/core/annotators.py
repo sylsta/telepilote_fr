@@ -3,7 +3,7 @@
 """Annotations added by other plugins to the drones of the inventory.
 
 A plugin that links its own data to drones (for instance flight presets
-meant for a given drone) can show that link in the Drones page, without
+meant for a given drone) can show that link in the Drones list, without
 Télépilote FR knowing anything about that data. It registers an
 *annotator*: a callable receiving a :class:`~Telepilot_FR.core.drone.Drone`
 and returning a :class:`DroneAnnotation`, or ``None`` when it has nothing

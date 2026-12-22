@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The catalogue of the layers offered by the Layers page.
+"""The catalogue of the layers offered by the Layers tab.
 
 Each entry describes one layer of an online service (WMTS, WMS, WFS or XYZ
 tiles) or
 the UAS geographical zones of the SIA imported from a file: where it comes
 from, how to ask the service for it, its licence and how it is shown.
-The Layers page lists the entries by theme and adds the chosen ones to the
+The Layers tab lists the entries by theme and adds the chosen ones to the
 project; :func:`qgis_uri` builds the data source string QGIS needs.
 
 Sources (checked in December 2026, see the documentation for details)

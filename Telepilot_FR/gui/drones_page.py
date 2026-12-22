@@ -447,7 +447,7 @@ class DronesPage(QWidget):
             item.setText(COL_MODEL, self.tr("unreadable"))
             item.setData(COL_NAME, SUBTITLE_ROLE, self.tr("Unreadable file"))
             item.setData(COL_NAME, STATE_ROLE, STATE_ERROR)
-            item.setToolTip(COL_NAME, entry.error or "")
+            item.setToolTip(COL_NAME, style.tooltip(entry.error or ""))
             return item
         drone = entry.item
         item.setText(COL_NAME, drone.name)
@@ -494,7 +494,7 @@ class DronesPage(QWidget):
             )
             if drone_rules.reminders(drone):
                 tooltip.append(self.tr("Some information needs checking"))
-        item.setToolTip(COL_NAME, "\n".join(tooltip))
+        item.setToolTip(COL_NAME, style.tooltip("\n".join(tooltip)))
         return item
 
     def _apply_filter(self, text: str):

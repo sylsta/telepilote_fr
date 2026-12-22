@@ -23,7 +23,7 @@ folder with :func:`register_item_folder` (see
 of every available library (:class:`~Telepilot_FR.core.drone.Drone`
 objects; keep a drone's ``id`` to refer to it: names and files change).
 :func:`register_drone_annotator` lets a plugin show its own information
-about each drone in the Drones page (see
+about each drone in the Drones list (see
 :mod:`Telepilot_FR.core.annotators`).
 
 **Flight log**: :func:`flights` reads the flights of every available
@@ -60,9 +60,9 @@ removes it. Since API version 4.
 
 **Signals**: :func:`events` returns the object emitting
 ``librariesChanged`` (settings applied) and ``dronesChanged`` (inventory
-changed from the Drones page).
+changed from the Drones list).
 
-**Panel**: :func:`show_drones` shows the Drones page (optionally on one
+**Panel**: :func:`show_drones` shows the Drones list (optionally on one
 drone), :func:`open_settings` opens the settings page. Both do nothing
 when Télépilote FR is not loaded.
 
@@ -369,7 +369,7 @@ def register_drone_annotator(key: str, annotator) -> None:
     :param key: usually the plugin folder name; registering again with the
         same key replaces the previous annotator.
     :param annotator: ``annotator(drone) -> DroneAnnotation | None``,
-        called for each drone on every refresh of the Drones page (see
+        called for each drone on every refresh of the Drones list (see
         :mod:`Telepilot_FR.core.annotators`).
     """
     _annotators.register(key, annotator)
@@ -533,7 +533,7 @@ def download_terrain(points, name: str, on_done) -> bool:
 # Panel
 # ----------------------------------------------------------------------
 def show_drones(drone_id: str | None = None) -> None:
-    """Show the Drones page of the panel, on ``drone_id`` when given."""
+    """Show the Drones list of the panel, on ``drone_id`` when given."""
     if _plugin is not None:
         _plugin.show_drones(drone_id)
 

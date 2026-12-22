@@ -13,6 +13,8 @@ to the message bar above the map canvas.
 # with QGIS on macOS, cannot evaluate them.
 from __future__ import annotations
 
+import html
+
 from qgis.core import Qgis, QgsMessageLog
 
 from Telepilot_FR.__about__ import __title__
@@ -27,6 +29,12 @@ _LEVEL_NAMES = {
     CRITICAL: "MessageLevel.Critical",
     SUCCESS: "MessageLevel.Success",
 }
+
+
+def bar_text(message: str) -> str:
+    """``message`` for the message bar of QGIS, which always reads HTML: a name
+    typed by a colleague is shown as it is, and the lines are kept."""
+    return html.escape(message, quote=False).replace("\n", "<br>")
 
 
 class PlgLogger:
@@ -74,4 +82,4 @@ class PlgLogger:
             return
         if duration is None:
             duration = 10 if log_level in (WARNING, CRITICAL) else 5
-        iface.messageBar().pushMessage(__title__, message, level, duration)
+        iface.messageBar().pushMessage(__title__, bar_text(message), level, duration)

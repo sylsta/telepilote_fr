@@ -147,7 +147,7 @@ def test_heights_above_ground_and_surface():
     assert result.min_above_ground() == pytest.approx(-30, abs=0.5)
     assert result.where(result.above_ground(), min) == pytest.approx(result.length_m)
     assert result.min_above_surface() == pytest.approx(49)
-    assert not result.above_open_limit()
+    assert not result.above(profile.OPEN_MAX_HEIGHT_M)
 
     high = profile.run(_flight((50, 150)), 50, Services())
     assert high.surface is None
@@ -155,7 +155,7 @@ def test_heights_above_ground_and_surface():
     # 100 + 150 = 250 m at the end, over ground at 180 m: 70 m only.
     assert high.max_above_ground() == pytest.approx(70, abs=0.5)
     steep = profile.run(_flight((50, 250)), 50, Services())
-    assert steep.above_open_limit()
+    assert steep.above(profile.OPEN_MAX_HEIGHT_M)
 
 
 def test_failures_are_reported_not_raised():

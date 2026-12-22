@@ -154,9 +154,6 @@ class DronesTab(QWidget):
     def show_log(self) -> None:
         self.sections.setCurrentWidget(self.log)
 
-    def show_pilots(self) -> None:
-        self.sections.setCurrentWidget(self.pilots)
-
     def reload_libraries(self) -> None:
         """The libraries changed (settings): the sections read them again."""
         self.inventory.reload_libraries()

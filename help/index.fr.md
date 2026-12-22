@@ -41,7 +41,7 @@ dessiné pour une catégorie, un drone et une hauteur (avec les routes et
 bâtiments qui le traversent), et les vols notés y renvoient.
 
 **Mission** : un [vol à préparer](mission.md) : son lieu (rectangle tracé,
-vue de la carte, mission FlyPath, zone de vol ou point de décollage), son
+vue de la carte, mission FlyPath, zone de vol, ligne ou point de décollage), son
 jour, sa catégorie, son drone et son télépilote, avec ce qui n'est plus
 valable ce jour-là, enregistré comme mission si besoin, pour quatre
 sections :

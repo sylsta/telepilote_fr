@@ -528,7 +528,7 @@ class AreaPicker(QWidget):
     def set_margin(
         self, margin_m: float, as_layer: bool = False, point_alone: bool = False
     ) -> None:
-        """Margin outlined and used by default (the Zone page sets the one
+        """Margin outlined and used by default (the Mission tab sets the one
         of its section shown: offline areas have one, downloads none);
         ``as_layer``: show the area outlined as a layer of the project;
         ``point_alone``: a point is used as it is, its square is neither

@@ -88,17 +88,6 @@ def is_working_day(day: date, department: str = "") -> bool:
     return day.weekday() != 6 and day not in public_holidays(day.year, department)
 
 
-def working_days_between(start: date, end: date, department: str = "") -> int:
-    """The working days strictly between ``start`` and ``end`` (neither is
-    counted)."""
-    count, day = 0, start + timedelta(days=1)
-    while day < end:
-        if is_working_day(day, department):
-            count += 1
-        day += timedelta(days=1)
-    return count
-
-
 def _back(first_day: date, count: int, department: str) -> date:
     """The ``count``-th working day before ``first_day`` (1: the last
     working day before it)."""

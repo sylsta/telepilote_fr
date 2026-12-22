@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""Styles of the vector layers added by the Layers page.
+"""Styles of the vector layers added by the Layers tab.
 
 Each vector entry of the catalogue (core/layer_catalog.py) names a style;
 :func:`apply_style` builds it with the plain QGIS symbol API, so that it

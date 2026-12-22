@@ -71,7 +71,7 @@ from Telepilot_FR.gui.zones_page import ZonesPage
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.events import events
-from Telepilot_FR.toolbelt.log_handler import INFO, WARNING, PlgLogger
+from Telepilot_FR.toolbelt.log_handler import INFO, WARNING, PlgLogger, bar_text
 
 #: Icon of the toolbar button, the menu and the panel (16-24 px drawing);
 #: the plugin manager shows the larger icon.svg (metadata.txt).
@@ -455,7 +455,9 @@ class TelepiloteFrPlugin:
                     ", ".join(lib.name for lib in moved)
                 )
             )
-        message = self.iface.messageBar().createMessage(__title__, " ".join(parts))
+        message = self.iface.messageBar().createMessage(
+            __title__, bar_text(" ".join(parts))
+        )
         button = QPushButton(self.tr("Open the settings"))
         button.clicked.connect(self.open_settings)
         message.layout().addWidget(button)
@@ -479,7 +481,7 @@ class TelepiloteFrPlugin:
         events().librariesChanged.emit()
 
     def show_drones(self, drone_id: str | None = None) -> None:
-        """Show the Drones page, selecting ``drone_id`` when given."""
+        """Show the Drones list, selecting ``drone_id`` when given."""
         if self.dock is None or self.drones_page is None:
             return
         self.dock.show_page(self.drones_tab)

@@ -569,7 +569,7 @@ class ZonesPage(QWidget):
             item.setText(COL_ZONE, entry.path.name)
             item.setData(COL_ZONE, SUBTITLE_ROLE, self.tr("Unreadable file"))
             item.setData(COL_ZONE, STATE_ROLE, STATE_ERROR)
-            item.setToolTip(COL_ZONE, entry.error or "")
+            item.setToolTip(COL_ZONE, style.tooltip(entry.error or ""))
             return item
         zone = entry.item
         item.setText(COL_ZONE, zone.name)
@@ -578,7 +578,7 @@ class ZonesPage(QWidget):
         else:
             subtitle = self.summary(zone)
         item.setData(COL_ZONE, SUBTITLE_ROLE, subtitle)
-        item.setToolTip(COL_ZONE, zone.description or zone.name)
+        item.setToolTip(COL_ZONE, style.tooltip(zone.description or zone.name))
         return item
 
     def summary(self, zone: FlightZone) -> str:

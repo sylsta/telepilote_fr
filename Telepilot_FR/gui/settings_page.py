@@ -112,10 +112,10 @@ class SettingsPage(QgsOptionsPageWidget):
         libraries_box = QGroupBox(self.tr("Libraries"))
         intro = style.help_label(
             self.tr(
-                "Drones are stored in libraries. The personal library is in "
-                "your QGIS profile. A team library is a folder shared by your "
-                "team, for instance a Nextcloud folder: everyone who adds it "
-                "here sees and edits the same drones."
+                "The missions, flight zones, drones, flights and pilots are stored "
+                "in libraries. The personal library is in your QGIS profile. A team "
+                "library is a folder shared by your team, for instance a Nextcloud "
+                "folder: everyone who adds it here sees and edits the same data."
             )
         )
 
@@ -220,7 +220,7 @@ class SettingsPage(QgsOptionsPageWidget):
         user_layout.addWidget(user_help)
 
         # --- Offline areas -------------------------------------------
-        # Thresholds of the download of an offline area (Layers page):
+        # Thresholds of the download of an offline area (Layers tab):
         # the estimate is compared with them before anything is fetched.
         offline_box = QGroupBox(self.tr("Offline areas"))
         self.offline_warn_spin = QSpinBox()
@@ -456,6 +456,7 @@ class SettingsPage(QgsOptionsPageWidget):
         form = QFormLayout()
         form.addRow(self.tr("API key"), row)
         help_label = style.WrappedHelpLabel(text)
+        help_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
         help_label.setOpenExternalLinks(True)
         layout = QVBoxLayout(box)
         layout.addLayout(form)
@@ -505,10 +506,10 @@ class SettingsPage(QgsOptionsPageWidget):
             name.setToolTip(shared)
             description.setToolTip(shared)
         folder = QTableWidgetItem(str(library.root))
-        folder.setToolTip(str(library.root))
+        folder.setToolTip(style.tooltip(str(library.root)))
         text, tooltip, warning = self._status(library)
         status = QTableWidgetItem(text)
-        status.setToolTip(tooltip)
+        status.setToolTip(style.tooltip(tooltip))
         status.setData(WARNING_ROLE, bool(warning))
         if warning:
             # Icon and colour: the state is visible without the colour.
@@ -801,7 +802,7 @@ class SettingsPage(QgsOptionsPageWidget):
             )
             item = QListWidgetItem(text)
             item.setData(LIBRARY_ROLE, str(found.root))
-            item.setToolTip(found.info.description or found.info.name)
+            item.setToolTip(style.tooltip(found.info.description or found.info.name))
             self.found_list.addItem(item)
         visible = self.found_list.count() > 0
         self.found_label.setVisible(visible)

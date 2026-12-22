@@ -98,14 +98,3 @@ def slugify(name: str, max_length: int = 60, fallback: str = "item") -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")
     slug = slug[:max_length].rstrip("-")
     return slug or fallback
-
-
-def str_dict(value: object) -> dict[str, str]:
-    """Coerce a small informative block to ``str -> str``.
-
-    Such blocks are only displayed, never interpreted, so being lenient here
-    is better than refusing an otherwise valid item.
-    """
-    if not isinstance(value, dict):
-        return {}
-    return {str(k): "" if v is None else str(v) for k, v in value.items()}
