@@ -2726,6 +2726,31 @@ Cette version : modifiée le {} par {}.</translation>
         <source>These layers are GeoPackage files, read-only, rewritten from the libraries. Next to the project, the project can be shared or taken to the field with them; until it is saved, they stay in the folder of the plugin (your QGIS profile).</source>
         <translation>Ces couches sont des fichiers GeoPackage, en lecture seule, réécrits à partir des bibliothèques. À côté du projet, celui-ci peut être partagé ou emporté sur le terrain avec elles ; tant qu&apos;il n&apos;est pas enregistré, elles restent dans le dossier de l&apos;extension (votre profil QGIS).</translation>
     </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="391"/>
+        <source>Key of the Météo-France portal, subscribed to the AROME API. Kept encrypted in the QGIS authentication database.</source>
+        <translation>Clé du portail de Météo-France, avec abonnement à l&apos;API AROME. Conservée chiffrée dans la base d&apos;authentification de QGIS.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="401"/>
+        <source>Météo-France key</source>
+        <translation>Clé Météo-France</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="403"/>
+        <source>Optional. With a free key of {}, subscribed to the “AROME model” API, the wind map shows every cell of the model (about 1 km) at 10, 20, 50 or 100 m, straight from Météo-France. The hourly table stays on Open-Meteo.</source>
+        <translation>Facultatif. Avec une clé gratuite de {}, abonnée à l&apos;API « Modèle AROME », la carte du vent montre chaque maille du modèle (environ 1 km) à 10, 20, 50 ou 100 m, directement depuis Météo-France. Le tableau heure par heure reste sur Open-Meteo.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="899"/>
+        <source>No key: wind map from Open-Meteo</source>
+        <translation>Pas de clé : carte du vent par Open-Meteo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="954"/>
+        <source>The Météo-France key could not be saved: set a master password for the QGIS authentication database first.</source>
+        <translation>La clé Météo-France n&apos;a pas pu être enregistrée : définissez d&apos;abord un mot de passe principal pour la base d&apos;authentification de QGIS.</translation>
+    </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>
@@ -3016,6 +3041,56 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="446"/>
         <source>No wind map: the hour selected is not in the forecast.</source>
         <translation>Pas de carte du vent : l&apos;heure sélectionnée n&apos;est pas dans la prévision.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="278"/>
+        <source>Arrows of the wind on the cells of the AROME model around the point, for the hour selected in the table (Météo-France)</source>
+        <translation>Flèches du vent sur les mailles du modèle AROME autour du point, pour l&apos;heure sélectionnée dans le tableau (Météo-France)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="292"/>
+        <source>map: Météo-France AROME (Licence Ouverte 2.0)</source>
+        <translation>carte : Météo-France AROME (Licence Ouverte 2.0)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="562"/>
+        <source>No wind map: the Météo-France key cannot be read.</source>
+        <translation>Pas de carte du vent : la clé Météo-France ne peut pas être lue.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="568"/>
+        <source>Asking Météo-France for the wind map…</source>
+        <translation>Demande de la carte du vent à Météo-France…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="616"/>
+        <source>AROME map: run of {}.</source>
+        <translation>Carte AROME : passage du {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="621"/>
+        <source>Météo-France refuses the key (expired, or not subscribed to the AROME model API)</source>
+        <translation>Météo-France refuse la clé (expirée, ou pas d&apos;abonnement à l&apos;API Modèle AROME)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="625"/>
+        <source>too many requests to Météo-France, try again in a minute</source>
+        <translation>trop de requêtes à Météo-France, réessayez dans une minute</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="628"/>
+        <source>AROME does not have this hour yet</source>
+        <translation>AROME n&apos;a pas encore cette heure</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="629"/>
+        <source>AROME does not go as far as this hour</source>
+        <translation>AROME ne va pas jusqu&apos;à cette heure</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="633"/>
+        <source>Météo-France does not answer ({})</source>
+        <translation>Météo-France ne répond pas ({})</translation>
     </message>
 </context>
 <context>

@@ -147,6 +147,7 @@ _KEYS = (
     preferences.KEY_WIND_ENABLED,
     preferences.KEY_WIND_LIMIT,
     preferences.KEY_WIND_HAS_KEY,
+    preferences.KEY_AROME_HAS_KEY,
 )
 
 

@@ -71,6 +71,15 @@ The wind map uses the hours of the table: click **Refresh** first. It is
 also greyed while a map is being asked, and when the wind forecast is
 turned off in the settings.
 
+## No AROME wind map
+
+The line under the button says why. *Météo-France refuses the key*: the key
+has expired, or the account is not subscribed to the **AROME model** API
+(generate the key after subscribing). *Too many requests*: wait a minute.
+*AROME does not go as far as this hour*: choose an earlier hour. **Forget
+the key** in the [settings](settings.md#wind-open-meteo) brings back the
+map from Open-Meteo.
+
 ## The procedures of a zone have no deadline
 
 The deadlines are counted from the first day of the flights: in

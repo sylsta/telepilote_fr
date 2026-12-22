@@ -18,6 +18,7 @@ or a service (or GitHub: Actions > Online services > Run workflow)::
 
 import json
 import os
+import urllib.error
 import urllib.request
 
 import pytest
@@ -202,3 +203,36 @@ def test_what_crosses_a_perimeter():
     assert any(road["name"] for road in found.roads)
     assert found.building_count > 0
     assert any(use for use in found.buildings)
+
+
+@pytest.mark.skipif(
+    not os.environ.get("METEOFRANCE_API_KEY"),
+    reason="AROME: set METEOFRANCE_API_KEY (a key of portail-api.meteofrance.fr)",
+)
+def test_arome_wind_from_meteofrance():
+    """Météo-France still answers the requests of the AROME wind map
+    (core/arome.py): the three rasters at 10 m around Montpellier, of one
+    recent run, read into arrows."""
+    from datetime import datetime, timezone
+
+    from Telepilot_FR.core import arome
+    from Telepilot_FR.gui import arome_loader
+
+    def request(url, key, done):
+        asked = urllib.request.Request(url, headers={"apikey": key})
+        try:
+            with urllib.request.urlopen(asked, timeout=90) as answer:  # noqa: S310
+                done(answer.status, answer.read(), "")
+        except urllib.error.HTTPError as error:
+            done(error.code, error.read(), str(error))
+
+    valid = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    area = arome.box(3.88, 43.61, arome.HALF_SIDE_M, arome.HALF_SIDE_M)
+    answers = []
+    loader = arome_loader.AromeLoader(request)
+    loader.load(valid, 10, area, os.environ["METEOFRANCE_API_KEY"], answers.append)
+    (result,) = answers
+    assert isinstance(result, arome_loader.Rasters), result
+    cells = arome.cells(result.u, result.v, result.gusts, result.geotransform, 36)
+    assert cells and all(c.gusts is not None for c in cells)
+    assert all(3.7 < c.lon < 4.1 and 43.5 < c.lat < 43.7 for c in cells)

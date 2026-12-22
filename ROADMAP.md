@@ -22,9 +22,6 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 
 ## Planned
 
-- **Wind map from AROME**: the grids of the Météo-France AROME model
-  (1.3 km) on the map, with a free Météo-France API key, next to the
-  Open-Meteo arrows.
 - **Aeronautical and radio easements** (T5, T7, PT2): the layer comes
   back as soon as the Géoportail de l'urbanisme publishes them; in
   December 2026 its service holds none, and an empty layer would suggest

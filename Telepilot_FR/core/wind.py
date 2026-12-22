@@ -26,6 +26,9 @@ page credits Open-Meteo and the Météo-France models. The page warns about
 the free service as long as no key is set; the plugin asks for a forecast
 only when the user clicks, never on its own.
 
+The wind map can instead come from Météo-France itself, with a key of its
+portal (core/arome.py).
+
 A forecast is for a model grid cell (1.5 to 2.5 km for AROME), at a given
 time: it is not a measurement on site. The documentation says so, and the
 anemometer on site prevails.
@@ -36,7 +39,7 @@ from __future__ import annotations
 import json
 import math
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -169,6 +172,26 @@ class Forecast:
     hours: list[Hour]
     #: When it was received (ISO 8601, UTC): its age is shown.
     retrieved: str = ""
+    #: Seconds between the local time of the hours and UTC, as given by
+    #: Open-Meteo (None: not given).
+    utc_offset_s: int | None = None
+
+    def utc(self, time: str) -> datetime | None:
+        """An hour of the forecast (local time of the point, as in
+        :attr:`Hour.time`) in UTC; None if it cannot be told."""
+        try:
+            local = datetime.fromisoformat(time)
+            if self.utc_offset_s is not None:
+                return (local - timedelta(seconds=self.utc_offset_s)).replace(
+                    tzinfo=timezone.utc
+                )
+            from zoneinfo import ZoneInfo
+
+            return local.replace(tzinfo=ZoneInfo(self.timezone)).astimezone(
+                timezone.utc
+            )
+        except Exception:  # noqa: BLE001 - bad time, unknown zone
+            return None
 
     def upcoming(self, now: datetime | None = None) -> list[Hour]:
         """The hours from the current hour of the point on.
@@ -363,6 +386,11 @@ def parse(data: dict[str, Any], retrieved: str = "") -> Forecast:
         timezone=str(data.get("timezone") or ""),
         hours=hours,
         retrieved=retrieved,
+        utc_offset_s=(
+            int(data["utc_offset_seconds"])
+            if isinstance(data.get("utc_offset_seconds"), (int, float))
+            else None
+        ),
     )
 
 

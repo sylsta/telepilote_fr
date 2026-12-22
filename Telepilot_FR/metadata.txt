@@ -25,7 +25,7 @@ about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en
 
 	Il télécharge les données d'une zone à garder et à traiter (modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO) et les couches d'une zone pour travailler sur le terrain sans réseau.
 
-	Il donne la prévision du vent au point de décollage, heure par heure à 10, 80 et 120 m (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial).
+	Il donne la prévision du vent au point de décollage, heure par heure à 10, 80 et 120 m (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial). Avec une clé gratuite de Météo-France, la carte du vent montre les mailles du modèle AROME.
 
 	Son onglet Point dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
@@ -39,7 +39,7 @@ about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en
 
 	It downloads data of an area to keep and process (LiDAR HD models and point clouds, RGE ALTI, BD TOPO) and the layers of an area for use in the field without network.
 
-	It gives the forecast of the wind at the take-off point, hour by hour at 10, 80 and 120 m (Météo-France models via Open-Meteo; its free service is for non-commercial use only).
+	It gives the forecast of the wind at the take-off point, hour by hour at 10, 80 and 120 m (Météo-France models via Open-Meteo; its free service is for non-commercial use only). With a free Météo-France key, the wind map shows the cells of the AROME model.
 
 	Its Point tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
 
@@ -55,7 +55,7 @@ about[en]=Télépilote FR helps remote pilots prepare drone flights in France wi
 
 	It downloads data of an area to keep and process (LiDAR HD models and point clouds, RGE ALTI, BD TOPO) and the layers of an area for use in the field without network.
 
-	It gives the forecast of the wind at the take-off point, hour by hour at 10, 80 and 120 m (Météo-France models via Open-Meteo; its free service is for non-commercial use only).
+	It gives the forecast of the wind at the take-off point, hour by hour at 10, 80 and 120 m (Météo-France models via Open-Meteo; its free service is for non-commercial use only). With a free Météo-France key, the wind map shows the cells of the AROME model.
 
 	Its Point tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
 
@@ -70,7 +70,7 @@ about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de dron
 
 	Il télécharge les données d'une zone à garder et à traiter (modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO) et les couches d'une zone pour travailler sur le terrain sans réseau.
 
-	Il donne la prévision du vent au point de décollage, heure par heure à 10, 80 et 120 m (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial).
+	Il donne la prévision du vent au point de décollage, heure par heure à 10, 80 et 120 m (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial). Avec une clé gratuite de Météo-France, la carte du vent montre les mailles du modèle AROME.
 
 	Son onglet Point dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
@@ -111,6 +111,7 @@ changelog=
         - flight log, core: one JSON file per flight in the `flights` sub-folder of the libraries (personal or team), with its drone, pilot, place, category, purpose, batteries, result of the checks and PDF sheet; totals by drone; CSV export; `api.flights()` (API version 2)
         - public forests: layer of the forests of the State and other public forests managed by the ONF (Cadastre theme, WFS of the ONF on the Géoplateforme), check "Public forests" at the point or over the area, and its procedure: written agreement of the ONF for pictures for broadcast or commercial use, before any other request, at least two months before
         - procedures always reminded, held by no dataset: orders of the prefect (natural areas subject to authorisation in some departments, temporary bans; the departments of the communes and forests found are named), no overflight of gatherings of people, agreement of the owner to take off from a private property or fly low over it; each with its source, read on 21 December 2026
+        - AROME wind map from Météo-France: with a free key of portail-api.meteofrance.fr (settings, kept encrypted), the wind map shows one arrow per cell of the AROME model (0.01°, about 1 km) at 10, 20, 50 or 100 m, gusts counted at 10 m, for the hour selected in the table; Licence Ouverte 2.0, professional use included; the table stays on Open-Meteo
         - wind map (Wind section of the Point tab): arrows of the forecast on a grid of 5 × 5 points 1 km apart around the point (wider to cover a large FlyPath mission), in one Open-Meteo request, for the hour selected in the table and the height chosen (10, 80 or 120 m), in a temporary layer of the project; coloured by the indicative limit (gusts counted at 10 m), labelled with the speed; another hour or height updates the layer without a new request
         - profile of the FlyPath mission (Profile section of the Mission tab): the ground (RGE ALTI, elevation service of the Géoplateforme), the buildings and trees (LiDAR HD surface models downloaded in the Data section) and the drone along the flight path of a flight of the mission, with the power lines crossed and the point structures within 50 m (BD TOPO); heights above the ground and the surface, warning above the 120 m of the open category or when the path goes into the ground; the mission is read from FlyPath's waypoint layer and its altitude, nothing of FlyPath is changed
         - checks over the mission area (Checks section of the Mission tab): the same checks as at a take-off point, counting the objects that meet the area and measuring the distances from its edge, for areas of up to 10 km a side

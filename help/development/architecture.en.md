@@ -20,6 +20,7 @@ Telepilot_FR/
 │   ├── lidar.py          LiDAR HD, RGE ALTI and BD TOPO downloads: tile grid,
 │   │                     index, estimate, download.json
 │   ├── wind.py           wind forecast at a point (Open-Meteo request, answer)
+│   ├── arome.py          AROME from Météo-France (requests, rasters to arrows)
 │   ├── sun.py            sunrise, sunset, civil twilight (NOAA)
 │   ├── checks.py         statuses of the Verification checks
 │   ├── verification.py   the checks at a point or over an area (requests,
@@ -91,6 +92,7 @@ Telepilot_FR/
 │   ├── point_picker.py   the take-off point (buttons, marker), shared
 │   ├── wind_page.py      the Wind section (request, table, wind map)
 │   ├── wind_map.py       the layer of arrows of the wind map
+│   ├── arome_loader.py   the rasters of an AROME map, one map at a time
 │   ├── verification_page.py  the Checks section and its task
 │   ├── check_sheet.py    the PDF sheet of the checks (HTML, map extract)
 │   ├── profile_page.py   the Profile section: FlyPath flights, LiDAR HD
@@ -295,6 +297,18 @@ rule-based renderer are made once; another hour or height only replaces
 its features (the renderer is made again only when the limit changes:
 replacing renderers while Python held references to their rules crashed
 QGIS when the project was cleared).
+
+With a key of Météo-France (`preferences.set_meteofrance_key`) and a point
+in the area of the model, the map comes from the WCS of AROME 0.01°
+instead: `core/arome.py` builds one GetCoverage per variable, time and
+height (U and V components, gusts at 10 m), tries the latest run of the
+model and then the ones before (the list of coverages, 2 MB, is never
+asked), and turns the rasters into the same `GridCell` arrows.
+`gui/arome_loader.py` asks them with the key in the `apikey` header, reads
+the GeoTIFF with GDAL in memory, asks one map at a time and keeps the maps
+received. The hours are those of the table, turned into UTC with the offset
+given by Open-Meteo (`Forecast.utc`). The network test of this service runs
+only when `METEOFRANCE_API_KEY` is set.
 
 ## Verification
 

@@ -2,9 +2,10 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """The wind map: a layer of arrows on a grid around the take-off point.
 
-Made from the forecasts of the grid (core/wind.py: :func:`grid_points`,
-:func:`grid_url`, :func:`grid_at`) for the hour chosen in the table of the
-Wind section and the height chosen next to it:
+Made for the hour chosen in the table of the Wind section and the height
+chosen next to it, from the Open-Meteo forecasts of a grid (core/wind.py:
+:func:`grid_points`, :func:`grid_url`, :func:`grid_at`) or, with a key of
+Météo-France, from the cells of the AROME model (core/arome.py):
 
 * one point per point of the grid, in a temporary layer of the project
   (in memory, like the layers of FlyPath: gone when the project is
@@ -78,12 +79,14 @@ def class_labels(limit: float) -> dict[int, str]:
     }
 
 
-def layer_name(time: str, height: int) -> str:
-    """``Wind – 21 14:00 – 120 m``: the hour as in the table."""
+def layer_name(time: str, height: int, source: str = "") -> str:
+    """``Wind – 21 14:00 – 120 m``: the hour as in the table, followed by
+    ``source`` when given (``… – AROME``)."""
     label = wind.Hour(time).label
-    return QCoreApplication.translate("WindMap", "Wind – {} – {} m").format(
+    name = QCoreApplication.translate("WindMap", "Wind – {} – {} m").format(
         label, height
     )
+    return f"{name} – {source}" if source else name
 
 
 #: The layer, in memory (fields in the address: no QVariant types, which
@@ -166,7 +169,9 @@ def find_layer(project=None):
     return find_by_property(project or QgsProject.instance(), LAYER_PROPERTY)
 
 
-def show(cells, time: str, height: int, limit: float, project=None, add=True):
+def show(
+    cells, time: str, height: int, limit: float, project=None, add=True, source=""
+):
     """Put the arrows of ``cells`` in the wind layer of the project: the
     existing one is updated (name, features, classes), or a new one is
     added at the top of the layer tree when ``add`` is True.
@@ -178,13 +183,13 @@ def show(cells, time: str, height: int, limit: float, project=None, add=True):
     if layer is None:
         if not add:
             return None
-        layer = QgsVectorLayer(LAYER_URI, layer_name(time, height), "memory")
+        layer = QgsVectorLayer(LAYER_URI, layer_name(time, height, source), "memory")
         layer.setCustomProperty(LAYER_PROPERTY, True)
         layer.setLabeling(labeling())
         layer.setLabelsEnabled(True)
         project.addMapLayer(layer, False)
         project.layerTreeRoot().insertLayer(0, layer)
-    layer.setName(layer_name(time, height))
+    layer.setName(layer_name(time, height, source))
     # The classes depend on the limit only: the renderer is made once, and
     # again only when the limit of the settings changed.
     if layer.customProperty(LIMIT_PROPERTY) != float(limit):

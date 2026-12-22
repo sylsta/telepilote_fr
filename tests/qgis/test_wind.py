@@ -218,3 +218,164 @@ def test_grid_step_covers_the_flypath_mission(qgis_app, personal_root, project, 
         assert page.grid_step(LON, LAT) == wind.GRID_STEP_M
     finally:
         destroy(page)
+
+
+def _geotiff(value: float, west=3.83, south=43.57, columns=11, rows=9) -> bytes:
+    """A GeoTIFF of one value, as Météo-France gives them."""
+    from osgeo import gdal
+
+    path = "/vsimem/telepilote_fr_test.tif"
+    dataset = gdal.GetDriverByName("GTiff").Create(
+        path, columns, rows, 1, gdal.GDT_Float64
+    )
+    dataset.SetGeoTransform(
+        (west - 0.005, 0.01, 0, south + (rows - 0.5) * 0.01, 0, -0.01)
+    )
+    dataset.GetRasterBand(1).Fill(value)
+    dataset = None
+    handle = gdal.VSIFOpenL(path, "rb")
+    content = gdal.VSIFReadL(1, gdal.VSIStatL(path).size, handle)
+    gdal.VSIFCloseL(handle)
+    gdal.Unlink(path)
+    return bytes(content)
+
+
+class Arome:
+    """Météo-France: U is -5 m/s, V is 0, gusts 12 m/s. The runs named in
+    ``missing`` are not there; ``hold`` keeps the answers until
+    :meth:`release`."""
+
+    def __init__(self, missing=0, status=200, hold=False):
+        self.missing = missing
+        self.status = status
+        self.hold = hold
+        self.urls, self.keys, self.waiting = [], [], []
+
+    def __call__(self, url, key, done):
+        self.urls.append(url)
+        self.keys.append(key)
+        run = url.split("___")[1].split("&")[0]
+        runs = list(dict.fromkeys(u.split("___")[1].split("&")[0] for u in self.urls))
+        if self.status != 200:
+            answer = (self.status, b"", "refused")
+        elif runs.index(run) < self.missing:
+            answer = (404, b"<ExceptionText>no such run</ExceptionText>", "")
+        else:
+            value = -5.0 if "U_COMPONENT" in url else 0.0
+            value = 12.0 if "GUST" in url else value
+            answer = (200, _geotiff(value), "")
+        if self.hold:
+            self.waiting.append((done, answer))
+        else:
+            done(*answer)
+
+    def release(self):
+        while self.waiting:
+            done, answer = self.waiting.pop(0)
+            done(*answer)
+
+
+@pytest.fixture
+def meteofrance_key(monkeypatch):
+    """A key saved, without QGIS's authentication database."""
+    monkeypatch.setattr(preferences, "has_meteofrance_key", lambda: True)
+    monkeypatch.setattr(preferences, "meteofrance_key", lambda: "secret")
+
+
+def test_arome_map(qgis_app, personal_root, project, canvas, meteofrance_key):
+    from Telepilot_FR.gui import wind_map
+
+    meteo, arome_service = FakeService(_answer()), Arome(missing=1)
+    page = WindPage(
+        project=project, canvas=canvas, fetch=meteo, arome_request=arome_service
+    )
+    try:
+        heights = [
+            page.map_height_combo.itemData(i)
+            for i in range(page.map_height_combo.count())
+        ]
+        assert heights == [10, 20, 50, 100] and page.map_height() == 100
+        assert "AROME" in page.attribution_label.text()
+        page.refresh()
+        assert page.make_map()
+        # The latest run is not there: the one before, both components.
+        assert len(arome_service.urls) == 3
+        assert arome_service.keys == ["secret"] * 3
+        assert "subset=height(100)" in arome_service.urls[-1]
+        assert len(meteo.urls) == 1  # no grid asked to Open-Meteo
+        layer = wind_map.find_layer(project)
+        assert layer.name().endswith("– 100 m – AROME")
+        assert layer.featureCount() == 99
+        first = next(layer.getFeatures())
+        assert first["speed_kmh"] == 18.0 and first["direction_deg"] == 90
+        assert "AROME" in page.status_label.text()
+
+        # At 10 m, the gusts too: three rasters.
+        arome_service.missing = 0
+        arome_service.urls.clear()
+        page.map_height_combo.setCurrentIndex(0)
+        assert len(arome_service.urls) == 3
+        assert next(layer.getFeatures())["label"] == "18 (gusts 43)"
+        # Back to a height already received: nothing is asked.
+        page.map_height_combo.setCurrentIndex(3)
+        assert len(arome_service.urls) == 3
+        assert layer.name().endswith("– 100 m – AROME")
+        # A layer removed by the user is not asked again.
+        project.removeMapLayer(layer.id())
+        page.table.selectRow(1)
+        assert len(arome_service.urls) == 3
+    finally:
+        destroy(page)
+
+
+def test_arome_one_map_at_a_time(
+    qgis_app, personal_root, project, canvas, meteofrance_key
+):
+    from Telepilot_FR.gui import wind_map
+
+    arome_service = Arome(hold=True)
+    page = WindPage(
+        project=project,
+        canvas=canvas,
+        fetch=FakeService(_answer()),
+        arome_request=arome_service,
+    )
+    try:
+        page.refresh()
+        assert page.make_map()
+        assert not page.map_button.isEnabled() and not page.make_map()
+        # The height changes while the answer comes: it is the one drawn.
+        page.map_height_combo.setCurrentIndex(1)
+        assert len(arome_service.urls) == 1
+        while arome_service.waiting:
+            arome_service.release()
+        layer = wind_map.find_layer(project)
+        assert layer.name().endswith("– 20 m – AROME")
+        assert page.map_button.isEnabled()
+    finally:
+        destroy(page)
+
+
+def test_arome_refused_key(qgis_app, personal_root, project, canvas, meteofrance_key):
+    from Telepilot_FR.gui import wind_map
+
+    arome_service = Arome(status=401)
+    page = WindPage(
+        project=project,
+        canvas=canvas,
+        fetch=FakeService(_answer()),
+        arome_request=arome_service,
+    )
+    try:
+        page.refresh()
+        page.make_map()
+        assert len(arome_service.urls) == 1
+        assert "refuses the key" in page.status_label.text()
+        assert wind_map.find_layer(project) is None
+        assert page.map_button.isEnabled()
+        # Overseas, out of the model: the grid of Open-Meteo, its heights.
+        page.set_point(55.45, -20.88)
+        assert page.map_height_combo.itemData(3) is None
+        assert page.map_height_combo.itemData(2) == 120
+    finally:
+        destroy(page)

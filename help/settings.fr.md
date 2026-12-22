@@ -210,3 +210,8 @@ valeur à l'enregistrement des réglages.
   base d'authentification de QGIS (QGIS demande son mot de passe principal,
   ou d'en créer un), jamais réaffichée ; un champ vide garde la clé
   enregistrée, **Oublier la clé** la supprime.
+- **Clé Météo-France** : facultative. La
+  [carte du vent](wind.md#arome-par-meteo-france) montre alors le modèle
+  AROME, directement depuis Météo-France. Clé gratuite de
+  [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr), conservée
+  comme celle d'Open-Meteo.

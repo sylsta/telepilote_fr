@@ -46,7 +46,9 @@ altitude of the model cell.
 ## Wind map
 
 Below the table, **Wind map** draws the wind around the point as arrows
-on the map:
+on the map. The arrows come from Open-Meteo, or straight from Météo-France
+when its key is in the [settings](settings.md#wind-open-meteo) (see
+[AROME from Météo-France](#arome-from-meteo-france)). With Open-Meteo:
 
 1. Select an **hour** in the table (the current hour by default) and
    choose the **height** next to the button (10, 80 or 120 m; 120 m by
@@ -73,6 +75,37 @@ or a fresher forecast).
     The map shows the general flow around the site, not the wind at the
     edge of a wood or behind a building.
 
+## AROME from Météo-France
+
+With a key of Météo-France, **Wind map** shows the AROME model itself:
+
+* one arrow per cell of the model (0.01°, about 1 km), 4 km around the
+  point, or more to cover a large FlyPath mission around it (beyond 200
+  arrows, one cell out of two or more is drawn);
+* the heights of the model, **10, 20, 50 or 100 m** (100 m by default),
+  instead of 10, 80 or 120 m;
+* data under the [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/),
+  free for any use, professional included.
+
+The table stays on Open-Meteo, and the map takes its hours: **Refresh**
+first, as before. Each hour and height is asked when you choose it, as
+long as the wind layer is in the project (2 requests, 3 at 10 m with the
+gusts; those already received are kept). The status line gives the run of
+the model (a new one every 3 hours, available a few hours later, up to 51
+hours ahead: the last hours of the table may be beyond it).
+
+To get a key:
+
+1. create an account on
+   [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr);
+2. subscribe to the **AROME model** API (free);
+3. generate a key of type *API Key*, and paste it in the settings
+   (**Météo-France key**). A key has an end of validity: generate another
+   one when it is refused.
+
+The model covers metropolitan France and its neighbours: overseas, the map
+comes from Open-Meteo.
+
 ## Without network
 
 The last forecast received is kept (personal library, folder `wind`) and
@@ -83,6 +116,7 @@ never shown as a fresh one.
 ## Data and licence
 
 Forecasts: Météo-France models, served by Open-Meteo.com under the
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence; the tab
-credits them. The tab can be turned off in the settings: it then sends no
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence; the
+AROME map with a key: Météo-France, Licence Ouverte 2.0. The tab credits
+them. The tab can be turned off in the settings: it then sends no
 request at all.

@@ -76,6 +76,15 @@ La carte du vent utilise les heures du tableau : cliquez d'abord sur
 **Actualiser**. Il est aussi grisé pendant la demande d'une carte, et
 quand la prévision du vent est désactivée dans les réglages.
 
+## Pas de carte du vent AROME
+
+La ligne sous le bouton en donne la raison. *Météo-France refuse la clé* :
+la clé a expiré, ou le compte n'est pas abonné à l'API **Modèle AROME**
+(générez la clé après l'abonnement). *Trop de requêtes* : attendez une
+minute. *AROME ne va pas jusqu'à cette heure* : choisissez une heure plus
+proche. **Oublier la clé** dans les
+[réglages](settings.md#vent-open-meteo) revient à la carte d'Open-Meteo.
+
 ## Les démarches d'une zone n'ont pas d'échéance
 
 Les échéances se comptent depuis le premier jour des vols : dans

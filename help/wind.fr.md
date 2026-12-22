@@ -47,7 +47,10 @@ prévision et l'altitude de la maille du modèle.
 ## Carte du vent
 
 Sous le tableau, **Carte du vent** dessine le vent autour du point en
-flèches sur la carte :
+flèches sur la carte. Les flèches viennent d'Open-Meteo, ou directement de
+Météo-France quand sa clé est dans les
+[réglages](settings.md#vent-open-meteo) (voir
+[AROME par Météo-France](#arome-par-meteo-france)). Avec Open-Meteo :
 
 1. Sélectionnez une **heure** dans le tableau (l'heure en cours par
    défaut) et choisissez la **hauteur** à côté du bouton (10, 80 ou 120 m ;
@@ -75,6 +78,39 @@ aussitôt, sans nouvelle requête ; **Carte du vent** redemande la grille
     maille n'y sont pas. La carte montre l'écoulement général autour du
     site, pas le vent en lisière d'un bois ou derrière un bâtiment.
 
+## AROME par Météo-France
+
+Avec une clé de Météo-France, **Carte du vent** montre le modèle AROME
+lui-même :
+
+* une flèche par maille du modèle (0,01°, environ 1 km), sur 4 km autour
+  du point, ou plus pour couvrir une grande mission FlyPath autour de lui
+  (au-delà de 200 flèches, une maille sur deux ou plus est dessinée) ;
+* les hauteurs du modèle, **10, 20, 50 ou 100 m** (100 m par défaut), au
+  lieu de 10, 80 ou 120 m ;
+* des données sous [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/),
+  libres et gratuites pour tout usage, professionnel compris.
+
+Le tableau reste sur Open-Meteo, et la carte prend ses heures :
+**Actualiser** d'abord, comme avant. Chaque heure et chaque hauteur est
+demandée quand vous la choisissez, tant que la couche du vent est dans le
+projet (2 requêtes, 3 à 10 m avec les rafales ; celles déjà reçues sont
+gardées). La ligne d'état donne le passage du modèle (un nouveau toutes les
+3 heures, disponible quelques heures après, jusqu'à 51 heures : les
+dernières heures du tableau peuvent le dépasser).
+
+Pour obtenir une clé :
+
+1. créez un compte sur
+   [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr) ;
+2. abonnez-vous à l'API **Modèle AROME** (gratuite) ;
+3. générez une clé de type *API Key* et collez-la dans les réglages
+   (**Clé Météo-France**). Une clé a une fin de validité : générez-en une
+   autre quand elle est refusée.
+
+Le modèle couvre la France métropolitaine et ses voisins : outre-mer, la
+carte vient d'Open-Meteo.
+
 ## Sans réseau
 
 La dernière prévision reçue est conservée (bibliothèque personnelle,
@@ -86,6 +122,7 @@ comme récente.
 ## Données et licence
 
 Prévisions : modèles de Météo-France, diffusés par Open-Meteo.com sous la
-licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ;
-l'onglet les crédite. L'onglet peut être désactivé dans les réglages : il
+licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ; la
+carte AROME avec une clé : Météo-France, Licence Ouverte 2.0. L'onglet les
+crédite. L'onglet peut être désactivé dans les réglages : il
 n'envoie alors plus aucune requête.

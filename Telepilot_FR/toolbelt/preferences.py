@@ -50,11 +50,13 @@ KEY_RTK_RANGE = f"{__slug__}/layers/rtk_range_km"
 KEY_CONTOUR_MIN_SCALE = f"{__slug__}/layers/contour_min_scale"
 KEY_RANGE_MIN_SCALE = f"{__slug__}/layers/rtk_range_min_scale"
 KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
+KEY_AROME_HAS_KEY = f"{__slug__}/wind/has_meteofrance_key"
 KEY_MAP_LOCATION = f"{__slug__}/map/location"
 KEY_MAP_PERSONAL_ID = f"{__slug__}/map/personal_id"
 #: Key of the Open-Meteo API key in QGIS's authentication database
 #: (encrypted with the master password), never in the plain settings.
 AUTH_OPEN_METEO_KEY = f"{__slug__}/open_meteo_key"
+AUTH_METEOFRANCE_KEY = f"{__slug__}/meteofrance_key"
 
 
 # ----------------------------------------------------------------------
@@ -400,4 +402,37 @@ def set_open_meteo_key(key: str) -> bool:
         return True
     stored = bool(manager.storeAuthSetting(AUTH_OPEN_METEO_KEY, key, True))
     QgsSettings().setValue(KEY_WIND_HAS_KEY, stored)
+    return stored
+
+
+def has_meteofrance_key() -> bool:
+    """A key of the Météo-France portal was saved (known without decrypting
+    it)."""
+    return QgsSettings().value(KEY_AROME_HAS_KEY, False, type=bool)
+
+
+def meteofrance_key() -> str:
+    """The key of the Météo-France portal (AROME wind map), "" if none.
+
+    Read from QGIS's authentication database, like the Open-Meteo key.
+    """
+    if not has_meteofrance_key():
+        return ""
+    value = QgsApplication.authManager().authSetting(AUTH_METEOFRANCE_KEY, "", True)
+    return str(value or "")
+
+
+def set_meteofrance_key(key: str) -> bool:
+    """Save the Météo-France key encrypted, or forget it (empty key).
+
+    :return: False if QGIS could not store it (no master password set).
+    """
+    manager = QgsApplication.authManager()
+    key = key.strip()
+    if not key:
+        manager.removeAuthSetting(AUTH_METEOFRANCE_KEY)
+        QgsSettings().setValue(KEY_AROME_HAS_KEY, False)
+        return True
+    stored = bool(manager.storeAuthSetting(AUTH_METEOFRANCE_KEY, key, True))
+    QgsSettings().setValue(KEY_AROME_HAS_KEY, stored)
     return stored

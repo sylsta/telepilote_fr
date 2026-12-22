@@ -50,7 +50,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR.__about__ import __title__, __uri_documentation__
-from Telepilot_FR.core import map_files
+from Telepilot_FR.core import arome, map_files
 from Telepilot_FR.core.item import ItemFormatError
 from Telepilot_FR.core.item_store import ItemChangedError
 from Telepilot_FR.core.library import Library
@@ -384,10 +384,37 @@ class SettingsPage(QgsOptionsPageWidget):
                 "enter its key here."
             )
         )
+        # The wind map can come from Météo-France itself (core/arome.py),
+        # with a free key of its portal, kept like the Open-Meteo one.
+        self.arome_key_edit = QgsPasswordLineEdit()
+        self.arome_key_edit.setToolTip(
+            self.tr(
+                "Key of the Météo-France portal, subscribed to the AROME API. "
+                "Kept encrypted in the QGIS authentication database."
+            )
+        )
+        self.arome_forget_button = QPushButton(self.tr("Forget the key"))
+        arome_row = QHBoxLayout()
+        arome_row.addWidget(self.arome_key_edit, 1)
+        arome_row.addWidget(self.arome_forget_button)
+        arome_form = QFormLayout()
+        arome_form.addRow(self.tr("Météo-France key"), arome_row)
+        arome_help = style.help_label(
+            self.tr(
+                "Optional. With a free key of {}, subscribed to the “AROME "
+                "model” API, the wind map shows every cell of the model (about "
+                "1 km) at 10, 20, 50 or 100 m, straight from Météo-France. The "
+                "hourly table stays on Open-Meteo."
+            ).format(f'<a href="{arome.PORTAL_URL}">portail-api.meteofrance.fr</a>')
+        )
+        arome_help.setOpenExternalLinks(True)
         wind_layout = QVBoxLayout(wind_box)
         wind_layout.addLayout(wind_form)
         wind_layout.addWidget(wind_help)
+        wind_layout.addLayout(arome_form)
+        wind_layout.addWidget(arome_help)
         self.wind_forget_button.clicked.connect(lambda: self._forget_wind_key())
+        self.arome_forget_button.clicked.connect(lambda: self._forget_arome_key())
 
         layout = QVBoxLayout(self)
         layout.addWidget(libraries_box, 1)
@@ -864,9 +891,21 @@ class SettingsPage(QgsOptionsPageWidget):
             else self.tr("No key: non-commercial use")
         )
         self.wind_forget_button.setEnabled(saved)
+        self.arome_key_edit.clear()
+        saved = preferences.has_meteofrance_key()
+        self.arome_key_edit.setPlaceholderText(
+            self.tr("Key saved (encrypted)")
+            if saved
+            else self.tr("No key: wind map from Open-Meteo")
+        )
+        self.arome_forget_button.setEnabled(saved)
 
     def _forget_wind_key(self) -> None:
         preferences.set_open_meteo_key("")
+        self._show_wind_key()
+
+    def _forget_arome_key(self) -> None:
+        preferences.set_meteofrance_key("")
         self._show_wind_key()
 
     def apply(self):
@@ -904,6 +943,16 @@ class SettingsPage(QgsOptionsPageWidget):
             PlgLogger.log(
                 self.tr(
                     "The Open-Meteo key could not be saved: set a master "
+                    "password for the QGIS authentication database first."
+                ),
+                WARNING,
+                push=True,
+            )
+        key = self.arome_key_edit.text().strip()
+        if key and not preferences.set_meteofrance_key(key):
+            PlgLogger.log(
+                self.tr(
+                    "The Météo-France key could not be saved: set a master "
                     "password for the QGIS authentication database first."
                 ),
                 WARNING,
