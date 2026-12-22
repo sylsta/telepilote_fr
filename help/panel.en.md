@@ -25,6 +25,9 @@ panel automatically again.
 | Mission | a [flight to prepare](mission.md): place (area or take-off point), day, category, drone and pilot, chosen once and saved as a mission if needed, for four sections: Checks ([what the data say](verification.md) at the place), Weather ([forecast](weather.md) hour by hour, wind arrows, AROME maps), Profile (the [profile](profile.md) of the FlyPath mission) and Field ([offline layers](offline.md), [data to keep](download.md)) |
 | Team | three sections: Pilots (the [remote pilots](pilots.md) and their certificates), Drones (the team's [drone inventory](drones.md)) and Flight log (the [flights](flights.md) of the team, with their totals by drone); above them, what expires soon |
 
+**Flight zones**, **Mission**, **Team** and each of their sections begin with
+a short text saying what they do.
+
 The tabs **Mission**, **Pilots** and **Drones** are named in the singular or in
 the plural after what your libraries hold: one at most, or several.
 

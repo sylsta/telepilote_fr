@@ -181,6 +181,13 @@ class PilotsPage(QWidget):
         actions.addWidget(self.edit_button, 1)
         actions.addWidget(self.delete_button)
         layout = QVBoxLayout(self)
+        self.intro_label = style.intro_label(
+            self.tr(
+                "The remote pilots and their certificates, with a warning before they "
+                "expire."
+            )
+        )
+        layout.addWidget(self.intro_label)
         layout.addLayout(top)
         layout.addWidget(self.tree, 1)
         layout.addWidget(self.empty_label)

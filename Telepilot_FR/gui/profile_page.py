@@ -616,12 +616,12 @@ class ProfilePage(QWidget):
         self.read_mission()
 
     def _build_ui(self):
-        self.caveat_label = style.help_label(
+        self.caveat_label = style.intro_label(
             self.tr(
-                "The ground, the buildings and trees, and the drone along the "
-                "flight path of the FlyPath mission. From data of a few metres "
-                "of accuracy: look at the place before flying."
-            )
+                "Ground, buildings, trees and drone along the FlyPath mission. "
+                "Look at the place before flying."
+            ),
+            self.tr("The data have an accuracy of a few metres."),
         )
         self.flight_combo = QComboBox()
         self.flight_combo.setToolTip(self.tr("Flight of the FlyPath mission"))

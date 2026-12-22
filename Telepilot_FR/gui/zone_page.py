@@ -197,6 +197,13 @@ class ZonePage(QWidget):
             self.choices, self.apply_mission, self, flights=flights
         )
         layout = QVBoxLayout(self)
+        self.intro_label = style.intro_label(
+            self.tr(
+                "Prepare a flight: choose the place, day, drone and pilot, then check. "
+                "Save it if needed."
+            )
+        )
+        layout.addWidget(self.intro_label)
         layout.addWidget(self.missions)
         layout.addWidget(self.picker)
         layout.addWidget(self.header)

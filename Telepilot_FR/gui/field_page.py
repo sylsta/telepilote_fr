@@ -62,6 +62,13 @@ class FieldPage(QWidget):
             button.clicked.connect(lambda *_, p=page: self.show_page(p))
         self.offline_button.setChecked(True)
         layout = QVBoxLayout(self)
+        self.intro_label = style.intro_label(
+            self.tr(
+                "What you need without network: layers of the map, elevation models, "
+                "data to keep."
+            )
+        )
+        layout.addWidget(self.intro_label)
         layout.addLayout(row)
         layout.addWidget(self.stack, 1)
 

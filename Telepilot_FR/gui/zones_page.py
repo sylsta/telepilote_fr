@@ -455,6 +455,13 @@ class ZonesPage(QWidget):
         self.libraries_label = style.help_label("")
 
         layout = QVBoxLayout(self)
+        self.intro_label = style.intro_label(
+            self.tr(
+                "The sites where your team flies: draw them, follow their procedures, "
+                "use them for a mission."
+            )
+        )
+        layout.addWidget(self.intro_label)
         layout.addLayout(top)
         layout.addWidget(self.tree, 1)
         layout.addWidget(self.empty_label)

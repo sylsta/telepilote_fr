@@ -10,6 +10,7 @@ from Telepilot_FR.__about__ import __title__
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.mission import Mission
 from Telepilot_FR.core.pilot import Pilot
+from Telepilot_FR.gui import style
 from Telepilot_FR.Telepilot_FR_main import (
     FLYPATH_DOCK,
     KEY_DOCK_PLACED,
@@ -91,6 +92,31 @@ def test_new_drone_and_pilot_from_the_mission(iface, personal_root):
             library.mission_store().save(Mission(name=name))
             plugin.zone_page.missions.refresh()
             assert plugin.dock.tabs.tabText(index) == title
+    finally:
+        plugin.unload()
+
+
+def test_each_tab_and_section_says_what_it_does(iface, personal_root):
+    """First in its layout, short enough for two lines of a narrow panel."""
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    try:
+        mission, team = plugin.zone_page, plugin.drones_tab
+        for page in (
+            plugin.zones_page,
+            mission,
+            mission.checks,
+            mission.wind,
+            mission.profile,
+            mission.field,
+            team,
+            team.pilots,
+            team.inventory,
+            team.log,
+        ):
+            label = page.layout().itemAt(0).widget()
+            assert label is not None and label.objectName() == style.INTRO, page
+            assert 0 < len(label.text()) <= 100, label.text()
     finally:
         plugin.unload()
 

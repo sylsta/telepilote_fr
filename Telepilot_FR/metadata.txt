@@ -101,6 +101,7 @@ changelog=
         - the procedures the flight zone of the mission still needs, with their deadlines counted from its day, below the choices of the Mission tab
         - missions() and find_mission() in the interface for other plugins (API version 6)
         - day, category, drone and pilot of the flight at the top of the Mission tab, chosen once for the checks, the PDF sheet and the flight logged; what the pilot and the drone lack that day (certificate, insurance, registration, maintenance) is said before the flight; a flight zone gives its planned category and its next day of flight; the drone, the pilot and the category are remembered
+        - the Flight zones, Mission and Team tabs, and each of their sections, begin with what they do, in two lines at most
         - <New drone> and <New pilot> in the lists of the Mission tab: they open the form of a new one, then chosen for the mission
         - a warning when the forecast shown is the one of another place
         - Export the zones… (⋯ menu of the Flight zones tab): the zones listed, with their take-off points and third-party exclusion, as GeoPackage, GeoJSON or KML

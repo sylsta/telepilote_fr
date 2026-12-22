@@ -308,14 +308,11 @@ class VerificationPage(QWidget):
         self.caveat_label.setText(
             self.tr(
                 'What the data say over the mission area. "Nothing found" never '
-                "means that the flight is allowed: the regulations in force and "
-                "the decision stay with the remote pilot."
+                "means allowed."
             )
             if self.is_area
             else self.tr(
-                'What the data say at the point. "Nothing found" never means '
-                "that the flight is allowed: the regulations in force and the "
-                "decision stay with the remote pilot."
+                'What the data say at the point. "Nothing found" never means allowed.'
             )
         )
         self.check_button.setToolTip(
@@ -335,7 +332,12 @@ class VerificationPage(QWidget):
     # User interface
     # ------------------------------------------------------------------
     def _build_ui(self):
-        self.caveat_label = style.help_label("")
+        self.caveat_label = style.intro_label(
+            "",
+            self.tr(
+                "The regulations in force and the decision stay with the remote pilot."
+            ),
+        )
         self.check_button = QPushButton(self.tr("Check"))
         self.summary_label = QLabel()
         self.summary_label.setToolTip(

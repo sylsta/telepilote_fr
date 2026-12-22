@@ -225,6 +225,10 @@ def tool_button(key: str, tooltip: str, parent=None, text: str = "") -> QToolBut
     return button
 
 
+#: Object name of the labels of :func:`intro_label`.
+INTRO = "intro"
+
+
 class HelpLabel(QLabel):
     """Wrapped, left-aligned explanatory text in the secondary colour.
 
@@ -286,6 +290,16 @@ class WrappedHelpLabel(HelpLabel):
         height = self.heightForWidth(self.width())
         if height > 0 and height != self.maximumHeight():
             self.setFixedHeight(height)
+
+
+def intro_label(text: str, tooltip: str = "") -> QLabel:
+    """What a tab or a section does, first thing in it: two lines at most in
+    a narrow panel (about 100 characters, French included), the rest in the
+    tooltip."""
+    label = HelpLabel(text)
+    label.setObjectName(INTRO)
+    label.setToolTip(tooltip)
+    return label
 
 
 def help_label(text: str, parent=None) -> QLabel:

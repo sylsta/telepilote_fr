@@ -244,6 +244,13 @@ class WindPage(QWidget):
         scroll.setWidget(content)
 
         layout = QVBoxLayout(self)
+        self.intro_label = style.intro_label(
+            self.tr(
+                "Forecast at the place, hour by hour; maps of the wind, the "
+                "temperature and the rain."
+            )
+        )
+        layout.addWidget(self.intro_label)
         layout.addWidget(self.off_label)
         if self._own_picker:
             layout.addWidget(self.picker)

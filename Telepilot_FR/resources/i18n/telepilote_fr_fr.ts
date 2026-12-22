@@ -622,6 +622,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>paper to renew</source>
         <translation>document à renouveler</translation>
     </message>
+    <message>
+        <location filename="../../gui/drones_page.py" line="263"/>
+        <source>The cards of the drones: class, numbers, insurance, upkeep. The checks use them.</source>
+        <translation>Les fiches des drones : classe, numéros, assurance, entretien. Les vérifications s&apos;en servent.</translation>
+    </message>
 </context>
 <context>
     <name>LayerLoader</name>
@@ -3417,6 +3422,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Forecast of another place: refresh it.</source>
         <translation>Prévision d&apos;un autre lieu : actualisez-la.</translation>
     </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="248"/>
+        <source>Forecast at the place, hour by hour; maps of the wind, the temperature and the rain.</source>
+        <translation>Prévision sur le lieu, heure par heure ; cartes du vent, de la température et de la pluie.</translation>
+    </message>
 </context>
 <context>
     <name>DownloadPage</name>
@@ -3836,11 +3846,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Télépilote FR : vérifications au point de décollage</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="208"/>
-        <source>What the data say at the point. &quot;Nothing found&quot; never means that the flight is allowed: the regulations in force and the decision stay with the remote pilot.</source>
-        <translation>Ce que disent les données au point. « Rien trouvé » ne veut jamais dire que le vol est autorisé : la réglementation en vigueur et la décision restent au télépilote.</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="229"/>
         <source>Day of the flight: sun times and cycle of the UAS zones</source>
         <translation>Jour du vol : heures du soleil et cycle des zones UAS</translation>
@@ -4144,11 +4149,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="167"/>
         <source>Télépilote FR: checks over the mission area</source>
         <translation>Télépilote FR : vérifications sur la zone de mission</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="281"/>
-        <source>What the data say over the mission area. &quot;Nothing found&quot; never means that the flight is allowed: the regulations in force and the decision stay with the remote pilot.</source>
-        <translation>Ce que disent les données sur la zone de mission. « Rien trouvé » ne veut jamais dire que le vol est autorisé : la réglementation en vigueur et la décision restent au télépilote.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="300"/>
@@ -4720,6 +4720,21 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Debrief 🙂</source>
         <translation>RETEX 🙂</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="309"/>
+        <source>What the data say over the mission area. &quot;Nothing found&quot; never means allowed.</source>
+        <translation>Ce que disent les données sur la zone de mission. « Rien trouvé » ne veut jamais dire autorisé.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="314"/>
+        <source>What the data say at the point. &quot;Nothing found&quot; never means allowed.</source>
+        <translation>Ce que disent les données au point. « Rien trouvé » ne veut jamais dire autorisé.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="337"/>
+        <source>The regulations in force and the decision stay with the remote pilot.</source>
+        <translation>La réglementation en vigueur et la décision restent au télépilote.</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -4959,6 +4974,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source> (and {} more)</source>
         <translation> (et {} de plus)</translation>
     </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="201"/>
+        <source>Prepare a flight: choose the place, day, drone and pilot, then check. Save it if needed.</source>
+        <translation>Préparez un vol : choisissez lieu, jour, drone et télépilote, puis vérifiez. Enregistrez au besoin.</translation>
+    </message>
 </context>
 <context>
     <name>CheckSheet</name>
@@ -5079,11 +5099,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/profile_page.py" line="217"/>
         <source>Télépilote FR: profile of the mission</source>
         <translation>Télépilote FR : profil de la mission</translation>
-    </message>
-    <message>
-        <location filename="../../gui/profile_page.py" line="559"/>
-        <source>The ground, the buildings and trees, and the drone along the flight path of the FlyPath mission. From data of a few metres of accuracy: look at the place before flying.</source>
-        <translation>Le sol, les bâtiments et les arbres, et le drone le long du trajet de la mission FlyPath. Données précises à quelques mètres : allez voir les lieux avant de voler.</translation>
     </message>
     <message>
         <location filename="../../gui/profile_page.py" line="566"/>
@@ -5290,6 +5305,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>No LiDAR HD surface model covers the path (Field section): buildings and trees are not taken into account.</source>
         <translation>Aucun modèle de surface LiDAR HD ne couvre le trajet (section Terrain) : les bâtiments et les arbres ne sont pas pris en compte.</translation>
     </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="620"/>
+        <source>Ground, buildings, trees and drone along the FlyPath mission. Look at the place before flying.</source>
+        <translation>Sol, bâtiments, arbres et drone le long de la mission FlyPath. Regardez le lieu avant de voler.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="624"/>
+        <source>The data have an accuracy of a few metres.</source>
+        <translation>Les données sont précises à quelques mètres près.</translation>
+    </message>
 </context>
 <context>
     <name>ProfileChart</name>
@@ -5408,6 +5433,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/drones_tab.py" line="120"/>
         <source>Drones</source>
         <translation>Drones</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="93"/>
+        <source>The pilots, the drones and the flights of your libraries, personal or of the team.</source>
+        <translation>Les télépilotes, les drones et les vols de vos bibliothèques, personnelle ou d&apos;équipe.</translation>
     </message>
 </context>
 <context>
@@ -5814,6 +5844,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/flights_page.py" line="641"/>
         <source>No flight yet. Add one with New flight…, or with Debrief after the checks of the Mission tab. In a team library, everyone sees the same log.</source>
         <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec RETEX après les vérifications de l&apos;onglet Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="682"/>
+        <source>The flights made, with their drone, pilot and hours. Debrief, in the Mission tab, adds one.</source>
+        <translation>Les vols faits, avec leur drone, leur télépilote et leurs heures. RETEX, dans Mission, en ajoute un.</translation>
     </message>
 </context>
 <context>
@@ -6364,6 +6399,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Area (Mission tab)</source>
         <translation>Zone (onglet Mission)</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="459"/>
+        <source>The sites where your team flies: draw them, follow their procedures, use them for a mission.</source>
+        <translation>Les sites où vole votre équipe : tracez-les, suivez leurs démarches, utilisez-les en mission.</translation>
+    </message>
 </context>
 <context>
     <name>LayerFeatureDialog</name>
@@ -6580,6 +6620,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/pilots_page.py" line="391"/>
         <source>Delete pilot</source>
         <translation>Supprimer le télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="185"/>
+        <source>The remote pilots and their certificates, with a warning before they expire.</source>
+        <translation>Les télépilotes et leurs certificats, avec une alerte avant qu&apos;ils n&apos;expirent.</translation>
     </message>
 </context>
 <context>
@@ -6938,6 +6983,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/field_page.py" line="45"/>
         <source>Elevation models, point clouds and BD TOPO to keep and process</source>
         <translation>Modèles d&apos;altitude, nuages de points et BD TOPO à garder et à traiter</translation>
+    </message>
+    <message>
+        <location filename="../../gui/field_page.py" line="66"/>
+        <source>What you need without network: layers of the map, elevation models, data to keep.</source>
+        <translation>De quoi travailler sans réseau : couches de la carte, modèles de terrain, données à garder.</translation>
     </message>
 </context>
 <context>

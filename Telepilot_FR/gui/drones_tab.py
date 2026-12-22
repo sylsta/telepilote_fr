@@ -4,6 +4,7 @@
 
 Layout (narrow panel)::
 
+    what the tab does
     ⚠ 2 deadlines: Mavic 3E – Liability insurance: ⚠ until … (shown when
       a certificate or a paper is out of date or soon, core/deadline.py)
     ┌ Pilots ┬ Drones ┬ Flight log ────┐
@@ -88,6 +89,15 @@ class DronesTab(QWidget):
             self.sections.setTabToolTip(index, tooltip)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        self.intro_label = style.intro_label(
+            self.tr(
+                "The pilots, the drones and the flights of your libraries, personal or "
+                "of the team."
+            )
+        )
+        layout.addWidget(self.intro_label)
+        # The sections go to the edges of the panel, not the text.
+        self.intro_label.setContentsMargins(9, 6, 9, 0)
         layout.addWidget(self.deadlines_label)
         layout.addWidget(self.sections, 1)
         annotators.register(ANNOTATOR_KEY, self.log.annotation)

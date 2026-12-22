@@ -259,6 +259,13 @@ class DronesPage(QWidget):
         folder_row.addWidget(self.settings_button)
 
         layout = QVBoxLayout(self)
+        self.intro_label = style.intro_label(
+            self.tr(
+                "The cards of the drones: class, numbers, insurance, upkeep. The "
+                "checks use them."
+            )
+        )
+        layout.addWidget(self.intro_label)
         layout.addLayout(top)
         layout.addWidget(self.stack, 1)
         layout.addLayout(actions_row)

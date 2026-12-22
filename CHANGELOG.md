@@ -39,6 +39,7 @@ Added: day, category, drone and pilot of the flight at the top of the Mission ta
 Changed: another day chosen after a check updates the sun and the UAS zones at once, without asking the services again; the time of the checks shown stays the one of the services' answers
 Changed: Offline and Data are now the two pages of the Field section of the Mission tab; around a point, they take a square whose size is set (500 m on each side by default)
 Changed: the Drones tab is now Team, with the sections Pilots, Drones (formerly Inventory) and Flight log
+Added: the Flight zones, Mission and Team tabs, and each of their sections, begin with what they do, in two lines at most
 Added: <New drone> and <New pilot> in the lists of the Mission tab: they open the form of a new one, then chosen for the mission
 Changed: the Mission tab and the Pilot and Drone sections of the Team tab are named in the singular or in the plural after what the libraries hold
 Changed: Log this flight… of the checks is now Debrief 🙂 (RETEX 🙂 in French)

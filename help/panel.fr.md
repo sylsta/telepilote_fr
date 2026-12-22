@@ -27,6 +27,9 @@ replace plus jamais son panneau automatiquement.
 | Mission | un [vol à préparer](mission.md) : lieu (zone ou point de décollage), jour, catégorie, drone et télépilote, choisis une fois et enregistrés comme mission si besoin, pour quatre sections : Vérifications ([ce que disent les données](verification.md) sur le lieu), Météo ([prévision](weather.md) heure par heure, flèches du vent, cartes AROME), Profil (le [profil](profile.md) de la mission FlyPath) et Terrain ([couches hors ligne](offline.md), [données à garder](download.md)) |
 | Équipe | trois sections : Télépilotes (les [télépilotes](pilots.md) et leurs certificats), Drones (l'[inventaire des drones](drones.md) de l'équipe) et Carnet de vol (les [vols](flights.md) de l'équipe, avec leurs totaux par drone) ; au-dessus, ce qui expire bientôt |
 
+**Zones de vol**, **Mission**, **Équipe** et chacune de leurs sections
+commencent par un court texte qui dit à quoi elles servent.
+
 Les onglets **Mission**, **Télépilotes** et **Drones** sont au singulier ou au
 pluriel selon ce que contiennent vos bibliothèques : un au plus, ou plusieurs.
 

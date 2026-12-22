@@ -678,6 +678,13 @@ class FlightLogPage(QWidget):
         self.notice = MapNotice(self, self._iface, lambda: self.update_map(force=True))
 
         layout = QVBoxLayout(self)
+        self.intro_label = style.intro_label(
+            self.tr(
+                "The flights made, with their drone, pilot and hours. Debrief, in the "
+                "Mission tab, adds one."
+            )
+        )
+        layout.addWidget(self.intro_label)
         layout.addLayout(top)
         layout.addWidget(self.tree, 1)
         layout.addWidget(self.empty_label)
