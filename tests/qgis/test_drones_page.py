@@ -222,7 +222,7 @@ def test_api(qgis_app, iface, personal_root, tmp_path):
         assert api.find_drone("nope") is None
 
         api.show_drones(drone.id)
-        # The Drones tab, on its Inventory section.
+        # The Team tab, on its Drone(s) section.
         assert plugin.dock.tabs.currentWidget() is plugin.drones_tab
         assert plugin.drones_tab.sections.currentWidget() is plugin.drones_page
         assert plugin.drones_page._selected_entry().item.id == drone.id

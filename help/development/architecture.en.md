@@ -58,10 +58,10 @@ Telepilot_FR/
 ├── gui/
 │   ├── dock.py           the panel: one tab per feature (add_page), help
 │   │                     and settings buttons at the end of the tab bar
-│   ├── drones_tab.py     the Team tab: Inventory and Flight log sections
+│   ├── drones_tab.py     the Team tab: Pilot(s), Drone(s), Flight log
 │   ├── drones_page.py    the drone inventory (list, details, actions)
 │   ├── flights_page.py   the flight log (list, form, totals, CSV, map)
-│   ├── pilots_page.py    the Pilots section of the Team tab
+│   ├── pilots_page.py    the Pilot(s) section of the Team tab
 │   ├── deadlines_editor.py  table of certificates or papers (pilot, drone)
 │   ├── zones_page.py     the Flight zones tab (list, details, form, actions)
 │   ├── zone_procedures.py  the days planned and procedures of a zone
@@ -420,8 +420,7 @@ change detection, conflict copies), with their own format identifier and
 version; keys a version does not know are kept. A flight points at its
 drone and its zone by identifier, and keeps their names. The flight log
 (`gui/flights_page.py`) gives the inventory the totals of each drone
-through an annotator registered by `gui/drones_tab.py`; "Log this
-flight" of the checks emits `logFlightRequested`, and the plugin opens
+through an annotator registered by `gui/drones_tab.py`; "Debrief" of the checks emits `logFlightRequested`, and the plugin opens
 the log on a flight filled in from the report (`flight.from_report`). A
 flight zone gives the checks its polygon, or its first take-off point
 (`FlightZone.area`).

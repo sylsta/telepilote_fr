@@ -81,7 +81,7 @@ def test_papers_and_certificate_on_the_day(make):
     # Someone who is not in the team.
     header.day_edit.setDate(QDate.currentDate())
     header.pilot_combo.setEditText("Bob")
-    assert "Bob is not in the Pilots section" in header.team_label.text()
+    assert "Bob is not in the Pilot(s) section" in header.team_label.text()
 
 
 def test_choices_are_remembered_but_not_the_day(make):

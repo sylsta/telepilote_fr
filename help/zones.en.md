@@ -127,7 +127,7 @@ FlyPath.
 
 The zone can also be chosen in that tab (**Flight zone**). The checks of
 a zone are kept with it: their result and their day are its *last
-checks*, the zone is named on the PDF sheet, and **Log this flight…**
+checks*, the zone is named on the PDF sheet, and **Debrief 🙂**
 proposes it in the [flight log](flights.md), its name as place.
 
 ## Procedures and deadlines

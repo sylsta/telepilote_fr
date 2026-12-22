@@ -65,7 +65,7 @@ def team_issues(drone, pilot_name: str, category: str, on: date, pilots) -> list
         issues.append(
             QCoreApplication.translate(
                 "MissionHeader",
-                "{} is not in the Pilots section: their certificate is not checked.",
+                "{} is not in the Pilot(s) section: their certificate is not checked.",
             ).format(pilot_name)
         )
     if drone is not None:

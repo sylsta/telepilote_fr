@@ -111,7 +111,7 @@ def test_flight_checks_the_team(qgis_app, personal_root):
         assert not any("Alice" in i for i in dialog.team_issues())
         dialog.pilot_edit.setText("Bob")
         assert any(
-            "Bob is not in the Pilots section" in i for i in dialog.team_issues()
+            "Bob is not in the Pilot(s) section" in i for i in dialog.team_issues()
         )
     finally:
         destroy(dialog)
@@ -130,9 +130,9 @@ def test_drones_tab_overview(qgis_app, personal_root):
     tab = DronesTab()
     try:
         assert [tab.sections.tabText(i) for i in range(3)] == [
-            "Inventory",
+            "Pilot(s)",
+            "Drone(s)",
             "Flight log",
-            "Pilots",
         ]
         text = tab.deadlines_label.text()
         assert text.startswith("2 deadline(s) to watch:")

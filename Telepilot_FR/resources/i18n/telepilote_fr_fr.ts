@@ -1962,6 +1962,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>nothing</source>
         <translation>rien</translation>
     </message>
+    <message>
+        <location filename="../../gui/messages.py" line="258"/>
+        <source>No practical training certificate {} for {} (Pilot(s) section): a standard scenario needs it besides the CATS.</source>
+        <translation>Aucune attestation de formation pratique {} pour {} (section Télépilote(s)) : un scénario standard l&apos;exige en plus du CATS.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="268"/>
+        <source>No certificate of {} covers the category {} (Pilot(s) section).</source>
+        <translation>Aucun certificat de {} ne couvre la catégorie {} (section Télépilote(s)).</translation>
+    </message>
 </context>
 <context>
     <name>Offline</name>
@@ -4700,6 +4710,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Choose the take-off point, then click Check.</source>
         <translation>Choisissez le point de décollage, puis cliquez sur Vérifier.</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="358"/>
+        <source>Debrief 🙂</source>
+        <translation>RETEX 🙂</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -5374,6 +5389,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>{} deadline(s) to watch:</source>
         <translation>{} échéance(s) à surveiller :</translation>
     </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="70"/>
+        <source>Pilot(s)</source>
+        <translation>Télépilote(s)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="75"/>
+        <source>Drone(s)</source>
+        <translation>Drone(s)</translation>
+    </message>
 </context>
 <context>
     <name>FlightDialog</name>
@@ -5774,6 +5799,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/flights_page.py" line="641"/>
         <source>No flight yet. Add one with New flight…, or with Log this flight… after the checks of the Mission tab. In a team library, everyone sees the same log.</source>
         <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec Noter ce vol… après les vérifications de l&apos;onglet Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="641"/>
+        <source>No flight yet. Add one with New flight…, or with Debrief after the checks of the Mission tab. In a team library, everyone sees the same log.</source>
+        <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec RETEX après les vérifications de l&apos;onglet Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
     </message>
 </context>
 <context>
@@ -6966,6 +6996,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/mission_header.py" line="226"/>
         <source>No drone chosen</source>
         <translation>Aucun drone choisi</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_header.py" line="66"/>
+        <source>{} is not in the Pilot(s) section: their certificate is not checked.</source>
+        <translation>{} n&apos;est pas dans la section Télépilote(s) : son certificat n&apos;est pas vérifié.</translation>
     </message>
 </context>
 <context>

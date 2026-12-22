@@ -17,7 +17,7 @@ même carnet.
 
 - **Nouveau vol…** : un formulaire vide, à l'heure actuelle, avec votre
   nom comme télépilote.
-- **Noter ce vol…**, après les vérifications de l'onglet
+- **RETEX 🙂**, après les vérifications de l'onglet
   [Mission](mission.md) : le formulaire rempli à partir d'elles : le jour du
   vol, le point (ou la zone), la zone de vol vérifiée s'il y en a une,
   avec son nom comme lieu (sinon la première commune trouvée), le drone,
@@ -56,7 +56,7 @@ la marque des vérifications. Filtrez-les par drone et par télépilote ; la
 ligne du dessous donne le nombre de vols affichés et leurs heures. Double
 clic (ou **Modifier…**) pour modifier un vol.
 
-Dans la section **Inventaire**, chaque drone affiche son nombre de vols et
+Dans la section **Drone(s)**, chaque drone affiche son nombre de vols et
 ses heures ; supprimer un drone qui a des vols prévient qu'ils gardent son
 nom.
 

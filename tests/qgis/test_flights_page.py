@@ -191,8 +191,9 @@ def test_drones_tab_totals_in_the_inventory(qgis_app, personal_root):
     library.flight_store().add(Flight.new(aircraft=mavic, duration_min=90))
     tab = DronesTab()
     try:
-        assert [tab.sections.tabText(i) for i in range(2)] == [
-            "Inventory",
+        assert [tab.sections.tabText(i) for i in range(3)] == [
+            "Pilot(s)",
+            "Drone(s)",
             "Flight log",
         ]
         subtitle = tab.inventory.tree.topLevelItem(0).data(0, SUBTITLE_ROLE)

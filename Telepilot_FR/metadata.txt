@@ -141,7 +141,8 @@ changelog=
         - the Point tab is gone: a take-off point is now one of the places of the Mission tab, next to the drawn rectangle, the map view, the FlyPath mission and the flight zones; a single Checks section, and the weather at the point, at the take-off point of the flight zone or at the centre of the area
         - another day chosen after a check updates the sun and the UAS zones at once, without asking the services again; the time of the checks shown stays the one of the services' answers
         - Offline and Data are now the two pages of the Field section of the Mission tab; around a point, they take a square whose size is set (500 m on each side by default)
-        - the Drones tab is now Team (inventory, flight log, pilots)
+        - the Drones tab is now Team, with the sections Pilot(s), Drone(s) (formerly Inventory) and Flight log
+        - Log this flight… of the checks is now Debrief 🙂 (RETEX 🙂 in French)
         - something to read in the checks is marked 🛈 (ℹ when no font of the computer has it)
         - the Wind section of the Point tab is now Weather, one block per source: the hourly forecast and its wind arrows (Open-Meteo), and the AROME maps (Météo-France), which have their own list of hours and no longer need the table; without a key of Météo-France, their block says what they give and opens the settings
         - the offline area of the Mission tab is a layer of the project while the Offline section is shown, listed and unticked like any other

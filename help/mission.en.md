@@ -51,7 +51,7 @@ flights stay in the log).
 - A flight zone or a drone that is not in your libraries (those of the
   personal library of a colleague) is said: the place is then the one kept
   with the mission.
-- **Log this flight…** links the flight to the mission open. A mission with a
+- **Debrief 🙂** links the flight to the mission open. A mission with a
   flight logged leaves the list; it stays in **All missions…**.
 
 ### The procedures of the flight zone

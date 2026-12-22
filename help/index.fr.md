@@ -65,18 +65,18 @@ sections :
 
 **Équipe** : trois sections, sous une ligne qui liste ce qui expire bientôt :
 
-- **Inventaire** : l'[inventaire des drones](drones.md) de l'équipe :
+- **Télépilote(s)** : les [télépilotes](pilots.md) de l'équipe et leurs
+  certificats (OPEN A1/A3, OPEN A2, CATS…) avec leurs dates de fin de
+  validité, vérifiés quand un vol est noté, comme les documents des drones
+  (assurance, enregistrement, entretien) ;
+- **Drone(s)** : l'[inventaire des drones](drones.md) de l'équipe :
   modèle, classe, masse, numéro de série, numéro d'exploitant,
   enregistrement AlphaTango et dispositif de signalement électronique,
   avec des rappels des règles françaises et les vols et heures de chaque
   drone ;
 - **Carnet de vol** : les [vols](flights.md) de l'équipe, avec leur drone,
   leur télépilote, leur lieu, leur catégorie et le résultat des
-  vérifications ; export CSV et carte ;
-- **Télépilotes** : les [télépilotes](pilots.md) de l'équipe et leurs
-  certificats (OPEN A1/A3, OPEN A2, CATS…) avec leurs dates de fin de
-  validité, vérifiés quand un vol est noté, comme les documents des drones
-  (assurance, enregistrement, entretien).
+  vérifications ; export CSV et carte.
 
 Les données de l'équipe (drones, vols, zones de vol, missions, télépilotes) sont
 rangées dans des **bibliothèques** : une bibliothèque personnelle dans

@@ -257,7 +257,7 @@ def pilot_issue_text(
             ).format(scenario, pilot_name)
         return _translate(
             "Messages",
-            "No practical training certificate {} for {} (Pilots section): a "
+            "No practical training certificate {} for {} (Pilot(s) section): a "
             "standard scenario needs it besides the CATS.",
         ).format(scenario, pilot_name)
     if code == deadlines.CERTIFICATE_EXPIRED:
@@ -266,7 +266,7 @@ def pilot_issue_text(
             "The certificate of {} for {} is out of date on the day of the flight.",
         ).format(pilot_name, category)
     return _translate(
-        "Messages", "No certificate of {} covers the category {} (Pilots section)."
+        "Messages", "No certificate of {} covers the category {} (Pilot(s) section)."
     ).format(pilot_name, category)
 
 

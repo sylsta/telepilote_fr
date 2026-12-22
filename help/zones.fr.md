@@ -136,7 +136,7 @@ de la zone à FlyPath.
 La zone peut aussi être choisie dans cet onglet (**Zone de vol**). Les
 vérifications d'une zone sont gardées avec elle : leur résultat et leur
 jour sont ses *dernières vérifications*, la zone est nommée sur la fiche
-PDF, et **Noter ce vol…** la propose dans le [carnet de vol](flights.md),
+PDF, et **RETEX 🙂** la propose dans le [carnet de vol](flights.md),
 son nom comme lieu.
 
 ## Démarches et échéances

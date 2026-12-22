@@ -103,7 +103,7 @@ its zone by `zone_id`.
 ## Adding information to the drones
 
 A plugin linking its own data to drones can show it in the inventory
-(Inventory section of the Team tab):
+(Drone(s) section of the Team tab):
 
 ```python
 def annotate(drone):

@@ -334,7 +334,7 @@ def test_pdf_sheet(qgis_app, personal_root, project, canvas, tmp_path):
         assert written.read_bytes().startswith(b"%PDF")
         assert "sheet.pdf" in page.status_label.text()
 
-        # "Log this flight": the report, the drone and the sheet saved.
+        # "Debrief": the report, the drone and the sheet saved.
         asked = []
         page.logFlightRequested.connect(lambda *args: asked.append(args))
         assert page.log_button.isEnabled()

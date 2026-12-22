@@ -226,7 +226,7 @@ def task_runner(area, day, sia_folder, on_done) -> None:
 class VerificationPage(QWidget):
     """Checks of the data at a take-off point, or over a mission area."""
 
-    #: "Log this flight" clicked: ``(report, drone or None, sheet path or
+    #: "Debrief" clicked: ``(report, drone or None, sheet path or
     #: "")``; the plugin opens the flight log on a new flight filled in
     #: from them (gui/flights_page.py).
     logFlightRequested = pyqtSignal(object, object, str)  # noqa: N815
@@ -355,7 +355,7 @@ class VerificationPage(QWidget):
         )
         self.pdf_button.setEnabled(False)
         # A flight of the log filled in from the checks (gui/flights_page.py).
-        self.log_button = QPushButton(self.tr("Log this flight…"))
+        self.log_button = QPushButton(self.tr("Debrief 🙂"))
         self.log_button.setToolTip(
             self.tr(
                 "Add a flight to the flight log, filled in from these checks: "

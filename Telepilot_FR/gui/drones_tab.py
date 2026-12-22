@@ -1,14 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Team* tab of the panel: the inventory, the flight log and the
-pilots.
+"""The *Team* tab of the panel: the pilots, the drones and the flight log.
 
 Layout (narrow panel)::
 
     ⚠ 2 deadlines: Mavic 3E – Liability insurance: ⚠ until … (shown when
       a certificate or a paper is out of date or soon, core/deadline.py)
-    ┌ Inventory ┬ Flight log ┬ Pilots ┐
-    │ (gui/drones_page.py, gui/flights_page.py, gui/pilots_page.py) │
+    ┌ Pilot(s) ┬ Drone(s) ┬ Flight log ┐
+    │ (gui/pilots_page.py, gui/drones_page.py, gui/flights_page.py) │
     └───────────────────────────────────────────────────────────────┘
 
 Both read the same libraries. The flight log gives the inventory the
@@ -37,7 +36,7 @@ ANNOTATOR_KEY = "telepilote_fr_flight_log"
 
 
 class DronesTab(QWidget):
-    """The inventory and the flight log, as two sections."""
+    """The pilots, the drones and the flight log, as three sections."""
 
     def __init__(
         self,
@@ -65,16 +64,25 @@ class DronesTab(QWidget):
         self.deadlines_label.setPalette(palette)
         self.deadlines_label.hide()
         self.sections = QTabWidget()
-        self.sections.addTab(self.inventory, self.tr("Inventory"))
-        self.sections.setTabToolTip(0, self.tr("The drones of the libraries"))
-        self.sections.addTab(self.log, self.tr("Flight log"))
-        self.sections.setTabToolTip(
-            1, self.tr("The flights of the libraries, with their drone and pilot")
-        )
-        self.sections.addTab(self.pilots, self.tr("Pilots"))
-        self.sections.setTabToolTip(
-            2, self.tr("The remote pilots of the team and their certificates")
-        )
+        for page, title, tooltip in (
+            (
+                self.pilots,
+                self.tr("Pilot(s)"),
+                self.tr("The remote pilots of the team and their certificates"),
+            ),
+            (
+                self.inventory,
+                self.tr("Drone(s)"),
+                self.tr("The drones of the libraries"),
+            ),
+            (
+                self.log,
+                self.tr("Flight log"),
+                self.tr("The flights of the libraries, with their drone and pilot"),
+            ),
+        ):
+            index = self.sections.addTab(page, title)
+            self.sections.setTabToolTip(index, tooltip)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.deadlines_label)
@@ -113,7 +121,7 @@ class DronesTab(QWidget):
         self.sections.setCurrentWidget(self.pilots)
 
     def reload_libraries(self) -> None:
-        """The libraries changed (settings): both sections read them again."""
+        """The libraries changed (settings): the sections read them again."""
         self.inventory.reload_libraries()
         self.log.reload_libraries()
         self.pilots.reload_libraries()

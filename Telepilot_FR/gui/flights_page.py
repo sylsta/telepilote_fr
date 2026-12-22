@@ -15,7 +15,7 @@ Layout (narrow panel)::
 * the flights of every available library, newest first, filtered by
   drone and by pilot;
 * a new flight is written in the library chosen (the library of its drone
-  by default: a team drone, the team log); "Log this flight" of the
+  by default: a team drone, the team log); "Debrief" of the
   checks opens the same form filled in (:meth:`FlightLogPage.new_from_report`);
 * the totals of each drone (flights, hours) are shown in the inventory
   through the annotators (:meth:`FlightLogPage.annotation`), with a
@@ -583,7 +583,7 @@ class FlightLogPage(QWidget):
         :param zones: returns the flight zones offered in the form
             (``api.zones`` by default).
         :param pilots: returns the remote pilots checked in the form (the
-            Pilots section of the Team tab gives its own).
+            Pilot(s) section of the Team tab gives its own).
         :param edit: ``edit(flight, libraries or None, library) ->
             (flight, library) or None``: the form (the tests give their
             own).
@@ -639,8 +639,8 @@ class FlightLogPage(QWidget):
         setup_two_line_tree(self.tree)
         self.empty_label = style.help_label(
             self.tr(
-                "No flight yet. Add one with New flight…, or with Log this "
-                "flight… after the checks of the Mission tab. In a team "
+                "No flight yet. Add one with New flight…, or with Debrief "
+                "after the checks of the Mission tab. In a team "
                 "library, everyone sees the same log."
             )
         )
@@ -966,7 +966,7 @@ class FlightLogPage(QWidget):
         category: str = "",
         mission_id: str = "",
     ):
-        """A new flight filled in from checks ("Log this flight"), with the
+        """A new flight filled in from checks ("Debrief"), with the
         pilot and the category of the mission, if chosen."""
         flight = flight_log.from_report(
             report, aircraft, sheet, pilot or preferences.user_name()

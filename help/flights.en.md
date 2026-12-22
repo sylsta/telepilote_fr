@@ -15,7 +15,7 @@ sees the same log.
 
 - **New flight…**: an empty form, at the current time, with your name as
   pilot.
-- **Log this flight…**, after the checks of the [Mission](mission.md)
+- **Debrief 🙂**, after the checks of the [Mission](mission.md)
   tab: the form filled in from them: the day of the
   flight, the point (or the area), the flight zone checked, if any, with
   its name as place (else the first commune found), the drone, the pilot
@@ -52,7 +52,7 @@ then drone, pilot, duration, category and the mark of the checks. Filter
 them by drone and by pilot; the line below gives the number of flights
 shown and their hours. Double click (or **Edit…**) to edit a flight.
 
-In the **Inventory** section, each drone shows its number of flights and
+In the **Drone(s)** section, each drone shows its number of flights and
 its hours; deleting a drone with flights warns that they keep its name.
 
 ## Export and map

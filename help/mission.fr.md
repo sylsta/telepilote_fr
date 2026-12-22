@@ -52,7 +52,7 @@ choix, dans une nouvelle mission), **Copier vers une autre bibliothèque…**,
 - Une zone de vol ou un drone absents de vos bibliothèques (ceux de la
   bibliothèque personnelle d'un collègue) sont signalés : le lieu est alors
   celui gardé avec la mission.
-- **Noter ce vol…** rattache le vol à la mission ouverte. Une mission dont
+- **RETEX 🙂** rattache le vol à la mission ouverte. Une mission dont
   un vol est noté quitte la liste ; elle reste dans **Toutes les missions…**.
 
 ### Les démarches de la zone de vol

@@ -112,9 +112,9 @@ vérifications pour une fiche à jour. La carte est dessinée au moment de
 la fiche, à partir des couches affichées : les couches en ligne peuvent
 prendre un moment.
 
-## Noter ce vol
+## RETEX
 
-**Noter ce vol…** ouvre le [carnet de vol](flights.md) sur un nouveau vol
+**RETEX 🙂** ouvre le [carnet de vol](flights.md) sur un nouveau vol
 rempli à partir des vérifications affichées : jour du vol, point ou zone,
 première commune trouvée, drone choisi, résultat le plus grave, et la
 fiche PDF si elle a été enregistrée.

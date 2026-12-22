@@ -105,9 +105,9 @@ and what crosses it. Nothing is asked to the services again: run the
 checks again first to have a fresh sheet. The map is drawn when the sheet
 is made, from the layers shown: online layers may take a moment.
 
-## Log this flight
+## Debrief
 
-**Log this flight…** opens the [flight log](flights.md) on a new flight
+**Debrief 🙂** opens the [flight log](flights.md) on a new flight
 filled in from the checks shown: day of the flight, point or area, first
 commune found, drone chosen, worst result, and the PDF sheet if saved.
 

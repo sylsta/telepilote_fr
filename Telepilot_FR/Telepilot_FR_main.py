@@ -211,7 +211,7 @@ class TelepiloteFrPlugin:
             self.tr("Team"),
             self.tr("The drones, the flight log and the remote pilots of the team"),
         )
-        # "Log this flight" of the checks: the flight log, on a new flight
+        # "Debrief" of the checks: the flight log, on a new flight
         # filled in from them.
         self.zone_page.checks.logFlightRequested.connect(self._log_flight)
         # Checks of a flight zone: kept as its last checks.
