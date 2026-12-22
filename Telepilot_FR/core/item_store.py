@@ -44,14 +44,13 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
-import os
 import re
-import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from Telepilot_FR.core.atomic_file import replacing
 from Telepilot_FR.core.item import ItemFormatError, slugify
 from Telepilot_FR.core.nextcloud import is_online_only
 
@@ -443,24 +442,9 @@ class ItemStore:
 
         :return: the SHA-256 of the bytes written.
         """
-        path = Path(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
         payload = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode(
             "utf-8"
         )
-        # The temporary file must be in the same folder: os.replace is only
-        # atomic within one file system. The leading dot hides it from
-        # list_items() and from synchronisation clients if a crash leaves
-        # it behind.
-        fd, tmp_name = tempfile.mkstemp(
-            prefix=f".{path.stem}-", suffix=".tmp", dir=path.parent
-        )
-        try:
-            with os.fdopen(fd, "wb") as handle:
-                handle.write(payload)
-            os.replace(tmp_name, path)
-        except BaseException:
-            # Never leave the temporary file behind on failure.
-            Path(tmp_name).unlink(missing_ok=True)
-            raise
+        with replacing(path) as temporary:
+            temporary.write_bytes(payload)
         return hashlib.sha256(payload).hexdigest()

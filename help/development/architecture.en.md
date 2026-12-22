@@ -51,6 +51,8 @@ Telepilot_FR/
 │   ├── pilot.py          remote pilots and their certificates (pilots sub-folder)
 │   ├── deadline.py       dated papers: certificates, insurance…, states, checks
 │   ├── item.py           identifiers, timestamps, file names of JSON items
+│   ├── atomic_file.py    files written whole or not at all, readable by the
+│   │                     team (never tempfile.mkstemp: mode 0600)
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
 │   │                     colleagues' changes

@@ -20,7 +20,9 @@ sub-folder per kind of data: `drones` (the [drone inventory](drones.md)),
 - A **team library** is a folder shared by your team, typically a folder
   synchronised by the [Nextcloud](https://nextcloud.com/) desktop client
   (any shared folder works: network drive, other synchronisation tool).
-  Everyone who adds the same folder sees and edits the same data.
+  Everyone who adds the same folder sees and edits the same data. On a
+  network drive, everyone needs the right to write in this folder; the files
+  take the permissions that the computer gives to new files.
 
 Other plugins may keep their own data in the same libraries, each in its
 own sub-folder: one list of libraries for all of them.

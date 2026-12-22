@@ -23,7 +23,10 @@ drones](drones.md)), `flights` (le [carnet de vol](flights.md)),
   typiquement un dossier synchronisé par le client de bureau
   [Nextcloud](https://nextcloud.com/) (tout dossier partagé convient :
   lecteur réseau, autre outil de synchronisation). Toutes les personnes qui
-  ajoutent le même dossier voient et modifient les mêmes données.
+  ajoutent le même dossier voient et modifient les mêmes données. Sur un
+  lecteur réseau, chacun a besoin du droit d'écrire dans ce dossier ; les
+  fichiers prennent les permissions que l'ordinateur donne aux nouveaux
+  fichiers.
 
 D'autres extensions peuvent ranger leurs propres données dans les mêmes
 bibliothèques, chacune dans son sous-dossier : une seule liste de
