@@ -29,6 +29,7 @@ JSON layout (format version 1)::
       "last_checks": {"status": "limited", "date": "…", "day": "2026-12-23"},
       "sheet": "/home/…/sheet.pdf",
       "notes": "",
+      "plugins": {"flypath_plus": {…}},    kept by other plugins, by key
       "created": "…", "modified": "…", "modified_by": "…"
     }
 
@@ -88,6 +89,7 @@ _KNOWN_KEYS = {
     "last_checks",
     "sheet",
     "notes",
+    "plugins",
     "created",
     "modified",
     "modified_by",
@@ -202,6 +204,9 @@ class Mission:
     last_checks: dict[str, Any] = field(default_factory=dict)
     sheet: str = ""
     notes: str = ""
+    #: What other plugins keep in the mission, by key (JSON values;
+    #: core/mission_actions.py): written back as it is.
+    plugins: dict[str, Any] = field(default_factory=dict)
     id: str = field(default_factory=new_id)
     created: str = field(default_factory=now_iso)
     modified: str = field(default_factory=now_iso)
@@ -268,6 +273,8 @@ class Mission:
                 "modified_by": self.modified_by,
             }
         )
+        if self.plugins:
+            data["plugins"] = copy.deepcopy(self.plugins)
         if self.place is not None:
             data["place"] = self.place.to_dict()
         return data
@@ -314,6 +321,9 @@ class Mission:
             last_checks=dict(last) if isinstance(last, dict) else {},
             sheet=_text(data.get("sheet")),
             notes=_text(data.get("notes")),
+            plugins=(
+                dict(data["plugins"]) if isinstance(data.get("plugins"), dict) else {}
+            ),
             id=item_id,
             created=_text(data.get("created")) or now_iso(),
             modified=_text(data.get("modified"))

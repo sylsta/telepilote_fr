@@ -9,6 +9,7 @@ Layout (narrow panel)::
     Place [Drawn rectangle ▾] [Draw]                       outlined on
     Day   [21/12/2026]  Category [A3 ▾]                    the map
     Drone [Mavic 3E ▾]  Pilot    [Sylvain Théry ▾]
+    [Prepare in FlyPath |▾]            actions of other plugins, if any
     ┌ Checks ┬ Weather ┬ Profile ┬ Field ┐
     │ (gui/verification_page.py, gui/wind_page.py,         │
     │  gui/profile_page.py or gui/field_page.py)           │
@@ -51,11 +52,13 @@ from qgis.PyQt.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 
 from Telepilot_FR.core import offline, profile, verification, zone_plan
 from Telepilot_FR.core.mission import AREA, POINT, ZONE, Place, procedure_steps
+from Telepilot_FR.core.mission_actions import MissionContext
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui.area_picker import AreaPicker, PlacePoint
 from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.exclusion_dialog import sheet_part as exclusion_sheet_part
 from Telepilot_FR.gui.field_page import FieldPage
+from Telepilot_FR.gui.mission_actions_row import MissionActionsRow
 from Telepilot_FR.gui.mission_bar import Choices, MissionBar
 from Telepilot_FR.gui.mission_header import MissionHeader
 from Telepilot_FR.gui.offline_page import OfflinePage
@@ -189,6 +192,7 @@ class ZonePage(QWidget):
             lambda *_: self.proceduresRequested.emit(self.picker.zone())
         )
         self.procedures_label.hide()
+        self.actions_row = MissionActionsRow(self.mission_context)
         self.missions = MissionBar(
             self.choices, self.apply_mission, self, flights=flights
         )
@@ -197,6 +201,7 @@ class ZonePage(QWidget):
         layout.addWidget(self.picker)
         layout.addWidget(self.header)
         layout.addWidget(self.procedures_label)
+        layout.addWidget(self.actions_row)
         layout.addWidget(self.sections, 1)
         self.sections.currentChanged.connect(lambda *_: self._section_changed())
         self.field.currentChanged.connect(lambda: self._section_changed())
@@ -210,7 +215,10 @@ class ZonePage(QWidget):
             )
         )
         self.checks.sheetSaved.connect(self.missions.record_sheet)
+        self.checks.checksDone.connect(lambda *_: self.actions_row.refresh())
+        self.missions.opened.connect(lambda: self.actions_row.refresh())
         self._applying = False
+        self.actions_row.refresh()
 
     # ------------------------------------------------------------------
     # Missions (gui/mission_bar.py)
@@ -225,6 +233,44 @@ class ZonePage(QWidget):
         if not self._applying:
             self.missions.update_state()
             self.show_procedures()
+            self.actions_row.refresh()
+
+    def mission_context(self) -> MissionContext:
+        """The mission prepared, for the actions of other plugins."""
+        if not hasattr(self, "missions"):  # being built
+            return MissionContext()
+        current = self.missions.current
+        area = self.checks.target_area() if not self.picker.is_point else None
+        outline = ()
+        if area is not None:
+            west, south, east, north = area.lonlat()
+            outline = tuple(area.outline_lonlat()) or (
+                (west, south),
+                (east, south),
+                (east, north),
+                (west, north),
+            )
+        zone = self.picker.zone()
+        limit = profile.height_limit(
+            zone.max_height_m if zone is not None else None,
+            self._restriction_height(),
+        )
+        return MissionContext(
+            mission_id=self.missions.mission_id(),
+            name=current.name if current is not None else "",
+            day=self.header.day().isoformat(),
+            category=self.header.category(),
+            drone=self.header.drone(),
+            pilot=self.header.pilot_name(),
+            zone=zone,
+            outline=outline,
+            point=(
+                self.picker.points.point_or_centre() if self.picker.is_point else None
+            ),
+            height_limit_m=limit.height_m,
+            aerodrome_ceiling=self._restriction_ceiling() is not None,
+            all_data=self.missions.plugin_data(),
+        )
 
     def choices(self) -> Choices:
         """What a mission keeps of the tab."""
@@ -287,6 +333,7 @@ class ZonePage(QWidget):
         finally:
             self._applying = False
         self.show_procedures()
+        self.actions_row.refresh()
         return missing
 
     def _apply_place(self, place: Place) -> bool:
@@ -341,6 +388,7 @@ class ZonePage(QWidget):
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
+        self.actions_row.refresh()
         self._section_changed()
         self.picker.set_outline_visible(True)
 

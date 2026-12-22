@@ -96,6 +96,7 @@ changelog=
         - the layers of the flight zones and of the flight log are read-only GeoPackage files rewritten from the libraries, instead of temporary layers: they stay when QGIS is closed and open without the plugin; in the folder of the plugin or next to the project (setting), updated when a project is opened and when a colleague changes a zone or a flight; a file next to a shared project holding objects of libraries not available is left as it is
         - temperature at 2 m and rain of the hour in the hourly table at the take-off point
         - missions saved in the libraries, at the top of the Mission tab: place, day, category, drone, pilot, state of the last checks, PDF sheet and notes; the list shows those to come and not flown yet, All missions… the others, with a filter; duplicate for another day, copy to another library, delete; the changes of a colleague are never overwritten without asking
+        - other plugins can add a button to the Mission tab and keep their data in the mission: register_mission_action(), current_mission() and save_mission_data() (API version 7), for FlyPath Plus among others
         - a flight logged from a mission is linked to it, which marks the mission as flown
         - the procedures the flight zone of the mission still needs, with their deadlines counted from its day, below the choices of the Mission tab
         - missions() and find_mission() in the interface for other plugins (API version 6)

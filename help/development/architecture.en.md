@@ -37,6 +37,8 @@ Telepilot_FR/
 │   │                     limit, procedures (zones sub-folder of the libraries)
 │   ├── mission.py        missions saved: place, day, team, last checks
 │   │                     (missions sub-folder of the libraries)
+│   ├── mission_actions.py  actions added by other plugins to the mission, and
+│   │                     the picture of the mission they receive
 │   ├── zone_actions.py   actions added by other plugins to the flight zones
 │   ├── zone_plan.py      procedures of a flight zone: when to ask them from
 │   │                     the days planned, and their state on a day
@@ -93,6 +95,7 @@ Telepilot_FR/
 │   ├── mission_header.py day, category, drone and pilot of the flight, and
 │   │                     what they lack that day (`team_issues`)
 │   ├── mission_bar.py    the missions saved: list, save, all missions
+│   ├── mission_actions_row.py  the buttons of other plugins
 │   ├── field_page.py     the Field section: offline layers or data to keep
 │   ├── point_picker.py   the take-off point (buttons, marker), in the place
 │   ├── wind_page.py      the Weather section (forecast table, wind arrows, AROME maps)

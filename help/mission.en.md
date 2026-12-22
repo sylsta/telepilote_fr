@@ -63,6 +63,13 @@ choices (hover for all of them), with its deadline counted from the **day** of
 the tab. **Procedures…** opens them in
 the Flight zones tab.
 
+### With other plugins
+
+Other plugins may add a button below the choices: with
+FlyPath Plus, **Prepare in FlyPath**
+gives the area and the drone to FlyPath, and keeps the plan in the mission.
+Without such a plugin, nothing is shown.
+
 ## Choosing the place
 
 - *Drawn rectangle* (the default: click **Draw** and drag it on the map

@@ -496,10 +496,7 @@ class VerificationPage(QWidget):
             if box is None:
                 self.status_label.setText(self.tr("Choose the mission area first."))
                 return None
-            # A flight zone: its polygon, the objects meeting it.
-            area = self.area_picker.zone_area() or verification.Area(
-                box.xmin, box.ymin, box.xmax, box.ymax
-            )
+            area = self.target_area()
             side = max(area.sides_m())
             if side > verification.AREA_MAX_SIDE_M:
                 self.status_label.setText(
@@ -514,6 +511,16 @@ class VerificationPage(QWidget):
             self.status_label.setText(self.tr("Choose a point first."))
             return None
         return verification.Area.point(*self.point())
+
+    def target_area(self) -> verification.Area | None:
+        """The area of the place chosen: the polygon of a flight zone (the
+        objects meeting it), or the rectangle; None if there is none."""
+        box = self.area_picker.box()
+        if box is None:
+            return None
+        return self.area_picker.zone_area() or verification.Area(
+            box.xmin, box.ymin, box.xmax, box.ymax
+        )
 
     def check(self) -> bool:
         """Run the checks at the point or over the area (in the

@@ -155,6 +155,48 @@ A mission is a JSON file of the `missions` sub-folder of a library
 `area`), a point (`lon`, `lat`), a `box` in degrees and, for a flight zone,
 `zone_id`. The flights logged from it have its identifier in `mission_id`.
 
+## Adding actions to the mission
+
+A plugin that can do something with the mission prepared adds a button to the
+Mission tab, below its choices (`API_VERSION >= 7`):
+
+```python
+def prepare(mission):
+    my_tool.set_area(mission.outline)  # WGS 84 (lon, lat) vertices
+    if mission.drone is not None:
+        my_tool.set_drone(mission.drone.model)
+
+
+api.register_mission_action(
+    "my_plugin.prepare",  # the plugin, a dot, the action
+    "Prepare in my tool",  # already translated
+    prepare,  # called with the mission of the moment
+    enabled=lambda mission: bool(mission.outline),  # optional, must be fast
+    tooltip="Give the area and the drone to my tool",  # optional
+    note=lambda mission: "plan kept" if mission.data else "",  # optional
+)  # in initGui
+api.unregister_mission_action("my_plugin.prepare")  # in unload
+```
+
+The actions of one plugin share one button: the first registered is the
+button, the others are in its menu. They receive a `MissionContext`
+(`Telepilot_FR.core.mission_actions`): day, category, drone, pilot, flight
+zone, `outline` (empty for a point), `point`, `height_limit_m` (the lowest
+limit above the ground known: 120 m, the flight zone, the checks shown),
+`aerodrome_ceiling`, and `data`.
+
+`data` is what the plugin keeps in the mission, seen by the whole team when
+the mission is in a team library:
+
+```python
+api.save_mission_data("my_plugin", {"plan": plan})  # JSON values, None removes
+api.current_mission("my_plugin").data
+```
+
+A mission not saved yet asks its name, and a change of a colleague is never
+overwritten without asking: `save_mission_data` returns False when nothing
+was written. In the file, it is under `plugins`, by plugin.
+
 ## Adding actions to the flight zones
 
 A plugin that can do something with a flight zone adds an entry to the

@@ -43,6 +43,10 @@ certificates with their ends of validity, see
 **Missions**: :func:`missions` and :func:`find_mission` read the missions of
 every available library (:class:`~Telepilot_FR.core.mission.Mission`: place,
 day, category, drone, pilot). Since API version 6.
+:func:`register_mission_action` adds a button to the Mission tab (see
+:mod:`Telepilot_FR.core.mission_actions`), :func:`current_mission` gives the
+mission prepared there and :func:`save_mission_data` keeps what a plugin
+needs in it. Since API version 7.
 
 **Zone actions**: :func:`register_zone_action` adds an entry to the Use
 menu of the Flight zones tab, called with the zone selected (see
@@ -74,15 +78,18 @@ calling plugin, so that the plugin manager installs Télépilote FR with it.
 
 from __future__ import annotations
 
+from dataclasses import replace as _replace
 from typing import Any
 
 from Telepilot_FR.core import annotators as _annotators
+from Telepilot_FR.core import mission_actions as _mission_actions
 from Telepilot_FR.core import zone_actions as _zone_actions
 from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.library import Library, register_item_folder
 from Telepilot_FR.core.mission import Mission
+from Telepilot_FR.core.mission_actions import MissionAction, MissionContext
 from Telepilot_FR.core.pilot import Pilot
 from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.core.zone_actions import ZoneAction
@@ -90,8 +97,9 @@ from Telepilot_FR.toolbelt import preferences as _preferences
 from Telepilot_FR.toolbelt.events import events
 
 #: Version of this interface (1: libraries, drones, annotators, signals;
-#: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots; 6: missions).
-API_VERSION = 6
+#: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots; 6: missions;
+#: 7: mission actions and data).
+API_VERSION = 7
 
 __all__ = [
     "API_VERSION",
@@ -101,6 +109,8 @@ __all__ = [
     "FlightZone",
     "Library",
     "Mission",
+    "MissionAction",
+    "MissionContext",
     "Pilot",
     "ZoneAction",
     "default_library",
@@ -111,6 +121,7 @@ __all__ = [
     "find_zone",
     "flights",
     "libraries",
+    "current_mission",
     "find_mission",
     "missions",
     "open_settings",
@@ -119,11 +130,14 @@ __all__ = [
     "find_pilot",
     "register_drone_annotator",
     "register_item_folder",
+    "register_mission_action",
     "register_zone_action",
+    "save_mission_data",
     "set_default_library",
     "set_user_name",
     "show_drones",
     "unregister_drone_annotator",
+    "unregister_mission_action",
     "unregister_zone_action",
     "user_name",
     "zones",
@@ -384,6 +398,66 @@ def unregister_zone_action(key: str) -> None:
     _zone_actions.unregister(key)
 
 
+def register_mission_action(
+    key: str,
+    label: str,
+    callback,
+    enabled=None,
+    tooltip: str = "",
+    note=None,
+) -> MissionAction:
+    """Add an action to the mission prepared in the Mission tab.
+
+    The actions whose keys start with the same plugin name share one button:
+    the first registered is the button, the others are in its menu.
+
+    :param key: ``my_plugin.prepare``; registering again with the same key
+        replaces the previous action.
+    :param label: its text (already translated).
+    :param callback: ``callback(context)``, called with a
+        :class:`~Telepilot_FR.core.mission_actions.MissionContext`.
+    :param enabled: ``enabled(context) -> bool`` (None: always). Called after
+        each change of the tab: it must be fast.
+    :param tooltip: help shown over it.
+    :param note: ``note(context) -> str``, a short text beside the button.
+    """
+    action = _mission_actions.register(key, label, callback, enabled, tooltip, note)
+    _refresh_mission_actions()
+    return action
+
+
+def unregister_mission_action(key: str) -> None:
+    """Remove the action of ``key`` (call it from the plugin's unload)."""
+    _mission_actions.unregister(key)
+    _refresh_mission_actions()
+
+
+def current_mission(plugin: str = "") -> MissionContext | None:
+    """The mission prepared in the Mission tab, saved or not (None when
+    Télépilote FR is not loaded), with the data kept by ``plugin``."""
+    page = getattr(_plugin, "zone_page", None)
+    if page is None:
+        return None
+    context = page.mission_context()
+    return _replace(context, data=context.all_data.get(plugin))
+
+
+def save_mission_data(plugin: str, data) -> bool:
+    """Keep ``data`` (JSON values; None removes it) in the mission of the
+    Mission tab, with its choices. A mission not saved yet asks its name; a
+    mission changed by a colleague asks before overwriting.
+
+    :param plugin: the name the keys of the plugin's actions start with.
+    :return: True if it was written.
+    """
+    page = getattr(_plugin, "zone_page", None)
+    if page is None or not plugin or "." in plugin:
+        return False
+    saved = page.missions.save_data(plugin, data)
+    _refresh_mission_actions()
+    return saved
+
+
 # ----------------------------------------------------------------------
 # Panel
 # ----------------------------------------------------------------------
@@ -404,3 +478,10 @@ def _refresh_drones_page() -> None:
     page = getattr(_plugin, "drones_page", None)
     if page is not None:
         page.refresh_annotations()
+
+
+def _refresh_mission_actions() -> None:
+    """Show the actions of a plugin registered after the page was built."""
+    page = getattr(_plugin, "zone_page", None)
+    if page is not None:
+        page.actions_row.refresh()

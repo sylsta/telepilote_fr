@@ -30,6 +30,7 @@ Fixed: in French, the direction of the wind in the hourly table reads SO, O, NO 
 Added: temperature at 2 m and rain of the hour in the hourly table at the take-off point
 Changed: the weather layers (wind arrows, AROME maps) are in their own group of the layer tree, Weather
 Added: missions saved in the libraries, at the top of the Mission tab: place, day, category, drone, pilot, state of the last checks, PDF sheet and notes; the list shows those to come and not flown yet, All missions… the others, with a filter; duplicate for another day, copy to another library, delete; the changes of a colleague are never overwritten without asking
+Added: other plugins can add a button to the Mission tab and keep their data in the mission: register_mission_action(), current_mission() and save_mission_data() (API version 7), for FlyPath Plus among others
 Added: a flight logged from a mission is linked to it, which marks the mission as flown
 Added: the procedures the flight zone of the mission still needs, with their deadlines counted from its day, below the choices of the Mission tab
 Added: missions() and find_mission() in the interface for other plugins (API version 6)

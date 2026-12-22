@@ -307,3 +307,54 @@ def test_all_missions_entry_opens_the_window(world):
     page.missions.combo.setCurrentIndex(page.missions.combo.findData(ALL))
     page.missions._picked()
     assert shown and page.missions.combo.currentIndex() == 0
+
+
+def test_action_of_another_plugin(world, monkeypatch):
+    from Telepilot_FR import api
+
+    page = world.make()
+    monkeypatch.setattr(api, "_plugin", SimpleNamespace(zone_page=page))
+    assert not page.actions_row.isVisibleTo(page)
+    received = []
+    api.register_mission_action(
+        "fpp.prepare",
+        "Prepare",
+        received.append,
+        enabled=lambda c: bool(c.outline),
+        note=lambda c: f"plan {c.data}" if c.data else "",
+    )
+    api.register_mission_action("fpp.open", "Open", received.append)
+    try:
+        ((button, note, _actions),) = page.actions_row.rows
+        assert page.actions_row.isVisibleTo(page) and button.text() == "Prepare"
+        page.picker.set_point(2.35, 48.85)
+        assert not page.actions_row.run(_actions[0])  # no area
+        assert api.current_mission().point == (2.35, 48.85)
+        _fill(world, page)
+        world.zone.max_height_m = 80
+        button.click()
+        (context,) = received
+        assert context.zone is world.zone and context.drone is world.mavic
+        assert len(context.outline) == 3 and context.outline[0] == pytest.approx(
+            world.zone.outline[0]
+        )
+        assert (context.height_limit_m, context.pilot) == (80, "Alice")
+        assert context.mission_id == "" and context.data is None
+        page.actions_row._fill(button.menu(), _actions)
+        assert [a.text() for a in button.menu().actions()] == ["Prepare", "Open"]
+
+        # Kept in the mission, which is saved for that.
+        assert api.save_mission_data("fpp", {"plan": 1})
+        assert api.current_mission("fpp").data == {"plan": 1}
+        assert note.text() == "plan {'plan': 1}"
+        path = page.missions.current.path
+        page.missions.new()
+        assert note.text() == ""
+        page.missions.open(path)
+        assert note.text() == "plan {'plan': 1}"
+        assert api.save_mission_data("fpp", None)
+        assert page.missions.current.plugins == {}
+    finally:
+        api.unregister_mission_action("fpp.prepare")
+        api.unregister_mission_action("fpp.open")
+    assert page.actions_row.rows == [] and not page.actions_row.isVisibleTo(page)

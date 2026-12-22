@@ -337,6 +337,7 @@ class MissionBar(QWidget):
         self._checks: dict | None = None  # last checks not saved yet
         self._checks_place: tuple | None = None
         self._sheet = ""
+        self._data: dict = {}  # data of other plugins to write (save_data)
         self._stale = ""  # who changed the mission open meanwhile
 
         self.combo = QComboBox()
@@ -512,6 +513,7 @@ class MissionBar(QWidget):
             self._read().key() != self._baseline
             or self._checks is not None
             or self._sheet != ""
+            or bool(self._data)
         )
 
     def update_state(self) -> None:
@@ -581,6 +583,7 @@ class MissionBar(QWidget):
         self._checks = None
         self._checks_place = None
         self._sheet = ""
+        self._data = {}
 
     # ------------------------------------------------------------------
     # Open, new
@@ -666,12 +669,35 @@ class MissionBar(QWidget):
             mission.forget_checks()  # those of another place
         elif self._sheet:
             mission.sheet = self._sheet
+        for key, value in self._data.items():
+            if value is None:
+                mission.plugins.pop(key, None)
+            else:
+                mission.plugins[key] = value
         if automatic:
             mission.name = mission.proposed_name()
         return mission
 
     def _drone_changed(self, now: tuple) -> bool:
         return self.current is None or now[2] != self._baseline[2]
+
+    def save_data(self, key: str, value) -> bool:
+        """Keep ``value`` (JSON; None removes it) for another plugin in the
+        mission open, saved with the choices of the tab; a new mission asks
+        its name.
+
+        :return: False if it was not saved (cancelled, or refused).
+        """
+        self._data[key] = value
+        if self.save() is not None:
+            return True
+        self._data.pop(key, None)
+        self.update_state()
+        return False
+
+    def plugin_data(self) -> dict:
+        """What other plugins keep in the mission open, by key."""
+        return dict(self.current.plugins) if self.current is not None else {}
 
     def _run_dialog(self, mission, libraries, default):
         """Name, notes and library asked; None when cancelled."""

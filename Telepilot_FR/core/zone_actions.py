@@ -89,7 +89,8 @@ def set_error_handler(handler: Callable[[str, Exception], None] | None) -> None:
     _error_handler = handler
 
 
-def _failed(key: str, exc: Exception) -> None:
+def failed(key: str, exc: Exception) -> None:
+    """Report an action raising an exception."""
     if _error_handler is not None:
         _error_handler(key, exc)
 
@@ -101,7 +102,7 @@ def is_enabled(action: ZoneAction, zone: Any) -> bool:
     try:
         return bool(action.enabled(zone))
     except Exception as exc:  # noqa: BLE001 - another plugin's bug
-        _failed(action.key, exc)
+        failed(action.key, exc)
         return False
 
 
@@ -110,6 +111,6 @@ def run(action: ZoneAction, zone: Any) -> bool:
     try:
         action.callback(zone)
     except Exception as exc:  # noqa: BLE001 - another plugin's bug
-        _failed(action.key, exc)
+        failed(action.key, exc)
         return False
     return True

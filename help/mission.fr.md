@@ -64,6 +64,13 @@ une zone de vol, la plus urgente de celles qui ne sont pas terminées est
 le **jour** de l'onglet.
 **Démarches…** les ouvre dans l'onglet Zones de vol.
 
+### Avec d'autres extensions
+
+D'autres extensions peuvent ajouter un bouton sous les choix : avec
+FlyPath Plus, **Préparer dans
+FlyPath** donne la zone et le drone à FlyPath, et garde le plan dans la
+mission. Sans extension de ce genre, rien ne s'affiche.
+
 ## Choisir le lieu
 
 - *Rectangle tracé* (par défaut : cliquez sur **Tracer** et tracez-le sur
