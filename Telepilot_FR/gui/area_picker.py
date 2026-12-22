@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """Choose the place of the mission: a drawn rectangle, the map view, the
-FlyPath mission, a flight zone or a point, outlined on the map while the
+FlyPath mission, a flight zone, a line or a point, outlined on the map while the
 widget is shown.
 
 One row of the page::
 
     [Drawn rectangle ▾]  [Draw]
     [Flight zone ▾] [Vignes du Pic ▾]      the zones with an outline
+    [Line ▾]               [Draw]          a corridor:
+    [Selected objects]  Half width [20 m]
     [Point ▾]                              gui/point_picker.py below:
     Point: 43.6108° N, 3.8767° E  [Flight zone ▾]
     [Map centre] [Pick on map] [FlyPath mission]
@@ -28,6 +30,10 @@ not chosen by it.
 A flight zone (core/zone.py) gives its bounding rectangle to the sections
 that take a rectangle (offline areas, downloads) and its polygon to the
 checks (:meth:`AreaPicker.zone`); both are outlined.
+
+A line (a road, a river, a hedge) is a corridor: the band on each side of it
+is checked, its rectangle is given to the others, and the line itself to the
+plugins that plan along it (:meth:`AreaPicker.line`).
 
 A point (the take-off point) is checked as it is; the sections that take a
 rectangle get the square of ``radius_m`` metres around it.
@@ -67,15 +73,21 @@ from Telepilot_FR.gui import area_layer
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt.compat import qenum
+from Telepilot_FR.toolbelt.log_handler import WARNING, PlgLogger
 
 #: Choices of the area.
-EXTENT_DRAWN, EXTENT_MAP, EXTENT_FLYPATH, EXTENT_ZONE, EXTENT_POINT = (
+EXTENT_DRAWN, EXTENT_MAP, EXTENT_FLYPATH, EXTENT_ZONE = (
     "drawn",
     "map",
     "flypath",
     "zone",
-    "point",
 )
+EXTENT_LINE, EXTENT_POINT = "line", "point"
+
+#: Metres on each side of a line.
+DEFAULT_HALF_WIDTH_M = 20
+MAX_HALF_WIDTH_M = 500
+
 #: Half side of the square taken around a point (offline areas, downloads).
 DEFAULT_RADIUS_M = 500
 MAX_RADIUS_M = 5_000
@@ -116,7 +128,10 @@ class AreaPicker(QWidget):
         self._colour = colour
         self._project = project
         self._drawn_box: offline.Box | None = None
+        self._line: tuple[tuple[float, float], ...] = ()  # (lon, lat)
+        self._band: verification.Area | None = None  # around the line
         self._draw_tool = None
+        self._line_tool = None
         self._previous_tool = None
         self._outline_wanted = False
         self._as_layer = False  # the area outlined is a layer
@@ -129,6 +144,7 @@ class AreaPicker(QWidget):
         self.combo.addItem(self.tr("Map view"), EXTENT_MAP)
         self.combo.addItem(self.tr("FlyPath mission"), EXTENT_FLYPATH)
         self.combo.addItem(self.tr("Flight zone"), EXTENT_ZONE)
+        self.combo.addItem(self.tr("Line"), EXTENT_LINE)
         self.combo.addItem(self.tr("Point"), EXTENT_POINT)
         self.combo.setToolTip(
             tooltip
@@ -139,7 +155,6 @@ class AreaPicker(QWidget):
             )
         )
         self.draw_button = QPushButton(self.tr("Draw"))
-        self.draw_button.setToolTip(self.tr("Drag a rectangle on the map"))
         self.zone_combo = QComboBox()
         self.zone_combo.setToolTip(
             self.tr("The flight zones with an outline (Flight zones tab)")
@@ -168,9 +183,30 @@ class AreaPicker(QWidget):
         radius_layout.setContentsMargins(0, 0, 0, 0)
         radius_layout.addWidget(QLabel(self.tr("Around the point")))
         radius_layout.addWidget(self.radius_spin, 1)
+        self.line_button = QPushButton(self.tr("Selected objects"))
+        self.line_button.setToolTip(
+            self.tr(
+                "The objects selected in a line layer (roads, rivers, hedges…), "
+                "joined end to end"
+            )
+        )
+        self.width_spin = QSpinBox()
+        self.width_spin.setRange(1, MAX_HALF_WIDTH_M)
+        self.width_spin.setSuffix(" m")
+        self.width_spin.setValue(DEFAULT_HALF_WIDTH_M)
+        self.width_spin.setToolTip(
+            self.tr("Distance covered on each side of the line: this band is checked")
+        )
+        self.line_row = QWidget()
+        line_layout = QHBoxLayout(self.line_row)
+        line_layout.setContentsMargins(0, 0, 0, 0)
+        line_layout.addWidget(self.line_button, 1)
+        line_layout.addWidget(QLabel(self.tr("Half width")))
+        line_layout.addWidget(self.width_spin)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(row)
+        layout.addWidget(self.line_row)
         layout.addWidget(self.points)
         layout.addWidget(self.radius_row)
 
@@ -198,6 +234,8 @@ class AreaPicker(QWidget):
         self.combo.currentIndexChanged.connect(lambda *_: self._choice_changed())
         self.zone_combo.currentIndexChanged.connect(lambda *_: self._area_changed())
         self.draw_button.clicked.connect(lambda: self.start_drawing())
+        self.line_button.clicked.connect(lambda: self.use_selected_line())
+        self.width_spin.valueChanged.connect(lambda *_: self._line_changed())
         self.points.changed.connect(lambda: self._point_changed())
         self.radius_spin.valueChanged.connect(lambda *_: self._point_changed())
         self._update_draw_button()
@@ -234,8 +272,11 @@ class AreaPicker(QWidget):
         return next((z for z in self._zones if z.id == zone_id), None)
 
     def zone_area(self) -> verification.Area | None:
-        """The polygon of the flight zone chosen (Web Mercator), or None
-        (none for a point, even a take-off point of a zone)."""
+        """The polygon of the flight zone chosen, or the band around the line
+        (Web Mercator), or None (none for a point, even a take-off point of a
+        zone)."""
+        if self.choice() == EXTENT_LINE:
+            return self._band
         zone = None if self.is_point else self.zone()
         return zone.area() if zone is not None else None
 
@@ -250,7 +291,7 @@ class AreaPicker(QWidget):
                 return None
             x, y = offline.lonlat_to_mercator(*point)
             return offline.Box(x, y, x, y).buffered(self.radius_spin.value())
-        if choice == EXTENT_ZONE:
+        if choice in (EXTENT_ZONE, EXTENT_LINE):
             area = self.zone_area()
             if area is None:
                 return None
@@ -291,11 +332,11 @@ class AreaPicker(QWidget):
     # ------------------------------------------------------------------
     def _choice_changed(self) -> None:
         self._update_draw_button()
-        if (
-            self.choice() == EXTENT_DRAWN
-            and self._drawn_box is None
-            and self.isVisible()
-        ):
+        missing = {
+            EXTENT_DRAWN: self._drawn_box is None,
+            EXTENT_LINE: not self._line,
+        }
+        if missing.get(self.choice()) and self.isVisible():
             self.start_drawing()  # nothing drawn yet: draw it now
         self._area_changed()
 
@@ -312,8 +353,18 @@ class AreaPicker(QWidget):
 
     def _update_draw_button(self) -> None:
         self.draw_button.setEnabled(
-            self._canvas is not None and self.choice() == EXTENT_DRAWN
+            self._canvas is not None and self.choice() in (EXTENT_DRAWN, EXTENT_LINE)
         )
+        is_line = self.choice() == EXTENT_LINE
+        self.draw_button.setToolTip(
+            self.tr(
+                "Click the vertices of the line on the map, double-click to finish; "
+                "right click removes the last one"
+            )
+            if is_line
+            else self.tr("Drag a rectangle on the map")
+        )
+        self.line_row.setVisible(is_line)
         is_zone = self.choice() == EXTENT_ZONE
         self.zone_combo.setVisible(is_zone)
         self.draw_button.setVisible(not is_zone and not self.is_point)
@@ -379,24 +430,91 @@ class AreaPicker(QWidget):
         )
 
     def start_drawing(self) -> None:
-        """Let the user drag the rectangle of the area on the map."""
+        """Let the user drag the rectangle, or draw the line, on the map."""
         if self._canvas is None:
             return
-        if self._draw_tool is None:
-            self._draw_tool = QgsMapToolExtent(self._canvas)
-            self._draw_tool.extentChanged.connect(self._extent_drawn)
+        if self.choice() == EXTENT_LINE:
+            tool = self._line_drawing_tool()
+        else:
+            if self._draw_tool is None:
+                self._draw_tool = QgsMapToolExtent(self._canvas)
+                self._draw_tool.extentChanged.connect(self._extent_drawn)
+            tool = self._draw_tool
         current = self._canvas.mapTool()
-        if current is not self._draw_tool:
+        if current not in (self._draw_tool, self._line_tool):
             self._previous_tool = current
-        self._canvas.setMapTool(self._draw_tool)
+        self._canvas.setMapTool(tool)
+
+    def _line_drawing_tool(self):
+        if self._line_tool is None:
+            from Telepilot_FR.gui.zone_map import LineTool
+
+            self._line_tool = LineTool(self._canvas)
+            self._line_tool.finished.connect(self._line_drawn)
+            self._line_tool.cancelled.connect(self._leave_tool)
+        return self._line_tool
+
+    def _leave_tool(self) -> None:
+        """Give the map tool in use before the drawing back."""
+        if self._previous_tool is not None:
+            self._canvas.setMapTool(self._previous_tool)
+        else:
+            self._canvas.unsetMapTool(self._canvas.mapTool())
 
     def _extent_drawn(self, rect) -> None:
         crs = self._canvas.mapSettings().destinationCrs()
         self.set_drawn_extent(rect, crs)
-        if self._previous_tool is not None:
-            self._canvas.setMapTool(self._previous_tool)
-        else:
-            self._canvas.unsetMapTool(self._draw_tool)
+        self._leave_tool()
+
+    # ------------------------------------------------------------------
+    # Line
+    # ------------------------------------------------------------------
+    def line(self) -> tuple[tuple[float, float], ...]:
+        """The ``(lon, lat)`` vertices of the line; empty when the place is
+        not a line."""
+        return self._line if self.choice() == EXTENT_LINE else ()
+
+    def set_line(self, line, half_width_m: float | None = None) -> None:
+        """Choose a line of ``(lon, lat)`` vertices as the place."""
+        self._line = tuple((float(lon), float(lat)) for lon, lat in line)
+        if half_width_m is not None:
+            self.width_spin.blockSignals(True)
+            self.width_spin.setValue(round(half_width_m))
+            self.width_spin.blockSignals(False)
+        self._set_choice(EXTENT_LINE)
+        self._line_changed()
+
+    def _line_drawn(self, vertices) -> None:
+        self.set_line(vertices)
+        self._leave_tool()
+
+    def use_selected_line(self) -> bool:
+        """The objects selected in a line layer."""
+        from Telepilot_FR.gui.zone_map import selected_line
+
+        line = selected_line(self.project())
+        if not line:
+            PlgLogger.log(
+                self.tr("Select one or more objects of a line layer first.")
+                if line is None
+                else self.tr(
+                    "The objects selected do not make one line: select objects "
+                    "that follow each other."
+                ),
+                WARNING,
+                push=True,
+            )
+            return False
+        self.set_line(line)
+        return True
+
+    def _line_changed(self) -> None:
+        from Telepilot_FR.gui.zone_map import corridor_outline
+
+        ring = corridor_outline(self._line, self.width_spin.value())
+        self._band = verification.Area.polygon(ring) if len(ring) > 2 else None
+        if self.choice() == EXTENT_LINE:
+            self._area_changed()
 
     def set_drawn_extent(self, rect: QgsRectangle, crs) -> None:
         """Use ``rect`` (in ``crs``) as the drawn area."""
@@ -518,12 +636,13 @@ class AreaPicker(QWidget):
             self.zone_band.reset(Qgis.GeometryType.Polygon)
             self._canvas.scene().removeItem(self.zone_band)
             self.zone_band = None
-        if (
-            self._canvas is not None
-            and self._draw_tool is not None
-            and self._canvas.mapTool() is self._draw_tool
-        ):
-            self._canvas.unsetMapTool(self._draw_tool)
+        if self._canvas is not None:
+            for tool in (self._draw_tool, self._line_tool):
+                if tool is not None and self._canvas.mapTool() is tool:
+                    self._canvas.unsetMapTool(tool)
+        if self._line_tool is not None:
+            self._line_tool.remove_band()
+            self._line_tool = None
 
 
 class PlacePoint(QObject):

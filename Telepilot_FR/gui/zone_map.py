@@ -132,18 +132,22 @@ class PolygonTool(QgsMapTool):
     finished = pyqtSignal(list)
     cancelled = pyqtSignal()
 
+    #: What is drawn, and its distinct vertices at least.
+    SHAPE = Qgis.GeometryType.Polygon
+    MINIMUM = 3
+
     def __init__(self, canvas):
         super().__init__(canvas)
         self._canvas = canvas
         self.points: list[QgsPointXY] = []  # map coordinates
-        self.band = QgsRubberBand(canvas, Qgis.GeometryType.Polygon)
+        self.band = QgsRubberBand(canvas, self.SHAPE)
         self.band.setColor(QColor(0, 120, 90, 200))
         self.band.setFillColor(QColor(0, 120, 90, 40))
         self.band.setWidth(2)
         self.setCursor(qenum(Qt, "CursorShape.CrossCursor"))
 
     def _redraw(self, moving: QgsPointXY | None = None) -> None:
-        self.band.reset(Qgis.GeometryType.Polygon)
+        self.band.reset(self.SHAPE)
         for point in [*self.points, *([moving] if moving else [])]:
             self.band.addPoint(point, False)
         self.band.show()
@@ -195,9 +199,9 @@ class PolygonTool(QgsMapTool):
         return found
 
     def finish(self) -> bool:
-        """Give the polygon back (three distinct vertices at least)."""
+        """Give the shape back, if it has enough vertices."""
         vertices = self.vertices()
-        if len(set(vertices)) < 3:
+        if len(set(vertices)) < self.MINIMUM:
             return False
         self.reset()
         self.finished.emit(vertices)
@@ -209,18 +213,25 @@ class PolygonTool(QgsMapTool):
 
     def reset(self) -> None:
         self.points = []
-        self.band.reset(Qgis.GeometryType.Polygon)
+        self.band.reset(self.SHAPE)
 
     def deactivate(self):
-        self.band.reset(Qgis.GeometryType.Polygon)
+        self.band.reset(self.SHAPE)
         super().deactivate()
 
     def remove_band(self) -> None:
         """Take the rubber band off the map (the tool is no longer used)."""
-        self.band.reset(Qgis.GeometryType.Polygon)
+        self.band.reset(self.SHAPE)
         scene = self._canvas.scene()
         if scene is not None:
             scene.removeItem(self.band)
+
+
+class LineTool(PolygonTool):
+    """Draw a line on the map, as a polygon is drawn."""
+
+    SHAPE = Qgis.GeometryType.Line
+    MINIMUM = 2
 
 
 # ----------------------------------------------------------------------
@@ -824,6 +835,57 @@ def feature_shape(layer, feature, project=None) -> tuple[list, list[Takeoff]] | 
         point = geometry.centroid().asPoint()
         return [], [Takeoff(round(point.x(), 7), round(point.y(), 7))]
     return None
+
+
+# ----------------------------------------------------------------------
+# Lines (corridors)
+# ----------------------------------------------------------------------
+def selected_line(project=None) -> list[tuple[float, float]] | None:
+    """The line selected in the project, ``(lon, lat)`` vertices: the objects
+    selected in the first line layer that has some, joined end to end (a road
+    is often several objects). None when nothing is selected, ``[]`` when the
+    objects do not make one line."""
+    project = project or QgsProject.instance()
+    for layer in project.mapLayers().values():
+        if (
+            not isinstance(layer, QgsVectorLayer)
+            or layer.geometryType() != Qgis.GeometryType.Line
+            or not layer.selectedFeatureCount()
+        ):
+            continue
+        parts = []
+        for feature in layer.selectedFeatures():
+            shape = feature.geometry()
+            if shape.isMultipart():
+                parts += shape.asMultiPolyline()
+            elif not shape.isEmpty():
+                parts.append(shape.asPolyline())
+        joined = QgsGeometry.fromMultiPolylineXY(parts).mergeLines()
+        joined.transform(_to_wgs84(layer.crs(), project))
+        lines = joined.asMultiPolyline() if joined.isMultipart() else None
+        if lines is None:
+            lines = [joined.asPolyline()]
+        lines = [line for line in lines if len(line) > 1]
+        if len(lines) != 1:
+            return []
+        return [(round(p.x(), 7), round(p.y(), 7)) for p in lines[0]]
+    return None
+
+
+def corridor_outline(line, half_width_m: float) -> list[tuple[float, float]]:
+    """The band of ``half_width_m`` metres on each side of a line of
+    ``(lon, lat)`` vertices, rounded at its ends: its exterior ring."""
+    if len(line) < 2:
+        return []
+    metric = QgsCoordinateReferenceSystem(exclusion.metric_crs(*line[0]))
+    project = QgsProject.instance()
+    shape = QgsGeometry.fromPolylineXY([QgsPointXY(*point) for point in line])
+    shape.transform(
+        QgsCoordinateTransform(QgsCoordinateReferenceSystem(WGS84), metric, project)
+    )
+    return exterior_ring(
+        shape.buffer(half_width_m, BUFFER_SEGMENTS), _to_wgs84(metric, project)
+    )
 
 
 # ----------------------------------------------------------------------

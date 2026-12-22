@@ -97,3 +97,17 @@ def test_procedures_of_the_zone_for_the_day():
     (step,) = missions.procedure_steps(zone, date(2027, 4, 1), TODAY)
     assert step.state == zone_plan.OPEN
     assert zone.planned_from == "2027-06-01"  # the zone is left alone
+
+
+def test_a_line_is_kept_with_its_width():
+    from Telepilot_FR.core.mission import LINE, Place
+
+    line = ((3.8, 43.6), (3.81, 43.6100001))
+    place = Place(LINE, 3.805, 43.605, (3.8, 43.6, 3.81, 43.61), line=line)
+    assert Place.from_dict(place.to_dict()) is None  # no width
+    data = {**place.to_dict(), "half_width_m": 20}
+    again = Place.from_dict(data)
+    assert again.line[1] == (3.81, 43.61) and again.half_width_m == 20.0
+    assert again.key() == Place.from_dict(again.to_dict()).key()
+    assert Place.from_dict({**data, "line": [[3.8, 43.6]]}) is None
+    assert Place.from_dict({**data, "line": "x"}) is None

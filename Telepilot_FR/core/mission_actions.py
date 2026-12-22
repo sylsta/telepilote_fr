@@ -44,7 +44,9 @@ class MissionContext:
     :ivar zone: the :class:`~Telepilot_FR.core.zone.FlightZone` of the place,
         or None.
     :ivar outline: ``(lon, lat)`` WGS 84 vertices of the area, not closed;
-        empty for a point or when no place is chosen.
+        empty for a point or when no place is chosen; the band around a line.
+    :ivar line: ``(lon, lat)`` vertices when the place is a line, else empty.
+    :ivar half_width_m: metres on each side of the line, else None.
     :ivar point: ``(lon, lat)`` when the place is a point, else None.
     :ivar height_limit_m: lowest height limit above the ground known: 120 m,
         the one of the flight zone, those found by the checks shown.
@@ -66,6 +68,8 @@ class MissionContext:
     height_limit_m: float = 120.0
     aerodrome_ceiling: bool = False
     proposed_name: str = ""
+    line: tuple[tuple[float, float], ...] = ()
+    half_width_m: float | None = None
     data: Any = None
     #: The data of every plugin, by key (see :func:`for_action`).
     all_data: dict[str, Any] = field(default_factory=dict, repr=False)

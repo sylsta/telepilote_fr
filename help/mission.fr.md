@@ -80,6 +80,8 @@ mission. Sans extension de ce genre, rien ne s'affiche.
 - *Mission FlyPath* : la mission affichée par FlyPath dans le projet ;
 - *Zone de vol* : une [zone de vol](zones.md) avec contour, choisie dans
   une seconde liste ;
+- *Ligne* : une route, un cours d'eau, une haie… (voir
+  [plus bas](#une-ligne)) ;
 - *Point* : un point de décollage (voir [plus bas](#un-point-de-decollage)).
 
 Chaque section prend du lieu ce qu'il lui faut :
@@ -88,6 +90,7 @@ Chaque section prend du lieu ce qu'il lui faut :
 | --- | --- | --- | --- |
 | Rectangle, vue, mission FlyPath | le rectangle | son centre | le rectangle |
 | Zone de vol | son polygone | son premier point de décollage, sinon le centre de son contour | son rectangle englobant |
+| Ligne | la bande autour de la ligne | le centre de son rectangle englobant | son rectangle englobant |
 | Point | le point | le point | un carré autour du point |
 
 Quand le lieu est une zone de vol, ou un point de décollage d'une zone, les
@@ -101,6 +104,20 @@ couches hors ligne, c'est une couche du projet, **Zone hors ligne (marge de
 1 km)** : elle comprend la marge, se décoche comme les autres et disparaît
 quand on quitte la page (elle n'est pas emportée hors ligne et ne demande
 rien à la fermeture de QGIS).
+
+### Une ligne
+
+Pour un vol le long d'un ouvrage ou d'un cours d'eau (*corridor*) :
+
+- **Tracer** : cliquez les sommets sur la carte, double-cliquez pour finir ;
+- **Objets sélectionnés** : ceux que vous avez sélectionnés dans une couche de
+  lignes, par exemple les tronçons d'une route de la BD TOPO. Ils sont mis bout
+  à bout ; s'ils ne se suivent pas, l'extension le dit.
+
+La **demi-largeur** (20 m par défaut) est la distance couverte de chaque côté :
+les vérifications portent sur cette bande. La ligne et sa largeur sont gardées
+avec la mission. Une version plus ancienne de Télépilote FR ouvre la mission
+sans son lieu, et ne l'efface pas.
 
 ### Un point de décollage
 

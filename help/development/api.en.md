@@ -151,8 +151,8 @@ found = api.find_mission(mission_id)  # (mission, library) or None
 ```
 
 A mission is a JSON file of the `missions` sub-folder of a library
-(`Telepilot_FR.core.mission`). Its `place` has a `kind` (`zone`, `point` or
-`area`), a point (`lon`, `lat`), a `box` in degrees and, for a flight zone,
+(`Telepilot_FR.core.mission`). Its `place` has a `kind` (`zone`, `point`,
+`line` or `area`), a point (`lon`, `lat`), a `box` in degrees and, for a flight zone,
 `zone_id`. The flights logged from it have its identifier in `mission_id`.
 
 ## Adding actions to the mission
@@ -181,7 +181,8 @@ api.unregister_mission_action("my_plugin.prepare")  # in unload
 The actions of one plugin share one button: the first registered is the
 button, the others are in its menu. They receive a `MissionContext`
 (`Telepilot_FR.core.mission_actions`): day, category, drone, pilot, flight
-zone, `outline` (empty for a point), `point`, `height_limit_m` (the lowest
+zone, `outline` (empty for a point), `point`, `line` and `half_width_m` (since
+version 8; the outline is then the band around the line), `height_limit_m` (the lowest
 limit above the ground known: 120 m, the flight zone, the checks shown),
 `aerodrome_ceiling`, `name` and `proposed_name` (the name of a mission not
 saved yet), and `data`.

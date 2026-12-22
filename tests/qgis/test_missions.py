@@ -358,3 +358,79 @@ def test_action_of_another_plugin(world, monkeypatch):
         api.unregister_mission_action("fpp.prepare")
         api.unregister_mission_action("fpp.open")
     assert page.actions_row.rows == [] and not page.actions_row.isVisibleTo(page)
+
+
+def test_a_line_as_place(world):
+    """A corridor: drawn or taken from selected objects, checked as a band,
+    saved with the mission."""
+    from qgis.core import QgsFeature, QgsGeometry, QgsPointXY, QgsVectorLayer
+
+    from Telepilot_FR.gui.area_picker import EXTENT_LINE
+
+    page = world.make()
+    picker = page.picker
+    assert not picker.use_selected_line()  # nothing selected
+    layer = QgsVectorLayer("LineString?crs=EPSG:4326", "Roads", "memory")
+    parts = [
+        [(LON, LAT), (LON + 0.002, LAT)],
+        [(LON + 0.004, LAT + 0.001), (LON + 0.002, LAT)],  # the other way round
+        [(LON + 1, LAT), (LON + 1.1, LAT)],
+    ]
+    features = []
+    for part in parts:
+        feature = QgsFeature()
+        feature.setGeometry(
+            QgsGeometry.fromPolylineXY([QgsPointXY(x, y) for x, y in part])
+        )
+        features.append(feature)
+    layer.dataProvider().addFeatures(features)
+    world.project.addMapLayer(layer)
+    layer.selectAll()
+    assert not picker.use_selected_line()  # two lines apart
+    ids = sorted(f.id() for f in layer.getFeatures())
+    layer.selectByIds(ids[:2])
+    assert picker.use_selected_line() and picker.choice() == EXTENT_LINE
+    line = picker.line()
+    assert len(line) == 3 and line[1] == pytest.approx((LON + 0.002, LAT))
+
+    # The band, 20 m on each side, is what is checked.
+    area = page.checks.target_area()
+    assert area.is_polygon
+    _width, height = area.sides_m()
+    assert height == pytest.approx(111 + 40, abs=2)  # 0.001° and twice 20 m
+    context = page.mission_context()
+    assert context.line == line and context.half_width_m == 20
+    assert len(context.outline) > 4 and context.point is None
+    picker.width_spin.setValue(50)
+    assert page.checks.target_area().sides_m()[1] == pytest.approx(211, abs=2)
+
+    # Saved, then opened again.
+    bar = page.missions
+    path = bar.save()
+    assert not bar.is_changed()
+    picker.width_spin.setValue(30)
+    assert bar.is_changed()
+    bar._ask = lambda *_: False
+    bar.new()
+    picker.set_point(LON, LAT)
+    assert picker.line() == () and page.mission_context().line == ()
+    assert bar.open(path)
+    assert picker.width_spin.value() == 50 and len(picker.line()) == 3
+    assert not bar.is_changed()
+
+
+def test_a_line_drawn_on_the_map(world):
+    from qgis.core import QgsPointXY
+
+    picker = world.make().picker
+    picker.combo.setCurrentIndex(picker.combo.findData("line"))
+    assert picker.box() is None and not picker.line_row.isHidden()
+    picker.start_drawing()
+    tool = world.canvas.mapTool()
+    x, y = offline.lonlat_to_mercator(LON, LAT)
+    tool.add(QgsPointXY(x, y))
+    assert not tool.finish()  # one vertex is no line
+    tool.add(QgsPointXY(x + 100, y))
+    assert tool.finish()
+    assert len(picker.line()) == 2 and world.canvas.mapTool() is not tool
+    assert picker.box() is not None

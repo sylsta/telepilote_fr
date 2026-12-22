@@ -79,6 +79,7 @@ Without such a plugin, nothing is shown.
 - *FlyPath mission*: the mission shown by FlyPath in the project;
 - *Flight zone*: a [flight zone](zones.md) with an outline, chosen in a
   second list;
+- *Line*: a road, a river, a hedge… (see [below](#a-line));
 - *Point*: a take-off point (see [below](#a-take-off-point)).
 
 Each section takes what it needs from the place:
@@ -87,6 +88,7 @@ Each section takes what it needs from the place:
 | --- | --- | --- | --- |
 | Rectangle, view, FlyPath mission | the rectangle | its centre | the rectangle |
 | Flight zone | its polygon | its first take-off point, else the centre of its outline | its bounding rectangle |
+| Line | the band around the line | the centre of its bounding rectangle | its bounding rectangle |
 | Point | the point | the point | a square around the point |
 
 When the place is a flight zone, or a take-off point of a zone, the checks
@@ -98,6 +100,20 @@ the map** (the polygon and the rectangle for a flight zone). For the offline
 layers, it is a layer of the project, **Offline area (margin of 1 km)**: it
 includes the margin, is unticked like any other and goes when the page is
 left (it is not taken offline and QGIS asks nothing about it when closing).
+
+### A line
+
+For a flight along a structure or a river (a *corridor*):
+
+- **Draw**: click the vertices on the map, double-click to finish;
+- **Selected objects**: those you selected in a line layer, for instance the
+  sections of a road of the BD TOPO. They are joined end to end; if they do not
+  follow each other, the plugin says so.
+
+The **half width** (20 m by default) is the distance covered on each side: the
+checks look at this band. The line and its width are kept with the mission. An
+older version of Télépilote FR opens the mission without its place, and does
+not erase it.
 
 ### A take-off point
 

@@ -53,6 +53,7 @@ from qgis.PyQt.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 from Telepilot_FR.core import offline, profile, verification, zone_plan
 from Telepilot_FR.core.mission import (
     AREA,
+    LINE,
     POINT,
     ZONE,
     Place,
@@ -286,6 +287,10 @@ class ZonePage(QWidget):
             point=(
                 self.picker.points.point_or_centre() if self.picker.is_point else None
             ),
+            line=self.picker.line(),
+            half_width_m=(
+                float(self.picker.width_spin.value()) if self.picker.line() else None
+            ),
             height_limit_m=limit.height_m,
             aerodrome_ceiling=self._restriction_ceiling() is not None,
             all_data=self.missions.plugin_data(),
@@ -320,6 +325,15 @@ class ZonePage(QWidget):
         east, north = offline.mercator_to_lonlat(box.xmax, box.ymax)
         kind = AREA if zone is None else ZONE
         centre = (west + east) / 2, (south + north) / 2
+        line = self.picker.line()
+        if line:
+            return Place(
+                LINE,
+                *centre,
+                (west, south, east, north),
+                line=line,
+                half_width_m=float(self.picker.width_spin.value()),
+            )
         if zone is not None:
             centre = zone.takeoff() or centre
         return Place(kind, *centre, (west, south, east, north), zone_id, zone_name)
@@ -363,6 +377,8 @@ class ZonePage(QWidget):
             return True
         if place.kind == POINT:
             self.picker.set_point(place.lon, place.lat, zone, place.takeoff)
+        elif place.kind == LINE:
+            self.picker.set_line(place.line, place.half_width_m)
         elif place.box is not None:
             xmin, ymin = offline.lonlat_to_mercator(place.box[0], place.box[1])
             xmax, ymax = offline.lonlat_to_mercator(place.box[2], place.box[3])

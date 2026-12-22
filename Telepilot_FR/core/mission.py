@@ -20,11 +20,13 @@ JSON layout (format version 1)::
       "drone_id": "…", "drone_name": "Mavic 3E",
       "pilot": "Sylvain Théry",
       "place": {
-        "kind": "zone",                    zone, point or area
+        "kind": "zone",                    zone, point, line or area
         "zone_id": "…", "zone_name": "…",  the flight zone, if any
         "lon": 3.87, "lat": 43.61,         the point, or the centre
         "takeoff": "North",                name of the take-off point
-        "box": [3.86, 43.60, 3.88, 43.62]  west, south, east, north
+        "box": [3.86, 43.60, 3.88, 43.62], west, south, east, north
+        "line": [[3.86, 43.60], …],        a line only: its vertices,
+        "half_width_m": 20                 and the band on each side
       },
       "last_checks": {"status": "limited", "date": "…", "day": "2026-12-23"},
       "sheet": "/home/…/sheet.pdf",
@@ -71,9 +73,10 @@ FORMAT_ID = "telepilote-mission"
 FORMAT_VERSION = 1
 ID_NAMESPACE = "telepilote-mission"
 
-#: Kinds of place: a flight zone (its polygon), a point, a rectangle.
-ZONE, POINT, AREA = "zone", "point", "area"
-KINDS = (ZONE, POINT, AREA)
+#: Kinds of place: a flight zone (its polygon), a point, a rectangle, a line
+#: with a band on each side (a version that does not know it keeps it as is).
+ZONE, POINT, AREA, LINE = "zone", "point", "area", "line"
+KINDS = (ZONE, POINT, AREA, LINE)
 
 _KNOWN_KEYS = {
     "format",
@@ -125,6 +128,8 @@ class Place:
     zone_id: str = ""
     zone_name: str = ""
     takeoff: str = ""
+    line: tuple[tuple[float, float], ...] = ()
+    half_width_m: float | None = None
 
     def __post_init__(self):
         for name in ("lon", "lat"):
@@ -133,6 +138,9 @@ class Place:
                 object.__setattr__(self, name, round(value, 6))
         if self.box is not None:
             object.__setattr__(self, "box", tuple(round(v, 6) for v in self.box))
+        if self.line:
+            line = tuple((round(x, 6), round(y, 6)) for x, y in self.line)
+            object.__setattr__(self, "line", line)
 
     def key(self) -> tuple:
         """What tells this place from another one: a flight zone stays the
@@ -141,10 +149,12 @@ class Place:
             return (ZONE, self.zone_id)
         if self.kind == POINT:
             return (POINT, self.lon, self.lat, self.zone_id)
+        if self.kind == LINE:
+            return (LINE, self.line, self.half_width_m)
         return (self.kind, self.box)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        data = {
             "kind": self.kind,
             "zone_id": self.zone_id,
             "zone_name": self.zone_name,
@@ -153,6 +163,10 @@ class Place:
             "takeoff": self.takeoff,
             "box": list(self.box) if self.box else None,
         }
+        if self.line:
+            data["line"] = [list(vertex) for vertex in self.line]
+            data["half_width_m"] = self.half_width_m
+        return data
 
     @classmethod
     def from_dict(cls, data: Any) -> Place | None:
@@ -164,6 +178,10 @@ class Place:
         values = [_float(v) for v in box] if isinstance(box, (list, tuple)) else []
         if len(values) != 4 or None in values:
             values = None
+        try:
+            line = tuple((float(x), float(y)) for x, y in data.get("line") or ())
+        except (TypeError, ValueError):
+            line = ()
         found = cls(
             data["kind"],
             lon,
@@ -172,7 +190,11 @@ class Place:
             _text(data.get("zone_id")),
             _text(data.get("zone_name")),
             _text(data.get("takeoff")),
+            line,
+            _float(data.get("half_width_m")),
         )
+        if found.kind == LINE and (len(line) < 2 or not found.half_width_m):
+            return None
         if found.kind == POINT and (lon is None or lat is None):
             return None
         if found.kind == AREA and found.box is None:

@@ -3824,6 +3824,46 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Around the point</source>
         <translation>Autour du point</translation>
     </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="147"/>
+        <source>Line</source>
+        <translation>Ligne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="186"/>
+        <source>Selected objects</source>
+        <translation>Objets sélectionnés</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="188"/>
+        <source>The objects selected in a line layer (roads, rivers, hedges…), joined end to end</source>
+        <translation>Les objets sélectionnés dans une couche de lignes (routes, cours d&apos;eau, haies…), mis bout à bout</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="198"/>
+        <source>Distance covered on each side of the line: this band is checked</source>
+        <translation>Distance couverte de chaque côté de la ligne : c&apos;est cette bande qui est vérifiée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="204"/>
+        <source>Half width</source>
+        <translation>Demi-largeur</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="360"/>
+        <source>Click the vertices of the line on the map, double-click to finish; right click removes the last one</source>
+        <translation>Cliquez les sommets de la ligne sur la carte, double-cliquez pour finir ; un clic droit retire le dernier</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="498"/>
+        <source>Select one or more objects of a line layer first.</source>
+        <translation>Sélectionnez d&apos;abord un ou plusieurs objets d&apos;une couche de lignes.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="500"/>
+        <source>The objects selected do not make one line: select objects that follow each other.</source>
+        <translation>Les objets sélectionnés ne forment pas une seule ligne : sélectionnez des objets qui se suivent.</translation>
+    </message>
 </context>
 <context>
     <name>LidarDownload</name>
