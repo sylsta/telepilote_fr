@@ -268,6 +268,13 @@ class LayerSource:
         object. ``uniqueGeometryType=yes`` tells the OGR provider that every
         object has that type, so that it does not read the whole feature
         type to count the objects.
+    :ivar has_z: WFS layers read by the QGIS WFS provider: True when the
+        objects have Z values while the schema of the feature type does not
+        say so (ZICAD, most BD TOPO layers, read on the Géoplateforme WFS on
+        22 December 2026). QGIS 4 then warns "Received feature geometry has Z
+        values but the layer type does not"; ``forceInitialGetFeature`` makes
+        it take the geometry type from a first object instead. QGIS 3 has
+        neither the warning nor the setting, and ignores it.
     :ivar label_field: vector layers: the field written as a label on each
         object ("": no label). The labels follow the visibility scale of the
         layer.
@@ -298,6 +305,7 @@ class LayerSource:
     legend: bool = True
     geometry_type: str = ""
     download_whole: bool = True
+    has_z: bool = False
     label_field: str = ""
     subset: str = ""
 
@@ -340,6 +348,7 @@ CATALOG: tuple[LayerSource, ...] = (
         # The zones as objects (the decree of each zone in the attributes),
         # instead of the WMTS image of the same name.
         kind=WFS,
+        has_z=True,
         url=GEOPF_WFS,
         layer="ORTHOIMAGERY.ORTHOPHOS.RESTRICTEDAREAS:arrete",
         crs="EPSG:2154",
@@ -619,6 +628,7 @@ CATALOG: tuple[LayerSource, ...] = (
             "Layers", "Power lines of the BD TOPO; drawn from 1:50,000."
         ),
         kind=WFS,
+        has_z=True,
         url=GEOPF_WFS,
         layer="BDTOPO_V3:ligne_electrique",
         crs="EPSG:4326",
@@ -636,6 +646,7 @@ CATALOG: tuple[LayerSource, ...] = (
             "Layers", "Point structures of the BD TOPO; drawn from 1:25,000."
         ),
         kind=WFS,
+        has_z=True,
         url=GEOPF_WFS,
         layer="BDTOPO_V3:construction_ponctuelle",
         crs="EPSG:4326",
@@ -653,6 +664,7 @@ CATALOG: tuple[LayerSource, ...] = (
             "from 1:25,000.",
         ),
         kind=WFS,
+        has_z=True,
         url=GEOPF_WFS,
         layer="BDTOPO_V3:construction_lineaire",
         crs="EPSG:4326",
@@ -668,6 +680,7 @@ CATALOG: tuple[LayerSource, ...] = (
             "Buildings of the BD TOPO, with their height; drawn from 1:10,000.",
         ),
         kind=WFS,
+        has_z=True,
         url=GEOPF_WFS,
         layer="BDTOPO_V3:batiment",
         crs="EPSG:4326",
@@ -698,6 +711,7 @@ CATALOG: tuple[LayerSource, ...] = (
             "aircraft; drawn from 1:1,000,000.",
         ),
         kind=WFS,
+        has_z=True,
         url=GEOPF_WFS,
         layer="BDTOPO_V3:piste_d_aerodrome",
         crs="EPSG:4326",
@@ -1292,7 +1306,8 @@ def qgis_uri(source: LayerSource) -> tuple[str, str]:
       address, percent-encoded because it holds ``&`` itself);
     * WFS goes to the ``WFS`` provider, as ``key='value'`` pairs; the
       features are only requested for the extent of the map
-      (``restrictToRequestBBOX``), in pages;
+      (``restrictToRequestBBOX``), in pages; the geometry type of the layers
+      with :attr:`LayerSource.has_z` is taken from a first object;
     * WFS with a :attr:`LayerSource.geometry_type` goes to the ``ogr``
       provider: one GetFeature request for the whole feature type in
       GeoJSON (GDAL reads an ``http(s)`` address whose response is JSON),
@@ -1370,5 +1385,7 @@ def qgis_uri(source: LayerSource) -> tuple[str, str]:
             ("url", source.url),
             ("version", source.wfs_version),
         ]
+        if source.has_z:
+            pairs.append(("forceInitialGetFeature", "true"))
         return " ".join(f"{k}='{v}'" for k, v in pairs), "WFS"
     raise ValueError(f"No online source for {source.id}")

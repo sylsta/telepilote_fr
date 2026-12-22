@@ -233,6 +233,18 @@ def test_wfs_uri():
     assert f"url='{catalog.CENTIPEDE_CONTROL_WFS}'" in uri
 
 
+def test_wfs_layers_with_z_take_their_type_from_an_object():
+    # QGIS 4 warns when the objects have Z values that the schema of the
+    # feature type does not announce; the setting does nothing in QGIS 3.
+    with_z = {"zicad", "power_lines", "point_structures", "linear_structures"}
+    with_z |= {"buildings", "runways"}
+    for source in catalog.BY_ID.values():
+        if source.kind != catalog.WFS or source.geometry_type:
+            continue
+        uri, _provider = catalog.qgis_uri(source)
+        assert ("forceInitialGetFeature='true'" in uri) == (source.id in with_z)
+
+
 def test_centipede_bases_downloaded_whole():
     # One GeoJSON of all the bases (WFS 1.0.0: TYPENAME, not TYPENAMES), so
     # that a base outside the map still has its range circle drawn on it.
