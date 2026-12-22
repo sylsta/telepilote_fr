@@ -34,7 +34,9 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
 - **Flight zones**: the sites where the team flies, drawn on the map,
   taken from the FlyPath mission or from an object selected, with their
   outline (edited with QGIS's vertex tool), take-off points, height limit
-  and planned category, shown on the map with their flights from the log.
+  and planned category, shown on the map with their flights from the log;
+  the procedures each zone needs, with by when to ask them from the days
+  planned for its flights.
 - **Take-off point** (map centre, point picked, FlyPath mission, flight
   zone), chosen
   once for:

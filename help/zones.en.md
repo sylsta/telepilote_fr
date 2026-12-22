@@ -6,10 +6,6 @@ points, a height limit and the category of the flights planned there. Each
 zone is a small file of a [library](settings.md), like a drone card: in a
 team library, everyone works on the same sites.
 
-!!! note "Next step"
-    A zone will keep the procedures it needs (requested, obtained) with
-    their deadlines.
-
 ## Creating a zone
 
 **New zone** offers four ways:
@@ -51,7 +47,10 @@ double click (or **Edit…**) to edit the form.
 
 Under the list, the zone selected: its description, its area (ha) and the
 length of its outline, its height limit, its category, its last checks,
-and its flights and hours from the [flight log](flights.md).
+its flights and hours from the [flight log](flights.md), the days planned
+for its next flights and its procedures with their deadlines (see
+[below](#procedures-and-deadlines)). **Procedures…**, next to **Edit…**,
+opens them.
 
 ## Outline and take-off points
 
@@ -87,6 +86,46 @@ The zone can also be chosen in these tabs (**Flight zone**). The checks of
 a zone are kept with it: their result and their day are its *last
 checks*, the zone is named on the PDF sheet, and **Log this flight…**
 proposes it in the [flight log](flights.md), its name as place.
+
+## Procedures and deadlines
+
+The checks of a zone (Point or Mission tab) add to it the procedures they
+found that are a request to someone: ZICAD derogation, authorisation in
+the core of a national park, agreement of the ONF in a public forest,
+conditions of a UAS zone, declaration to the prefect in an agglomeration,
+notification to the armed forces in a military low flying area. A
+procedure the zone already has keeps where it stands; nothing is removed.
+
+**Procedures…** opens the days planned for the next flights (**Flights
+planned**, from the first to the last day) and the procedures of the
+zone: where each stands (to do, requested, obtained, not needed), the
+days it was requested and obtained, the end of validity, a reference and
+a note (dates as `YYYY-MM-DD`). **Add** offers the others: night
+derogation, or another procedure typed by hand. The column **When** says
+by when to ask each procedure, counted from the first day of the flights:
+
+| Procedure | When |
+| --- | --- |
+| ZICAD derogation, authorisation of the park, agreement of the ONF | 60 days before at the latest (two months) |
+| Night derogation | 30 days before at the latest |
+| Declaration to the prefect (agglomeration) | from 30 to 10 working days before: every day but Sundays and the public holidays of metropolitan France, neither the day of the declaration nor the first day of the flights counted |
+| Notification to the armed forces | for each day of flights, on AlphaTango: from two days before at 4:00 to the day at 4:00 (Paris time) |
+| Conditions of a UAS zone, other | no lead time known: ask the authority |
+
+A procedure is marked ✕ when it is late (or obtained but valid only until
+a day before the last day of the flights), ⚠ when it must be asked within
+14 days. The list shows the mark of the zone (*✕ procedure*, *⚠
+procedure*), and the details under it the days planned and every
+procedure with its state. More than 7 days planned: a declaration to the
+prefect needs supporting documents (a contract, the agreement of the
+owner…).
+
+!!! note "Indicative"
+    These deadlines come from the rules read in their sources (each
+    procedure gives its source in the [checks](verification.md)): the
+    authorities may answer later or ask for more, and a department may
+    have its own rules. The public holidays of Alsace-Moselle and of the
+    overseas departments are not counted.
 
 ## Other actions
 

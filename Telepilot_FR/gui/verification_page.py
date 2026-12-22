@@ -33,7 +33,8 @@ Layout (narrow panel)::
   shared with the wind); used alone (tests), the page makes its own;
 * a flight zone chosen (its take-off point, or its polygon in the Mission
   tab) is kept with the report (``zone_id``, ``zone_name``) and its result
-  is sent with ``zoneChecked`` to be written in the zone.
+  is sent with ``zoneChecked`` to be written in the zone, with the
+  procedures found that the zone keeps (core/zone_plan.py).
 """
 
 from __future__ import annotations
@@ -63,7 +64,14 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
-from Telepilot_FR.core import checks, contacts, procedures, sia, verification
+from Telepilot_FR.core import (
+    checks,
+    contacts,
+    procedures,
+    sia,
+    verification,
+    zone_plan,
+)
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import check_sheet, sia_files, style
 from Telepilot_FR.gui.layer_styles import restriction_label
@@ -234,8 +242,9 @@ class VerificationPage(QWidget):
     #: from them (gui/flights_page.py).
     logFlightRequested = pyqtSignal(object, object, str)  # noqa: N815
     #: Checks of a flight zone done: (zone id, worst status, "point" or
-    #: "area"), to be kept as the last checks of the zone.
-    zoneChecked = pyqtSignal(str, str, str)  # noqa: N815
+    #: "area", [(procedure code, label)…] of the procedures the zone keeps),
+    #: to be kept as the last checks and procedures of the zone.
+    zoneChecked = pyqtSignal(str, str, str, object)  # noqa: N815
 
     def __init__(
         self,
@@ -558,8 +567,11 @@ class VerificationPage(QWidget):
             report = replace(report, zone_id=zone.id, zone_name=zone.name)
         self.show_report(report)
         if zone is not None:
+            found = zone_plan.found_procedures(
+                procedures.procedures(report, self.drone())
+            )
             self.zoneChecked.emit(
-                zone.id, report.worst(), "area" if self.is_area else "point"
+                zone.id, report.worst(), "area" if self.is_area else "point", found
             )
 
     def checked_zone(self):
@@ -1300,6 +1312,24 @@ class VerificationPage(QWidget):
                         link,
                     )
                 ],
+            )
+        if code == procedures.MILITARY_NOTICE:
+            return (
+                self.tr("Military low flying area"),
+                self.tr(
+                    "A drone of more than {} g is notified beforehand to the armed "
+                    "forces on AlphaTango: at the earliest {} days before the "
+                    "flight at {}:00, at the latest on its day at {}:00 (Paris "
+                    "time), {} hours at most per notification. The areas are "
+                    "active Monday to Friday; the other restrictions still apply."
+                ).format(
+                    facts.get("mass_g"),
+                    facts.get("days"),
+                    facts.get("hour"),
+                    facts.get("hour"),
+                    facts.get("hours"),
+                ),
+                [(self.tr("AlphaTango"), link, link)],
             )
         if code == procedures.A3_DISTANCE:
             return (

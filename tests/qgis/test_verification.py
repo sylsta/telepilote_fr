@@ -427,7 +427,10 @@ def test_flight_zone_at_the_point_and_over_its_polygon(
         assert "Flight zone: Vignes (Bas)" in page.picker.point_label.text()
         assert page.check()
         assert (page.report.zone_id, page.report.zone_name) == (vignes.id, "Vignes")
-        assert checked == [(vignes.id, page.report.worst(), "point")]
+        assert len(checked) == 1
+        zone_id, worst, kind, found = checked[0]
+        assert (zone_id, worst, kind) == (vignes.id, page.report.worst(), "point")
+        assert isinstance(found, list)  # the procedures the zone keeps
         assert "Flight zone: Vignes" in check_sheet.sheet_html(page, page.report)
         # Another point leaves the zone.
         page.picker.use_map_centre()

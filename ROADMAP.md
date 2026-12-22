@@ -14,9 +14,9 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
   every layer and service against the real data, with remote pilots.
 - **Flight zones**: sites used again and again, kept in the libraries
   (the core, the **Flight zones** tab and its use by the Point and
-  Mission tabs, the checks and the flight log are done); next, the
-  procedures of each zone followed (to do, requested, obtained) with
-  their deadlines from the day of the flight.
+  Mission tabs, the checks, the flight log, and the procedures of each
+  zone with their deadlines from the days planned are done); next,
+  feedback from the remote pilots in the field.
 - **FlyPath bridge** (through FlyPath Plus): a flight zone sent to
   FlyPath as its survey area, and a FlyPath mission brought back as a
   zone.

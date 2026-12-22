@@ -87,7 +87,10 @@ found = api.find_zone(zone_id)  # (zone, library) or None
 A flight zone is a site used again and again: a polygon (`outline`, WGS 84
 `(lon, lat)` vertices, not closed), take-off points, a height limit, the
 procedures it needs and where they stand (`procedures`: `code`, `status`
-todo, requested, obtained or not_needed, dates, reference). It is a JSON
+todo, requested, obtained or not_needed, dates, reference) and the days
+planned for its next flights (`planned_from`, `planned_to`, ISO dates or
+""; `Telepilot_FR.core.zone_plan.steps(zone, day)` gives by when to ask
+each procedure and its state on a day). It is a JSON
 file of the `zones` sub-folder of a library; its format is described in
 the docstring of `Telepilot_FR.core.zone`. A flight of the log points at
 its zone by `zone_id`.

@@ -7,10 +7,6 @@ vols qui y sont prévus. Chaque zone est un petit fichier d'une
 [bibliothèque](settings.md), comme une fiche drone : dans une bibliothèque
 d'équipe, tout le monde travaille sur les mêmes sites.
 
-!!! note "Prochaine étape"
-    Une zone gardera les démarches qu'elle demande (demandées, obtenues)
-    avec leurs échéances.
-
 ## Créer une zone
 
 **Nouvelle zone** propose quatre façons :
@@ -54,8 +50,11 @@ Filtrez-les par nom, description ou notes ; double-clic (ou
 
 Sous la liste, la zone sélectionnée : sa description, sa surface (ha) et
 la longueur de son contour, sa hauteur maximale, sa catégorie, ses
-dernières vérifications, et ses vols et heures d'après le
-[carnet de vol](flights.md).
+dernières vérifications, ses vols et heures d'après le
+[carnet de vol](flights.md), les jours prévus pour ses prochains vols et
+ses démarches avec leurs échéances (voir
+[plus bas](#demarches-et-echeances)). **Démarches…**, à côté de
+**Modifier…**, les ouvre.
 
 ## Contour et points de décollage
 
@@ -97,6 +96,48 @@ vérifications d'une zone sont gardées avec elle : leur résultat et leur
 jour sont ses *dernières vérifications*, la zone est nommée sur la fiche
 PDF, et **Noter ce vol…** la propose dans le [carnet de vol](flights.md),
 son nom comme lieu.
+
+## Démarches et échéances
+
+Les vérifications d'une zone (onglet Point ou Mission) lui ajoutent les
+démarches trouvées qui sont une demande à quelqu'un : dérogation ZICAD,
+autorisation dans le cœur d'un parc national, accord de l'ONF en forêt
+publique, conditions d'une zone UAS, déclaration au préfet en
+agglomération, notification au ministère des Armées dans une zone de vol à
+basse hauteur militaire. Une démarche que la zone a déjà garde où elle en
+est ; rien n'est retiré.
+
+**Démarches…** ouvre les jours prévus pour les prochains vols (**Vols
+prévus**, du premier au dernier jour) et les démarches de la zone : où
+chacune en est (à faire, demandée, obtenue, inutile), les jours où elle a
+été demandée et obtenue, la fin de validité, une référence et une note
+(dates au format `AAAA-MM-JJ`). **Ajouter** propose les autres : dérogation
+de nuit, ou une autre démarche saisie à la main. La colonne **Quand** dit
+avant quand demander chaque démarche, comptée depuis le premier jour des
+vols :
+
+| Démarche | Quand |
+| --- | --- |
+| Dérogation ZICAD, autorisation du parc, accord de l'ONF | au plus tard 60 jours avant (deux mois) |
+| Dérogation de nuit | au plus tard 30 jours avant |
+| Déclaration au préfet (agglomération) | de 30 à 10 jours ouvrables avant : tous les jours sauf les dimanches et les jours fériés de métropole, sans compter le jour de la déclaration ni le premier jour des vols |
+| Notification au ministère des Armées | pour chaque jour de vol, sur AlphaTango : de deux jours avant à 4 h au jour même à 4 h (heure de Paris) |
+| Conditions d'une zone UAS, autre | pas de délai connu : voir avec l'autorité |
+
+Une démarche est marquée ✕ quand elle est en retard (ou obtenue mais
+valable seulement jusqu'à un jour avant le dernier jour des vols), ⚠
+quand elle doit être demandée dans les 14 jours. La liste montre la marque
+de la zone (*✕ démarche*, *⚠ démarche*), et le détail sous la liste les
+jours prévus et chaque démarche avec son état. Plus de 7 jours prévus :
+une déclaration au préfet demande des justificatifs (un contrat, l'accord
+du propriétaire…).
+
+!!! note "Indicatif"
+    Ces échéances viennent des règles lues dans leurs sources (chaque
+    démarche donne sa source dans les [vérifications](verification.md)) :
+    les autorités peuvent répondre plus tard ou demander davantage, et un
+    département peut avoir ses propres règles. Les jours fériés
+    d'Alsace-Moselle et des départements d'outre-mer ne sont pas comptés.
 
 ## Autres actions
 

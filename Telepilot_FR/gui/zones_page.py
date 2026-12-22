@@ -9,10 +9,11 @@ Layout (narrow panel)::
     │ ⇄ Vignes du Pic Saint-Loup       │  From a layer…
     │   12.4 ha · 2 take-offs · 120 m  │  two-line list, every library
     └──────────────────────────────────┘
-    details of the zone selected (outline, take-offs, last checks, flights)
+    details of the zone selected (outline, take-offs, last checks, flights,
+    days planned and procedures with their deadlines)
     Outline   [Edit] [Clear]                 QGIS's vertex tool
     Take-off  [list] [+ Add] [− Remove]      a click on the map
-    [Edit…] [Use ▾] [Zoom] [⋯]               Use: Point tab, Mission tab
+    [Edit…] [Procedures…] [Use ▾] [Zoom] [⋯] Use: Point tab, Mission tab
 
 * the zones of every available library, by name, filtered;
 * a new zone is drawn on the map (gui/zone_map.py :class:`PolygonTool`),
@@ -31,15 +32,20 @@ Layout (narrow panel)::
 *Use* gives the zone to the Point tab (its first take-off point) or to the
 Mission tab (its polygon) through ``pointRequested`` and ``areaRequested``,
 or to the actions registered by other plugins (core/zone_actions.py);
-the checks made there come back through :meth:`ZonesPage.record_checks`.
-The procedures of a zone (core/zone.py ``procedures``) get their interface
-with their deadlines next.
+the checks made there come back through :meth:`ZonesPage.record_checks`,
+with the procedures they found that are requests to someone
+(core/zone_plan.py ``TRACKED``): they are added to the zone, to do.
+*Procedures…* (gui/zone_procedures.py) gives the days planned for the next
+flights and where each procedure stands; by when to ask it follows from
+the first day (core/zone_plan.py). The list marks a zone with a procedure
+late (✕) or due within 14 days (⚠).
 """
 
 from __future__ import annotations
 
 import contextlib
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 
 from qgis.core import (
@@ -76,12 +82,12 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR import api
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import zone as zones
-from Telepilot_FR.core import zone_actions
+from Telepilot_FR.core import zone_actions, zone_plan
 from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.zone import FlightZone, Takeoff
-from Telepilot_FR.gui import style, zone_map
+from Telepilot_FR.gui import messages, style, zone_map
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.flights_page import STATUS_MARKS, category_label
 from Telepilot_FR.gui.layer_feature_dialog import LayerFeatureDialog
@@ -93,6 +99,7 @@ from Telepilot_FR.gui.list_view import (
     SUBTITLE_ROLE,
     setup_two_line_tree,
 )
+from Telepilot_FR.gui.zone_procedures import ZoneProceduresDialog
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.log_handler import CRITICAL, WARNING, PlgLogger
@@ -205,10 +212,16 @@ class ZonesPage(QWidget):
         choose: Callable | None = None,
         flights: Callable | None = None,
         pick_feature: Callable | None = None,
+        edit_procedures: Callable | None = None,
+        today: Callable | None = None,
     ):
         """
         :param edit: ``edit(zone, libraries or None, library) -> (zone,
             library) or None``: the form (the tests give their own).
+        :param edit_procedures: ``edit_procedures(zone) -> zone or None``:
+            the procedures of a zone (gui/zone_procedures.py by default).
+        :param today: returns the day the deadlines are seen from
+            (``date.today`` by default; the tests give a fixed day).
         :param ask: ``ask(title, text) -> bool``.
         :param ask_text: ``ask_text(title, label, default) -> str or None``.
         :param choose: ``choose(title, labels) -> index or None``.
@@ -227,6 +240,8 @@ class ZonesPage(QWidget):
         self._choose = choose or self._input_choice
         self._flights = flights or _flight_log
         self._pick_feature = pick_feature or self._run_layer_dialog
+        self._edit_procedures = edit_procedures or self._run_procedures_dialog
+        self._today = today or date.today
         self.libraries: list[Library] = []
         self._entries: dict[str, tuple] = {}
         self._totals: dict[str, flight_log.Totals] = {}
@@ -357,6 +372,13 @@ class ZonesPage(QWidget):
         self.use_button.setToolTip(
             self.tr("Check the zone, see its wind, take it offline, download its data")
         )
+        self.procedures_button = QPushButton(self.tr("Procedures…"))
+        self.procedures_button.setToolTip(
+            self.tr(
+                "Days planned for the next flights, and the procedures of the zone "
+                "with by when to ask them"
+            )
+        )
         self.zoom_button = QPushButton(self.tr("Zoom"))
         self.zoom_button.setToolTip(self.tr("Zoom the map to the zone"))
         self.duplicate_action = QAction(self.tr("Duplicate…"), self)
@@ -372,6 +394,7 @@ class ZonesPage(QWidget):
         self.more_button.setMenu(more)
         actions = QHBoxLayout()
         actions.addWidget(self.edit_button, 1)
+        actions.addWidget(self.procedures_button)
         actions.addWidget(self.use_button)
         actions.addWidget(self.zoom_button)
         actions.addWidget(self.more_button)
@@ -402,6 +425,7 @@ class ZonesPage(QWidget):
         self.add_takeoff_button.clicked.connect(lambda: self.start_takeoff())
         self.remove_takeoff_button.clicked.connect(lambda: self.remove_takeoff())
         self.edit_button.clicked.connect(lambda: self.edit_selected())
+        self.procedures_button.clicked.connect(lambda: self.edit_procedures())
         self.zoom_button.clicked.connect(lambda: self.zoom_to_selected())
         self.use_point_action.triggered.connect(lambda *_: self.use_as_point())
         self.use_area_action.triggered.connect(lambda *_: self.use_as_area())
@@ -504,6 +528,11 @@ class ZonesPage(QWidget):
         mark = STATUS_MARKS.get(zone.last_checks.get("status", ""), "")
         if mark:
             parts.append(mark)
+        worst = zone_plan.worst(zone_plan.steps(zone, self._today()))
+        if worst in (zone_plan.LATE, zone_plan.ENDS):
+            parts.append("✕ " + self.tr("procedure"))
+        elif worst == zone_plan.DUE:
+            parts.append("⚠ " + self.tr("procedure"))
         return " · ".join(parts)
 
     def details(self, zone: FlightZone) -> str:
@@ -544,6 +573,18 @@ class ZonesPage(QWidget):
                     totals.flights, totals.hours
                 )
             )
+        first, last = zone_plan.planned_days(zone)
+        if first is not None:
+            lines.append(
+                self.tr("Flights planned on {}").format(first.isoformat())
+                if last == first
+                else self.tr("Flights planned from {} to {}").format(
+                    first.isoformat(), last.isoformat()
+                )
+            )
+        today = self._today()
+        for step in zone_plan.steps(zone, today):
+            lines.append(messages.plan_line(step, today))
         if zone.notes:
             lines.append(zone.notes)
         return "\n".join(lines)
@@ -603,6 +644,7 @@ class ZonesPage(QWidget):
         self.remove_takeoff_button.setEnabled(has and bool(zone.takeoffs))
         for widget in (
             self.edit_button,
+            self.procedures_button,
             self.use_button,
             self.zoom_button,
             self.more_button,
@@ -823,6 +865,29 @@ class ZonesPage(QWidget):
             self.refresh(path)
         return path
 
+    def _run_procedures_dialog(self, zone: FlightZone):
+        dialog = ZoneProceduresDialog(zone, self._today(), self)
+        if dialog.exec() != qenum(QDialog, "DialogCode.Accepted"):
+            return None
+        return dialog.apply()
+
+    def edit_procedures(self):
+        """The days planned and the procedures of the zone selected.
+
+        :return: the path written, or None.
+        """
+        selected = self._selected()
+        if selected is None or selected[0] is None or self._editor is not None:
+            return None
+        zone, library, _entry = selected
+        result = self._edit_procedures(zone.copy())
+        if result is None:
+            return None
+        path = self._save(result, library)
+        if path is not None:
+            self.refresh(path)
+        return path
+
     # Outline ---------------------------------------------------------------
     def edit_outline(self) -> bool:
         selected = self._selected()
@@ -965,6 +1030,7 @@ class ZonesPage(QWidget):
         clone.name = self.tr("{} (copy)").format(zone.name)
         clone.procedures = []
         clone.last_checks = {}
+        clone.planned_from = clone.planned_to = ""
         result = self._edit(clone, self._available(), library)
         if result is None:
             return None
@@ -1050,18 +1116,22 @@ class ZonesPage(QWidget):
         self.areaRequested.emit(zone)
         return True
 
-    def record_checks(self, zone_id: str, status: str, kind: str = "point"):
+    def record_checks(self, zone_id: str, status: str, kind: str = "point", found=None):
         """Keep the result of checks made on a zone (Point or Mission tab)
-        as its last checks.
+        as its last checks, and add the procedures they found that the
+        zone does not have yet (to do).
 
         :param kind: ``point`` (its take-off point) or ``area`` (its
             polygon).
+        :param found: ``(code, label)`` of the procedures of the checks
+            kept in a zone (core/zone_plan.py ``found_procedures``).
         :return: the path written, or None (zone not found or not saved).
         """
         for entry, library in self._entries.values():
             if entry.ok and not entry.is_conflict and entry.item.id == zone_id:
                 zone = entry.item.copy()
                 zone.last_checks = {"status": status, "date": now_iso(), "kind": kind}
+                zone_plan.add_found(zone, found or ())
                 path = self._save(zone, library)
                 if path is not None:
                     self.refresh()

@@ -34,8 +34,9 @@ objet sélectionné (une parcelle, une forêt…), avec leur contour, leurs
 points de décollage, leur hauteur maximale et leur catégorie prévue,
 affichés sur la carte ; le contour se modifie avec l'outil de sommets de
 QGIS. Une zone sert ensuite aux onglets Point et Mission (son point de
-décollage, son polygone), ses vérifications sont gardées avec elle, et les
-vols notés y renvoient.
+décollage, son polygone), ses vérifications sont gardées avec elle avec
+les démarches trouvées, la date limite de chacune découle des jours prévus
+pour ses vols, et les vols notés y renvoient.
 
 **Point** : le [point de décollage](point.md), choisi une fois (centre de
 la carte, point cliqué, mission FlyPath ou zone de vol), pour deux sections :

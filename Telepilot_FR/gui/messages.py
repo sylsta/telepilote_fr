@@ -265,3 +265,109 @@ def pilot_issue_text(
     return _translate(
         "Messages", "No certificate of {} covers the category {} (Pilots section)."
     ).format(pilot_name, category)
+
+
+# ----------------------------------------------------------------------
+# Procedures of the flight zones (core/zone_plan.py)
+# ----------------------------------------------------------------------
+def zone_procedure_name(code: str) -> str:
+    """Short name of a procedure of a flight zone."""
+    from Telepilot_FR.core import procedures, zone_plan
+
+    texts = {
+        procedures.ZICAD: _translate("Messages", "ZICAD derogation"),
+        procedures.PARK_CORE: _translate("Messages", "Authorisation of the park"),
+        procedures.PUBLIC_FOREST: _translate("Messages", "Agreement of the ONF"),
+        procedures.SIA_ZONE: _translate("Messages", "Conditions of the UAS zone"),
+        procedures.AGGLOMERATION: _translate("Messages", "Declaration to the prefect"),
+        procedures.MILITARY_NOTICE: _translate(
+            "Messages", "Notification to the armed forces"
+        ),
+        procedures.NIGHT: _translate("Messages", "Night derogation"),
+        zone_plan.OTHER: _translate("Messages", "Other procedure"),
+    }
+    return texts.get(code, code)
+
+
+def zone_status_label(status: str) -> str:
+    """Where a procedure of a zone stands (core/zone.py STATUSES)."""
+    from Telepilot_FR.core import zone as zones
+
+    texts = {
+        zones.TODO: _translate("Messages", "To do"),
+        zones.REQUESTED: _translate("Messages", "Requested"),
+        zones.OBTAINED: _translate("Messages", "Obtained"),
+        zones.NOT_NEEDED: _translate("Messages", "Not needed"),
+    }
+    return texts.get(status, status)
+
+
+def window_text(window) -> str:
+    """When a procedure is asked: ``by 2027-01-09``, ``from 2027-02-02 to
+    2027-02-25``, ``each day: from 2 days before, 4:00``, or ``—``."""
+    from Telepilot_FR.core import procedures
+
+    if window is None or window.latest is None:
+        return "—"
+    if window.each_day:
+        return _translate(
+            "Messages",
+            "each day of flights: from {} days before, {}:00, to the day, {}:00",
+        ).format(
+            procedures.MILITARY_NOTICE_DAYS,
+            procedures.MILITARY_NOTICE_HOUR,
+            procedures.MILITARY_NOTICE_HOUR,
+        )
+    if window.earliest is not None:
+        return _translate("Messages", "from {} to {}").format(
+            window.earliest.isoformat(), window.latest.isoformat()
+        )
+    return _translate("Messages", "by {}").format(window.latest.isoformat())
+
+
+def plan_state_text(step, today) -> str:
+    """A procedure of a zone on ``today``: ``✕ late (by 2027-01-09)``,
+    ``⚠ to ask by 2027-02-25 (12 days)``, ``requested``..."""
+    from Telepilot_FR.core import zone as zones
+    from Telepilot_FR.core import zone_plan
+
+    window = step.window
+    state = step.state
+    if state == zone_plan.LATE:
+        return "✕ " + _translate("Messages", "late: {}").format(window_text(window))
+    if state == zone_plan.ENDS:
+        return "✕ " + _translate(
+            "Messages", "valid until {}, before the last day of flights"
+        ).format(step.procedure.valid_until)
+    if state == zone_plan.DUE:
+        return "⚠ " + _translate("Messages", "to ask {} ({} days left)").format(
+            window_text(window), (window.latest - today).days
+        )
+    if state == zone_plan.WAIT:
+        return _translate("Messages", "not yet: {}").format(window_text(window))
+    if state == zone_plan.OPEN:
+        return _translate("Messages", "to ask {}").format(window_text(window))
+    if state == zone_plan.TO_DO:
+        return _translate("Messages", "to do")
+    if state == zone_plan.REQUESTED:
+        if step.procedure.requested:
+            return _translate("Messages", "requested on {}").format(
+                step.procedure.requested
+            )
+        return _translate("Messages", "requested")
+    if step.procedure.status == zones.NOT_NEEDED:
+        return _translate("Messages", "not needed")
+    if step.procedure.valid_until:
+        return "✓ " + _translate("Messages", "obtained, valid until {}").format(
+            step.procedure.valid_until
+        )
+    return "✓ " + _translate("Messages", "obtained")
+
+
+def plan_line(step, today) -> str:
+    """``Declaration to the prefect: ⚠ to ask from … (12 days left)``, with
+    what it is about."""
+    name = zone_procedure_name(step.procedure.code)
+    if step.procedure.label:
+        name = f"{name} ({step.procedure.label})"
+    return f"{name}: {plan_state_text(step, today)}"

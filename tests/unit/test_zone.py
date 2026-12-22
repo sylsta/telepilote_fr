@@ -23,7 +23,12 @@ def _zone(**values):
 
 
 def test_round_trip_and_unknown_keys():
-    zone = _zone(category="A3", origin=zones.ORIGIN_FLYPATH)
+    zone = _zone(
+        category="A3",
+        origin=zones.ORIGIN_FLYPATH,
+        planned_from="2027-03-10",
+        planned_to="2027-03-12",
+    )
     state = zone.add_procedure("public_forest", "Forêt domaniale X")
     state.status = zones.REQUESTED
     state.requested = "2026-11-02"
@@ -36,6 +41,7 @@ def test_round_trip_and_unknown_keys():
     assert again.outline == TRIANGLE
     assert again.takeoffs[0].name == "Chemin"
     assert again.procedures[0].status == zones.REQUESTED
+    assert (again.planned_from, again.planned_to) == ("2027-03-10", "2027-03-12")
     # What does not fit is left out, not refused.
     data.update(
         outline=[[3.8, 43.7], ["x", 1], [3.9]],
@@ -43,12 +49,17 @@ def test_round_trip_and_unknown_keys():
         procedures=[{"code": ""}, {"code": "zicad", "status": "weird"}],
         max_height_m="high",
         last_checks="x",
+        planned={"from": "10/03/2027", "to": None},
     )
     odd = FlightZone.from_dict(data)
     assert odd.outline == [(3.8, 43.7)]
     assert len(odd.takeoffs) == 1
     assert [(p.code, p.status) for p in odd.procedures] == [("zicad", zones.TODO)]
     assert odd.max_height_m is None and odd.last_checks == {}
+    assert (odd.planned_from, odd.planned_to) == ("", "")
+    # A zone of a version without days planned.
+    del data["planned"]
+    assert FlightZone.from_dict(data).planned_from == ""
     for bad in (
         [],
         {"format": "x"},

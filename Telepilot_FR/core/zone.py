@@ -25,6 +25,11 @@ File format (``format`` = ``telepilote-zone``, ``format_version`` = 1)::
       "max_height_m": 120,
       "category": "A3",           planned (core/flight.py CATEGORIES)
       "origin": "drawn",          drawn, flypath, layer, ""
+      "planned": {"from": "2027-03-10", "to": "2027-03-12"},
+                                  days of the next flights ("" unknown;
+                                  "to" empty for one day); the deadlines
+                                  of the procedures follow from them
+                                  (core/zone_plan.py)
       "procedures": [
         {"code": "public_forest", "label": "Forêt domaniale de …",
          "status": "requested", "requested": "2026-11-02",
@@ -35,7 +40,9 @@ File format (``format`` = ``telepilote-zone``, ``format_version`` = 1)::
       "created": "…", "modified": "…", "modified_by": "…"
     }
 
-Keys this version does not know are kept (``extra``) and written back.
+Keys this version does not know are kept (``extra``) and written back
+(``planned`` was added without changing the version: an older version
+keeps it).
 
 :meth:`FlightZone.area` gives the zone to the checks
 (core/verification.py): its polygon, or its first take-off point when it
@@ -48,6 +55,7 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -86,6 +94,7 @@ _KNOWN_KEYS = {
     "max_height_m",
     "category",
     "origin",
+    "planned",
     "procedures",
     "last_checks",
     "notes",
@@ -101,6 +110,15 @@ class ZoneFormatError(ItemFormatError):
 
 def _text(value: Any) -> str:
     return "" if value is None else str(value).strip()
+
+
+def _iso_day(value: Any) -> str:
+    """A ``YYYY-MM-DD`` date, or "" for anything else."""
+    text = _text(value)[:10]
+    try:
+        return date.fromisoformat(text).isoformat()
+    except ValueError:
+        return ""
 
 
 def _float(value: Any) -> float | None:
@@ -141,6 +159,9 @@ class ProcedureState:
         ``public_forest``...), or ``other`` for one typed by hand.
     :ivar label: what it is about (the site, the forest...).
     :ivar valid_until: end of validity of an authorisation, if any.
+
+    When it must be asked, from the days planned for the flights of the
+    zone, is computed by core/zone_plan.py.
     """
 
     code: str
@@ -195,6 +216,10 @@ class FlightZone:
     max_height_m: float | None = DEFAULT_MAX_HEIGHT_M
     category: str = ""
     origin: str = ""
+    #: First and last day of the next flights (ISO dates, "" unknown; the
+    #: last empty for one day).
+    planned_from: str = ""
+    planned_to: str = ""
     procedures: list[ProcedureState] = field(default_factory=list)
     last_checks: dict[str, Any] = field(default_factory=dict)
     notes: str = ""
@@ -317,6 +342,7 @@ class FlightZone:
                 "max_height_m": self.max_height_m,
                 "category": self.category,
                 "origin": self.origin,
+                "planned": {"from": self.planned_from, "to": self.planned_to},
                 "procedures": [p.to_dict() for p in self.procedures],
                 "last_checks": dict(self.last_checks),
                 "notes": self.notes,
@@ -365,6 +391,7 @@ class FlightZone:
         procedures = [ProcedureState.from_dict(p) for p in data.get("procedures") or []]
         last = data.get("last_checks")
         height = data.get("max_height_m")
+        planned = data.get("planned") if isinstance(data.get("planned"), dict) else {}
         return cls(
             name=name.strip(),
             description=_text(data.get("description")),
@@ -373,6 +400,8 @@ class FlightZone:
             max_height_m=_float(height) if height is not None else None,
             category=_text(data.get("category")),
             origin=_text(data.get("origin")),
+            planned_from=_iso_day(planned.get("from")),
+            planned_to=_iso_day(planned.get("to")),
             procedures=[p for p in procedures if p is not None],
             last_checks=dict(last) if isinstance(last, dict) else {},
             notes=_text(data.get("notes")),

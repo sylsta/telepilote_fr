@@ -301,6 +301,96 @@ def test_use_and_last_checks(qgis_app, personal_root, project):
         destroy(page)
 
 
+def test_procedures_and_their_deadlines(qgis_app, personal_root, project):
+    """The checks bring the procedures the zone keeps; Procedures… gives
+    the days planned, and the list and the details show what is late."""
+    from datetime import date
+
+    from Telepilot_FR.core import procedures as rules
+    from Telepilot_FR.gui.zone_procedures import (
+        COL_STATUS,
+        COL_WHEN,
+        ZoneProceduresDialog,
+    )
+
+    today = date(2027, 1, 20)
+    edited = []
+
+    def plan(zone):
+        edited.append(zone)
+        zone.planned_from, zone.planned_to = "2027-03-10", "2027-03-12"
+        return zone
+
+    page = ZonesPage(
+        project=project,
+        edit=Form(),
+        ask=lambda *_: True,
+        flights=list,
+        edit_procedures=plan,
+        today=lambda: today,
+    )
+    try:
+        page.create(SQUARE, [], "drawn")
+        zone = page.selected_zone()
+        found = [(rules.ZICAD, "Prison"), (rules.AGGLOMERATION, "")]
+        assert page.record_checks(zone.id, "forbidden", "area", found) is not None
+        zone = page.selected_zone()
+        assert [(p.code, p.status) for p in zone.procedures] == [
+            (rules.ZICAD, zones.TODO),
+            (rules.AGGLOMERATION, zones.TODO),
+        ]
+        # Again: nothing added, where they stand kept.
+        page.record_checks(zone.id, "forbidden", "area", found)
+        assert len(page.selected_zone().procedures) == 2
+        assert page.procedures_button.isEnabled()
+        assert page.edit_procedures() is not None
+        zone = page.selected_zone()
+        assert zone.planned_from == "2027-03-10"
+        details = page.details_label.text()
+        assert "Flights planned from 2027-03-10 to 2027-03-12" in details
+        assert "ZICAD derogation (Prison): ✕ late: by 2027-01-09" in details
+        assert "Declaration to the prefect: not yet: from" in details
+        item = page.tree.topLevelItem(0)
+        assert "✕ procedure" in item.data(0, SUBTITLE_ROLE)
+    finally:
+        page.shutdown()
+        destroy(page)
+
+    # The dialog itself.
+    dialog = ZoneProceduresDialog(zone, today)
+    try:
+        assert dialog.planned_check.isChecked()
+        assert dialog.table.rowCount() == 2
+        assert dialog.table.item(0, COL_WHEN).text().startswith("✕ late")
+        assert "ZICAD derogation (Prison)" in dialog.help_label.text()
+        # Requested: no longer late.
+        combo = dialog.table.cellWidget(0, COL_STATUS)
+        combo.setCurrentIndex(combo.findData(zones.REQUESTED))
+        assert dialog.table.item(0, COL_WHEN).text() == "requested"
+        row = dialog.add(rules.NIGHT)
+        assert (
+            dialog.table.item(row, COL_WHEN).text().startswith("to ask by 2027-02-08")
+        )
+        # A week and a day: the declaration needs supporting documents.
+        from qgis.PyQt.QtCore import QDate
+
+        dialog.last_edit.setDate(QDate(2027, 3, 17))
+        assert "More than 7 days planned" in dialog.help_label.text()
+        dialog.planned_check.setChecked(False)
+        assert dialog.planned() == ("", "")
+        assert "Tick Flights planned" in dialog.help_label.text()
+        result = dialog.apply()
+        assert [p.code for p in result.procedures] == [
+            rules.ZICAD,
+            rules.AGGLOMERATION,
+            rules.NIGHT,
+        ]
+        assert result.procedures[0].status == zones.REQUESTED
+        assert result.planned_from == ""
+    finally:
+        destroy(dialog)
+
+
 def test_actions_of_other_plugins(qgis_app, personal_root, project):
     from Telepilot_FR import api
     from Telepilot_FR.core import zone_actions

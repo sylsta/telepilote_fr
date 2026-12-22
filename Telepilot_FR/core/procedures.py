@@ -60,6 +60,13 @@ Rules (December 2026):
   and temporary bans are taken (prisons, events): they are published in
   the collection of administrative acts of the prefecture, in no
   dataset; always reminded;
+* **military low flying areas** (read on 22 December 2026): where the
+  remark of the restriction map asks for a prior notification of the
+  drones of more than 900 g, the flight is notified to the armed forces on
+  AlphaTango, at the earliest two days before at 4:00 and at the latest on
+  the day at 4:00 (Paris time), one notification covering 12 hours at
+  most; the areas are active Monday to Friday; other restrictions still
+  apply (DSAC guide of the specific category, § 18.1 c and § 19.6);
 * **gatherings of people**: never flown over in the open category; always
   reminded;
 * **private property**: overflight allowed if it does not hinder the
@@ -125,6 +132,12 @@ SOURCES: dict[str, tuple[str, str]] = {
         "forêts domaniales de l'Est francilien (démarche numérique)",
         "https://demarche.numerique.gouv.fr/commencer/gestiondesautorisationsenforet",
     ),
+    "military": (
+        "Guide DSAC catégorie spécifique du 9 mars 2026, § 18.1 c et 19.6 "
+        "(notification préalable au ministère des Armées sur AlphaTango), "
+        "lu le 22 décembre 2026",
+        "https://alphatango.aviation-civile.gouv.fr",
+    ),
     "prefectures": (
         "Les préfectures (ministère de l'Intérieur) ; exemple : arrêté "
         "préfectoral de l'Ariège du 28 juillet 2026 portant réglementation de "
@@ -157,6 +170,7 @@ PROTECTED = "protected"
 SIA_ZONE = "sia_zone"
 OPEN_FORBIDDEN = "open_forbidden"
 AGGLOMERATION = "agglomeration"
+MILITARY_NOTICE = "military_notice"
 A3_DISTANCE = "a3_distance"
 NIGHT = "night"
 OPERATOR = "operator"
@@ -196,6 +210,14 @@ ONF_NOTICE_DAYS = 60
 #: counted).
 PREFECT_NOTICE_WORKING_DAYS = 10
 PREFECT_NOTICE_MAX_WORKING_DAYS = 30
+#: Notification to the armed forces in a military low flying area: drones
+#: of more than MILITARY_MASS_G; from MILITARY_NOTICE_DAYS before the day
+#: of the flight, at MILITARY_NOTICE_HOUR (Paris time), to that day at the
+#: same hour; MILITARY_NOTICE_HOURS covered by one notification at most.
+MILITARY_MASS_G = 900
+MILITARY_NOTICE_DAYS = 2
+MILITARY_NOTICE_HOUR = 4
+MILITARY_NOTICE_HOURS = 12
 
 
 @dataclass(frozen=True)
@@ -318,6 +340,10 @@ def procedures(
                 )
             )
 
+        military = _military_notice(restrictions.items, aircraft)
+        if military is not None:
+            out.append(military)
+
     residential = found.get(verification.RESIDENTIAL)
     if residential is not None and residential.status == checks.LIMITED:
         mark = aircraft.class_mark if aircraft is not None else ""
@@ -366,6 +392,31 @@ def procedures(
 
     out.extend(_drone_procedures(aircraft))
     return out
+
+
+def _military_notice(items, aircraft: drone.Drone | None) -> Procedure | None:
+    """The notification to the armed forces, when a restriction of the map
+    asks for it (its remark) and the drone is heavier than
+    :data:`MILITARY_MASS_G` or not known."""
+    if not any(
+        "notification préalable" in _text(item.get("remark")).lower() for item in items
+    ):
+        return None
+    mass = aircraft.mass_g if aircraft is not None else None
+    if mass is not None and mass <= MILITARY_MASS_G:
+        return None
+    return Procedure(
+        MILITARY_NOTICE,
+        checks.LIMITED,
+        {
+            "mass_g": MILITARY_MASS_G,
+            "days": MILITARY_NOTICE_DAYS,
+            "hour": MILITARY_NOTICE_HOUR,
+            "hours": MILITARY_NOTICE_HOURS,
+        },
+        SOURCES["military"][1],
+        "military",
+    )
 
 
 def department(insee: str) -> str:

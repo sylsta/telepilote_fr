@@ -32,7 +32,9 @@ object selected (a parcel, a forest…), with their outline, take-off
 points, height limit and planned category, shown on the map; the outline
 is edited with QGIS's vertex tool. A zone is then used by the Point and
 Mission tabs (its take-off point, its polygon), its checks are kept with
-it, and the flights logged there point at it.
+it with the procedures they found, by when to ask each one follows from
+the days planned for its flights, and the flights logged there point at
+it.
 
 **Point**: the [take-off point](point.md), chosen once (map centre, a
 point picked, the FlyPath mission or a flight zone), for two sections:

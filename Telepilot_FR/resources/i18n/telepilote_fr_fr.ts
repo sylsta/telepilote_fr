@@ -1657,6 +1657,136 @@ Cette version : modifiée le {} par {}.</translation>
         <source>No practical training certificate {} for {} (Pilots section): a standard scenario needs it besides the CATS.</source>
         <translation>Aucune attestation de formation pratique {} pour {} (section Télépilotes) : un scénario standard l&apos;exige en plus du CATS.</translation>
     </message>
+    <message>
+        <location filename="../../gui/messages.py" line="278"/>
+        <source>ZICAD derogation</source>
+        <translation>Dérogation ZICAD</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="279"/>
+        <source>Authorisation of the park</source>
+        <translation>Autorisation du parc</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="280"/>
+        <source>Agreement of the ONF</source>
+        <translation>Accord de l&apos;ONF</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="281"/>
+        <source>Conditions of the UAS zone</source>
+        <translation>Conditions de la zone UAS</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="282"/>
+        <source>Declaration to the prefect</source>
+        <translation>Déclaration au préfet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="283"/>
+        <source>Notification to the armed forces</source>
+        <translation>Notification au ministère des Armées</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="286"/>
+        <source>Night derogation</source>
+        <translation>Dérogation de nuit</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="287"/>
+        <source>Other procedure</source>
+        <translation>Autre démarche</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="297"/>
+        <source>To do</source>
+        <translation>À faire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="298"/>
+        <source>Requested</source>
+        <translation>Demandée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="299"/>
+        <source>Obtained</source>
+        <translation>Obtenue</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="300"/>
+        <source>Not needed</source>
+        <translation>Inutile</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="313"/>
+        <source>each day of flights: from {} days before, {}:00, to the day, {}:00</source>
+        <translation>chaque jour de vol : de {} jours avant, {} h, au jour même, {} h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="322"/>
+        <source>from {} to {}</source>
+        <translation>du {} au {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="325"/>
+        <source>by {}</source>
+        <translation>au plus tard le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="337"/>
+        <source>late: {}</source>
+        <translation>en retard : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="339"/>
+        <source>valid until {}, before the last day of flights</source>
+        <translation>valable jusqu&apos;au {}, avant le dernier jour des vols</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="343"/>
+        <source>to ask {} ({} days left)</source>
+        <translation>à demander {} (encore {} jours)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="347"/>
+        <source>not yet: {}</source>
+        <translation>pas encore : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="349"/>
+        <source>to ask {}</source>
+        <translation>à demander {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="351"/>
+        <source>to do</source>
+        <translation>à faire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="354"/>
+        <source>requested on {}</source>
+        <translation>demandée le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="357"/>
+        <source>requested</source>
+        <translation>demandée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="359"/>
+        <source>not needed</source>
+        <translation>inutile</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="361"/>
+        <source>obtained, valid until {}</source>
+        <translation>obtenue, valable jusqu&apos;au {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="364"/>
+        <source>obtained</source>
+        <translation>obtenue</translation>
+    </message>
 </context>
 <context>
     <name>Offline</name>
@@ -3930,6 +4060,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Declaration in a populated area (CERFA 15476)</source>
         <translation>Déclaration en zone peuplée (CERFA 15476)</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1318"/>
+        <source>Military low flying area</source>
+        <translation>Zone de vol à basse hauteur militaire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1319"/>
+        <source>A drone of more than {} g is notified beforehand to the armed forces on AlphaTango: at the earliest {} days before the flight at {}:00, at the latest on its day at {}:00 (Paris time), {} hours at most per notification. The areas are active Monday to Friday; the other restrictions still apply.</source>
+        <translation>Un drone de plus de {} g est notifié au préalable au ministère des Armées sur AlphaTango : au plus tôt {} jours avant le vol à {} h, au plus tard le jour même à {} h (heure de Paris), {} heures au plus par notification. Les zones sont actives du lundi au vendredi ; les autres restrictions restent applicables.</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -5349,6 +5489,31 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The object &apos;{}&apos; has no polygon nor point.</source>
         <translation>L&apos;objet « {} » n&apos;a ni polygone ni point.</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="375"/>
+        <source>Procedures…</source>
+        <translation>Démarches…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="377"/>
+        <source>Days planned for the next flights, and the procedures of the zone with by when to ask them</source>
+        <translation>Jours prévus pour les prochains vols, et les démarches de la zone avec avant quand les demander</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="533"/>
+        <source>procedure</source>
+        <translation>démarche</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="579"/>
+        <source>Flights planned on {}</source>
+        <translation>Vols prévus le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="581"/>
+        <source>Flights planned from {} to {}</source>
+        <translation>Vols prévus du {} au {}</translation>
+    </message>
 </context>
 <context>
     <name>LayerFeatureDialog</name>
@@ -5565,6 +5730,119 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/pilots_page.py" line="391"/>
         <source>Delete pilot</source>
         <translation>Supprimer le télépilote</translation>
+    </message>
+</context>
+<context>
+    <name>ZoneProceduresDialog</name>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="84"/>
+        <source>Procedures of {}</source>
+        <translation>Démarches de {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="88"/>
+        <source>Flights planned</source>
+        <translation>Vols prévus</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="93"/>
+        <source>First day of the flights: the deadlines are counted from it</source>
+        <translation>Premier jour des vols : les échéances sont comptées depuis ce jour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="96"/>
+        <source>Last day of the flights (the first one for a single day)</source>
+        <translation>Dernier jour des vols (le premier pour un seul jour)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="100"/>
+        <source>from</source>
+        <translation>du</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="102"/>
+        <source>to</source>
+        <translation>au</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="109"/>
+        <source>Procedure</source>
+        <translation>Démarche</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="110"/>
+        <source>About</source>
+        <translation>Objet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="111"/>
+        <source>When</source>
+        <translation>Quand</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="112"/>
+        <source>Status</source>
+        <translation>État</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="113"/>
+        <source>Requested</source>
+        <translation>Demandée le</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="114"/>
+        <source>Obtained</source>
+        <translation>Obtenue le</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="115"/>
+        <source>Valid until</source>
+        <translation>Valable jusqu&apos;au</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="116"/>
+        <source>Reference</source>
+        <translation>Référence</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="117"/>
+        <source>Note</source>
+        <translation>Remarque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="127"/>
+        <source>Dates as YYYY-MM-DD; When: by when to ask it, from the first day of the flights</source>
+        <translation>Dates au format AAAA-MM-JJ ; Quand : avant quand la demander, depuis le premier jour des vols</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="133"/>
+        <source>Add</source>
+        <translation>Ajouter</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="143"/>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="150"/>
+        <source>Indicative deadlines, from the rules read in their sources (Checks of the Point and Mission tabs): the authorities may answer later or ask for more. Working days: every day but Sunday and the public holidays of metropolitan France.</source>
+        <translation>Échéances indicatives, d&apos;après les règles lues dans leurs sources (Vérifications des onglets Point et Mission) : les autorités peuvent répondre plus tard ou demander davantage. Jours ouvrables : tous les jours sauf le dimanche et les jours fériés de métropole.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="309"/>
+        <source>Row {}: &apos;{}&apos; is not a date (YYYY-MM-DD).</source>
+        <translation>Ligne {} : « {} » n&apos;est pas une date (AAAA-MM-JJ).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="316"/>
+        <source>Tick Flights planned and give the days: the deadlines follow.</source>
+        <translation>Cochez Vols prévus et donnez les jours : les échéances en découlent.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_procedures.py" line="322"/>
+        <source>More than 7 days planned: a declaration to the prefect needs supporting documents (contract, agreement of the owner…).</source>
+        <translation>Plus de 7 jours prévus : une déclaration au préfet demande des justificatifs (contrat, accord du propriétaire…).</translation>
     </message>
 </context>
 </TS>

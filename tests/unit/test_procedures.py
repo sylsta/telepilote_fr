@@ -174,3 +174,31 @@ def test_public_forest_and_departments():
         p for p in procedures.procedures(report) if p.code == procedures.PREFECTURE
     )
     assert prefecture.facts["departments"] == ["2A", "34", "48", "974"]
+
+
+def test_military_low_flying_area():
+    """A remark of the restriction map asking for a notification of the
+    drones of more than 900 g: the notification to the armed forces, unless
+    the drone is lighter (DSAC guide, § 19.6)."""
+    report = _report(
+        restrictions=checks.drone_restrictions(
+            [
+                {
+                    "limite": "Hauteur maximale de vol de 60 m *",
+                    "remarque": "Notification préalable obligatoire pour les "
+                    "aéronefs de masse supérieure à 900g",
+                }
+            ]
+        )
+    )
+    found = procedures.procedures(report)
+    military = next(p for p in found if p.code == procedures.MILITARY_NOTICE)
+    assert military.facts == {"mass_g": 900, "days": 2, "hour": 4, "hours": 12}
+    assert military.source == "military"
+    heavy = Drone(name="Matrice", mass_g=3800)
+    light = Drone(name="Mini", mass_g=249)
+    assert procedures.MILITARY_NOTICE in _codes(procedures.procedures(report, heavy))
+    assert procedures.MILITARY_NOTICE not in _codes(
+        procedures.procedures(report, light)
+    )
+    assert procedures.MILITARY_NOTICE not in _codes(procedures.procedures(_report()))

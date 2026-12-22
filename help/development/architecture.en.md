@@ -35,6 +35,9 @@ Telepilot_FR/
 │   ├── zone.py           flight zones: outline, take-off points, height
 │   │                     limit, procedures (zones sub-folder of the libraries)
 │   ├── zone_actions.py   actions added by other plugins to the flight zones
+│   ├── zone_plan.py      procedures of a flight zone: when to ask them from
+│   │                     the days planned, and their state on a day
+│   ├── workdays.py       working days and public holidays of France
 │   ├── pilot.py          remote pilots and their certificates (pilots sub-folder)
 │   ├── deadline.py       dated papers: certificates, insurance…, states, checks
 │   ├── item.py           identifiers, timestamps, file names of JSON items
@@ -54,6 +57,7 @@ Telepilot_FR/
 │   ├── pilots_page.py    the Pilots section of the Drones tab
 │   ├── deadlines_editor.py  table of certificates or papers (pilot, drone)
 │   ├── zones_page.py     the Flight zones tab (list, details, form, actions)
+│   ├── zone_procedures.py  the days planned and procedures of a zone
 │   ├── zone_map.py       the layers of the flight zones, drawing tool,
 │   │                     outline editing, shapes from FlyPath, a selection
 │   │                     or an object of a layer
@@ -392,4 +396,20 @@ each opening, a failing action is reported and skipped). The checks page adds th
 (`Report.zone_id`, `zone_name`), from which the PDF sheet names it and
 draws its polygon and `flight.from_report` fills the flight; its
 `zoneChecked` signal brings the result back to `ZonesPage.record_checks`,
-written as the zone's `last_checks`.
+written as the zone's `last_checks`, with the procedures of the checks the
+zone keeps (`zone_plan.found_procedures`: the requests to someone,
+`TRACKED`), added as to do when the zone does not have them yet
+(`zone_plan.add_found`).
+
+A zone keeps the days planned for its next flights (`planned_from`,
+`planned_to`, the key `planned` of its file) and its procedures
+(`ProcedureState`). `core/zone_plan.py` gives each procedure its window
+(`window`: the latest day, and for the declaration to the prefect the
+earliest one, in working days from `core/workdays.py`; for the
+notification to the armed forces a window repeated for each day of
+flights) and its state on a day (`state`, `steps`: late, ends before the
+last day, due within 14 days, open, too early, to do, requested, done);
+the lead times are the constants of `core/procedures.py`.
+`gui/zone_procedures.py` edits the days and the procedures, the details
+of the zone list them (`messages.plan_line`) and its summary carries the
+mark of the most urgent.
