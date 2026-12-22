@@ -84,12 +84,12 @@
     <message>
         <location filename="../../gui/drone_dialog.py" line="100"/>
         <source>The models of FlyPath&apos;s drone list are offered: choose one to write the model exactly as FlyPath names it, or type another.</source>
-        <translation>Les modèles de la liste de drones de FlyPath sont proposés : choisissez-en un pour écrire le modèle exactement comme FlyPath le nomme, ou saisissez-en un autre.</translation>
+        <translation>Les modèles de la liste de drones de FlyPath sont proposés : en choisir un pour écrire le modèle exactement comme FlyPath le nomme, ou en saisir un autre.</translation>
     </message>
     <message>
         <location filename="../../gui/drone_dialog.py" line="100"/>
         <source>Type the model, e.g. Mavic 3 Enterprise</source>
-        <translation>Saisissez le modèle, par ex. Mavic 3 Enterprise</translation>
+        <translation>Saisir le modèle, par ex. Mavic 3 Enterprise</translation>
     </message>
     <message>
         <location filename="../../gui/drone_dialog.py" line="115"/>
@@ -297,7 +297,7 @@
     <message>
         <location filename="../../gui/drones_page.py" line="183"/>
         <source>Describe your team&apos;s drones here: model, class, mass, serial number, operator number, AlphaTango registration and electronic signalling device. In a team library, everyone sees the same list.</source>
-        <translation>Décrivez ici les drones de votre équipe : modèle, classe, masse, numéro de série, numéro d'exploitant, enregistrement AlphaTango et dispositif de signalement électronique. Dans une bibliothèque d'équipe, tout le monde voit la même liste.</translation>
+        <translation>Décrire ici les drones de votre équipe : modèle, classe, masse, numéro de série, numéro d'exploitant, enregistrement AlphaTango et dispositif de signalement électronique. Dans une bibliothèque d'équipe, tout le monde voit la même liste.</translation>
     </message>
     <message>
         <location filename="../../gui/drones_page.py" line="183"/>
@@ -422,7 +422,7 @@
     <message>
         <location filename="../../gui/drones_page.py" line="525"/>
         <source>Select a drone, or add one with New drone…</source>
-        <translation>Sélectionnez un drone, ou ajoutez-en un avec Nouveau drone…</translation>
+        <translation>Sélectionner un drone, ou en ajouter un avec Nouveau drone…</translation>
     </message>
     <message>
         <location filename="../../gui/drones_page.py" line="529"/>
@@ -432,7 +432,7 @@
     <message>
         <location filename="../../gui/drones_page.py" line="535"/>
         <source>Conflict copy of {} created by the synchronisation of the folder: two versions were saved at the same time. Use Resolve… to keep one, the other or both.</source>
-        <translation>Copie de conflit de {} créée par la synchronisation du dossier : deux versions ont été enregistrées en même temps. Utilisez Résoudre… pour garder l'une, l'autre ou les deux.</translation>
+        <translation>Copie de conflit de {} créée par la synchronisation du dossier : deux versions ont été enregistrées en même temps. Utiliser Résoudre… pour garder l'une, l'autre ou les deux.</translation>
     </message>
     <message>
         <location filename="../../gui/drones_page.py" line="969"/>
@@ -556,7 +556,7 @@
 Answer No to share the card outside your team.</source>
         <translation>Inclure le numéro de série, le numéro d'exploitant, l'enregistrement AlphaTango et l'identifiant du signalement ?
 
-Répondez Non pour partager la fiche hors de votre équipe.</translation>
+Répondre Non pour partager la fiche hors de votre équipe.</translation>
     </message>
     <message>
         <location filename="../../gui/drones_page.py" line="907"/>
@@ -1239,7 +1239,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../core/layer_catalog.py" line="416"/>
         <source>Natura 2000 special protection areas (Birds directive): avoid disturbing the birds; an impact assessment may be required; drawn from 1:1,000,000.</source>
-        <translation>Zones de protection spéciale Natura 2000 (directive Oiseaux) : évitez de déranger les oiseaux ; une évaluation des incidences peut être demandée ; affichées à partir du 1:1 000 000.</translation>
+        <translation>Zones de protection spéciale Natura 2000 (directive Oiseaux) : éviter de déranger les oiseaux ; une évaluation des incidences peut être demandée ; affichées à partir du 1:1 000 000.</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="455"/>
@@ -1254,7 +1254,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../core/layer_catalog.py" line="512"/>
         <source>National hunting and wildlife reserves: avoid disturbing the wildlife; drawn from 1:1,000,000.</source>
-        <translation>Réserves nationales de chasse et de faune sauvage : évitez de déranger la faune ; affichées à partir du 1:1 000 000.</translation>
+        <translation>Réserves nationales de chasse et de faune sauvage : éviter de déranger la faune ; affichées à partir du 1:1 000 000.</translation>
     </message>
     <message>
         <location filename="../../core/layer_catalog.py" line="531"/>
@@ -1277,7 +1277,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/layers_page.py" line="132"/>
         <source>Tick the layers, then Add to project.</source>
-        <translation>Cochez les couches, puis Ajouter au projet.</translation>
+        <translation>Cocher les couches, puis Ajouter au projet.</translation>
     </message>
     <message>
         <location filename="../../gui/layers_page.py" line="133"/>
@@ -1352,7 +1352,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/layers_page.py" line="315"/>
         <source>Tick at least one layer.</source>
-        <translation>Cochez au moins une couche.</translation>
+        <translation>Cocher au moins une couche.</translation>
     </message>
     <message>
         <location filename="../../gui/layers_page.py" line="336"/>
@@ -1422,17 +1422,17 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/layers_page.py" line="442"/>
         <source>UAS zones: cycle of {} outdated since {}: import the current one.</source>
-        <translation>Zones UAS : cycle du {} périmé depuis le {} : importez le cycle en cours.</translation>
+        <translation>Zones UAS : cycle du {} périmé depuis le {} : importer le cycle en cours.</translation>
     </message>
     <message>
         <location filename="../../gui/layers_page.py" line="125"/>
         <source>Layers useful to prepare a flight in France. They go into a Télépilote FR group of the project. Hover a layer for its source and licence; click its info icon for the page of the source.</source>
-        <translation>Couches utiles pour préparer un vol en France. Elles vont dans un groupe Télépilote FR du projet. Survolez une couche pour sa source et sa licence ; cliquez sur son icône d&apos;information pour la page de la source.</translation>
+        <translation>Couches utiles pour préparer un vol en France. Elles vont dans un groupe Télépilote FR du projet. Survoler une couche pour sa source et sa licence ; cliquer sur son icône d&apos;information pour la page de la source.</translation>
     </message>
     <message>
         <location filename="../../gui/layers_page.py" line="191"/>
         <source>The SIA publishes the UAS geographical zones every 28 days (AIRAC cycle): download the ZIP file from its page (free), then import it.</source>
-        <translation>Le SIA publie les zones géographiques UAS tous les 28 jours (cycle AIRAC) : téléchargez le fichier ZIP depuis sa page (gratuit), puis importez-le.</translation>
+        <translation>Le SIA publie les zones géographiques UAS tous les 28 jours (cycle AIRAC) : télécharger le fichier ZIP depuis sa page (gratuit), puis l&apos;importer.</translation>
     </message>
     <message>
         <location filename="../../gui/layers_page.py" line="197"/>
@@ -1442,12 +1442,12 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/layers_page.py" line="410"/>
         <source>No UAS zones dataset imported yet: download it from the SIA (free), then import it with Import… under the layers.</source>
-        <translation>Aucun jeu de zones UAS importé : téléchargez-le depuis le SIA (gratuit), puis importez-le avec Importer… sous les couches.</translation>
+        <translation>Aucun jeu de zones UAS importé : le télécharger depuis le SIA (gratuit), puis l&apos;importer avec Importer… sous les couches.</translation>
     </message>
     <message>
         <location filename="../../gui/layers_page.py" line="421"/>
         <source>The imported UAS zones are outdated: download the dataset of the current cycle from the SIA and import it with Import… under the layers.</source>
-        <translation>Les zones UAS importées sont périmées : téléchargez le jeu du cycle en cours depuis le SIA et importez-le avec Importer… sous les couches.</translation>
+        <translation>Les zones UAS importées sont périmées : télécharger le jeu du cycle en cours depuis le SIA et l&apos;importer avec Importer… sous les couches.</translation>
     </message>
 </context>
 <context>
@@ -1535,12 +1535,12 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/messages.py" line="175"/>
         <source>The mass does not fit the class marking: check both.</source>
-        <translation>La masse ne correspond pas à la classe : vérifiez les deux.</translation>
+        <translation>La masse ne correspond pas à la classe : vérifier les deux.</translation>
     </message>
     <message>
         <location filename="../../gui/messages.py" line="35"/>
         <source>{} file(s) of library {} are not downloaded by Nextcloud (virtual files) and are not listed. In the Nextcloud client, make this folder always available offline.</source>
-        <translation>{} fichier(s) de la bibliothèque {} ne sont pas téléchargés par Nextcloud (fichiers virtuels) et ne sont pas listés. Dans le client Nextcloud, rendez ce dossier toujours disponible hors ligne.</translation>
+        <translation>{} fichier(s) de la bibliothèque {} ne sont pas téléchargés par Nextcloud (fichiers virtuels) et ne sont pas listés. Dans le client Nextcloud, rendre ce dossier toujours disponible hors ligne.</translation>
     </message>
     <message>
         <location filename="../../gui/messages.py" line="148"/>
@@ -1870,7 +1870,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/messages.py" line="442"/>
         <source>STS-02: type in the drone card the distance after the flight termination given by the manufacturer; no buffer drawn without it.</source>
-        <translation>STS-02 : saisissez dans la fiche du drone la distance après arrêt du vol donnée par le fabricant ; pas de zone tampon dessinée sans elle.</translation>
+        <translation>STS-02 : saisir dans la fiche du drone la distance après arrêt du vol donnée par le fabricant ; pas de zone tampon dessinée sans elle.</translation>
     </message>
     <message>
         <location filename="../../gui/messages.py" line="447"/>
@@ -2036,7 +2036,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/offline_page.py" line="172"/>
         <source>Download the online layers of the project for an area, to use them in the field without network. The visible layers of the project are taken: add them from the Layers tab, untick in the layer tree those you do not need. The area is outlined on the map while this tab is shown.</source>
-        <translation>Téléchargez les couches en ligne du projet pour une zone, pour les utiliser sur le terrain sans réseau. Ce sont les couches visibles du projet qui sont emportées : ajoutez-les depuis l'onglet Couches, décochez dans l'arbre des couches celles dont vous n'avez pas besoin. La zone est entourée sur la carte tant que cet onglet est affiché.</translation>
+        <translation>Télécharger les couches en ligne du projet pour une zone, pour les utiliser sur le terrain sans réseau. Ce sont les couches visibles du projet qui sont emportées : les ajouter depuis l'onglet Couches, décocher dans l'arbre des couches celles dont vous n'avez pas besoin. La zone est entourée sur la carte tant que cet onglet est affiché.</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="182"/>
@@ -2056,7 +2056,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/offline_page.py" line="185"/>
         <source>Extent to prepare, plus a margin of {} m around it. Drawn rectangle: drag it on the map (Draw). Map view: the whole map window, often much larger than the flight area. FlyPath mission: the layers of the mission shown by FlyPath.</source>
-        <translation>Emprise à préparer, plus une marge de {} m autour. Rectangle tracé : tracez-le sur la carte (Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
+        <translation>Emprise à préparer, plus une marge de {} m autour. Rectangle tracé : le tracer sur la carte (bouton Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="193"/>
@@ -2156,7 +2156,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/offline_page.py" line="402"/>
         <source>Draw the area on the map (Draw).</source>
-        <translation>Tracez la zone sur la carte (Tracer).</translation>
+        <translation>Tracer la zone sur la carte (bouton Tracer).</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="404"/>
@@ -2166,7 +2166,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/offline_page.py" line="406"/>
         <source>No visible layer of the catalogue in the project: add or tick the layers to take.</source>
-        <translation>Aucune couche visible du catalogue dans le projet : ajoutez ou cochez les couches à emporter.</translation>
+        <translation>Aucune couche visible du catalogue dans le projet : ajouter ou cocher les couches à emporter.</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="414"/>
@@ -2176,7 +2176,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/offline_page.py" line="429"/>
         <source>Too large: zoom in or choose a smaller area.</source>
-        <translation>Trop volumineux : zoomez ou choisissez une zone plus petite.</translation>
+        <translation>Trop volumineux : zoomer ou choisir une zone plus petite.</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="431"/>
@@ -2186,7 +2186,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/offline_page.py" line="438"/>
         <source>No base map offline: OpenStreetMap stays online, tick the Plan IGN to take one.</source>
-        <translation>Pas de fond de carte hors ligne : OpenStreetMap reste en ligne, cochez le Plan IGN pour en emporter un.</translation>
+        <translation>Pas de fond de carte hors ligne : OpenStreetMap reste en ligne, cocher le Plan IGN pour en emporter un.</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="457"/>
@@ -2211,7 +2211,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/offline_page.py" line="501"/>
         <source>About {} to download, above the limit of {} set in the settings. Zoom in, choose a smaller area, or untick the aerial photographs at zoom 18.</source>
-        <translation>Environ {} à télécharger, au-delà de la limite de {} fixée dans les réglages. Zoomez, choisissez une zone plus petite, ou décochez les photographies aériennes au zoom 18.</translation>
+        <translation>Environ {} à télécharger, au-delà de la limite de {} fixée dans les réglages. Zoomer, choisir une zone plus petite, ou décocher les photographies aériennes au zoom 18.</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="512"/>
@@ -2266,7 +2266,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/offline_page.py" line="633"/>
         <source>Prepared {} days ago: the regulatory layers may have changed. Prepare it again before an important flight.</source>
-        <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer. Préparez-la de nouveau avant un vol important.</translation>
+        <translation>Préparée il y a {} jours : les couches réglementaires ont pu changer. La préparer de nouveau avant un vol important.</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="669"/>
@@ -2286,7 +2286,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/offline_page.py" line="688"/>
         <source>Go back online first: the project uses this area</source>
-        <translation>Repassez d'abord en ligne : le projet utilise cette zone</translation>
+        <translation>Repasser d'abord en ligne : le projet utilise cette zone</translation>
     </message>
     <message>
         <location filename="../../gui/offline_page.py" line="701"/>
@@ -2409,7 +2409,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="208"/>
         <source>Written as &quot;modified by&quot; in the files you save, so that your colleagues know who changed what. Leave empty to use your login name.</source>
-        <translation>Inscrit comme « modifié par » dans les fichiers que vous enregistrez, pour que vos collègues sachent qui a modifié quoi. Laissez vide pour utiliser votre identifiant de connexion.</translation>
+        <translation>Inscrit comme « modifié par » dans les fichiers que vous enregistrez, pour que vos collègues sachent qui a modifié quoi. Laisser vide pour utiliser votre identifiant de connexion.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="216"/>
@@ -2439,7 +2439,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="234"/>
         <source>Estimated volume of the layers downloaded for an area. The aerial photographs weigh the most: shrink the area rather than raising these limits.</source>
-        <translation>Volume estimé des couches téléchargées pour une zone. Les photographies aériennes pèsent le plus : réduisez la zone plutôt que de relever ces limites.</translation>
+        <translation>Volume estimé des couches téléchargées pour une zone. Les photographies aériennes pèsent le plus : réduire la zone plutôt que de relever ces limites.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="249"/>
@@ -2519,7 +2519,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="389"/>
         <source>The folder of this library moved. Select it and click Use the new folder.</source>
-        <translation>Le dossier de cette bibliothèque a été déplacé. Sélectionnez-la et cliquez sur Utiliser le nouveau dossier.</translation>
+        <translation>Le dossier de cette bibliothèque a été déplacé. La sélectionner et cliquer sur Utiliser le nouveau dossier.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="398"/>
@@ -2539,7 +2539,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="404"/>
         <source>This folder is not synchronised by the Nextcloud desktop client: your colleagues will not see its content. Choose a folder inside your Nextcloud folder (Add from Nextcloud…), unless it is shared another way (network drive...).</source>
-        <translation>Ce dossier n'est pas synchronisé par le client de bureau Nextcloud : vos collègues ne verront pas son contenu. Choisissez un dossier dans votre dossier Nextcloud (Ajouter depuis Nextcloud…), sauf s'il est partagé autrement (lecteur réseau…).</translation>
+        <translation>Ce dossier n'est pas synchronisé par le client de bureau Nextcloud : vos collègues ne verront pas son contenu. Choisir un dossier dans votre dossier Nextcloud (Ajouter depuis Nextcloud…), sauf s'il est partagé autrement (lecteur réseau…).</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="416"/>
@@ -2584,7 +2584,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="443"/>
         <source>Files of this library may be missing on this computer, for instance in the field without network. In the Nextcloud client, make this folder always available offline, and resume the synchronisation if it is paused.</source>
-        <translation>Des fichiers de cette bibliothèque peuvent manquer sur cet ordinateur, par exemple sur le terrain sans réseau. Dans le client Nextcloud, rendez ce dossier toujours disponible hors ligne, et reprenez la synchronisation si elle est en pause.</translation>
+        <translation>Des fichiers de cette bibliothèque peuvent manquer sur cet ordinateur, par exemple sur le terrain sans réseau. Dans le client Nextcloud, rendre ce dossier toujours disponible hors ligne, et reprendre la synchronisation si elle est en pause.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="580"/>
@@ -2594,7 +2594,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="509"/>
         <source>No folder synchronised by the Nextcloud desktop client was found on this computer. Install and configure the client, or use Add a team library… to choose the folder by hand.</source>
-        <translation>Aucun dossier synchronisé par le client de bureau Nextcloud n'a été trouvé sur cet ordinateur. Installez et configurez le client, ou utilisez Ajouter une bibliothèque d'équipe… pour choisir le dossier à la main.</translation>
+        <translation>Aucun dossier synchronisé par le client de bureau Nextcloud n'a été trouvé sur cet ordinateur. Installer et configurer le client, ou utiliser Ajouter une bibliothèque d'équipe… pour choisir le dossier à la main.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="525"/>
@@ -2604,7 +2604,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="536"/>
         <source>Choose or create the team folder inside your Nextcloud folder</source>
-        <translation>Choisissez ou créez le dossier d'équipe dans votre dossier Nextcloud</translation>
+        <translation>Choisir ou créer le dossier d'équipe dans votre dossier Nextcloud</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="551"/>
@@ -2659,7 +2659,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="772"/>
         <source>The Open-Meteo key could not be saved: set a master password for the QGIS authentication database first.</source>
-        <translation>La clé Open-Meteo n'a pas pu être enregistrée : définissez d'abord un mot de passe principal pour la base d'authentification de QGIS.</translation>
+        <translation>La clé Open-Meteo n'a pas pu être enregistrée : définir d'abord un mot de passe principal pour la base d'authentification de QGIS.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="249"/>
@@ -2764,7 +2764,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="954"/>
         <source>The Météo-France key could not be saved: set a master password for the QGIS authentication database first.</source>
-        <translation>La clé Météo-France n&apos;a pas pu être enregistrée : définissez d&apos;abord un mot de passe principal pour la base d&apos;authentification de QGIS.</translation>
+        <translation>La clé Météo-France n&apos;a pas pu être enregistrée : définir d&apos;abord un mot de passe principal pour la base d&apos;authentification de QGIS.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="380"/>
@@ -2789,7 +2789,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/settings_page.py" line="413"/>
         <source>Without a key, the free service: non-commercial use only. For a professional use, enter the key of an Open-Meteo subscription.</source>
-        <translation>Sans clé, c&apos;est le service gratuit, réservé à un usage non commercial. Pour un usage professionnel, saisissez la clé d&apos;un abonnement Open-Meteo.</translation>
+        <translation>Sans clé, c&apos;est le service gratuit, réservé à un usage non commercial. Pour un usage professionnel, saisir la clé d&apos;un abonnement Open-Meteo.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="431"/>
@@ -2960,7 +2960,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/wind_page.py" line="138"/>
         <source>Free Open-Meteo service: non-commercial use only. For a professional use, enter an Open-Meteo API key in the settings.</source>
-        <translation>Service gratuit d'Open-Meteo : usage non commercial uniquement. Pour un usage professionnel, saisissez une clé d'API Open-Meteo dans les réglages.</translation>
+        <translation>Service gratuit d'Open-Meteo : usage non commercial uniquement. Pour un usage professionnel, saisir une clé d'API Open-Meteo dans les réglages.</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="146"/>
@@ -3035,7 +3035,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/wind_page.py" line="356"/>
         <source>Choose a point first.</source>
-        <translation>Choisissez d'abord un point.</translation>
+        <translation>Choisir d'abord un point.</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="362"/>
@@ -3060,7 +3060,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/wind_page.py" line="390"/>
         <source>No forecast yet: choose a point and click Refresh.</source>
-        <translation>Pas encore de prévision : choisissez un point et cliquez sur Actualiser.</translation>
+        <translation>Pas encore de prévision : choisir un point et cliquer sur Actualiser.</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="414"/>
@@ -3095,7 +3095,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/wind_page.py" line="442"/>
         <source>Old forecast: refresh it before flying.</source>
-        <translation>Prévision ancienne : actualisez-la avant de voler.</translation>
+        <translation>Prévision ancienne : l&apos;actualiser avant de voler.</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="208"/>
@@ -3170,7 +3170,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/wind_page.py" line="625"/>
         <source>too many requests to Météo-France, try again in a minute</source>
-        <translation>trop de requêtes à Météo-France, réessayez dans une minute</translation>
+        <translation>trop de requêtes à Météo-France, réessayer dans une minute</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="628"/>
@@ -3420,7 +3420,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/wind_page.py" line="632"/>
         <source>Forecast of another place: refresh it.</source>
-        <translation>Prévision d&apos;un autre lieu : actualisez-la.</translation>
+        <translation>Prévision d&apos;un autre lieu : l&apos;actualiser.</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="248"/>
@@ -3543,12 +3543,12 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/download_page.py" line="343"/>
         <source>Choose the area on the map.</source>
-        <translation>Choisissez la zone sur la carte.</translation>
+        <translation>Choisir la zone sur la carte.</translation>
     </message>
     <message>
         <location filename="../../gui/download_page.py" line="350"/>
         <source>Tick at least one model.</source>
-        <translation>Cochez au moins un modèle.</translation>
+        <translation>Cocher au moins un modèle.</translation>
     </message>
     <message>
         <location filename="../../gui/download_page.py" line="352"/>
@@ -3558,7 +3558,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/download_page.py" line="361"/>
         <source>Above the limit of {} set in the settings: choose a smaller area or fewer models.</source>
-        <translation>Au-delà de la limite de {} fixée dans les réglages : choisissez une zone plus petite ou moins de modèles.</translation>
+        <translation>Au-delà de la limite de {} fixée dans les réglages : choisir une zone plus petite ou moins de modèles.</translation>
     </message>
     <message>
         <location filename="../../gui/download_page.py" line="394"/>
@@ -3588,7 +3588,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/download_page.py" line="444"/>
         <source>The LiDAR HD tile index could not be read: try again later.</source>
-        <translation>Le tableau d&apos;assemblage LiDAR HD n&apos;a pas pu être lu : réessayez plus tard.</translation>
+        <translation>Le tableau d&apos;assemblage LiDAR HD n&apos;a pas pu être lu : réessayer plus tard.</translation>
     </message>
     <message>
         <location filename="../../gui/download_page.py" line="450"/>
@@ -3721,7 +3721,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/sia_files.py" line="59"/>
         <source>UAS zones: cycle of {} outdated since {}: import the current one.</source>
-        <translation>Zones UAS : cycle du {} périmé depuis le {} : importez le cycle en cours.</translation>
+        <translation>Zones UAS : cycle du {} périmé depuis le {} : importer le cycle en cours.</translation>
     </message>
     <message>
         <location filename="../../gui/sia_files.py" line="89"/>
@@ -3754,7 +3754,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/source_indicators.py" line="50"/>
         <source>Click to open the page of the source.</source>
-        <translation>Cliquez pour ouvrir la page de la source.</translation>
+        <translation>Cliquer pour ouvrir la page de la source.</translation>
     </message>
 </context>
 <context>
@@ -3777,7 +3777,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/area_picker.py" line="66"/>
         <source>Drawn rectangle: drag it on the map (Draw). Map view: the whole map window. FlyPath mission: the layers of the mission shown by FlyPath.</source>
-        <translation>Rectangle tracé : tracez-le sur la carte (Tracer). Vue de la carte : toute la fenêtre de la carte. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
+        <translation>Rectangle tracé : le tracer sur la carte (bouton Tracer). Vue de la carte : toute la fenêtre de la carte. Mission FlyPath : les couches de la mission affichée par FlyPath.</translation>
     </message>
     <message>
         <location filename="../../gui/area_picker.py" line="72"/>
@@ -3787,7 +3787,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/area_picker.py" line="73"/>
         <source>Drag a rectangle on the map</source>
-        <translation>Tracez un rectangle sur la carte</translation>
+        <translation>Tracer un rectangle sur la carte</translation>
     </message>
     <message>
         <location filename="../../gui/area_picker.py" line="92"/>
@@ -3852,17 +3852,17 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/area_picker.py" line="360"/>
         <source>Click the vertices of the line on the map, double-click to finish; right click removes the last one</source>
-        <translation>Cliquez les sommets de la ligne sur la carte, double-cliquez pour finir ; un clic droit retire le dernier</translation>
+        <translation>Cliquer les sommets de la ligne sur la carte, double-cliquer pour finir ; un clic droit retire le dernier</translation>
     </message>
     <message>
         <location filename="../../gui/area_picker.py" line="498"/>
         <source>Select one or more objects of a line layer first.</source>
-        <translation>Sélectionnez d&apos;abord un ou plusieurs objets d&apos;une couche de lignes.</translation>
+        <translation>Sélectionner d&apos;abord un ou plusieurs objets d&apos;une couche de lignes.</translation>
     </message>
     <message>
         <location filename="../../gui/area_picker.py" line="500"/>
         <source>The objects selected do not make one line: select objects that follow each other.</source>
-        <translation>Les objets sélectionnés ne forment pas une seule ligne : sélectionnez des objets qui se suivent.</translation>
+        <translation>Les objets sélectionnés ne forment pas une seule ligne : sélectionner des objets qui se suivent.</translation>
     </message>
 </context>
 <context>
@@ -3913,7 +3913,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="398"/>
         <source>Choose a point first.</source>
-        <translation>Choisissez d&apos;abord un point.</translation>
+        <translation>Choisir d&apos;abord un point.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="402"/>
@@ -4028,7 +4028,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="568"/>
         <source>{} zone(s) at the point (cycle of {}): read their conditions.</source>
-        <translation>{} zone(s) au point (cycle du {}) : lisez leurs conditions.</translation>
+        <translation>{} zone(s) au point (cycle du {}) : lire leurs conditions.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="585"/>
@@ -4178,12 +4178,12 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="398"/>
         <source>Checked at {}, with the data of the services at that time. Hover a card for its source.</source>
-        <translation>Vérifié à {}, avec les données des services à ce moment. Survolez une carte pour sa source.</translation>
+        <translation>Vérifié à {}, avec les données des services à ce moment. Survoler une carte pour sa source.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="578"/>
         <source>In {} protected area(s): read their rules (their INPN page is linked).</source>
-        <translation>Dans {} espace(s) protégé(s) : lisez leurs règles (leur fiche INPN est en lien).</translation>
+        <translation>Dans {} espace(s) protégé(s) : lire leurs règles (leur fiche INPN est en lien).</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="167"/>
@@ -4228,7 +4228,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="446"/>
         <source>Choose the mission area first.</source>
-        <translation>Choisissez d&apos;abord la zone de mission.</translation>
+        <translation>Choisir d&apos;abord la zone de mission.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="564"/>
@@ -4248,7 +4248,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="685"/>
         <source>{} zone(s) meet the area (cycle of {}): read their conditions.</source>
-        <translation>{} zone(s) UAS touchent la zone (cycle du {}) : lisez leurs conditions.</translation>
+        <translation>{} zone(s) UAS touchent la zone (cycle du {}) : lire leurs conditions.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="709"/>
@@ -4278,7 +4278,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="777"/>
         <source>The area meets {} protected area(s): read their rules (their INPN page is linked).</source>
-        <translation>La zone touche {} espace(s) protégé(s) : lisez leurs règles (leur fiche INPN est en lien).</translation>
+        <translation>La zone touche {} espace(s) protégé(s) : lire leurs règles (leur fiche INPN est en lien).</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="824"/>
@@ -4288,7 +4288,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="833"/>
         <source>A residential area is in the area: keep {} m from it in the A3 subcategory.</source>
-        <translation>Une zone d&apos;habitation est dans la zone : restez à {} m d&apos;elle en sous-catégorie A3.</translation>
+        <translation>Une zone d&apos;habitation est dans la zone : rester à {} m d&apos;elle en sous-catégorie A3.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="841"/>
@@ -4348,7 +4348,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="984"/>
         <source>{}: the decree of the park usually forbids motorised overflight of its core below 1,000 m without an individual authorisation of its director. Ask the park well in advance (up to two months for the Écrins).</source>
-        <translation>{} : le décret du parc interdit en général le survol motorisé de son cœur à moins de 1 000 m sans autorisation individuelle de son directeur. Demandez-la au parc bien à l&apos;avance (jusqu&apos;à deux mois aux Écrins).</translation>
+        <translation>{} : le décret du parc interdit en général le survol motorisé de son cœur à moins de 1 000 m sans autorisation individuelle de son directeur. La demander au parc bien à l&apos;avance (jusqu&apos;à deux mois aux Écrins).</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="990"/>
@@ -4363,7 +4363,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="998"/>
         <source>{} ({}): read its decree or order (INPN page, or its manager) before flying.</source>
-        <translation>{} ({}) : lisez son décret ou son arrêté (fiche INPN, ou son gestionnaire) avant de voler.</translation>
+        <translation>{} ({}) : lire son décret ou son arrêté (fiche INPN, ou son gestionnaire) avant de voler.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1002"/>
@@ -4438,7 +4438,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="1059"/>
         <source>The operator registers from {} g, or with a camera; a drone of {} g or more is registered there too, with an electronic signalling device. Choose the drone to check its card.</source>
-        <translation>L&apos;exploitant s&apos;enregistre dès {} g, ou avec une caméra ; un drone de {} g ou plus y est aussi enregistré, avec un dispositif de signalement électronique. Choisissez le drone pour vérifier sa fiche.</translation>
+        <translation>L&apos;exploitant s&apos;enregistre dès {} g, ou avec une caméra ; un drone de {} g ou plus y est aussi enregistré, avec un dispositif de signalement électronique. Choisir le drone pour vérifier sa fiche.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1068"/>
@@ -4453,7 +4453,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="1077"/>
         <source>{}: no operator registration number on its card. Register as operator on AlphaTango.</source>
-        <translation>{} : pas de numéro d&apos;exploitant sur sa fiche. Enregistrez-vous comme exploitant sur AlphaTango.</translation>
+        <translation>{} : pas de numéro d&apos;exploitant sur sa fiche. S&apos;enregistrer comme exploitant sur AlphaTango.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1081"/>
@@ -4483,7 +4483,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="1116"/>
         <source>Closer than 150 m: not in the A3 subcategory. Choose the drone to see which subcategory its class allows.</source>
-        <translation>À moins de 150 m : pas en sous-catégorie A3. Choisissez le drone pour voir quelle sous-catégorie sa classe permet.</translation>
+        <translation>À moins de 150 m : pas en sous-catégorie A3. Choisir le drone pour voir quelle sous-catégorie sa classe permet.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="339"/>
@@ -4628,7 +4628,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="1262"/>
         <source>{}: taking pictures for broadcast or commercial use (or any communication) needs the written agreement of the ONF, obtained before any other request (prefecture...), asked at least {} days before. Private pictures without broadcast are exempt. Ask the ONF agency of the forest; local rules may forbid take-off or flight (reserves, Natura 2000).</source>
-        <translation>{} : les prises de vue diffusées ou commerciales (ou toute opération de communication) demandent l&apos;accord écrit de l&apos;ONF, obtenu avant toute autre demande (préfecture…), demandé au moins {} jours avant. Les prises de vue privées sans diffusion en sont dispensées. Adressez-vous à l&apos;agence ONF de la forêt ; des règles locales peuvent interdire décollage ou survol (réserves, Natura 2000).</translation>
+        <translation>{} : les prises de vue diffusées ou commerciales (ou toute opération de communication) demandent l&apos;accord écrit de l&apos;ONF, obtenu avant toute autre demande (préfecture…), demandé au moins {} jours avant. Les prises de vue privées sans diffusion en sont dispensées. S&apos;adresser à l&apos;agence ONF de la forêt ; des règles locales peuvent interdire décollage ou survol (réserves, Natura 2000).</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1272"/>
@@ -4638,7 +4638,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="1280"/>
         <source>Read the orders of the prefect before flying (collection of administrative acts, site of the prefecture): some departments make take-off and flight in natural areas subject to authorisation, and temporary bans are taken (prisons, events). No dataset holds them.</source>
-        <translation>Lisez les arrêtés du préfet avant de voler (recueil des actes administratifs, site de la préfecture) : certains départements soumettent à autorisation le décollage et le vol dans les espaces naturels, et des interdictions temporaires sont prises (prisons, événements). Aucun jeu de données ne les contient.</translation>
+        <translation>Lire les arrêtés du préfet avant de voler (recueil des actes administratifs, site de la préfecture) : certains départements soumettent à autorisation le décollage et le vol dans les espaces naturels, et des interdictions temporaires sont prises (prisons, événements). Aucun jeu de données ne les contient.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1288"/>
@@ -4668,7 +4668,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="1306"/>
         <source>Never fly over a gathering of people in the open category (markets, events, busy beaches or streets…): no data shows them.</source>
-        <translation>Ne survolez jamais un rassemblement de personnes en catégorie Ouverte (marchés, événements, plages ou rues fréquentées…) : aucune donnée ne les montre.</translation>
+        <translation>Ne jamais survoler un rassemblement de personnes en catégorie Ouverte (marchés, événements, plages ou rues fréquentées…) : aucune donnée ne les montre.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1315"/>
@@ -4678,7 +4678,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="1316"/>
         <source>Flying over a property is allowed if it does not hinder its owner (code des transports, L. 6211-3): ask the agreement of the owner to take off from it or to fly low over it, and respect privacy and the right to one&apos;s image.</source>
-        <translation>Survoler une propriété est permis s&apos;il n&apos;entrave pas son propriétaire (code des transports, L. 6211-3) : demandez l&apos;accord du propriétaire pour y décoller ou la survoler à basse hauteur, et respectez la vie privée et le droit à l&apos;image.</translation>
+        <translation>Survoler une propriété est permis s&apos;il n&apos;entrave pas son propriétaire (code des transports, L. 6211-3) : demander l&apos;accord du propriétaire pour y décoller ou la survoler à basse hauteur, et respecter la vie privée et le droit à l&apos;image.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1322"/>
@@ -4703,12 +4703,12 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="832"/>
         <source>No UAS zones of the SIA imported: import them in the Layers tab.</source>
-        <translation>Aucune zone UAS du SIA importée : importez-les dans l&apos;onglet Couches.</translation>
+        <translation>Aucune zone UAS du SIA importée : les importer dans l&apos;onglet Couches.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="516"/>
         <source>The area is {:.1f} km a side: {} km at most can be checked. Draw a smaller rectangle or zone.</source>
-        <translation>La zone fait {:.1f} km de côté : {} km au plus peuvent être vérifiés. Tracez un rectangle ou une zone plus petits.</translation>
+        <translation>La zone fait {:.1f} km de côté : {} km au plus peuvent être vérifiés. Tracer un rectangle ou une zone plus petits.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="937"/>
@@ -4748,12 +4748,12 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="449"/>
         <source>Choose the mission area, then click Check.</source>
-        <translation>Choisissez la zone de la mission, puis cliquez sur Vérifier.</translation>
+        <translation>Choisir la zone de la mission, puis cliquer sur Vérifier.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="451"/>
         <source>Choose the take-off point, then click Check.</source>
-        <translation>Choisissez le point de décollage, puis cliquez sur Vérifier.</translation>
+        <translation>Choisir le point de décollage, puis cliquer sur Vérifier.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="358"/>
@@ -4829,7 +4829,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/point_picker.py" line="73"/>
         <source>Click the take-off point on the map</source>
-        <translation>Cliquez le point de décollage sur la carte</translation>
+        <translation>Cliquer le point de décollage sur la carte</translation>
     </message>
     <message>
         <location filename="../../gui/point_picker.py" line="74"/>
@@ -4889,7 +4889,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/point_picker.py" line="140"/>
         <source>No flight zone yet: create one in the Flight zones tab</source>
-        <translation>Pas encore de zone de vol : créez-en une dans l&apos;onglet Zones de vol</translation>
+        <translation>Pas encore de zone de vol : en créer une dans l&apos;onglet Zones de vol</translation>
     </message>
     <message>
         <location filename="../../gui/point_picker.py" line="195"/>
@@ -4957,12 +4957,12 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zone_page.py" line="70"/>
         <source>Area of the mission. Drawn rectangle: drag it on the map (Draw). Map view: the whole map window, often much larger than the flight area. FlyPath mission: the mission shown by FlyPath. Flight zone: a zone of the Flight zones tab, its polygon for the checks. Taken offline with a margin of {} m around it.</source>
-        <translation>Zone de la mission. Rectangle tracé : tracez-le sur la carte (Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : la mission affichée par FlyPath. Zone de vol : une zone de l&apos;onglet Zones de vol, son polygone pour les vérifications. Emportée hors ligne avec une marge de {} m autour.</translation>
+        <translation>Zone de la mission. Rectangle tracé : le tracer sur la carte (bouton Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : la mission affichée par FlyPath. Zone de vol : une zone de l&apos;onglet Zones de vol, son polygone pour les vérifications. Emportée hors ligne avec une marge de {} m autour.</translation>
     </message>
     <message>
         <location filename="../../gui/zone_page.py" line="87"/>
         <source>Place of the mission. Drawn rectangle: drag it on the map (Draw). Map view: the whole map window, often much larger than the flight area. FlyPath mission: the mission shown by FlyPath. Flight zone: a zone of the Flight zones tab, its polygon for the checks. Point: a take-off point. Taken offline with a margin of {} m around it.</source>
-        <translation>Lieu de la mission. Rectangle tracé : tracez-le sur la carte (Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : la mission affichée par FlyPath. Zone de vol : une zone de l&apos;onglet Zones de vol, son polygone pour les vérifications. Point : un point de décollage. Emporté hors ligne avec une marge de {} m autour.</translation>
+        <translation>Lieu de la mission. Rectangle tracé : le tracer sur la carte (bouton Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : la mission affichée par FlyPath. Zone de vol : une zone de l&apos;onglet Zones de vol, son polygone pour les vérifications. Point : un point de décollage. Emporté hors ligne avec une marge de {} m autour.</translation>
     </message>
     <message>
         <location filename="../../gui/zone_page.py" line="96"/>
@@ -5017,12 +5017,12 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zone_page.py" line="201"/>
         <source>Prepare a flight: choose the place, day, drone and pilot, then check. Save it if needed.</source>
-        <translation>Préparez un vol : choisissez lieu, jour, drone et télépilote, puis vérifiez. Enregistrez au besoin.</translation>
+        <translation>Préparer un vol : choisir lieu, jour, drone et télépilote, puis vérifier. Enregistrer au besoin.</translation>
     </message>
     <message>
         <location filename="../../gui/zone_page.py" line="367"/>
         <source>The place of this flight is not known: choose it.</source>
-        <translation>Le lieu de ce vol n&apos;est pas connu : choisissez-le.</translation>
+        <translation>Le lieu de ce vol n&apos;est pas connu : le choisir.</translation>
     </message>
 </context>
 <context>
@@ -5188,7 +5188,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/profile_page.py" line="651"/>
         <source>No FlyPath mission shown: plan one in FlyPath (its flight path and waypoints on the map), then read it again.</source>
-        <translation>Aucune mission FlyPath affichée : préparez-en une dans FlyPath (son trajet et ses points de passage sur la carte), puis relisez-la.</translation>
+        <translation>Aucune mission FlyPath affichée : en préparer une dans FlyPath (son trajet et ses points de passage sur la carte), puis la relire.</translation>
     </message>
     <message>
         <location filename="../../gui/profile_page.py" line="675"/>
@@ -5303,7 +5303,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/profile_page.py" line="832"/>
         <source>It passes {:.0f} m from the edge of the zone, at {:.0f} m from the start: keep a margin for the positioning and the wind.</source>
-        <translation>Il passe à {:.0f} m du bord de la zone, à {:.0f} m du départ : gardez une marge pour le positionnement et le vent.</translation>
+        <translation>Il passe à {:.0f} m du bord de la zone, à {:.0f} m du départ : garder une marge pour le positionnement et le vent.</translation>
     </message>
     <message>
         <location filename="../../gui/profile_page.py" line="852"/>
@@ -5353,7 +5353,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/profile_page.py" line="620"/>
         <source>Ground, buildings, trees and drone along the FlyPath mission. Look at the place before flying.</source>
-        <translation>Sol, bâtiments, arbres et drone le long de la mission FlyPath. Regardez le lieu avant de voler.</translation>
+        <translation>Sol, bâtiments, arbres et drone le long de la mission FlyPath. Regarder le lieu avant de voler.</translation>
     </message>
     <message>
         <location filename="../../gui/profile_page.py" line="624"/>
@@ -5783,7 +5783,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/flights_page.py" line="618"/>
         <source>Synchronisation conflict: keep one of the files</source>
-        <translation>Conflit de synchronisation : gardez l&apos;un des fichiers</translation>
+        <translation>Conflit de synchronisation : garder l&apos;un des fichiers</translation>
     </message>
     <message>
         <location filename="../../gui/flights_page.py" line="633"/>
@@ -5888,7 +5888,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/flights_page.py" line="641"/>
         <source>No flight yet. Add one with New flight…, or with Debrief after the checks of the Mission tab. In a team library, everyone sees the same log.</source>
-        <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec RETEX après les vérifications de l&apos;onglet Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
+        <translation>Aucun vol pour l&apos;instant. En ajouter un avec Nouveau vol…, ou avec RETEX après les vérifications de l&apos;onglet Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
     </message>
     <message>
         <location filename="../../gui/flights_page.py" line="682"/>
@@ -6047,7 +6047,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="243"/>
         <source>Click the vertices, double click to finish; right click removes the last vertex, Escape gives up</source>
-        <translation>Cliquez les sommets, double-clic pour terminer ; le clic droit retire le dernier sommet, Échap abandonne</translation>
+        <translation>Cliquer les sommets, double-clic pour terminer ; le clic droit retire le dernier sommet, Échap abandonne</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="253"/>
@@ -6067,7 +6067,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="263"/>
         <source>No flight zone yet: the sites where your team flies, kept in the libraries. Create one with New zone: drawn on the map, from the FlyPath mission, or from an object selected (a parcel, a forest…).</source>
-        <translation>Aucune zone de vol pour l&apos;instant : les sites où votre équipe vole, rangés dans les bibliothèques. Créez-en une avec Nouvelle zone : dessinée sur la carte, depuis la mission FlyPath, ou depuis un objet sélectionné (une parcelle, une forêt…).</translation>
+        <translation>Aucune zone de vol pour l&apos;instant : les sites où votre équipe vole, rangés dans les bibliothèques. En créer une avec Nouvelle zone : dessinée sur la carte, depuis la mission FlyPath, ou depuis un objet sélectionné (une parcelle, une forêt…).</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="274"/>
@@ -6107,7 +6107,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="299"/>
         <source>Click the take-off point on the map, then name it</source>
-        <translation>Cliquez le point de décollage sur la carte, puis nommez-le</translation>
+        <translation>Cliquer le point de décollage sur la carte, puis le nommer</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="301"/>
@@ -6182,7 +6182,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="433"/>
         <source>Synchronisation conflict: keep one of the files</source>
-        <translation>Conflit de synchronisation : gardez l&apos;un des fichiers</translation>
+        <translation>Conflit de synchronisation : garder l&apos;un des fichiers</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="445"/>
@@ -6262,22 +6262,22 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="661"/>
         <source>Click the vertices of the zone, double click to finish (right click: last vertex removed, Escape: give up).</source>
-        <translation>Cliquez les sommets de la zone, double-clic pour terminer (clic droit : dernier sommet retiré, Échap : abandonner).</translation>
+        <translation>Cliquer les sommets de la zone, double-clic pour terminer (clic droit : dernier sommet retiré, Échap : abandonner).</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="690"/>
         <source>FlyPath shows no survey area nor take-off area: plan the mission in FlyPath first.</source>
-        <translation>FlyPath n&apos;affiche ni zone de levé ni zone de décollage : préparez d&apos;abord la mission dans FlyPath.</translation>
+        <translation>FlyPath n&apos;affiche ni zone de levé ni zone de décollage : préparer d&apos;abord la mission dans FlyPath.</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="707"/>
         <source>Select a polygon or a point in the active layer first (a parcel, a forest, a take-off point…).</source>
-        <translation>Sélectionnez d&apos;abord un polygone ou un point dans la couche active (une parcelle, une forêt, un point de décollage…).</translation>
+        <translation>Sélectionner d&apos;abord un polygone ou un point dans la couche active (une parcelle, une forêt, un point de décollage…).</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="741"/>
         <source>Move, add or delete the vertices with QGIS&apos;s vertex tool, then click Finish (or Cancel).</source>
-        <translation>Déplacez, ajoutez ou supprimez les sommets avec l&apos;outil de sommets de QGIS, puis cliquez sur Terminer (ou Annuler).</translation>
+        <translation>Déplacer, ajouter ou supprimer les sommets avec l&apos;outil de sommets de QGIS, puis cliquer sur Terminer (ou Annuler).</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="779"/>
@@ -6292,7 +6292,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="800"/>
         <source>Click the take-off point on the map.</source>
-        <translation>Cliquez le point de décollage sur la carte.</translation>
+        <translation>Cliquer le point de décollage sur la carte.</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="818"/>
@@ -6367,7 +6367,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="781"/>
         <source>No layer of polygons or points in the project: add the layer of your parcels, forests or sites first.</source>
-        <translation>Aucune couche de polygones ou de points dans le projet : ajoutez d&apos;abord la couche de vos parcelles, forêts ou sites.</translation>
+        <translation>Aucune couche de polygones ou de points dans le projet : ajouter d&apos;abord la couche de vos parcelles, forêts ou sites.</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="797"/>
@@ -6457,7 +6457,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="459"/>
         <source>The sites where your team flies: draw them, follow their procedures, use them for a mission.</source>
-        <translation>Les sites où vole votre équipe : tracez-les, suivez leurs démarches, utilisez-les en mission.</translation>
+        <translation>Les sites où vole votre équipe : tracer, suivre les démarches, utiliser en mission.</translation>
     </message>
 </context>
 <context>
@@ -6495,7 +6495,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/layer_feature_dialog.py" line="132"/>
         <source>{} objects: the first {} are listed. For another one, select it on the map and use From the object selected.</source>
-        <translation>{} objets : les {} premiers sont listés. Pour un autre, sélectionnez-le sur la carte et utilisez Depuis l&apos;objet sélectionné.</translation>
+        <translation>{} objets : les {} premiers sont listés. Pour un autre, le sélectionner sur la carte et utiliser Depuis l&apos;objet sélectionné.</translation>
     </message>
     <message>
         <location filename="../../gui/layer_feature_dialog.py" line="138"/>
@@ -6533,7 +6533,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/deadlines_editor.py" line="70"/>
         <source>Dates as YYYY-MM-DD; leave empty what you do not know</source>
-        <translation>Dates au format AAAA-MM-JJ ; laissez vide ce que vous ne savez pas</translation>
+        <translation>Dates au format AAAA-MM-JJ ; laisser vide ce que vous ne savez pas</translation>
     </message>
     <message>
         <location filename="../../gui/deadlines_editor.py" line="72"/>
@@ -6609,7 +6609,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/pilots_page.py" line="166"/>
         <source>No remote pilot yet: add the pilots of the team with their certificates (OPEN A1/A3, OPEN A2, CATS…) and their ends of validity, to be warned before they expire.</source>
-        <translation>Aucun télépilote pour l&apos;instant : ajoutez les télépilotes de l&apos;équipe avec leurs certificats (OPEN A1/A3, OPEN A2, CATS…) et leurs dates de fin de validité, pour être prévenu avant qu&apos;ils n&apos;expirent.</translation>
+        <translation>Aucun télépilote pour l&apos;instant : ajouter les télépilotes de l&apos;équipe avec leurs certificats (OPEN A1/A3, OPEN A2, CATS…) et leurs dates de fin de validité, pour être prévenu avant qu&apos;ils n&apos;expirent.</translation>
     </message>
     <message>
         <location filename="../../gui/pilots_page.py" line="175"/>
@@ -6639,7 +6639,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/pilots_page.py" line="270"/>
         <source>Synchronisation conflict: keep one of the files</source>
-        <translation>Conflit de synchronisation : gardez l&apos;un des fichiers</translation>
+        <translation>Conflit de synchronisation : garder l&apos;un des fichiers</translation>
     </message>
     <message>
         <location filename="../../gui/pilots_page.py" line="307"/>
@@ -6787,7 +6787,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zone_procedures.py" line="316"/>
         <source>Tick Flights planned and give the days: the deadlines follow.</source>
-        <translation>Cochez Vols prévus et donnez les jours : les échéances en découlent.</translation>
+        <translation>Cocher Vols prévus et donner les jours : les échéances en découlent.</translation>
     </message>
     <message>
         <location filename="../../gui/zone_procedures.py" line="322"/>
@@ -6920,7 +6920,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/exclusion_dialog.py" line="347"/>
         <source>The rings changed: search again.</source>
-        <translation>Les anneaux ont changé : recherchez à nouveau.</translation>
+        <translation>Les anneaux ont changé : rechercher à nouveau.</translation>
     </message>
     <message>
         <location filename="../../gui/exclusion_dialog.py" line="361"/>
@@ -7188,7 +7188,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/mission_bar.py" line="437"/>
         <source>This mission was changed by {} meanwhile: open it again to see it.</source>
-        <translation>Cette mission a été modifiée entre-temps par {} : rouvrez-la pour voir ses changements.</translation>
+        <translation>Cette mission a été modifiée entre-temps par {} : la rouvrir pour voir ses changements.</translation>
     </message>
     <message>
         <location filename="../../gui/mission_bar.py" line="468"/>
@@ -7233,7 +7233,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/mission_bar.py" line="799"/>
         <source>Copy of &apos;{}&apos;: choose its day, then save it.</source>
-        <translation>Copie de « {} » : choisissez son jour, puis enregistrez-la.</translation>
+        <translation>Copie de « {} » : choisir son jour, puis l&apos;enregistrer.</translation>
     </message>
     <message>
         <location filename="../../gui/mission_bar.py" line="807"/>
