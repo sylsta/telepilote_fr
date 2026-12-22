@@ -26,7 +26,8 @@ choisit une fois, en haut de l'onglet, et sert à ses trois premières sections 
   zone, comme pour un point de décollage d'une zone ; les sections Hors
   ligne et Données prennent son rectangle englobant. Les deux sont
   entourés : le polygone, et le rectangle.
-
+![Tampon exact autour d'une zone de vol, comparé à des angles vifs](img/tampon_exclusion_tiers_fr.svg)
+- 
 Tant que l'onglet est affiché, la zone est **entourée de pointillés bleus
 sur la carte**. Dans la section Hors ligne, c'est une couche du projet,
 **Zone hors ligne (marge de 1 km)** : elle comprend la marge, se décoche

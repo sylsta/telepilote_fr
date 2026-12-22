@@ -1,0 +1,16 @@
+capabilities.xml: HTTP 200 application/xml 1970378 bytes
+  /GetCapabilities?service=WCS&version=2.0.1&language=fre
+describe_temperature.xml: HTTP 200 application/xml 5512 bytes
+  /DescribeCoverage?service=WCS&version=2.0.1&coverageID=TEMPERATURE__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND___2026-12-22T12.00.00Z
+temperature_2m.tif: HTTP 200 image/tiff 81804 bytes
+  /GetCoverage?service=WCS&version=2.0.1&coverageid=TEMPERATURE__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND___2026-12-22T12.00.00Z&subset=time(2026-12-22T18:00:00Z)&subset=lat(43.2,44.0)&subset=long(3.2,4.4)&subset=height(2)&format=image/tiff
+temperature_10m.tif: HTTP 404 application/xml; charset=utf-8 609 bytes
+  /GetCoverage?service=WCS&version=2.0.1&coverageid=TEMPERATURE__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND___2026-12-22T12.00.00Z&subset=time(2026-12-22T18:00:00Z)&subset=lat(43.2,44.0)&subset=long(3.2,4.4)&subset=height(10)&format=image/tiff
+describe_rain.xml: HTTP 200 application/xml 4796 bytes
+  /DescribeCoverage?service=WCS&version=2.0.1&coverageID=TOTAL_PRECIPITATION__GROUND_OR_WATER_SURFACE___2026-12-22T12.00.00Z_PT1H
+rain.tif: HTTP 200 image/tiff 88742 bytes
+  /GetCoverage?service=WCS&version=2.0.1&coverageid=TOTAL_PRECIPITATION__GROUND_OR_WATER_SURFACE___2026-12-22T12.00.00Z_PT1H&subset=time(2026-12-22T18:00:00Z)&subset=lat(43.2,44.0)&subset=long(3.2,4.4)&format=image/tiff
+describe_visibility.xml: HTTP 200 application/xml 4806 bytes
+  /DescribeCoverage?service=WCS&version=2.0.1&coverageID=VISIBILITY_MINI_60MIN__GROUND_OR_WATER_SURFACE___2026-12-22T12.00.00Z
+visibility.tif: HTTP 200 image/tiff 81898 bytes
+  /GetCoverage?service=WCS&version=2.0.1&coverageid=VISIBILITY_MINI_60MIN__GROUND_OR_WATER_SURFACE___2026-12-22T12.00.00Z&subset=time(2026-12-22T18:00:00Z)&subset=lat(43.2,44.0)&subset=long(3.2,4.4)&format=image/tiff
