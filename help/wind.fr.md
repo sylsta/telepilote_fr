@@ -13,7 +13,7 @@ drone), les **rafales** à 10 m et la **direction**.
     [conditions](https://open-meteo.com/en/terms)). Pour un usage
     professionnel (missions rémunérées, entreprise), prenez un abonnement
     Open-Meteo et saisissez sa clé d'API dans les
-    [réglages](settings.md#vent-open-meteo) : l'onglet utilise alors le
+    [réglages](settings.md#meteo) : l'onglet utilise alors le
     serveur des abonnements, et l'avertissement disparaît.
 
 !!! note "Une prévision, pas une mesure"
@@ -40,7 +40,7 @@ locale du point :
 | Direction | d'où vient le vent à 10 m (SO : du sud-ouest) ; la flèche montre où il va ; survolez pour la direction à 120 m |
 
 Les valeurs au-delà de la limite indicative (36 km/h, soit 10 m/s, par
-défaut, réglable dans les [réglages](settings.md#vent-open-meteo)) sont en
+défaut, réglable dans les [réglages](settings.md#meteo)) sont en
 gras sur fond orange. Sous le tableau : l'heure de réception de la
 prévision et l'altitude de la maille du modèle.
 
@@ -49,7 +49,7 @@ prévision et l'altitude de la maille du modèle.
 Sous le tableau, à côté de **Carte**, le bouton **Afficher** dessine le vent
 autour du point en flèches sur la carte. Les flèches viennent d'Open-Meteo, ou directement de
 Météo-France quand sa clé est dans les
-[réglages](settings.md#vent-open-meteo) (voir
+[réglages](settings.md#meteo) (voir
 [AROME par Météo-France](#arome-par-meteo-france)). Avec Open-Meteo :
 
 1. Sélectionnez une **heure** dans le tableau (l'heure en cours par

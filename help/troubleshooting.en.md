@@ -77,7 +77,7 @@ The line under the button says why. *Météo-France refuses the key*: the key
 has expired, or the account is not subscribed to the **AROME model** API
 (generate the key after subscribing). *Too many requests*: wait a minute.
 *AROME does not go as far as this hour*: choose an earlier hour. **Forget
-the key** in the [settings](settings.md#wind-open-meteo) brings back the
+the key** in the [settings](settings.md#weather) brings back the
 wind map from Open-Meteo.
 
 The *Wind / Temperature / Precipitation / Visibility* list appears only with

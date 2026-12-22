@@ -83,7 +83,7 @@ la clé a expiré, ou le compte n'est pas abonné à l'API **Modèle AROME**
 (générez la clé après l'abonnement). *Trop de requêtes* : attendez une
 minute. *AROME ne va pas jusqu'à cette heure* : choisissez une heure plus
 proche. **Oublier la clé** dans les
-[réglages](settings.md#vent-open-meteo) revient à la carte du vent
+[réglages](settings.md#meteo) revient à la carte du vent
 d'Open-Meteo.
 
 La liste *Vent / Température / Précipitations / Visibilité* n'apparaît

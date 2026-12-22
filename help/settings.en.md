@@ -182,21 +182,31 @@ scale (a larger number) shows the lines sooner, but in the mountains they
 get slow to load and hard to read. The layers already in the project
 follow the new value when the settings are saved.
 
-## Wind (Open-Meteo)
+## Weather
 
-- **Show the wind forecast**: on by default; off, the [Wind](wind.md) section of
-  the Point tab sends no request at all.
-- **Highlight above**: the indicative limit (36 km/h by default; *none*
-  for no highlight). Indicative only: the limit is the one of the drone's
-  manual.
-- **API key**: for a professional use. The free Open-Meteo service is for
-  non-commercial use only; with an Open-Meteo subscription, enter its key
-  here. It is kept encrypted in the QGIS authentication database (QGIS
-  asks for its master password, or to create one), never shown back; an
-  empty field keeps the saved key, **Forget the key** removes it.
-- **Météo-France key**: optional. The [wind map](wind.md#arome-from-meteo-france)
-  then shows the AROME model, straight from Météo-France, and the
-  [temperature, precipitation and visibility](wind.md#temperature-precipitation-and-visibility)
-  maps are offered. A free key of
-  [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr), kept like
-  the Open-Meteo one.
+- **Show the Wind section (forecast and maps)**: on by default; off, the
+  [Wind](wind.md) section of the Point tab sends no request at all.
+- **Highlight the wind above**: the indicative limit (36 km/h by default;
+  *none* for no highlight). Indicative only: the limit is the one of the
+  drone's manual.
+
+Then one block per service, each with its **API key**. A key is kept
+encrypted in the QGIS authentication database (QGIS asks for its master
+password, or to create one) and never shown back; an empty field keeps the
+saved key, **Forget the key** removes it.
+
+### Hourly forecast (Open-Meteo)
+
+Without a key, the free Open-Meteo service is used: it is for
+**non-commercial use only**. For a professional use, enter the key of an
+Open-Meteo subscription.
+
+### AROME maps (Météo-France)
+
+Optional. A free key of
+[portail-api.meteofrance.fr](https://portail-api.meteofrance.fr) (the
+*AROME model* API, [how to get it](wind.md#arome-from-meteo-france)),
+professional use included. It adds the
+[temperature, precipitation and visibility](wind.md#temperature-precipitation-and-visibility)
+maps, and the wind map then shows every cell of the model. The hourly table
+still comes from Open-Meteo.

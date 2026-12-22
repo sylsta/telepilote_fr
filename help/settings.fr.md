@@ -197,23 +197,32 @@ courbes plus tôt, mais en montagne elles deviennent lentes à charger et
 difficiles à lire. Les couches déjà dans le projet suivent la nouvelle
 valeur à l'enregistrement des réglages.
 
-## Vent (Open-Meteo)
+## Météo
 
-- **Afficher la prévision du vent** : activé par défaut ; désactivé,
-  la section [Vent](wind.md) de l'onglet Point n'envoie plus aucune requête.
-- **Mettre en évidence au-delà de** : la limite indicative (36 km/h par
-  défaut ; *aucune* pour ne rien mettre en évidence). Seulement
+- **Afficher la section Vent (prévision et cartes)** : activé par défaut ;
+  désactivé, la section [Vent](wind.md) de l'onglet Point n'envoie plus
+  aucune requête.
+- **Mettre en évidence le vent au-delà de** : la limite indicative (36 km/h
+  par défaut ; *aucune* pour ne rien mettre en évidence). Seulement
   indicative : la limite est celle du manuel du drone.
-- **Clé d'API** : pour un usage professionnel. Le service gratuit
-  d'Open-Meteo est réservé à un usage non commercial ; avec un abonnement
-  Open-Meteo, saisissez sa clé ici. Elle est conservée chiffrée dans la
-  base d'authentification de QGIS (QGIS demande son mot de passe principal,
-  ou d'en créer un), jamais réaffichée ; un champ vide garde la clé
-  enregistrée, **Oublier la clé** la supprime.
-- **Clé Météo-France** : facultative. La
-  [carte du vent](wind.md#arome-par-meteo-france) montre alors le modèle
-  AROME, directement depuis Météo-France, et les cartes de
-  [température, précipitations et visibilité](wind.md#temperature-precipitations-et-visibilite)
-  sont proposées. Clé gratuite de
-  [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr), conservée
-  comme celle d'Open-Meteo.
+
+Puis un bloc par service, chacun avec sa **Clé d'API**. Une clé est
+conservée chiffrée dans la base d'authentification de QGIS (QGIS demande son
+mot de passe principal, ou d'en créer un) et n'est jamais réaffichée ; un
+champ vide garde la clé enregistrée, **Oublier la clé** la supprime.
+
+### Prévision heure par heure (Open-Meteo)
+
+Sans clé, le service gratuit d'Open-Meteo est utilisé : il est réservé à un
+**usage non commercial**. Pour un usage professionnel, saisissez la clé d'un
+abonnement Open-Meteo.
+
+### Cartes AROME (Météo-France)
+
+Facultative. Une clé gratuite de
+[portail-api.meteofrance.fr](https://portail-api.meteofrance.fr) (API
+*Modèle AROME*, [comment l'obtenir](wind.md#arome-par-meteo-france)), usage
+professionnel compris. Elle ajoute les cartes de
+[température, précipitations et visibilité](wind.md#temperature-precipitations-et-visibilite),
+et la carte du vent montre alors chaque maille du modèle. Le tableau heure
+par heure reste sur Open-Meteo.

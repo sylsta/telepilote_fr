@@ -84,6 +84,20 @@ WARNING_ROLE = int(getattr(LIBRARY_ROLE, "value", LIBRARY_ROLE)) + 1
 COL_NAME, COL_DESCRIPTION, COL_FOLDER, COL_STATUS = range(4)
 
 
+class _FittedHelpLabel(style.HelpLabel):
+    """A help text exactly as high as its lines need at its width.
+
+    Qt sizes a wrapped text holding a link for a narrow column, which leaves
+    a blank above and below it.
+    """
+
+    def resizeEvent(self, event):  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        height = self.heightForWidth(self.width())
+        if height > 0 and height != self.maximumHeight():
+            self.setFixedHeight(height)
+
+
 class SettingsPage(QgsOptionsPageWidget):
     """Télépilote FR settings, inside the QGIS options dialog."""
 
@@ -345,12 +359,42 @@ class SettingsPage(QgsOptionsPageWidget):
         map_layout.addLayout(map_form)
         map_layout.addWidget(map_help)
 
-        # --- Wind (Open-Meteo) ------------------------------------------
-        # The free Open-Meteo service is for non-commercial use only: a
-        # professional use needs an Open-Meteo API key, kept encrypted in
-        # QGIS's authentication database (preferences.set_open_meteo_key).
-        wind_box = QGroupBox(self.tr("Wind (Open-Meteo)"))
-        self.wind_check = QCheckBox(self.tr("Show the wind forecast"))
+        weather_box = self._weather_box()
+
+        layout = QVBoxLayout(self)
+        layout.addWidget(libraries_box, 1)
+        layout.addWidget(user_box)
+        layout.addWidget(map_box)
+        layout.addWidget(offline_box)
+        layout.addWidget(download_box)
+        layout.addWidget(rtk_box)
+        layout.addWidget(contour_box)
+        layout.addWidget(weather_box)
+        layout.addStretch()
+
+        self.add_button.clicked.connect(lambda: self.add_library())
+        self.add_nextcloud_button.clicked.connect(self.add_from_nextcloud)
+        self.remove_button.clicked.connect(self.remove_library)
+        self.relocate_button.clicked.connect(self.relocate_library)
+        self.add_found_button.clicked.connect(self.add_found_library)
+        self.found_list.itemDoubleClicked.connect(lambda *_: self.add_found_library())
+        self.table.itemSelectionChanged.connect(self._update_buttons)
+        self.table.itemChanged.connect(lambda *_: self._refresh_default_combo())
+
+    # ------------------------------------------------------------------
+    # Weather
+    # ------------------------------------------------------------------
+    def _weather_box(self) -> QGroupBox:
+        """The *Weather* group: the Wind section of the Point tab, then one
+        sub-group per service, each with its key and what it is for.
+
+        The keys are kept encrypted in QGIS's authentication database
+        (preferences.set_open_meteo_key, set_meteofrance_key).
+        """
+        box = QGroupBox(self.tr("Weather"))
+        self.wind_check = QCheckBox(
+            self.tr("Show the Wind section (forecast and maps)")
+        )
         self.wind_limit_spin = QSpinBox()
         self.wind_limit_spin.setRange(0, 150)
         self.wind_limit_spin.setSingleStep(5)
@@ -362,6 +406,12 @@ class SettingsPage(QgsOptionsPageWidget):
                 "one of the drone's manual."
             )
         )
+        general = QFormLayout()
+        general.addRow(self.wind_check)
+        general.addRow(self.tr("Highlight the wind above"), self.wind_limit_spin)
+
+        # Open-Meteo: the hourly table (and the wind map without the other
+        # key). Its free service is for non-commercial use only.
         self.wind_key_edit = QgsPasswordLineEdit()
         self.wind_key_edit.setToolTip(
             self.tr(
@@ -370,22 +420,18 @@ class SettingsPage(QgsOptionsPageWidget):
             )
         )
         self.wind_forget_button = QPushButton(self.tr("Forget the key"))
-        key_row = QHBoxLayout()
-        key_row.addWidget(self.wind_key_edit, 1)
-        key_row.addWidget(self.wind_forget_button)
-        wind_form = QFormLayout()
-        wind_form.addRow(self.wind_check)
-        wind_form.addRow(self.tr("Highlight above"), self.wind_limit_spin)
-        wind_form.addRow(self.tr("API key"), key_row)
-        wind_help = style.help_label(
+        open_meteo = self._service_box(
+            self.tr("Hourly forecast (Open-Meteo)"),
+            self.wind_key_edit,
+            self.wind_forget_button,
             self.tr(
-                "The free Open-Meteo service is for non-commercial use only. "
-                "For a professional use, take an Open-Meteo subscription and "
-                "enter its key here."
-            )
+                "Without a key, the free service: non-commercial use only. For "
+                "a professional use, enter the key of an Open-Meteo "
+                "subscription."
+            ),
         )
-        # The wind map can come from Météo-France itself (core/arome.py),
-        # with a free key of its portal, kept like the Open-Meteo one.
+
+        # Météo-France: the AROME maps (core/arome.py), with a free key.
         self.arome_key_edit = QgsPasswordLineEdit()
         self.arome_key_edit.setToolTip(
             self.tr(
@@ -394,47 +440,42 @@ class SettingsPage(QgsOptionsPageWidget):
             )
         )
         self.arome_forget_button = QPushButton(self.tr("Forget the key"))
-        arome_row = QHBoxLayout()
-        arome_row.addWidget(self.arome_key_edit, 1)
-        arome_row.addWidget(self.arome_forget_button)
-        arome_form = QFormLayout()
-        arome_form.addRow(self.tr("Météo-France key"), arome_row)
-        arome_help = style.help_label(
+        portal = f'<a href="{arome.PORTAL_URL}">portail-api.meteofrance.fr</a>'
+        meteo_france = self._service_box(
+            self.tr("AROME maps (Météo-France)"),
+            self.arome_key_edit,
+            self.arome_forget_button,
             self.tr(
-                "Optional. With a free key of {}, subscribed to the “AROME "
-                "model” API, the wind map shows every cell of the model (about "
-                "1 km) at 10, 20, 50 or 100 m, straight from Météo-France. The "
-                "hourly table stays on Open-Meteo."
-            ).format(f'<a href="{arome.PORTAL_URL}">portail-api.meteofrance.fr</a>')
+                "Optional: a free key of {} (“AROME model” API), professional "
+                "use included. It adds the temperature, precipitation and "
+                "visibility maps, and draws the wind on every cell of the model "
+                "(about 1 km). The hourly table still comes from Open-Meteo."
+            ).format(portal),
         )
-        arome_help.setOpenExternalLinks(True)
-        wind_layout = QVBoxLayout(wind_box)
-        wind_layout.addLayout(wind_form)
-        wind_layout.addWidget(wind_help)
-        wind_layout.addLayout(arome_form)
-        wind_layout.addWidget(arome_help)
+
+        layout = QVBoxLayout(box)
+        layout.addLayout(general)
+        layout.addWidget(open_meteo)
+        layout.addWidget(meteo_france)
         self.wind_forget_button.clicked.connect(lambda: self._forget_wind_key())
         self.arome_forget_button.clicked.connect(lambda: self._forget_arome_key())
+        return box
 
-        layout = QVBoxLayout(self)
-        layout.addWidget(libraries_box, 1)
-        layout.addWidget(user_box)
-        layout.addWidget(map_box)
-        layout.addWidget(offline_box)
-        layout.addWidget(download_box)
-        layout.addWidget(rtk_box)
-        layout.addWidget(contour_box)
-        layout.addWidget(wind_box)
-        layout.addStretch()
-
-        self.add_button.clicked.connect(lambda: self.add_library())
-        self.add_nextcloud_button.clicked.connect(self.add_from_nextcloud)
-        self.remove_button.clicked.connect(self.remove_library)
-        self.relocate_button.clicked.connect(self.relocate_library)
-        self.add_found_button.clicked.connect(self.add_found_library)
-        self.found_list.itemDoubleClicked.connect(lambda *_: self.add_found_library())
-        self.table.itemSelectionChanged.connect(self._update_buttons)
-        self.table.itemChanged.connect(lambda *_: self._refresh_default_combo())
+    def _service_box(self, title: str, key_edit, forget_button, text: str):
+        """The sub-group of one weather service: its API key, then the
+        explanation (which may hold a link)."""
+        box = QGroupBox(title)
+        row = QHBoxLayout()
+        row.addWidget(key_edit, 1)
+        row.addWidget(forget_button)
+        form = QFormLayout()
+        form.addRow(self.tr("API key"), row)
+        help_label = _FittedHelpLabel(text)
+        help_label.setOpenExternalLinks(True)
+        layout = QVBoxLayout(box)
+        layout.addLayout(form)
+        layout.addWidget(help_label)
+        return box
 
     # ------------------------------------------------------------------
     # Libraries table
@@ -896,7 +937,7 @@ class SettingsPage(QgsOptionsPageWidget):
         self.arome_key_edit.setPlaceholderText(
             self.tr("Key saved (encrypted)")
             if saved
-            else self.tr("No key: wind map from Open-Meteo")
+            else self.tr("No key: wind map only, from Open-Meteo")
         )
         self.arome_forget_button.setEnabled(saved)
 

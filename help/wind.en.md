@@ -12,7 +12,7 @@ above the ground (120 m: the usual maximum height of a drone flight), the
     fair-use limits (see its [terms](https://open-meteo.com/en/terms)).
     For a professional use (paid missions, a company), take an Open-Meteo
     subscription and enter its API key in the
-    [settings](settings.md#wind-open-meteo): the tab then uses the server
+    [settings](settings.md#weather): the tab then uses the server
     of the subscriptions, and the warning disappears.
 
 !!! note "A forecast, not a measurement"
@@ -39,7 +39,7 @@ the point:
 | Direction | where the wind comes from at 10 m (SW: from the south-west); the arrow shows where it goes; hover for the direction at 120 m |
 
 Values above the indicative limit (36 km/h, that is 10 m/s, by default,
-set in the [settings](settings.md#wind-open-meteo)) are in bold on an
+set in the [settings](settings.md#weather)) are in bold on an
 orange background. Below the table: when the forecast was received and the
 altitude of the model cell.
 
@@ -47,7 +47,7 @@ altitude of the model cell.
 
 Below the table, next to **Map**, the **Show** button draws the wind around
 the point as arrows on the map. The arrows come from Open-Meteo, or straight from Météo-France
-when its key is in the [settings](settings.md#wind-open-meteo) (see
+when its key is in the [settings](settings.md#weather) (see
 [AROME from Météo-France](#arome-from-meteo-france)). With Open-Meteo:
 
 1. Select an **hour** in the table (the current hour by default) and

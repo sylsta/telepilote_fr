@@ -2751,6 +2751,46 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The Météo-France key could not be saved: set a master password for the QGIS authentication database first.</source>
         <translation>La clé Météo-France n&apos;a pas pu être enregistrée : définissez d&apos;abord un mot de passe principal pour la base d&apos;authentification de QGIS.</translation>
     </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="380"/>
+        <source>Weather</source>
+        <translation>Météo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="382"/>
+        <source>Show the Wind section (forecast and maps)</source>
+        <translation>Afficher la section Vent (prévision et cartes)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="397"/>
+        <source>Highlight the wind above</source>
+        <translation>Mettre en évidence le vent au-delà de</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="410"/>
+        <source>Hourly forecast (Open-Meteo)</source>
+        <translation>Prévision heure par heure (Open-Meteo)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="413"/>
+        <source>Without a key, the free service: non-commercial use only. For a professional use, enter the key of an Open-Meteo subscription.</source>
+        <translation>Sans clé, c&apos;est le service gratuit, réservé à un usage non commercial. Pour un usage professionnel, saisissez la clé d&apos;un abonnement Open-Meteo.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="431"/>
+        <source>AROME maps (Météo-France)</source>
+        <translation>Cartes AROME (Météo-France)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="434"/>
+        <source>Optional: a free key of {} (“AROME model” API), professional use included. It adds the temperature, precipitation and visibility maps, and draws the wind on every cell of the model (about 1 km). The hourly table still comes from Open-Meteo.</source>
+        <translation>Facultative : une clé gratuite de {} (API « Modèle AROME »), usage professionnel compris. Elle ajoute les cartes de température, de précipitations et de visibilité, et dessine le vent sur chaque maille du modèle (environ 1 km). Le tableau heure par heure reste sur Open-Meteo.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="926"/>
+        <source>No key: wind map only, from Open-Meteo</source>
+        <translation>Pas de clé : seulement la carte du vent, par Open-Meteo</translation>
+    </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>
