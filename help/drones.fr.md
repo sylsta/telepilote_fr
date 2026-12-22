@@ -43,6 +43,7 @@ Le bouton **▤** ouvre le dossier de la bibliothèque, **⚙** les
 | **Fabricant**, **Modèle** | quand [FlyPath](https://plugins.qgis.org/plugins/FlyPath/) est chargé, sa liste de modèles de drones est proposée, et le drone choisi dans FlyPath est proposé pour une nouvelle fiche ; tout autre modèle peut être saisi |
 | **Classe** | la mention de classe (étiquette CE) C0 à C6, ou *Sans classe* pour un drone acheté avant 2024 ou construit à titre privé |
 | **Masse au décollage** | masse maximale au décollage en grammes, déclarée par le fabricant ; *Non renseigné* si elle est inconnue |
+| **Distance après arrêt du vol** | pour un drone C6, la distance la plus probable qu'il parcourt encore après le déclenchement de l'arrêt du vol, donnée par le fabricant : la zone tampon du STS-02 autour d'une [zone de vol](zones.md) |
 | **Numéro de série** | le numéro de série du fabricant |
 | **Numéro d'exploitant** | le numéro d'enregistrement d'exploitant UAS délivré par AlphaTango (`FRA` et 13 caractères), apposé sur tous les drones de l'exploitant. Le numéro déjà utilisé par vos autres drones est proposé |
 | **Enregistrement AlphaTango** | l'enregistrement de l'appareil (`UAS-FR-…`), à partir de 800 g ou pour un drone équipé d'un dispositif de signalement électronique |

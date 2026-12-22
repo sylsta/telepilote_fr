@@ -40,6 +40,7 @@ The **▤** button opens the library folder, **⚙** the
 | **Manufacturer**, **Model** | when [FlyPath](https://plugins.qgis.org/plugins/FlyPath/) is loaded, its list of drone models is offered, and the drone selected in FlyPath is proposed for a new card; any other model can be typed |
 | **Class** | the class marking (CE label) C0 to C6, or *No class* for a drone bought before 2024 or privately built |
 | **Take-off mass** | maximum take-off mass in grams, as declared by the maker; *Not specified* when unknown |
+| **Distance after termination** | for a C6 drone, the most probable distance it still covers after its flight termination is activated, given by the manufacturer: the buffer of the STS-02 around a [flight zone](zones.md) |
 | **Serial number** | the manufacturer's serial number |
 | **Operator number** | the operator registration number given by AlphaTango (`FRA` and 13 characters), written on every drone of the operator. The number already used by your other drones is proposed |
 | **AlphaTango registration** | the registration of the aircraft (`UAS-FR-…`), from 800 g or for a drone fitted with an electronic signalling device |

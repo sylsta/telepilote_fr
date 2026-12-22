@@ -275,6 +275,9 @@ def test_real_dialog():
         assert dialog.clash_label.isHidden()
 
         assert dialog.values()["mass_g"] is None  # 0 means "not specified"
+        assert dialog.values()["fts_distance_m"] is None
+        dialog.fts_spin.setValue(35)
+        assert dialog.values()["fts_distance_m"] == 35
         dialog.mass_spin.setValue(1200)
         dialog.class_combo.setCurrentIndex(dialog.class_combo.findData("C2"))
         assert rules.REMIND_REGISTRATION in dialog.reminder_codes()

@@ -38,6 +38,8 @@ Telepilot_FR/
 │   ├── zone_plan.py      procedures of a flight zone: when to ask them from
 │   │                     the days planned, and their state on a day
 │   ├── workdays.py       working days and public holidays of France
+│   ├── exclusion.py      the perimeter kept free of uninvolved persons around
+│   │                     a flight zone: rings by category, drone, height
 │   ├── pilot.py          remote pilots and their certificates (pilots sub-folder)
 │   ├── deadline.py       dated papers: certificates, insurance…, states, checks
 │   ├── item.py           identifiers, timestamps, file names of JSON items

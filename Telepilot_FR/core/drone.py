@@ -52,6 +52,7 @@ JSON layout of a drone file (format version 1)
       "notes": "Lab drone, kept in cabinet B",
       "deadlines": [{"kind": "insurance", "until": "2027-06-30", "number": "",
                      "obtained": "", "note": "Contract 1234"}],
+      "fts_distance_m": 35,
       "created": "2026-12-10T18:20:00+00:00",
       "modified": "2026-12-10T18:20:00+00:00",
       "modified_by": "Sylvain"
@@ -60,7 +61,10 @@ JSON layout of a drone file (format version 1)
 Empty texts are written as ``""`` and an unknown mass as ``null``.
 ``deadlines`` (insurance, AlphaTango registration, maintenance… with their
 ends of validity, see :mod:`Telepilot_FR.core.deadline`) is only written
-when the drone has some.
+when the drone has some. ``fts_distance_m``, the most probable distance
+the drone still covers after its flight termination is activated, given
+by the manufacturer of a C6 drone (the buffer of the STS-02, see
+:mod:`Telepilot_FR.core.exclusion`), is only written when it is known.
 ``serial``, ``operator_number``, ``registration`` and ``signalling_id``
 identify an aircraft or its operator: they are :data:`SENSITIVE_KEYS`,
 removed by :func:`public_dict` when a drone is exported for people
@@ -149,6 +153,7 @@ _KNOWN_KEYS = {
     "signalling_id",
     "notes",
     "deadlines",
+    "fts_distance_m",
     "created",
     "modified",
     "modified_by",
@@ -209,6 +214,9 @@ class Drone:
     notes: str = ""
     #: Dated papers of the aircraft (core/deadline.py DRONE_KINDS).
     deadlines: list[Deadline] = field(default_factory=list)
+    #: Most probable distance covered after the flight termination, given
+    #: by the manufacturer (C6 drones, STS-02), in metres; None unknown.
+    fts_distance_m: float | None = None
     id: str = field(default_factory=new_id)
     created: str = field(default_factory=now_iso)
     modified: str = field(default_factory=now_iso)
@@ -288,6 +296,8 @@ class Drone:
         )
         if self.deadlines:
             data["deadlines"] = [d.to_dict() for d in self.deadlines]
+        if self.fts_distance_m:
+            data["fts_distance_m"] = self.fts_distance_m
         # An unreadable original value (see from_dict) is written back as
         # long as the user did not set the field.
         for key in _KEPT_WHEN_UNSET:
@@ -356,6 +366,7 @@ class Drone:
             signalling_id=text("signalling_id"),
             notes=text("notes"),
             deadlines=read_deadlines(data.get("deadlines")),
+            fts_distance_m=_positive(data.get("fts_distance_m")),
             id=item_id,
             created=text("created") or now_iso(),
             modified=text("modified") or text("created") or now_iso(),
@@ -374,6 +385,17 @@ class Drone:
             setattr(self, key, value)
             if key in _KEPT_WHEN_UNSET and value not in ("", None):
                 self.extra.pop(key, None)
+
+
+def _positive(value: Any) -> float | None:
+    """A positive number, or None."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number > 0 else None
 
 
 def normalise_class(value: str) -> str | None:

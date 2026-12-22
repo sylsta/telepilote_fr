@@ -216,6 +216,16 @@
         <source>Deadlines</source>
         <translation>Échéances</translation>
     </message>
+    <message>
+        <location filename="../../gui/drone_dialog.py" line="143"/>
+        <source>Most probable distance the drone still covers after its flight termination is activated, given by the manufacturer of a C6 drone: the buffer of the STS-02</source>
+        <translation>Distance la plus probable que le drone parcourt encore après le déclenchement de l&apos;arrêt du vol, donnée par le fabricant d&apos;un drone C6 : la zone tampon du STS-02</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drone_dialog.py" line="156"/>
+        <source>Distance after termination</source>
+        <translation>Distance après arrêt du vol</translation>
+    </message>
 </context>
 <context>
     <name>DronesPage</name>

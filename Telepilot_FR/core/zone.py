@@ -36,13 +36,20 @@ File format (``format`` = ``telepilote-zone``, ``format_version`` = 1)::
          "obtained": "", "valid_until": "", "reference": "", "note": ""}
       ],
       "last_checks": {"date": "…", "status": "limited", "sheet": "…"},
+      "exclusion": {"category": "STS", "scenario": "STS-01",
+                    "height_m": 60, "rings": [{"kind": "intervention",
+                    "width_m": 10, "rule": "…", "source": "specific"}, …],
+                    …},           the perimeter kept free of uninvolved
+                                  persons around the outline
+                                  (core/exclusion.py Plan), only written
+                                  when there is one
       "notes": "",
       "created": "…", "modified": "…", "modified_by": "…"
     }
 
 Keys this version does not know are kept (``extra``) and written back
-(``planned`` was added without changing the version: an older version
-keeps it).
+(``planned`` and ``exclusion`` were added without changing the version:
+an older version keeps them).
 
 :meth:`FlightZone.area` gives the zone to the checks
 (core/verification.py): its polygon, or its first take-off point when it
@@ -59,6 +66,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from Telepilot_FR.core import exclusion as exclusion_rules
 from Telepilot_FR.core import verification
 from Telepilot_FR.core.item import (
     ItemFormatError,
@@ -97,6 +105,7 @@ _KNOWN_KEYS = {
     "planned",
     "procedures",
     "last_checks",
+    "exclusion",
     "notes",
     "created",
     "modified",
@@ -222,6 +231,9 @@ class FlightZone:
     planned_to: str = ""
     procedures: list[ProcedureState] = field(default_factory=list)
     last_checks: dict[str, Any] = field(default_factory=dict)
+    #: The perimeter kept free of uninvolved persons (core/exclusion.py),
+    #: or None.
+    exclusion: exclusion_rules.Plan | None = None
     notes: str = ""
     id: str = field(default_factory=new_id)
     created: str = field(default_factory=now_iso)
@@ -301,6 +313,12 @@ class FlightZone:
             (p for p in self.procedures if p.code == code and p.label == label), None
         )
 
+    def clear_exclusion(self) -> None:
+        """Remove the perimeter kept free of uninvolved persons (and one
+        this version could not read)."""
+        self.exclusion = None
+        self.extra.pop("exclusion", None)
+
     def add_procedure(self, code: str, label: str = "") -> ProcedureState:
         """The procedure ``code`` for ``label``, added (to do) if absent."""
         found = self.procedure(code, label)
@@ -351,6 +369,8 @@ class FlightZone:
                 "modified_by": self.modified_by,
             }
         )
+        if self.exclusion is not None:
+            data["exclusion"] = self.exclusion.to_dict()
         return data
 
     @classmethod
@@ -392,6 +412,11 @@ class FlightZone:
         last = data.get("last_checks")
         height = data.get("max_height_m")
         planned = data.get("planned") if isinstance(data.get("planned"), dict) else {}
+        extra = {k: v for k, v in data.items() if k not in _KNOWN_KEYS}
+        plan = exclusion_rules.Plan.from_dict(data.get("exclusion"))
+        if plan is None and data.get("exclusion") is not None:
+            # Not readable here (a newer version?): kept as it is.
+            extra["exclusion"] = data["exclusion"]
         return cls(
             name=name.strip(),
             description=_text(data.get("description")),
@@ -404,6 +429,7 @@ class FlightZone:
             planned_to=_iso_day(planned.get("to")),
             procedures=[p for p in procedures if p is not None],
             last_checks=dict(last) if isinstance(last, dict) else {},
+            exclusion=plan,
             notes=_text(data.get("notes")),
             id=item_id,
             created=_text(data.get("created")) or now_iso(),
@@ -411,7 +437,7 @@ class FlightZone:
             or _text(data.get("created"))
             or now_iso(),
             modified_by=_text(data.get("modified_by")),
-            extra={k: v for k, v in data.items() if k not in _KNOWN_KEYS},
+            extra=extra,
             path=path,
         )
 

@@ -6,8 +6,10 @@ It only collects information: saving is done by the caller (the Drones
 page). The fields follow the order of a drone's papers:
 
 * **identification**: name used by the team, manufacturer, model (FlyPath's
-  list of models is offered when FlyPath is loaded), class marking and
-  maximum take-off mass;
+  list of models is offered when FlyPath is loaded), class marking,
+  maximum take-off mass and, for a C6 drone, the distance covered after
+  the flight termination given by the manufacturer (buffer of the STS-02,
+  core/exclusion.py);
 * **registrations**: serial number, operator registration number,
   AlphaTango registration, electronic signalling device and its
   identifier;
@@ -131,12 +133,27 @@ class DroneDialog(QDialog):
             self.tr("Maximum take-off mass, in grams, as declared by the maker")
         )
 
+        # 0 is "Not specified" too.
+        self.fts_spin = QSpinBox()
+        self.fts_spin.setRange(0, 5000)
+        self.fts_spin.setSuffix(" m")
+        self.fts_spin.setSpecialValueText(self.tr("Not specified"))
+        self.fts_spin.setValue(int(round((drone.fts_distance_m or 0) if drone else 0)))
+        self.fts_spin.setToolTip(
+            self.tr(
+                "Most probable distance the drone still covers after its flight "
+                "termination is activated, given by the manufacturer of a C6 "
+                "drone: the buffer of the STS-02"
+            )
+        )
+
         identification = QFormLayout()
         identification.addRow(self.tr("Name"), self.name_edit)
         identification.addRow(self.tr("Manufacturer"), self.manufacturer_edit)
         identification.addRow(self.tr("Model"), self.model_combo)
         identification.addRow(self.tr("Class"), self.class_combo)
         identification.addRow(self.tr("Take-off mass"), self.mass_spin)
+        identification.addRow(self.tr("Distance after termination"), self.fts_spin)
 
         # --- Registrations ----------------------------------------------
         self.serial_edit = QLineEdit(drone.serial if drone else "")
@@ -314,6 +331,7 @@ class DroneDialog(QDialog):
             "signalling_id": self.signalling_id_edit.text().strip(),
             "notes": self.notes_edit.toPlainText().strip(),
             "deadlines": self.deadlines_editor.deadlines(),
+            "fts_distance_m": float(self.fts_spin.value()) or None,
         }
 
     def library_key(self):
