@@ -1,0 +1,309 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""The missions saved, at the top of the Mission tab."""
+
+from datetime import date, timedelta
+from types import SimpleNamespace
+
+import pytest
+from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsRectangle
+from qgis.gui import QgsMapCanvas
+from qgis.PyQt.QtCore import QDate
+from qt_helpers import destroy
+
+from Telepilot_FR.core import checks, offline, verification
+from Telepilot_FR.core import procedures as rules
+from Telepilot_FR.core.drone import Drone
+from Telepilot_FR.core.library import Library
+from Telepilot_FR.core.zone import FlightZone, Takeoff
+from Telepilot_FR.gui.mission_bar import ALL, MissionsDialog
+from Telepilot_FR.gui.zone_page import ZonePage
+from Telepilot_FR.toolbelt import preferences
+
+LON, LAT = 3.8767, 43.6108
+TODAY = date.today()
+
+
+def _iso(days):
+    return (TODAY + timedelta(days=days)).isoformat()
+
+
+def _runner(area, day, _folder, on_done):
+    on_done(
+        verification.run_area(area, lambda url: b'{"features": []}', None, day)
+        if not area.is_point
+        else verification.run(
+            *area.centre(), lambda url: b'{"features": []}', None, day
+        ),
+        "",
+    )
+
+
+@pytest.fixture
+def world(qgis_app, personal_root, tmp_path, monkeypatch):
+    """A Mission tab, its zone and drone, a personal and a team library."""
+    project = QgsProject()
+    canvas = QgsMapCanvas()
+    canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+    x, y = offline.lonlat_to_mercator(LON, LAT)
+    canvas.setExtent(QgsRectangle(x - 1000, y - 1000, x + 1000, y + 1000))
+    (tmp_path / "team").mkdir()
+    team = Library("Team", tmp_path / "team")
+    monkeypatch.setattr(
+        preferences, "libraries", lambda: [preferences.personal_library(), team]
+    )
+    preferences.personal_root().mkdir(parents=True, exist_ok=True)
+    zone = FlightZone(
+        name="Vignes",
+        outline=[(LON - 0.002, LAT), (LON + 0.002, LAT), (LON, LAT + 0.002)],
+        takeoffs=[Takeoff(LON, LAT, "North")],
+    )
+    mavic = Drone(name="Mavic", class_mark="C2")
+    w = SimpleNamespace(
+        project=project, canvas=canvas, zone=zone, mavic=mavic, team=team, flights=[]
+    )
+    w.pages = []
+
+    def make(zones=(zone,), drones=(mavic,)):
+        page = ZonePage(
+            project=project,
+            canvas=canvas,
+            task_manager=False,
+            runner=_runner,
+            drones=lambda: [(d, None) for d in drones],
+            pilots=lambda: [],
+            flights=lambda: [(f, None) for f in w.flights],
+        )
+        page.picker.set_zones(list(zones))
+        page.missions._run_dialog = lambda mission, _libs, _default: (
+            mission.name,
+            mission.notes,
+            None,
+        )
+        page.missions._ask = lambda *_: w.answer
+        w.pages.append(page)
+        return page
+
+    w.answer = True
+    w.make = make
+    yield w
+    for page in w.pages:
+        page.shutdown()
+        destroy(page)
+    destroy(canvas)
+    project.clear()
+
+
+def _fill(w, page, days=3):
+    page.picker.set_zone(w.zone)
+    day = TODAY + timedelta(days=days)
+    page.header.day_edit.setDate(QDate(day.year, day.month, day.day))
+    page.header.drone_combo.setCurrentIndex(1)
+    page.header.pilot_combo.setEditText("Alice")
+
+
+def _names(page):
+    combo = page.missions.combo
+    return [combo.itemText(i) for i in range(combo.count()) if combo.itemText(i)]
+
+
+def test_save_and_open_again(world):
+    page = world.make()
+    bar = page.missions
+    assert _names(page) == ["New mission", "All missions…"]
+    assert bar.save_button.isEnabled() and not bar.delete_action.isEnabled()
+    _fill(world, page)
+    path = bar.save()
+    name = f"{_iso(3)} – Vignes – Mavic"
+    assert path.exists() and bar.current.name == name
+    assert _names(page) == ["New mission", name, "All missions…"]
+    assert not bar.is_changed() and not bar.save_button.isEnabled()
+
+    # Another session: opened from the list.
+    again = world.make()
+    assert again.picker.zone() is None
+    again.missions.combo.setCurrentIndex(1)
+    again.missions._picked()
+    assert again.picker.zone() is world.zone
+    assert again.header.day().isoformat() == _iso(3)
+    assert again.header.drone() is world.mavic
+    assert again.header.pilot_name() == "Alice"
+    assert again.header.category() == "A2"
+    assert not again.missions.is_changed()
+    assert "Not checked yet" in again.missions.status_label.text()
+
+
+def test_the_name_follows_the_day(world):
+    page = world.make()
+    _fill(world, page)
+    old = page.missions.save()
+    page.header.day_edit.setDate(QDate.currentDate().addDays(5))
+    assert page.missions.is_changed() and page.missions.save_button.isEnabled()
+    new = page.missions.save()
+    assert page.missions.current.name == f"{_iso(5)} – Vignes – Mavic"
+    assert new != old and not old.exists()
+
+
+def test_checks_are_kept_but_not_their_results(world):
+    page = world.make()
+    _fill(world, page)
+    page.missions.save()
+    assert page.checks.check()
+    saved = page.missions.current
+    assert saved.last_checks["status"] in checks.SEVERITY
+    assert saved.last_checks["day"] == _iso(3)
+    assert "Check again before the flight" in page.missions.status_label.text()
+    assert not page.missions.is_changed()
+    page.checks.sheetSaved.emit("/tmp/sheet.pdf")
+    assert page.missions.current.sheet == "/tmp/sheet.pdf"
+    # Another place: its checks are not those.
+    page.picker.set_point(2.35, 48.85)
+    assert "Not checked yet" in page.missions.status_label.text()
+    page.missions.save()
+    assert page.missions.current.last_checks == {}
+    # Another mission: the cards of the first are removed.
+    assert page.checks.report is not None
+    page.missions.new()
+    assert page.checks.report is None and not page.checks.log_button.isEnabled()
+
+
+def test_leaving_with_changes(world):
+    page = world.make()
+    _fill(world, page)
+    path = page.missions.save()
+    page.header.pilot_combo.setEditText("Bob")
+    world.answer = False
+    page.missions.combo.setCurrentIndex(0)
+    page.missions._picked()
+    assert page.missions.current is None
+    assert page.missions._find(path)[0].item.pilot == "Alice"
+    page.missions.open(path)
+    page.header.pilot_combo.setEditText("Bob")
+    world.answer = True
+    page.missions.combo.setCurrentIndex(0)
+    page.missions._picked()
+    assert page.missions._find(path)[0].item.pilot == "Bob"
+
+
+def test_points_and_rectangles(world):
+    page = world.make()
+    page.picker.set_takeoff(world.zone)
+    point = page.missions.save()
+    page.missions.new()
+    page.picker.set_drawn_extent(
+        QgsRectangle(432_000, 5_402_000, 434_000, 5_404_000),
+        QgsCoordinateReferenceSystem("EPSG:3857"),
+    )
+    area = page.missions.save()
+    page.missions.open(point)
+    assert page.picker.is_point and page.picker.points.point() == (LON, LAT)
+    assert page.picker.zone() is world.zone
+    assert "Vignes (North)" in page.picker.points.point_label.text()
+    page.missions.open(area)
+    assert page.picker.choice() == "drawn"
+    assert page.picker.box().xmin == pytest.approx(432_000, abs=0.2)
+
+
+def test_zone_and_drone_of_someone_else(world):
+    page = world.make()
+    _fill(world, page)
+    path = page.missions.save()
+    other = world.make(zones=(), drones=())
+    assert other.missions.open(path)
+    text = other.missions.status_label.text()
+    assert "Vignes is not in your libraries" in text
+    assert "Mavic is not in your libraries" in text
+    assert other.picker.box() is not None  # the rectangle kept
+    # Saving something else keeps them.
+    other.header.pilot_combo.setEditText("Bob")
+    other.missions.save()
+    saved = other.missions.current
+    assert saved.pilot == "Bob" and saved.drone_id == world.mavic.id
+    assert saved.place.zone_id == world.zone.id
+    assert "Mavic is not in your libraries" in other.missions.status_label.text()
+
+
+def test_flown_and_past_missions_leave_the_list(world):
+    page = world.make()
+    _fill(world, page)
+    page.missions.save()
+    world.flights.append(SimpleNamespace(mission_id=page.missions.mission_id()))
+    page.missions.new()
+    page.missions.refresh()
+    assert _names(page) == ["New mission", "All missions…"]
+    dialog = MissionsDialog(
+        page.missions._entries, page.missions._flown, TODAY, lambda *_: True
+    )
+    try:
+        row = dialog.tree.topLevelItem(0)
+        assert dialog.tree.topLevelItemCount() == 1 and row.text(5) == "1"
+        dialog.period_combo.setCurrentIndex(
+            dialog.period_combo.findData(MissionsDialog.PAST)
+        )
+        assert row.isHidden()
+        dialog.period_combo.setCurrentIndex(0)
+        dialog.search_edit.setText("alice")
+        assert not row.isHidden()
+        dialog.tree.setCurrentItem(row)
+        dialog.open_selected()
+        assert page.missions.open(dialog.chosen)
+    finally:
+        destroy(dialog)
+
+
+def test_duplicate_copy_delete(world):
+    page = world.make()
+    _fill(world, page)
+    path = page.missions.save()
+    page.missions._choose_library = lambda libraries: libraries[0]
+    copied = page.missions.copy_to_library()
+    assert copied.parent == world.team.missions_dir
+    page.missions.duplicate()
+    assert page.missions.current is None and page.picker.zone() is world.zone
+    assert "choose its day" in page.missions.status_label.text()
+    page.missions.open(path)
+    assert page.missions.delete()
+    assert not path.exists() and page.missions.current is None
+    assert page.picker.zone() is world.zone  # the choices stay
+
+
+def test_changed_by_a_colleague(world):
+    page = world.make()
+    _fill(world, page)
+    path = page.missions.save()
+    store = preferences.personal_library().mission_store()
+    theirs = store.load(path)
+    theirs.touch("Bob")
+    theirs.notes = "Wind"
+    store.save(theirs)
+    page.missions.refresh()
+    assert "changed by Bob" in page.missions.status_label.text()
+    page.header.pilot_combo.setEditText("Carol")
+    world.answer = False
+    assert page.missions.save() is None
+    assert store.load(path).notes == "Wind"
+
+
+def test_procedures_of_the_zone(world):
+    world.zone.add_procedure(rules.ZICAD, "Prison")
+    page = world.make()
+    _fill(world, page)
+    assert "Prison" in page.procedures_label.text()
+    asked = []
+    page.proceduresRequested.connect(asked.append)
+    page.procedures_label.linkActivated.emit("procedures")
+    assert asked == [world.zone]
+    page.picker.set_drawn_extent(
+        QgsRectangle(432_000, 5_402_000, 434_000, 5_404_000),
+        QgsCoordinateReferenceSystem("EPSG:3857"),
+    )
+    assert page.procedures_label.isHidden()
+
+
+def test_all_missions_entry_opens_the_window(world):
+    page = world.make()
+    shown = []
+    page.missions.show_all = lambda: shown.append(True)
+    page.missions.combo.setCurrentIndex(page.missions.combo.findData(ALL))
+    page.missions._picked()
+    assert shown and page.missions.combo.currentIndex() == 0

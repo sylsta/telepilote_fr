@@ -163,6 +163,10 @@ class PointPicker(QWidget):
         """The flight zone of the point, or None (core/zone.py)."""
         return self._zone
 
+    def takeoff_name(self) -> str:
+        """The name of the take-off point of the zone, "" if none."""
+        return self._takeoff_name
+
     # ------------------------------------------------------------------
     # Flight zones
     # ------------------------------------------------------------------

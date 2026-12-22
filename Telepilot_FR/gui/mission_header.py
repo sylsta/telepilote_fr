@@ -88,6 +88,8 @@ class MissionHeader(QWidget):
     dayChanged = pyqtSignal()  # noqa: N815 - Qt naming
     #: The drone changed (another one, or its card).
     droneChanged = pyqtSignal()  # noqa: N815 - Qt naming
+    #: Any of the four changed.
+    changed = pyqtSignal()
 
     def __init__(
         self,
@@ -253,6 +255,33 @@ class MissionHeader(QWidget):
         self.update_team()
         if before is not None and before != self.drone():
             self.droneChanged.emit()  # removed, or its card edited
+            self.changed.emit()
+
+    def set_choices(self, day: date, category: str, drone_id: str, pilot: str) -> bool:
+        """The choices of a mission opened, the place already chosen.
+
+        :return: False if the drone is not in the libraries.
+        """
+        for widget in (self.day_edit, self.drone_combo, self.pilot_combo):
+            widget.blockSignals(True)
+        self.day_edit.setDate(QDate(day.year, day.month, day.day))
+        self.drone_combo.setCurrentIndex(max(0, self.drone_combo.findData(drone_id)))
+        self.pilot_combo.setCurrentIndex(self.pilot_combo.findText(pilot))
+        self.pilot_combo.setEditText(pilot)
+        for widget in (self.day_edit, self.drone_combo, self.pilot_combo):
+            widget.blockSignals(False)
+        self._select_category(category)
+        self._category_chosen = bool(category)
+        self._follow_class()
+        self._team_changed()
+        self.droneChanged.emit()
+        self.dayChanged.emit()
+        return not drone_id or self.drone() is not None
+
+    def follow(self, zone) -> None:
+        """``zone`` is the one of the place, without taking its day nor its
+        category (those of a mission opened)."""
+        self._zone_id = zone.id if zone is not None else ""
 
     def use_zone(self, zone) -> None:
         """The flight zone of the place (or None): when it is another one, its
@@ -270,6 +299,7 @@ class MissionHeader(QWidget):
         if planned is not None:
             self.day_edit.setDate(QDate(planned.year, planned.month, planned.day))
         self.update_team()
+        self.changed.emit()
 
     # ------------------------------------------------------------------
     # Changes
@@ -298,6 +328,7 @@ class MissionHeader(QWidget):
     def _day_changed(self) -> None:
         self.update_team()
         self.dayChanged.emit()
+        self.changed.emit()
 
     def _team_changed(self) -> None:
         preferences.set_mission_team(
@@ -306,6 +337,7 @@ class MissionHeader(QWidget):
             self.category() if self._category_chosen else "",
         )
         self.update_team()
+        self.changed.emit()
 
     def issues(self) -> list[str]:
         """What the pilot and the drone chosen lack on the day chosen."""

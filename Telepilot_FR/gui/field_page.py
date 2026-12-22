@@ -25,6 +25,8 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from Telepilot_FR.gui import style
+
 
 class FieldPage(QWidget):
     """The offline areas and the downloads, one shown at a time."""
@@ -55,7 +57,7 @@ class FieldPage(QWidget):
         ):
             button.setCheckable(True)
             self._group.addButton(button)
-            self.stack.addWidget(page)
+            self.stack.addWidget(style.scrolled(page))
             row.addWidget(button, 1)
             button.clicked.connect(lambda *_, p=page: self.show_page(p))
         self.offline_button.setChecked(True)
@@ -65,11 +67,11 @@ class FieldPage(QWidget):
 
     def current(self) -> QWidget:
         """The page shown."""
-        return self.stack.currentWidget()
+        return self.offline if self.stack.currentIndex() == 0 else self.data
 
     def show_page(self, page: QWidget) -> None:
         button = self.offline_button if page is self.offline else self.data_button
         button.setChecked(True)
-        if page is not self.stack.currentWidget():
-            self.stack.setCurrentWidget(page)
+        if page is not self.current():
+            self.stack.setCurrentIndex(0 if page is self.offline else 1)
             self.currentChanged.emit()

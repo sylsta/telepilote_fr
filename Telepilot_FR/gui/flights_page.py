@@ -958,7 +958,13 @@ class FlightLogPage(QWidget):
         return path
 
     def new_from_report(
-        self, report, aircraft=None, sheet: str = "", pilot: str = "", category=""
+        self,
+        report,
+        aircraft=None,
+        sheet: str = "",
+        pilot: str = "",
+        category: str = "",
+        mission_id: str = "",
     ):
         """A new flight filled in from checks ("Log this flight"), with the
         pilot and the category of the mission, if chosen."""
@@ -966,6 +972,7 @@ class FlightLogPage(QWidget):
             report, aircraft, sheet, pilot or preferences.user_name()
         )
         flight.category = category or flight.category
+        flight.mission_id = mission_id
         return self.new_flight(flight)
 
     def edit_selected(self):
@@ -1008,6 +1015,7 @@ class FlightLogPage(QWidget):
         flight.start = flight_log.local_now()
         flight.duration_min = None
         flight.checks_status = flight.checks_date = flight.sheet = ""
+        flight.mission_id = ""
         flight.notes = ""
         flight.pilot = flight.pilot or preferences.user_name()
         flight.rename_from_fields()

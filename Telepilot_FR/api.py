@@ -40,6 +40,10 @@ of every available library (:class:`~Telepilot_FR.core.pilot.Pilot`: their
 certificates with their ends of validity, see
 :mod:`Telepilot_FR.core.deadline`). Since API version 5.
 
+**Missions**: :func:`missions` and :func:`find_mission` read the missions of
+every available library (:class:`~Telepilot_FR.core.mission.Mission`: place,
+day, category, drone, pilot). Since API version 6.
+
 **Zone actions**: :func:`register_zone_action` adds an entry to the Use
 menu of the Flight zones tab, called with the zone selected (see
 :mod:`Telepilot_FR.core.zone_actions`); :func:`unregister_zone_action`
@@ -78,6 +82,7 @@ from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.library import Library, register_item_folder
+from Telepilot_FR.core.mission import Mission
 from Telepilot_FR.core.pilot import Pilot
 from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.core.zone_actions import ZoneAction
@@ -85,8 +90,8 @@ from Telepilot_FR.toolbelt import preferences as _preferences
 from Telepilot_FR.toolbelt.events import events
 
 #: Version of this interface (1: libraries, drones, annotators, signals;
-#: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots).
-API_VERSION = 5  # 2: flights(); 3: zones(); 4: zone actions; 5: pilots()
+#: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots; 6: missions).
+API_VERSION = 6
 
 __all__ = [
     "API_VERSION",
@@ -95,6 +100,7 @@ __all__ = [
     "Flight",
     "FlightZone",
     "Library",
+    "Mission",
     "Pilot",
     "ZoneAction",
     "default_library",
@@ -105,6 +111,8 @@ __all__ = [
     "find_zone",
     "flights",
     "libraries",
+    "find_mission",
+    "missions",
     "open_settings",
     "personal_library",
     "pilots",
@@ -266,6 +274,35 @@ def find_zone(zone_id: str) -> tuple[FlightZone, Library] | None:
     """The flight zone with this identifier, and its library, or ``None``."""
     return next(
         ((zone, library) for zone, library in zones() if zone.id == zone_id), None
+    )
+
+
+# ----------------------------------------------------------------------
+# Missions
+# ----------------------------------------------------------------------
+def missions() -> list[tuple[Mission, Library]]:
+    """Every readable mission of the available libraries, with its library,
+    the latest day first (core/mission.py: place, day, drone, pilot)."""
+    result = []
+    for library in libraries():
+        if not library.available():
+            continue
+        for entry in library.mission_store().list_items():
+            if entry.ok and not entry.is_conflict:
+                result.append((entry.item, library))
+    result.sort(key=lambda pair: pair[0].day, reverse=True)
+    return result
+
+
+def find_mission(mission_id: str) -> tuple[Mission, Library] | None:
+    """The mission with this identifier, and its library, or ``None``."""
+    return next(
+        (
+            (mission, library)
+            for mission, library in missions()
+            if mission.id == mission_id
+        ),
+        None,
     )
 
 

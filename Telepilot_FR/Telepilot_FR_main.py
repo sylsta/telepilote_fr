@@ -219,6 +219,7 @@ class TelepiloteFrPlugin:
         # The flight zones offered as places of the mission, and "Use" of the
         # Flight zones tab.
         self.zones_page.zonesChanged.connect(self._zones_changed)
+        self.zone_page.proceduresRequested.connect(self._show_procedures)
         self.zones_page.pointRequested.connect(self._use_zone_point)
         self.zones_page.areaRequested.connect(self._use_zone_area)
         self._zones_changed()
@@ -228,7 +229,9 @@ class TelepiloteFrPlugin:
         events().librariesChanged.connect(self.zones_page.reload_libraries)
         # Keys and limit of the weather, set in the settings.
         events().librariesChanged.connect(self.zone_page.wind.refresh_state)
-        # A flight noted changes the totals of the zones.
+        events().librariesChanged.connect(self.zone_page.missions.reload_libraries)
+        # A flight noted changes the totals of the zones, and what is flown.
+        self.drones_tab.log.flightsChanged.connect(self.zone_page.missions.refresh)
         self.drones_tab.log.flightsChanged.connect(self.zones_page.flights_changed)
         annotators.set_error_handler(self._annotator_failed)
         zone_actions.set_error_handler(self._zone_action_failed)
@@ -320,6 +323,10 @@ class TelepiloteFrPlugin:
             # to be destroyed.
             with contextlib.suppress(TypeError, RuntimeError):
                 events().librariesChanged.disconnect(self.zone_page.wind.refresh_state)
+            with contextlib.suppress(TypeError, RuntimeError):
+                events().librariesChanged.disconnect(
+                    self.zone_page.missions.reload_libraries
+                )
             self.zone_page.shutdown()
             self.zone_page = None
         if self.settings_factory is not None:
@@ -478,6 +485,7 @@ class TelepiloteFrPlugin:
             return
         if getattr(self, "zone_page", None) is not None:
             self.zone_page.picker.set_zones(self.zones_page.zones())
+            self.zone_page.show_procedures()
 
     def _use_zone_point(self, zone) -> None:
         """The take-off point of a flight zone at the Mission tab."""
@@ -489,6 +497,12 @@ class TelepiloteFrPlugin:
         if self.zone_page.picker.set_zone(zone):
             self.dock.show_page(self.zone_page)
 
+    def _show_procedures(self, zone) -> None:
+        """The procedures of the flight zone of the mission, in its tab."""
+        if zone is not None and self.zones_page.select_zone(zone.id):
+            self.dock.show_page(self.zones_page)
+            self.zones_page.edit_procedures()
+
     def _log_flight(self, report, aircraft, sheet: str) -> None:
         """Show the flight log, on a new flight filled in from checks."""
         if self.dock is None or getattr(self, "drones_tab", None) is None:
@@ -499,7 +513,12 @@ class TelepiloteFrPlugin:
         self.drones_tab.show_log()
         header = self.zone_page.header
         self.drones_tab.log.new_from_report(
-            report, aircraft, sheet, header.pilot_name(), header.category()
+            report,
+            aircraft,
+            sheet,
+            header.pilot_name(),
+            header.category(),
+            self.zone_page.missions.mission_id(),
         )
 
     def _annotator_failed(self, key: str, error: Exception) -> None:

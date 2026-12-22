@@ -25,7 +25,14 @@ from __future__ import annotations
 from qgis.core import QgsApplication
 from qgis.PyQt.QtCore import QFile, QSize, Qt
 from qgis.PyQt.QtGui import QColor, QIcon, QPalette
-from qgis.PyQt.QtWidgets import QLabel, QSizePolicy, QToolButton
+from qgis.PyQt.QtWidgets import (
+    QFrame,
+    QLabel,
+    QScrollArea,
+    QSizePolicy,
+    QToolButton,
+    QWidget,
+)
 
 from Telepilot_FR.__about__ import DIR_PLUGIN_ROOT
 from Telepilot_FR.toolbelt.compat import qenum
@@ -246,6 +253,16 @@ class HelpLabel(QLabel):
         back = source.palette().color(palette_role("Window"))
         palette.setColor(palette_role("WindowText"), mix(text, back, 0.62))
         self.setPalette(palette)
+
+
+def scrolled(page: QWidget) -> QScrollArea:
+    """``page`` in a scroll area without frame: a tall section does not force
+    a tall panel (a tab bar is as high as its tallest page)."""
+    area = QScrollArea()
+    area.setWidgetResizable(True)
+    area.setFrameShape(qenum(QFrame, "Shape.NoFrame"))
+    area.setWidget(page)
+    return area
 
 
 class WrappedHelpLabel(HelpLabel):

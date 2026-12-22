@@ -17,6 +17,52 @@ sections:
 Changing a choice asks nothing: each section has its own button, because each
 asks other services.
 
+A flight prepared can be [saved](#saving-a-mission) as a **mission**, found
+again later and shared with the team.
+
+## Saving a mission
+
+At the top of the tab, the **Mission** list holds:
+
+- **New mission**: nothing is saved, the tab works as it is;
+- the missions **to come** and not flown yet, the nearest first;
+- **All missions…**: a window with the past and flown ones too, a filter, the
+  state of the checks and the number of flights.
+
+**Save** keeps the place, the day, the category, the drone and the pilot. A
+new mission asks its name (proposed from the day, the flight zone and the
+drone, then kept up to date until you change it), notes and, when there are
+several, its [library](settings.md#libraries): in a team library, everyone
+sees the mission. The button is greyed when there is nothing to save. Opening
+another mission with changes not saved offers to keep them.
+
+The **⋯** menu: **Name and notes…**, **Duplicate for another day** (the same
+choices, in a new mission), **Copy to another library…**, **Delete…** (the
+flights stay in the log).
+
+!!! note "The checks are to be made again"
+    A mission only keeps the worst result of its last checks, their date and
+    their PDF sheet, not their details: the data change. After opening it,
+    **Check** again before the flight. Changing the place of a mission
+    removes this result.
+
+- A *map view* or a *FlyPath mission* is kept as the rectangle of the
+  moment.
+- A flight zone or a drone that is not in your libraries (those of the
+  personal library of a colleague) is said: the place is then the one kept
+  with the mission.
+- **Log this flight…** links the flight to the mission open. A mission with a
+  flight logged leaves the list; it stays in **All missions…**.
+
+### The procedures of the flight zone
+
+The [procedures](zones.md#procedures-and-deadlines) stay in the flight zone,
+because one authorisation often covers several outings. When the place is a
+flight zone, the most urgent of those not finished is written below the
+choices (hover for all of them), with its deadline counted from the **day** of
+the tab. **Procedures…** opens them in
+the Flight zones tab.
+
 ## Choosing the place
 
 - *Drawn rectangle* (the default: click **Draw** and drag it on the map
@@ -86,4 +132,5 @@ which is not an authorisation: only the papers typed in the **Team** tab are
 looked at.
 
 The drone, the pilot and the category chosen are remembered from one session
-to the next. The day is today again, and the place is to be chosen.
+to the next. The day is today again, and the place is to be chosen, or found
+again by opening a mission.

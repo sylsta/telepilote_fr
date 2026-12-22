@@ -5,6 +5,7 @@ with its weather, taken offline or downloaded.
 
 Layout (narrow panel)::
 
+    Mission [2026-12-23 – Vignes – Mavic 3E ▾] [Save] [⋯]
     Place [Drawn rectangle ▾] [Draw]                       outlined on
     Day   [21/12/2026]  Category [A3 ▾]                    the map
     Drone [Mavic 3E ▾]  Pilot    [Sylvain Théry ▾]
@@ -13,7 +14,10 @@ Layout (narrow panel)::
     │  gui/profile_page.py or gui/field_page.py)           │
     └──────────────────────────────────────────────────────┘
 
-The place is chosen once, at the top (gui/area_picker.py: drawn rectangle,
+The missions saved are at the top (gui/mission_bar.py, core/mission.py): one
+of them, or a new one, fills the choices below.
+
+The place is chosen once (gui/area_picker.py: drawn rectangle,
 map view, FlyPath mission, flight zone or take-off point), and outlined on
 the map while the page is shown; so are the day, the category, the drone and
 the pilot of the flight (gui/mission_header.py). The sections below use them:
@@ -38,13 +42,21 @@ changes.
 
 from __future__ import annotations
 
+import html
+from datetime import date
+
+from qgis.core import QgsCoordinateReferenceSystem, QgsRectangle
+from qgis.PyQt.QtCore import pyqtSignal
 from qgis.PyQt.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 
-from Telepilot_FR.core import offline, profile, verification
+from Telepilot_FR.core import offline, profile, verification, zone_plan
+from Telepilot_FR.core.mission import AREA, POINT, ZONE, Place, procedure_steps
+from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui.area_picker import AreaPicker, PlacePoint
 from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.exclusion_dialog import sheet_part as exclusion_sheet_part
 from Telepilot_FR.gui.field_page import FieldPage
+from Telepilot_FR.gui.mission_bar import Choices, MissionBar
 from Telepilot_FR.gui.mission_header import MissionHeader
 from Telepilot_FR.gui.offline_page import OfflinePage
 from Telepilot_FR.gui.profile_page import ProfilePage
@@ -55,6 +67,9 @@ from Telepilot_FR.gui.wind_page import WindPage
 class ZonePage(QWidget):
     """The place and the team of the mission, with the Checks, Weather,
     Profile and Field sections."""
+
+    #: "Procedures…" clicked: the flight zone of the place.
+    proceduresRequested = pyqtSignal(object)  # noqa: N815 - Qt naming
 
     def __init__(
         self,
@@ -68,6 +83,7 @@ class ZonePage(QWidget):
         settings_opener=None,
         drones=None,
         pilots=None,
+        flights=None,
     ):
         """
         :param task_manager: where the downloads run (QGIS's task manager
@@ -78,6 +94,7 @@ class ZonePage(QWidget):
         :param settings_opener: opens the settings page (WindPage).
         :param drones: the drones offered (MissionHeader; tests).
         :param pilots: the pilots offered (MissionHeader; tests).
+        :param flights: the flights logged (MissionBar; tests).
         """
         super().__init__(parent)
         self.picker = AreaPicker(
@@ -151,7 +168,7 @@ class ZonePage(QWidget):
                 self.tr("Forecast hour by hour, and weather maps"),
             ),
             (
-                self.profile,
+                style.scrolled(self.profile),
                 self.tr("Profile"),
                 self.tr(
                     "Ground, buildings and trees, and the drone along the flight "
@@ -166,14 +183,150 @@ class ZonePage(QWidget):
         ):
             index = self.sections.addTab(page, title)
             self.sections.setTabToolTip(index, tooltip)
+        # The procedures of the flight zone, for the day of the mission.
+        self.procedures_label = style.WrappedHelpLabel("")
+        self.procedures_label.linkActivated.connect(
+            lambda *_: self.proceduresRequested.emit(self.picker.zone())
+        )
+        self.procedures_label.hide()
+        self.missions = MissionBar(
+            self.choices, self.apply_mission, self, flights=flights
+        )
         layout = QVBoxLayout(self)
+        layout.addWidget(self.missions)
         layout.addWidget(self.picker)
         layout.addWidget(self.header)
+        layout.addWidget(self.procedures_label)
         layout.addWidget(self.sections, 1)
         self.sections.currentChanged.connect(lambda *_: self._section_changed())
         self.field.currentChanged.connect(lambda: self._section_changed())
         # Another flight zone: its day planned and its category.
-        self.picker.changed.connect(lambda: self.header.use_zone(self.picker.zone()))
+        self.picker.changed.connect(lambda: self._place_changed())
+        self.header.changed.connect(lambda: self._choices_changed())
+        self.missions.opened.connect(lambda: self.checks.reset())
+        self.checks.checksDone.connect(
+            lambda report: self.missions.record_checks(
+                report.worst(), report.day.isoformat()
+            )
+        )
+        self.checks.sheetSaved.connect(self.missions.record_sheet)
+        self._applying = False
+
+    # ------------------------------------------------------------------
+    # Missions (gui/mission_bar.py)
+    # ------------------------------------------------------------------
+    def _place_changed(self) -> None:
+        # A mission opened gives its own day and category.
+        if not self._applying:
+            self.header.use_zone(self.picker.zone())
+            self._choices_changed()
+
+    def _choices_changed(self) -> None:
+        if not self._applying:
+            self.missions.update_state()
+            self.show_procedures()
+
+    def choices(self) -> Choices:
+        """What a mission keeps of the tab."""
+        drone = self.header.drone()
+        return Choices(
+            self.header.day().isoformat(),
+            self.header.category(),
+            drone.id if drone is not None else "",
+            drone.name if drone is not None else "",
+            self.header.pilot_name(),
+            self._place(),
+        )
+
+    def _place(self) -> Place | None:
+        zone = self.picker.zone()
+        zone_id = zone.id if zone is not None else ""
+        zone_name = zone.name if zone is not None else ""
+        if self.picker.is_point:
+            point = self.picker.points.point_or_centre()
+            if point is None:
+                return None
+            takeoff = self.picker.points.takeoff_name() if zone is not None else ""
+            return Place(POINT, *point, None, zone_id, zone_name, takeoff)
+        box = self.picker.box()
+        if box is None:
+            return None
+        west, south = offline.mercator_to_lonlat(box.xmin, box.ymin)
+        east, north = offline.mercator_to_lonlat(box.xmax, box.ymax)
+        kind = AREA if zone is None else ZONE
+        centre = (west + east) / 2, (south + north) / 2
+        if zone is not None:
+            centre = zone.takeoff() or centre
+        return Place(kind, *centre, (west, south, east, north), zone_id, zone_name)
+
+    def apply_mission(self, mission) -> list[str]:
+        """Put the choices of a mission in the tab.
+
+        :return: what is not in the libraries of this computer, in words.
+        """
+        missing = []
+        self._applying = True
+        try:
+            if mission.place is not None and not self._apply_place(mission.place):
+                missing.append(
+                    self.tr(
+                        "The flight zone {} is not in your libraries: the place "
+                        "is the one kept with the mission."
+                    ).format(mission.place.zone_name or "?")
+                )
+            self.header.follow(self.picker.zone())
+            day = mission.date or self.header.day()
+            if not self.header.set_choices(
+                day, mission.category, mission.drone_id, mission.pilot
+            ):
+                missing.append(
+                    self.tr("The drone {} is not in your libraries.").format(
+                        mission.drone_name or "?"
+                    )
+                )
+        finally:
+            self._applying = False
+        self.show_procedures()
+        return missing
+
+    def _apply_place(self, place: Place) -> bool:
+        """The place of a mission; False if its flight zone is not found (the
+        point or the rectangle kept is then used)."""
+        zone = self.picker.find_zone(place.zone_id) if place.zone_id else None
+        if place.kind == ZONE and zone is not None and self.picker.set_zone(zone):
+            return True
+        if place.kind == POINT:
+            self.picker.set_point(place.lon, place.lat, zone, place.takeoff)
+        elif place.box is not None:
+            xmin, ymin = offline.lonlat_to_mercator(place.box[0], place.box[1])
+            xmax, ymax = offline.lonlat_to_mercator(place.box[2], place.box[3])
+            self.picker.set_drawn_extent(
+                QgsRectangle(xmin, ymin, xmax, ymax),
+                QgsCoordinateReferenceSystem("EPSG:3857"),
+            )
+        return not place.zone_id or (place.kind == POINT and zone is not None)
+
+    def show_procedures(self) -> None:
+        """The procedures the flight zone still needs for the day chosen: the
+        most urgent one, all of them in the tooltip."""
+        zone = self.picker.zone()
+        today = date.today()
+        lines = []
+        if zone is not None:
+            lines = [
+                messages.plan_line(step, today)
+                for step in procedure_steps(zone, self.header.day(), today)
+                if step.state != zone_plan.DONE
+            ]
+        text = ""
+        if lines:
+            text = html.escape(lines[0])
+            if len(lines) > 1:
+                text += html.escape(self.tr(" (and {} more)").format(len(lines) - 1))
+            text += f' <a href="procedures">{html.escape(self.tr("Procedures…"))}</a>'
+        self.procedures_label.setText(text)
+        self.procedures_label.setToolTip("\n".join(lines))
+        self.procedures_label.setVisible(bool(lines))
 
     def _section_changed(self) -> None:
         """The outline shows what the section shown takes: offline areas
@@ -219,6 +372,7 @@ class ZonePage(QWidget):
     def shutdown(self) -> None:
         """The plugin is unloaded: downloads cancelled, outline and drawing
         tool off the map."""
+        self.missions.shutdown()
         self.offline.shutdown()
         self.data.shutdown()
         self.checks.shutdown()

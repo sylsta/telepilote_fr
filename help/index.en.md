@@ -40,8 +40,8 @@ it.
 
 **Mission**: a [flight to prepare](mission.md): its place (drawn rectangle,
 map view, FlyPath mission, flight zone or take-off point), its day, its
-category, its drone and its pilot, with what is out of date that day, for
-four sections:
+category, its drone and its pilot, with what is out of date that day,
+saved as a mission if needed, for four sections:
 
 - **Checks**: [what the data say](verification.md) at the place (UAS zones,
   restrictions, ZICAD, protected areas, public forests, distances to
@@ -73,7 +73,7 @@ four sections:
   checked when a flight is logged, as the papers of the drones
   (insurance, registration, maintenance).
 
-The data of the team (drones, flights, flight zones, pilots) are kept in
+The data of the team (drones, flights, flight zones, missions, pilots) are kept in
 **libraries**: a personal library in your QGIS profile, and team
 libraries, folders shared by your team (typically with Nextcloud). See
 [Settings and libraries](settings.md).

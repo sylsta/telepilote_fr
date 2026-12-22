@@ -13,9 +13,9 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 - **Feedback on the first versions** (experimental): fixes, and checks of
   every layer and service against the real data, with remote pilots.
 - **Mission tab**: place, day, category, drone and pilot chosen once for the
-  checks, the weather and the field (done); next, after the feedback of the
-  remote pilots, missions saved in the libraries (a place, a day, a team,
-  its checks, its sheet and its flights).
+  checks, the weather and the field, and missions saved in the libraries (a
+  place, a day, a team, the state of its checks, its sheet and its flights)
+  are done; next, the feedback of the remote pilots.
 - **Flight zones**: sites used again and again, kept in the libraries
   (the core, the **Flight zones** tab and its use by the Mission
   tab, the checks, the flight log, the procedures of each zone

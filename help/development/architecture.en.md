@@ -35,6 +35,8 @@ Telepilot_FR/
 │   │                     sub-folder of the libraries), totals, CSV export
 │   ├── zone.py           flight zones: outline, take-off points, height
 │   │                     limit, procedures (zones sub-folder of the libraries)
+│   ├── mission.py        missions saved: place, day, team, last checks
+│   │                     (missions sub-folder of the libraries)
 │   ├── zone_actions.py   actions added by other plugins to the flight zones
 │   ├── zone_plan.py      procedures of a flight zone: when to ask them from
 │   │                     the days planned, and their state on a day
@@ -90,6 +92,7 @@ Telepilot_FR/
 │   │                     Weather, Profile and Field sections
 │   ├── mission_header.py day, category, drone and pilot of the flight, and
 │   │                     what they lack that day (`team_issues`)
+│   ├── mission_bar.py    the missions saved: list, save, all missions
 │   ├── field_page.py     the Field section: offline layers or data to keep
 │   ├── point_picker.py   the take-off point (buttons, marker), in the place
 │   ├── wind_page.py      the Weather section (forecast table, wind arrows, AROME maps)
@@ -398,6 +401,15 @@ flight form shows both (`mission_header.team_issues`, also shown in
 the Mission tab), the Team tab lists
 what is urgent above its sections (`DronesTab.refresh_deadlines`,
 `pilots_page.urgent_lines`).
+
+A mission (`core/mission.py`) keeps the choices of the Mission tab and the
+worst status of the last checks, never their results. `gui/mission_bar.py`
+does not know the fields: the page gives `choices()` and `apply_mission()`.
+What was changed is told by comparing `Choices.key()` with the one taken when
+the mission was opened or saved; a choice left alone is written back as it was
+in the file, so that a zone or a drone missing on this computer is not lost.
+The deadlines of the zone's procedures are counted from the day of the mission
+on a copy of the zone (`mission.procedure_steps`).
 
 Flights (`core/flight.py`) and flight zones (`core/zone.py`) are items of
 the libraries, like the drones: one JSON file each, in the `flights` and

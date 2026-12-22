@@ -43,7 +43,8 @@ bâtiments qui le traversent), et les vols notés y renvoient.
 **Mission** : un [vol à préparer](mission.md) : son lieu (rectangle tracé,
 vue de la carte, mission FlyPath, zone de vol ou point de décollage), son
 jour, sa catégorie, son drone et son télépilote, avec ce qui n'est plus
-valable ce jour-là, pour quatre sections :
+valable ce jour-là, enregistré comme mission si besoin, pour quatre
+sections :
 
 - **Vérifications** : [ce que disent les données](verification.md) sur le
   lieu (zones UAS, restrictions, ZICAD, espaces protégés, forêts publiques,
@@ -77,7 +78,7 @@ valable ce jour-là, pour quatre sections :
   validité, vérifiés quand un vol est noté, comme les documents des drones
   (assurance, enregistrement, entretien).
 
-Les données de l'équipe (drones, vols, zones de vol, télépilotes) sont
+Les données de l'équipe (drones, vols, zones de vol, missions, télépilotes) sont
 rangées dans des **bibliothèques** : une bibliothèque personnelle dans
 votre profil QGIS, et des bibliothèques d'équipe, dossiers partagés par
 votre équipe (typiquement avec Nextcloud). Voir [Réglages et

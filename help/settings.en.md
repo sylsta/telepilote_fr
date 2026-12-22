@@ -9,8 +9,9 @@ directly. Changes are applied when you click *OK*.
 
 Télépilote FR keeps its data in **libraries**: folders with one
 sub-folder per kind of data: `drones` (the [drone inventory](drones.md)),
-`flights` (the [flight log](flights.md)), `zones` (the [flight zones](zones.md))
-and `pilots` (the [remote pilots](pilots.md)).
+`flights` (the [flight log](flights.md)), `zones` (the [flight zones](zones.md)),
+`pilots` (the [remote pilots](pilots.md)) and `missions` (the
+[missions](mission.md#saving-a-mission)).
 
 - The **personal library** is in your QGIS profile
   (`<profile>/telepilote_fr`). It is always there, cannot be removed, and

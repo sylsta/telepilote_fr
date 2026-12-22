@@ -4919,6 +4919,26 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Layers for the field without network, data to keep</source>
         <translation>Couches pour le terrain sans réseau, données à garder</translation>
     </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="272"/>
+        <source>The flight zone {} is not in your libraries: the place is the one kept with the mission.</source>
+        <translation>La zone de vol {} n&apos;est pas dans vos bibliothèques : le lieu est celui gardé avec la mission.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="283"/>
+        <source>The drone {} is not in your libraries.</source>
+        <translation>Le drone {} n&apos;est pas dans vos bibliothèques.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="322"/>
+        <source>Procedures…</source>
+        <translation>Démarches…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="325"/>
+        <source> (and {} more)</source>
+        <translation> (et {} de plus)</translation>
+    </message>
 </context>
 <context>
     <name>CheckSheet</name>
@@ -6941,6 +6961,250 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/mission_header.py" line="226"/>
         <source>No drone chosen</source>
         <translation>Aucun drone choisi</translation>
+    </message>
+</context>
+<context>
+    <name>MissionBar</name>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="101"/>
+        <source>Personal library</source>
+        <translation>Bibliothèque personnelle</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="351"/>
+        <source>The missions to come, not flown yet, of your libraries. New mission: nothing is saved until you click Save</source>
+        <translation>Les missions à venir, pas encore volées, de vos bibliothèques. Nouvelle mission : rien n&apos;est enregistré tant que vous ne cliquez pas sur Enregistrer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="356"/>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="358"/>
+        <source>Keep the place, the day, the category, the drone, the pilot and the result of the checks</source>
+        <translation>Garder le lieu, le jour, la catégorie, le drone, le télépilote et le résultat des vérifications</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="369"/>
+        <source>Name and notes…</source>
+        <translation>Nom et notes…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="370"/>
+        <source>Duplicate for another day</source>
+        <translation>Dupliquer pour un autre jour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="371"/>
+        <source>Copy to another library…</source>
+        <translation>Copier vers une autre bibliothèque…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="372"/>
+        <source>Delete…</source>
+        <translation>Supprimer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="373"/>
+        <source>All missions…</source>
+        <translation>Toutes les missions…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="387"/>
+        <source>Mission</source>
+        <translation>Mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="433"/>
+        <source>This mission was deleted meanwhile; Save writes it again.</source>
+        <translation>Cette mission a été supprimée entre-temps ; Enregistrer la réécrit.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="437"/>
+        <source>This mission was changed by {} meanwhile: open it again to see it.</source>
+        <translation>Cette mission a été modifiée entre-temps par {} : rouvrez-la pour voir ses changements.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="468"/>
+        <source>New mission</source>
+        <translation>Nouvelle mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="537"/>
+        <source>Checked on {} for {}: {}. Check again before the flight.</source>
+        <translation>Vérifiée le {} pour le {} : {}. À refaire avant le vol.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="546"/>
+        <source>Not checked yet.</source>
+        <translation>Pas encore vérifiée.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="549"/>
+        <source>{} flight(s) logged.</source>
+        <translation>{} vol(s) noté(s).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="570"/>
+        <source>Mission changed</source>
+        <translation>Mission modifiée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="571"/>
+        <source>Save the changes of the mission &apos;{}&apos;?</source>
+        <translation>Enregistrer les changements de la mission « {} » ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="741"/>
+        <source>This mission was changed by someone else since it was opened. Overwrite their changes with yours?</source>
+        <translation>Cette mission a été modifiée par quelqu&apos;un d&apos;autre depuis son ouverture. Remplacer ses changements par les vôtres ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="750"/>
+        <source>Could not save the mission: {}</source>
+        <translation>Impossible d&apos;enregistrer la mission : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="799"/>
+        <source>Copy of &apos;{}&apos;: choose its day, then save it.</source>
+        <translation>Copie de « {} » : choisissez son jour, puis enregistrez-la.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="807"/>
+        <source>Copy to another library</source>
+        <translation>Copier dans une autre bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="808"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="839"/>
+        <source>Delete the mission &apos;{}&apos;? This cannot be undone. Its flights stay in the flight log.</source>
+        <translation>Supprimer la mission « {} » ? C&apos;est irréversible. Ses vols restent dans le carnet de vol.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="844"/>
+        <source>It is in a shared library: it will be deleted for everyone.</source>
+        <translation>Il est dans une bibliothèque partagée : il sera supprimé pour tout le monde.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="847"/>
+        <source>Delete mission</source>
+        <translation>Supprimer la mission</translation>
+    </message>
+</context>
+<context>
+    <name>MissionDialog</name>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="110"/>
+        <source>Mission</source>
+        <translation>Mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="119"/>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="121"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="122"/>
+        <source>Notes</source>
+        <translation>Remarques</translation>
+    </message>
+</context>
+<context>
+    <name>MissionsDialog</name>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="159"/>
+        <source>All missions</source>
+        <translation>Toutes les missions</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="168"/>
+        <source>Filter: name, drone, pilot…</source>
+        <translation>Filtrer : nom, drone, télépilote…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="171"/>
+        <source>All</source>
+        <translation>Toutes</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="172"/>
+        <source>To come</source>
+        <translation>À venir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="173"/>
+        <source>Past</source>
+        <translation>Passées</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="182"/>
+        <source>Day</source>
+        <translation>Jour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="183"/>
+        <source>Mission</source>
+        <translation>Mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="184"/>
+        <source>Drone</source>
+        <translation>Drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="185"/>
+        <source>Pilot</source>
+        <translation>Télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="186"/>
+        <source>Checks</source>
+        <translation>Vérifications</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="187"/>
+        <source>Flights</source>
+        <translation>Vols</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="188"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="194"/>
+        <source>Open</source>
+        <translation>Ouvrir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="195"/>
+        <source>Delete…</source>
+        <translation>Supprimer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="196"/>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="230"/>
+        <source>{} (unreadable)</source>
+        <translation>{} (illisible)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="236"/>
+        <source>{} (conflict copy)</source>
+        <translation>{} (copie en conflit)</translation>
     </message>
 </context>
 </TS>

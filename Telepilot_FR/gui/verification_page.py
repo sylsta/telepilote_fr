@@ -234,6 +234,10 @@ class VerificationPage(QWidget):
     #: "area", [(procedure code, label)…] of the procedures the zone keeps),
     #: to be kept as the last checks and procedures of the zone.
     zoneChecked = pyqtSignal(str, str, str, object)  # noqa: N815
+    #: Checks done, whatever the place: their report.
+    checksDone = pyqtSignal(object)  # noqa: N815
+    #: The PDF sheet of the checks shown was written: its path.
+    sheetSaved = pyqtSignal(str)  # noqa: N815
 
     def __init__(
         self,
@@ -279,6 +283,7 @@ class VerificationPage(QWidget):
         self._zone = None  # the flight zone of the checks running
         self._checked_area = False  # they are over an area, not at a point
         self._checked_at: datetime | None = None  # when the services answered
+        self._run = 0  # an answer to checks given up (reset) is not shown
         #: Returns what is added to the PDF sheet after the checks, or None:
         #: ``(title, image, warnings, lines)`` (the profile, in the Mission
         #: tab).
@@ -526,12 +531,29 @@ class VerificationPage(QWidget):
         self._busy = True
         self.refresh_state()
         self.status_label.setText(self.tr("Asking the services…"))
-        self._runner(area, self.day(), sia_files.sia_folder(), self._received)
+        self._run += 1
+        run = self._run
+        self._runner(
+            area,
+            self.day(),
+            sia_files.sia_folder(),
+            lambda report, error: self._received(report, error, run),
+        )
         return True
 
-    def _received(self, report, error: str) -> None:
-        if self._closed:
-            return  # the plugin was unloaded meanwhile
+    def reset(self) -> None:
+        """Another mission: the checks shown, or still running, are those of
+        another place."""
+        self._run += 1
+        self._busy = False
+        self.report = None
+        self.last_sheet = ""
+        self.clear_cards()
+        self.refresh_state()
+
+    def _received(self, report, error: str, run: int | None = None) -> None:
+        if self._closed or (run is not None and run != self._run):
+            return  # the plugin was unloaded, or another mission opened
         self._busy = False
         self.refresh_state()
         if report is None:
@@ -558,6 +580,7 @@ class VerificationPage(QWidget):
                 "area" if self._checked_area else "point",
                 found,
             )
+        self.checksDone.emit(report)
 
     def checked_zone(self):
         """The flight zone of the point or of the area, or None."""
@@ -770,6 +793,7 @@ class VerificationPage(QWidget):
             return None
         QApplication.restoreOverrideCursor()
         self.last_sheet = str(written)
+        self.sheetSaved.emit(self.last_sheet)
         self.status_label.setText(self.tr("PDF sheet saved: {}").format(written))
         if open_it:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(written)))

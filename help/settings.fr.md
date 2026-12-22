@@ -10,9 +10,10 @@ sur *OK*.
 
 Télépilote FR range ses données dans des **bibliothèques** : des dossiers
 avec un sous-dossier par type de données : `drones` (l'[inventaire des
-drones](drones.md)), `flights` (le [carnet de vol](flights.md)) et
-`zones` (les [zones de vol](zones.md)) et `pilots` (les
-[télépilotes](pilots.md)).
+drones](drones.md)), `flights` (le [carnet de vol](flights.md)),
+`zones` (les [zones de vol](zones.md)), `pilots` (les
+[télépilotes](pilots.md)) et `missions` (les
+[missions](mission.md#enregistrer-une-mission)).
 
 - La **bibliothèque personnelle** est dans votre profil QGIS
   (`<profil>/telepilote_fr`). Elle existe toujours, ne peut pas être

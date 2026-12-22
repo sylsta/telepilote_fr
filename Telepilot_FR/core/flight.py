@@ -23,6 +23,7 @@ File format (``format`` = ``telepilote-flight``, ``format_version`` = 1)::
       "pilot": "Sylvain Théry",
       "place": "Montpellier",
       "zone_id": "5d1e…", "zone_name": "…",  the flight zone, if any
+      "mission_id": "…",                     the mission, if any
       "lon": 3.8767, "lat": 43.6108,       take-off point (WGS 84)
       "area": [3.87, 43.60, 3.89, 43.62],  mission area (west, south,
                                             east, north), or null
@@ -110,6 +111,7 @@ _KNOWN_KEYS = {
     "place",
     "zone_id",
     "zone_name",
+    "mission_id",
     "lon",
     "lat",
     "area",
@@ -175,6 +177,8 @@ class Flight:
     place: str = ""
     zone_id: str = ""
     zone_name: str = ""
+    #: The mission it was logged from (core/mission.py), "" if none.
+    mission_id: str = ""
     lon: float | None = None
     lat: float | None = None
     area: tuple[float, float, float, float] | None = None
@@ -262,6 +266,7 @@ class Flight:
                 "place": self.place,
                 "zone_id": self.zone_id,
                 "zone_name": self.zone_name,
+                "mission_id": self.mission_id,
                 "lon": self.lon,
                 "lat": self.lat,
                 "area": list(self.area) if self.area else None,
@@ -326,6 +331,7 @@ class Flight:
             place=text("place"),
             zone_id=text("zone_id"),
             zone_name=text("zone_name"),
+            mission_id=text("mission_id"),
             lon=_number(data.get("lon")),
             lat=_number(data.get("lat")),
             area=area if area and len(area) == 4 else None,

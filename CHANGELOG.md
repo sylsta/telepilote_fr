@@ -28,6 +28,10 @@ Fixed: the area of the Mission tab is outlined with a blue dashed line, without 
 Fixed: in QGIS 4, no more warning "Received feature geometry has Z values" for the ZICAD, power lines, point and linear structures, buildings and aerodrome runways layers
 Fixed: in French, the direction of the wind in the hourly table reads SO, O, NO instead of SW, W, NW
 Added: temperature at 2 m and rain of the hour in the hourly table at the take-off point
+Added: missions saved in the libraries, at the top of the Mission tab: place, day, category, drone, pilot, state of the last checks, PDF sheet and notes; the list shows those to come and not flown yet, All missions… the others, with a filter; duplicate for another day, copy to another library, delete; the changes of a colleague are never overwritten without asking
+Added: a flight logged from a mission is linked to it, which marks the mission as flown
+Added: the procedures the flight zone of the mission still needs, with their deadlines counted from its day, below the choices of the Mission tab
+Added: missions() and find_mission() in the interface for other plugins (API version 6)
 Changed: the Point tab is gone: a take-off point is now one of the places of the Mission tab, next to the drawn rectangle, the map view, the FlyPath mission and the flight zones; a single Checks section, and the weather at the point, at the take-off point of the flight zone or at the centre of the area
 Added: day, category, drone and pilot of the flight at the top of the Mission tab, chosen once for the checks, the PDF sheet and the flight logged; what the pilot and the drone lack that day (certificate, insurance, registration, maintenance) is said before the flight; a flight zone gives its planned category and its next day of flight; the drone, the pilot and the category are remembered
 Changed: another day chosen after a check updates the sun and the UAS zones at once, without asking the services again; the time of the checks shown stays the one of the services' answers
@@ -36,6 +40,7 @@ Changed: the Drones tab is now Team (inventory, flight log, pilots)
 Changed: something to read in the checks is marked 🛈 (ℹ when no font of the computer has it)
 Added: a warning when the forecast shown is the one of another place
 Fixed: the Mission tab no longer forces a wide panel (the models to download are in two columns)
+Fixed: the Mission tab no longer forces a tall panel: the Profile and Field sections scroll
 Changed: the Wind section of the Point tab is now Weather, one block per source: the hourly forecast and its wind arrows (Open-Meteo), and the AROME maps (Météo-France), which have their own list of hours and no longer need the table; without a key of Météo-France, their block says what they give and opens the settings
 Changed: the offline area of the Mission tab is a layer of the project while the Offline section is shown, listed and unticked like any other
 Changed: the legend of the third-party exclusion lists only the kinds of ring there are

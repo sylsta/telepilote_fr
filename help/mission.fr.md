@@ -17,6 +17,53 @@ servent :
 Changer un choix ne déclenche aucune requête : chaque section a son bouton,
 car chacune interroge d'autres services.
 
+Un vol préparé peut être [enregistré](#enregistrer-une-mission) comme une
+**mission**, retrouvée plus tard et partagée avec l'équipe.
+
+## Enregistrer une mission
+
+En haut de l'onglet, la liste **Mission** contient :
+
+- **Nouvelle mission** : rien n'est enregistré, l'onglet s'utilise tel quel ;
+- les missions **à venir** et pas encore volées, la plus proche d'abord ;
+- **Toutes les missions…** : une fenêtre avec aussi les missions passées ou
+  volées, un filtre, l'état des vérifications et le nombre de vols.
+
+**Enregistrer** garde le lieu, le jour, la catégorie, le drone et le
+télépilote. Une nouvelle mission demande son nom (proposé d'après le jour, la
+zone de vol et le drone, puis tenu à jour tant que vous ne le changez pas),
+des notes et, s'il y en a plusieurs, sa [bibliothèque](settings.md#bibliotheques) :
+dans une bibliothèque d'équipe, tout le monde voit la mission. Le bouton est
+grisé quand il n'y a rien à enregistrer. Changer de mission avec des
+changements non enregistrés propose de les garder.
+
+Le menu **⋯** : **Nom et notes…**, **Dupliquer pour un autre jour** (mêmes
+choix, dans une nouvelle mission), **Copier vers une autre bibliothèque…**,
+**Supprimer…** (les vols restent dans le carnet).
+
+!!! note "Les vérifications sont à refaire"
+    Une mission garde seulement le résultat le plus grave de ses dernières
+    vérifications, leur date et leur fiche PDF, pas leur détail : les données
+    changent. À l'ouverture, refaites **Vérifier** avant le vol. Changer le
+    lieu d'une mission efface ce résultat.
+
+- Une *vue de la carte* ou une *mission FlyPath* est gardée comme le
+  rectangle du moment.
+- Une zone de vol ou un drone absents de vos bibliothèques (ceux de la
+  bibliothèque personnelle d'un collègue) sont signalés : le lieu est alors
+  celui gardé avec la mission.
+- **Noter ce vol…** rattache le vol à la mission ouverte. Une mission dont
+  un vol est noté quitte la liste ; elle reste dans **Toutes les missions…**.
+
+### Les démarches de la zone de vol
+
+Les [démarches](zones.md#demarches-et-echeances) restent dans la zone de vol,
+car une même autorisation couvre souvent plusieurs sorties. Quand le lieu est
+une zone de vol, la plus urgente de celles qui ne sont pas terminées est
+écrite sous les choix (toutes au survol), avec sa date limite comptée depuis
+le **jour** de l'onglet.
+**Démarches…** les ouvre dans l'onglet Zones de vol.
+
 ## Choisir le lieu
 
 - *Rectangle tracé* (par défaut : cliquez sur **Tracer** et tracez-le sur
@@ -90,4 +137,5 @@ qui n'est pas une autorisation : seuls les documents saisis dans l'onglet
 **Équipe** sont regardés.
 
 Le drone, le télépilote et la catégorie choisie sont retenus d'une session à
-l'autre. Le jour revient à aujourd'hui, et le lieu est à choisir.
+l'autre. Le jour revient à aujourd'hui, et le lieu est à choisir, ou à
+retrouver en ouvrant une mission.

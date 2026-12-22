@@ -695,6 +695,24 @@ class ZonesPage(QWidget):
         selected = self._selected()
         return selected[0] if selected else None
 
+    def select_zone(self, zone_id: str) -> bool:
+        """Select a zone in the list (the filter is removed if it hides
+        it)."""
+        path = next(
+            (
+                entry.path
+                for entry, _library in self._entries.values()
+                if entry.ok and not entry.is_conflict and entry.item.id == zone_id
+            ),
+            None,
+        )
+        if path is None:
+            return False
+        self.filter_edit.clear()
+        self.refresh(path)
+        zone = self.selected_zone()
+        return zone is not None and zone.id == zone_id
+
     def _selection_changed(self) -> None:
         selected = self._selected()
         zone = selected[0] if selected else None

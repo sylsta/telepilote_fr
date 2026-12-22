@@ -366,10 +366,17 @@ class AreaPicker(QWidget):
         self._set_choice(EXTENT_POINT)
         return self.points.use_zone(zone, index)
 
-    def set_point(self, lon: float, lat: float) -> None:
-        """Choose the point (lon, lat), WGS 84 degrees."""
+    def set_point(self, lon: float, lat: float, zone=None, takeoff: str = "") -> None:
+        """Choose the point (lon, lat), WGS 84 degrees (a take-off point of
+        ``zone``, if given)."""
         self._set_choice(EXTENT_POINT)
-        self.points.set_point(lon, lat)
+        self.points.set_point(lon, lat, zone, takeoff)
+
+    def find_zone(self, zone_id: str):
+        """A flight zone offered, by its identifier, or None."""
+        return next(
+            (z for z in [*self._zones, *self.points.zones()] if z.id == zone_id), None
+        )
 
     def start_drawing(self) -> None:
         """Let the user drag the rectangle of the area on the map."""

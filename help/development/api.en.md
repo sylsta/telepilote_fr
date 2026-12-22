@@ -141,6 +141,20 @@ drone, are `Deadline` objects (`kind`, `number`, `obtained`, `until`,
 `note`; `Telepilot_FR.core.deadline`), whose `state(day)` is `expired`,
 `soon`, `valid` or `no_date`.
 
+## Missions
+
+```python
+for mission, library in api.missions():  # latest day first (API_VERSION >= 6)
+    print(mission.day, mission.name, mission.drone_name, mission.pilot)
+
+found = api.find_mission(mission_id)  # (mission, library) or None
+```
+
+A mission is a JSON file of the `missions` sub-folder of a library
+(`Telepilot_FR.core.mission`). Its `place` has a `kind` (`zone`, `point` or
+`area`), a point (`lon`, `lat`), a `box` in degrees and, for a flight zone,
+`zone_id`. The flights logged from it have its identifier in `mission_id`.
+
 ## Adding actions to the flight zones
 
 A plugin that can do something with a flight zone adds an entry to the
