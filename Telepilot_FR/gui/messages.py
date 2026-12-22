@@ -371,3 +371,97 @@ def plan_line(step, today) -> str:
     if step.procedure.label:
         name = f"{name} ({step.procedure.label})"
     return f"{name}: {plan_state_text(step, today)}"
+
+
+# ----------------------------------------------------------------------
+# Third-party exclusion (core/exclusion.py)
+# ----------------------------------------------------------------------
+def exclusion_ring_text(ring, outer_m: float) -> str:
+    """One ring of the perimeter, in words, with its width and how far its
+    outer edge is from the flight zone."""
+    from Telepilot_FR.core import exclusion
+
+    width = ring.width_m
+    texts = {
+        exclusion.RULE_A2: _translate(
+            "Messages", "{:.0f} m from uninvolved persons (A2)"
+        ),
+        exclusion.RULE_A2_LOW_SPEED: _translate(
+            "Messages",
+            "{:.0f} m from uninvolved persons, low speed mode active (A2)",
+        ),
+        exclusion.RULE_ONE_TO_ONE: _translate(
+            "Messages", "{:.0f} m from uninvolved persons: the height (1:1 rule)"
+        ),
+        exclusion.RULE_A3: _translate(
+            "Messages",
+            "no residential, commercial, industrial or recreational area within "
+            "{:.0f} m (A3)",
+        ),
+        exclusion.RULE_STS_INTERVENTION: _translate(
+            "Messages", "intervention zone of {:.0f} m (standard scenarios)"
+        ),
+        exclusion.RULE_STS01: _translate(
+            "Messages", "buffer of {:.0f} m (STS-01, table A: height and mass)"
+        ),
+        exclusion.RULE_STS02: _translate(
+            "Messages",
+            "buffer of {:.0f} m: distance after the flight termination given "
+            "by the manufacturer (STS-02)",
+        ),
+        exclusion.RULE_SORA: _translate(
+            "Messages",
+            "ground risk buffer of {:.0f} m: the height (1:1 principle of the SORA)",
+        ),
+        exclusion.RULE_MARGIN: _translate("Messages", "extra margin of {:.0f} m"),
+    }
+    text = texts.get(ring.rule, "{:.0f} m").format(width)
+    return _translate("Messages", "{} — up to {:.0f} m from the zone").format(
+        text, outer_m
+    )
+
+
+def exclusion_issue_text(code: str) -> str:
+    """What the page says next to the rings (core/exclusion.py issues)."""
+    from Telepilot_FR.core import exclusion
+
+    texts = {
+        exclusion.A1_NO_DISTANCE: _translate(
+            "Messages",
+            "A1: no distance is set; never over gatherings of people, and with "
+            "a C1 drone no overflight of uninvolved persons is expected.",
+        ),
+        exclusion.MASS_UNKNOWN: _translate(
+            "Messages",
+            "The mass of the drone is not known: the column above 10 kg is used.",
+        ),
+        exclusion.HEIGHT_ABOVE: _translate(
+            "Messages",
+            "Above 120 m: not a standard scenario (the last row of the table is used).",
+        ),
+        exclusion.NO_TERMINATION_DISTANCE: _translate(
+            "Messages",
+            "STS-02: type in the drone card the distance after the flight "
+            "termination given by the manufacturer; no buffer drawn without it.",
+        ),
+        exclusion.CLASS_UNKNOWN: _translate(
+            "Messages",
+            "The drone is neither C5 nor C6: the rules of the STS-01 are used.",
+        ),
+        exclusion.SORA_OWN: _translate(
+            "Messages",
+            "PDRA or authorisation: the contingency volume and the ground risk "
+            "buffer are those of the authorisation; the height is only a start.",
+        ),
+    }
+    return texts.get(code, code)
+
+
+def exclusion_summary(plan) -> str:
+    """``STS-01, 60 m, Mavic: 25 m around the zone``."""
+    parts = [plan.scenario, _translate("Messages", "{:.0f} m").format(plan.height_m)]
+    if plan.drone_name:
+        parts.append(plan.drone_name)
+    return _translate("Messages", "{}: {:.0f} m around the zone").format(
+        ", ".join(parts), plan.total_m()
+    )

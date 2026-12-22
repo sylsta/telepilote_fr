@@ -139,6 +139,39 @@ du propriétaire…).
     département peut avoir ses propres règles. Les jours fériés
     d'Alsace-Moselle et des départements d'outre-mer ne sont pas comptés.
 
+## Exclusion des tiers
+
+**Exclusion des tiers…** (menu ⋯, pour une zone avec contour) garde dans
+la zone le périmètre sans tiers autour d'elle, pour une catégorie de vols,
+un drone de l'inventaire et une hauteur (la hauteur maximale de la zone
+par défaut). Ses anneaux sont dessinés autour du contour dans la couche
+**Exclusion des tiers** du groupe *Zones de vol*, et suivent le contour
+quand il est modifié :
+
+| Catégorie | Anneaux autour de la zone |
+| --- | --- |
+| A1 | aucun : pas de distance fixée ; jamais au-dessus de rassemblements de personnes |
+| A2 | 30 m des personnes non impliquées, 5 m avec le mode basse vitesse activé ; avec la **règle 1:1**, au moins la hauteur (recommandation de l'AESA) |
+| A3 | 150 m sans zone résidentielle, commerciale, industrielle ou de loisirs : une distance à garder, pas une zone à vider |
+| STS (C5 : STS-01) | zone d'intervention de 10 m, puis la zone tampon du tableau A du guide de la DSAC, selon la hauteur (30, 60, 90 ou 120 m : la ligne égale ou au-dessus) et la masse : 10, 15, 20, 25 m jusqu'à 10 kg, 20, 30, 45, 60 m au-delà |
+| STS (C6 : STS-02) | zone d'intervention de 10 m, puis la distance après arrêt du vol donnée par le fabricant, saisie dans la [fiche du drone](drones.md) |
+| PDRA, autorisation | une zone tampon de risque au sol au moins égale à la hauteur (principe 1:1 de la SORA) : le volume de contingence et la zone tampon sont ceux de l'autorisation |
+
+Une **marge supplémentaire** à vous est le dernier anneau : la zone doit
+aussi couvrir une chute après une perte d'alimentation, le retour
+automatique et le vent (guide de la DSAC sur la catégorie spécifique,
+§ 22.3). La fenêtre montre les anneaux avec leurs largeurs, ce qui est à
+vérifier (une masse inconnue : la colonne au-delà de 10 kg est prise ; un
+STS-02 sans la distance du fabricant…) et les sources. **Retirer** enlève
+les anneaux. Le détail de la zone donne le scénario, la hauteur, le drone
+et la distance du bord extérieur.
+
+!!! note "Indicatif"
+    Ce sont les minimums réglementaires, lus le 22 décembre 2026 dans le
+    règlement (UE) 2019/947 (UAS.OPEN.030 et 040), le guide de la DSAC sur
+    la catégorie spécifique (annexe 5) et le guide SORA de la DSAC ; la
+    méthode de votre manuel d'exploitation (MANEX) décide.
+
 ## Autres actions
 
 Dans le menu ⋯ :

@@ -1797,6 +1797,96 @@ Cette version : modifiée le {} par {}.</translation>
         <source>obtained</source>
         <translation>obtenue</translation>
     </message>
+    <message>
+        <location filename="../../gui/messages.py" line="386"/>
+        <source>{:.0f} m from uninvolved persons (A2)</source>
+        <translation>{:.0f} m des personnes non impliquées (A2)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="389"/>
+        <source>{:.0f} m from uninvolved persons, low speed mode active (A2)</source>
+        <translation>{:.0f} m des personnes non impliquées, mode basse vitesse activé (A2)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="393"/>
+        <source>{:.0f} m from uninvolved persons: the height (1:1 rule)</source>
+        <translation>{:.0f} m des personnes non impliquées : la hauteur (règle 1:1)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="396"/>
+        <source>no residential, commercial, industrial or recreational area within {:.0f} m (A3)</source>
+        <translation>aucune zone résidentielle, commerciale, industrielle ou de loisirs à moins de {:.0f} m (A3)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="401"/>
+        <source>intervention zone of {:.0f} m (standard scenarios)</source>
+        <translation>zone d&apos;intervention de {:.0f} m (scénarios standard)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="404"/>
+        <source>buffer of {:.0f} m (STS-01, table A: height and mass)</source>
+        <translation>zone tampon de {:.0f} m (STS-01, tableau A : hauteur et masse)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="407"/>
+        <source>buffer of {:.0f} m: distance after the flight termination given by the manufacturer (STS-02)</source>
+        <translation>zone tampon de {:.0f} m : distance après arrêt du vol donnée par le fabricant (STS-02)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="412"/>
+        <source>ground risk buffer of {:.0f} m: the height (1:1 principle of the SORA)</source>
+        <translation>zone tampon de risque au sol de {:.0f} m : la hauteur (principe 1:1 de la SORA)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="416"/>
+        <source>extra margin of {:.0f} m</source>
+        <translation>marge supplémentaire de {:.0f} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="419"/>
+        <source>{} — up to {:.0f} m from the zone</source>
+        <translation>{} — jusqu&apos;à {:.0f} m de la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="429"/>
+        <source>A1: no distance is set; never over gatherings of people, and with a C1 drone no overflight of uninvolved persons is expected.</source>
+        <translation>A1 : pas de distance fixée ; jamais au-dessus de rassemblements de personnes, et avec un drone C1 aucun survol de personnes non impliquées n&apos;est prévu.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="434"/>
+        <source>The mass of the drone is not known: the column above 10 kg is used.</source>
+        <translation>La masse du drone est inconnue : la colonne au-delà de 10 kg est prise.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="438"/>
+        <source>Above 120 m: not a standard scenario (the last row of the table is used).</source>
+        <translation>Au-dessus de 120 m : pas un scénario standard (la dernière ligne du tableau est prise).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="442"/>
+        <source>STS-02: type in the drone card the distance after the flight termination given by the manufacturer; no buffer drawn without it.</source>
+        <translation>STS-02 : saisissez dans la fiche du drone la distance après arrêt du vol donnée par le fabricant ; pas de zone tampon dessinée sans elle.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="447"/>
+        <source>The drone is neither C5 nor C6: the rules of the STS-01 are used.</source>
+        <translation>Le drone n&apos;est ni C5 ni C6 : les règles du STS-01 sont appliquées.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="451"/>
+        <source>PDRA or authorisation: the contingency volume and the ground risk buffer are those of the authorisation; the height is only a start.</source>
+        <translation>PDRA ou autorisation : le volume de contingence et la zone tampon de risque au sol sont ceux de l&apos;autorisation ; la hauteur n&apos;est qu&apos;un point de départ.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="462"/>
+        <source>{:.0f} m</source>
+        <translation>{:.0f} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="465"/>
+        <source>{}: {:.0f} m around the zone</source>
+        <translation>{} : {:.0f} m autour de la zone</translation>
+    </message>
 </context>
 <context>
     <name>Offline</name>
@@ -5093,6 +5183,31 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Take-off {}</source>
         <translation>Décollage {}</translation>
     </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="273"/>
+        <source>Intervention zone</source>
+        <translation>Zone d&apos;intervention</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="276"/>
+        <source>Free of uninvolved persons</source>
+        <translation>Sans personnes non impliquées</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="279"/>
+        <source>No residential area within it (A3)</source>
+        <translation>Sans zone d&apos;habitation (A3)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="282"/>
+        <source>Extra margin</source>
+        <translation>Marge supplémentaire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="292"/>
+        <source>Third-party exclusion</source>
+        <translation>Exclusion des tiers</translation>
+    </message>
 </context>
 <context>
     <name>ZoneDialog</name>
@@ -5524,6 +5639,21 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Flights planned from {} to {}</source>
         <translation>Vols prévus du {} au {}</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="395"/>
+        <source>Third-party exclusion…</source>
+        <translation>Exclusion des tiers…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="397"/>
+        <source>The perimeter kept free of uninvolved persons around the zone, for a category, a drone and a height</source>
+        <translation>Le périmètre sans personnes non impliquées autour de la zone, pour une catégorie, un drone et une hauteur</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="599"/>
+        <source>Third-party exclusion: {}</source>
+        <translation>Exclusion des tiers : {}</translation>
+    </message>
 </context>
 <context>
     <name>LayerFeatureDialog</name>
@@ -5853,6 +5983,94 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/zone_procedures.py" line="322"/>
         <source>More than 7 days planned: a declaration to the prefect needs supporting documents (contract, agreement of the owner…).</source>
         <translation>Plus de 7 jours prévus : une déclaration au préfet demande des justificatifs (contrat, accord du propriétaire…).</translation>
+    </message>
+</context>
+<context>
+    <name>ExclusionDialog</name>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="65"/>
+        <source>Third-party exclusion: {}</source>
+        <translation>Exclusion des tiers : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="75"/>
+        <source>No drone</source>
+        <translation>Aucun drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="92"/>
+        <source>Highest height of the flights above the ground (the height limit of the zone by default)</source>
+        <translation>Hauteur la plus haute des vols au-dessus du sol (la hauteur maximale de la zone par défaut)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="97"/>
+        <source>Low speed mode (A2)</source>
+        <translation>Mode basse vitesse (A2)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="99"/>
+        <source>1:1 rule (A2)</source>
+        <translation>Règle 1:1 (A2)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="101"/>
+        <source>At least as far from uninvolved persons as the drone is high (recommended by EASA)</source>
+        <translation>Au moins aussi loin des personnes non impliquées que le drone est haut (recommandé par l&apos;AESA)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="113"/>
+        <source>Margin of your own beyond the minimums: wind, failures, return to home, latencies (DSAC guide of the specific category, § 22.3)</source>
+        <translation>Marge à vous au-delà des minimums : vent, pannes, retour automatique, latences (guide de la DSAC sur la catégorie spécifique, § 22.3)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="119"/>
+        <source>Category</source>
+        <translation>Catégorie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="120"/>
+        <source>Drone</source>
+        <translation>Drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="121"/>
+        <source>Height</source>
+        <translation>Hauteur</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="127"/>
+        <source>Extra margin</source>
+        <translation>Marge supplémentaire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="134"/>
+        <source>Regulatory minimums, indicative: the area must also cover a fall after a loss of power, the return to home and the wind, and the method of your operations manual (MANEX) decides. The rings are drawn around the outline of the zone.</source>
+        <translation>Minimums réglementaires, indicatifs : la zone doit aussi couvrir une chute après une perte d&apos;alimentation, le retour automatique et le vent, et la méthode de votre manuel d&apos;exploitation (MANEX) décide. Les anneaux sont dessinés autour du contour de la zone.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="149"/>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="150"/>
+        <source>Take the rings away from the zone</source>
+        <translation>Enlever les anneaux de la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="206"/>
+        <source>No ring around the zone.</source>
+        <translation>Aucun anneau autour de la zone.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="208"/>
+        <source>{} ({}):</source>
+        <translation>{} ({}) :</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="222"/>
+        <source>Sources: {}</source>
+        <translation>Sources : {}</translation>
     </message>
 </context>
 </TS>

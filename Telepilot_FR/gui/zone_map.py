@@ -8,7 +8,10 @@
 * :func:`show_zones`: the outlines and the take-off points of the zones in
   two memory layers of a group of the project, *Flight zones* (made once,
   then their features replaced: their style is never replaced), the zone
-  selected drawn with a thick outline.
+  selected drawn with a thick outline; and in a third one, *Third-party
+  exclusion*, the rings kept free of uninvolved persons around the zones
+  that have them (:func:`exclusion_rings`: buffers of the outline drawn
+  in a projection in metres, core/exclusion.py ``metric_crs``).
 * :class:`OutlineEditor`: the outline of a zone put in a temporary layer
   in editing mode, for QGIS's vertex tool (snapping, undo); finishing
   reads it back, cancelling leaves the zone as it was.
@@ -46,6 +49,7 @@ from qgis.gui import QgsMapTool, QgsRubberBand
 from qgis.PyQt.QtCore import QCoreApplication, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QColor
 
+from Telepilot_FR.core import exclusion
 from Telepilot_FR.core.zone import FlightZone, Takeoff
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.layer_loader import find_by_property
@@ -56,7 +60,18 @@ WGS84 = "EPSG:4326"
 
 #: Custom property of the group and layers of the flight zones.
 LAYER_PROPERTY = "telepilote_fr_flight_zones"
-OUTLINES, TAKEOFFS = "outlines", "takeoffs"
+OUTLINES, TAKEOFFS, EXCLUSION = "outlines", "takeoffs", "exclusion"
+
+#: Segments of a quarter circle in the buffers of the rings.
+BUFFER_SEGMENTS = 12
+
+#: Fill and outline colours of the rings, by kind (core/exclusion.py).
+RING_COLOURS = {
+    exclusion.INTERVENTION: "230,140,0",
+    exclusion.BUFFER: "200,30,30",
+    exclusion.KEEP_AWAY: "120,60,160",
+    exclusion.MARGIN: "110,110,110",
+}
 
 #: Colour of the flight zones (outline and take-off points).
 COLOUR = "0,120,90"
@@ -252,6 +267,90 @@ def _make_layers(project):
     return outlines, takeoffs
 
 
+def ring_label(kind: str) -> str:
+    """Legend text of a kind of ring."""
+    return {
+        exclusion.INTERVENTION: QCoreApplication.translate(
+            "ZoneMap", "Intervention zone"
+        ),
+        exclusion.BUFFER: QCoreApplication.translate(
+            "ZoneMap", "Free of uninvolved persons"
+        ),
+        exclusion.KEEP_AWAY: QCoreApplication.translate(
+            "ZoneMap", "No residential area within it (A3)"
+        ),
+        exclusion.MARGIN: QCoreApplication.translate("ZoneMap", "Extra margin"),
+    }.get(kind, kind)
+
+
+def _make_exclusion_layer(project, group):
+    """The layer of the rings, made once, under the outlines."""
+    layer = QgsVectorLayer(
+        "Polygon?crs=EPSG:4326&field=id:string(64)&field=name:string(120)"
+        "&field=kind:string(20)&field=width_m:double&field=outer_m:double"
+        "&field=rule:string(40)&field=scenario:string(20)",
+        QCoreApplication.translate("ZoneMap", "Third-party exclusion"),
+        "memory",
+    )
+    layer.setCustomProperty(LAYER_PROPERTY, EXCLUSION)
+    root_rule = QgsRuleBasedRenderer.Rule(None)
+    for kind in (
+        exclusion.INTERVENTION,
+        exclusion.BUFFER,
+        exclusion.KEEP_AWAY,
+        exclusion.MARGIN,
+    ):
+        colour = RING_COLOURS[kind]
+        root_rule.appendChild(
+            QgsRuleBasedRenderer.Rule(
+                fill_symbol(f"{colour},45", f"{colour},230", "0.5"),
+                0,
+                0,
+                f"\"kind\" = '{kind}'",
+                ring_label(kind),
+            )
+        )
+    layer.setRenderer(QgsRuleBasedRenderer(root_rule))
+    project.addMapLayer(layer, False)
+    group.addLayer(layer)  # last: drawn under the outlines
+    return layer
+
+
+def exclusion_rings(zone: FlightZone, project=None) -> list:
+    """The rings of the perimeter of ``zone`` (core/exclusion.py Plan) as
+    WGS 84 polygons: ``[(ring, distance of its outer edge, geometry)]``,
+    each geometry the buffer of the outline at its outer edge minus the
+    buffer at its inner edge, drawn in a projection in metres. Empty
+    without outline or plan."""
+    plan = zone.exclusion
+    if plan is None or not zone.has_outline:
+        return []
+    project = project or QgsProject.instance()
+    lons = [lon for lon, _lat in zone.outline]
+    lats = [lat for _lon, lat in zone.outline]
+    crs = QgsCoordinateReferenceSystem(
+        exclusion.metric_crs(sum(lons) / len(lons), sum(lats) / len(lats))
+    )
+    wgs84 = QgsCoordinateReferenceSystem(WGS84)
+    outline = QgsGeometry.fromPolygonXY(
+        [[QgsPointXY(lon, lat) for lon, lat in zone.outline]]
+    )
+    outline.transform(QgsCoordinateTransform(wgs84, crs, project))
+    if not outline.isGeosValid():
+        outline = outline.makeValid()
+    back = QgsCoordinateTransform(crs, wgs84, project)
+    found, inner = [], QgsGeometry(outline)
+    for ring, outer_m in plan.outer_edges():
+        if ring.width_m <= 0:
+            continue
+        grown = outline.buffer(outer_m, BUFFER_SEGMENTS)
+        part = grown.difference(inner)
+        inner = grown
+        part.transform(back)
+        found.append((ring, outer_m, part))
+    return found
+
+
 def show_zones(zones, selected_id: str = "", project=None):
     """Put the outlines and take-off points of ``zones`` in the layers of
     the flight zones (made once, then updated).
@@ -262,7 +361,19 @@ def show_zones(zones, selected_id: str = "", project=None):
     outlines, takeoffs = find_layer(project, OUTLINES), find_layer(project, TAKEOFFS)
     if outlines is None or takeoffs is None:
         outlines, takeoffs = _make_layers(project)
-    polygons, points = [], []
+    rings_layer = find_layer(project, EXCLUSION)
+    if rings_layer is None:
+        group = next(
+            (
+                g
+                for g in project.layerTreeRoot().findGroups()
+                if g.customProperty(LAYER_PROPERTY)
+            ),
+            None,
+        )
+        if group is not None:
+            rings_layer = _make_exclusion_layer(project, group)
+    polygons, points, rings = [], [], []
     for zone in zones:
         if zone.has_outline:
             feature = QgsFeature(outlines.fields())
@@ -280,7 +391,26 @@ def show_zones(zones, selected_id: str = "", project=None):
             )
             feature.setAttributes([zone.id, takeoff.name])
             points.append(feature)
-    for layer, features in ((outlines, polygons), (takeoffs, points)):
+        if rings_layer is not None:
+            for ring, outer_m, geometry in exclusion_rings(zone, project):
+                feature = QgsFeature(rings_layer.fields())
+                feature.setGeometry(geometry)
+                feature.setAttributes(
+                    [
+                        zone.id,
+                        zone.name,
+                        ring.kind,
+                        ring.width_m,
+                        outer_m,
+                        ring.rule,
+                        zone.exclusion.scenario,
+                    ]
+                )
+                rings.append(feature)
+    layers = [(outlines, polygons), (takeoffs, points)]
+    if rings_layer is not None:
+        layers.append((rings_layer, rings))
+    for layer, features in layers:
         layer.dataProvider().truncate()
         layer.dataProvider().addFeatures(features)
         layer.updateExtents()

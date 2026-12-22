@@ -249,6 +249,24 @@ class Plan:
         )
 
 
+#: Lambert-93, the projection of metropolitan France and Corsica, and the
+#: box (west, south, east, north, degrees) where it is used.
+LAMBERT93 = "EPSG:2154"
+METROPOLE = (-5.5, 41.0, 10.0, 51.5)
+
+
+def metric_crs(lon: float, lat: float) -> str:
+    """A projection in metres for drawing the rings around a zone at
+    ``(lon, lat)``: Lambert-93 in metropolitan France, the UTM zone of
+    WGS 84 elsewhere (overseas). Distances are true to a few centimetres
+    over a site of a few kilometres, which Web Mercator is not."""
+    west, south, east, north = METROPOLE
+    if west <= lon <= east and south <= lat <= north:
+        return LAMBERT93
+    zone = int((lon + 180) // 6) % 60 + 1
+    return f"EPSG:{(32600 if lat >= 0 else 32700) + zone}"
+
+
 def _number(value: Any) -> float | None:
     if value is None or isinstance(value, bool):
         return None

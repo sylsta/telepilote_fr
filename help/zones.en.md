@@ -127,6 +127,39 @@ owner…).
     have its own rules. The public holidays of Alsace-Moselle and of the
     overseas departments are not counted.
 
+## Third-party exclusion
+
+**Third-party exclusion…** (⋯ menu, for a zone with an outline) keeps in
+the zone the perimeter free of uninvolved persons around it, for a
+category of flights, a drone of the inventory and a height (the height
+limit of the zone by default). Its rings are drawn around the outline in
+the layer **Third-party exclusion** of the *Flight zones* group, and
+follow the outline when it is edited:
+
+| Category | Rings around the zone |
+| --- | --- |
+| A1 | none: no distance is set; never over gatherings of people |
+| A2 | 30 m from uninvolved persons, 5 m with the low speed mode active; with the **1:1 rule**, at least the height (EASA recommendation) |
+| A3 | 150 m without residential, commercial, industrial or recreational areas: a distance to keep, not an area to clear |
+| STS (C5: STS-01) | intervention zone of 10 m, then the buffer of table A of the DSAC guide, by the height (30, 60, 90 or 120 m: the row at or above it) and the mass: 10, 15, 20, 25 m up to 10 kg, 20, 30, 45, 60 m above |
+| STS (C6: STS-02) | intervention zone of 10 m, then the distance after the flight termination given by the manufacturer, typed in the [drone card](drones.md) |
+| PDRA, authorisation | a ground risk buffer of at least the height (1:1 principle of the SORA): the contingency volume and the buffer are those of the authorisation |
+
+An **extra margin** of your own is the last ring: the area must also
+cover a fall after a loss of power, the return to home and the wind
+(DSAC guide of the specific category, § 22.3). The dialog shows the
+rings with their widths, what to check (a mass not known: the column
+above 10 kg is used; an STS-02 without the distance of the
+manufacturer…) and the sources. **Remove** takes the rings away. The
+details of the zone give the scenario, the height, the drone and the
+distance of the outer edge.
+
+!!! note "Indicative"
+    These are the regulatory minimums, read on 22 December 2026 in
+    Regulation (EU) 2019/947 (UAS.OPEN.030 and 040), the DSAC guide of the
+    specific category (annex 5) and the DSAC SORA guide; the method of
+    your operations manual (MANEX) decides.
+
 ## Other actions
 
 In the ⋯ menu:

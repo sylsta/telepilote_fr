@@ -505,3 +505,103 @@ def test_new_zone_from_a_layer(qgis_app, personal_root, project):
     finally:
         page.shutdown()
         destroy(page)
+
+
+def test_third_party_exclusion(qgis_app, personal_root, project):
+    """The perimeter kept in the zone, its rings drawn in metres around the
+    outline, in the layer of the group; removed."""
+    import math
+
+    from qgis.core import QgsCoordinateTransform
+
+    from Telepilot_FR.core import exclusion
+    from Telepilot_FR.core.drone import Drone
+    from Telepilot_FR.gui.exclusion_dialog import REMOVE
+
+    c5 = Drone(name="M3E C5", class_mark="C5", mass_g=1050)
+    answers = [exclusion.plan("STS", c5, 60)]
+    page = ZonesPage(
+        project=project,
+        edit=Form(),
+        ask=lambda *_: True,
+        flights=list,
+        edit_exclusion=lambda zone: answers.pop(0),
+    )
+    try:
+        page.create([], [Takeoff(LON, LAT, "Seul")], "drawn")
+        assert not page.exclusion_action.isEnabled()  # no outline
+        page.create(SQUARE, [], "drawn")
+        assert page.exclusion_action.isEnabled()
+        assert page.edit_exclusion() is not None
+        zone = page.selected_zone()
+        assert zone.exclusion.scenario == "STS-01"
+        assert (
+            "Third-party exclusion: STS-01, 60 m, M3E C5: 25 m around the zone"
+            in page.details_label.text()
+        )
+        rings = zone_map.exclusion_rings(zone, project)
+        assert [(ring.kind, outer) for ring, outer, _g in rings] == [
+            (exclusion.INTERVENTION, 10),
+            (exclusion.BUFFER, 25),
+        ]
+        # The intervention ring: about the perimeter × 10 m + π × 10² m².
+        to_metres = QgsCoordinateTransform(
+            QgsCoordinateReferenceSystem("EPSG:4326"),
+            QgsCoordinateReferenceSystem("EPSG:2154"),
+            project,
+        )
+        outline = QgsGeometry.fromPolygonXY([[QgsPointXY(*v) for v in SQUARE]])
+        outline.transform(to_metres)
+        ring = QgsGeometry(rings[0][2])
+        ring.transform(to_metres)
+        expected = outline.length() * 10 + math.pi * 100
+        assert ring.area() == pytest.approx(expected, rel=0.02)
+        assert not ring.intersects(outline.buffer(-1, 4))  # nothing inside
+        layer = zone_map.find_layer(project, zone_map.EXCLUSION)
+        assert layer is not None and layer.featureCount() == 2
+        # Removed.
+        answers.append(REMOVE)
+        assert page.edit_exclusion() is not None
+        assert page.selected_zone().exclusion is None
+        assert layer.featureCount() == 0
+    finally:
+        page.shutdown()
+        destroy(page)
+
+
+def test_exclusion_dialog(qgis_app):
+    from Telepilot_FR.core.drone import Drone
+    from Telepilot_FR.gui.exclusion_dialog import ExclusionDialog
+
+    c2 = Drone(name="Mavic", class_mark="C2", mass_g=915)
+    c6 = Drone(name="Wing", class_mark="C6", mass_g=8000)
+    zone = FlightZone(name="Vignes", outline=SQUARE, category="A2", max_height_m=50)
+    dialog = ExclusionDialog(zone, [c2, c6])
+    try:
+        assert dialog.category_combo.currentData() == "A2"
+        assert dialog.height_spin.value() == 50
+        assert "30 m from uninvolved persons (A2)" in dialog.rings_label.text()
+        assert dialog.low_speed_check.isEnabled()
+        dialog.low_speed_check.setChecked(True)
+        assert "5 m from uninvolved persons, low speed mode active" in (
+            dialog.rings_label.text()
+        )
+        assert not dialog.remove_button.isVisibleTo(dialog)
+        dialog.category_combo.setCurrentIndex(dialog.category_combo.findData("STS"))
+        dialog.drone_combo.setCurrentIndex(dialog.drone_combo.findData(c6.id))
+        assert not dialog.low_speed_check.isEnabled()
+        assert "distance after the flight termination" in dialog.issues_label.text()
+        plan = dialog.plan()
+        assert plan.scenario == "STS-02" and plan.drone_name == "Wing"
+        assert plan.date and not plan.low_speed
+    finally:
+        destroy(dialog)
+    zone.exclusion = plan
+    dialog = ExclusionDialog(zone, [c2, c6])
+    try:
+        assert dialog.remove_button.isVisibleTo(dialog)
+        assert dialog.drone_combo.currentData() == c6.id
+        dialog.remove_button.click()
+        assert dialog.removed
+    finally:
+        destroy(dialog)

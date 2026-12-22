@@ -39,6 +39,11 @@ with the procedures they found that are requests to someone
 flights and where each procedure stands; by when to ask it follows from
 the first day (core/zone_plan.py). The list marks a zone with a procedure
 late (✕) or due within 14 days (⚠).
+
+*Third-party exclusion…* (⋯ menu, gui/exclusion_dialog.py) keeps in the zone
+the perimeter free of uninvolved persons for a category, a drone and a
+height (core/exclusion.py); its rings are drawn around the outline in the
+layer *Third-party exclusion* of the group (gui/zone_map.py).
 """
 
 from __future__ import annotations
@@ -89,6 +94,7 @@ from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.zone import FlightZone, Takeoff
 from Telepilot_FR.gui import messages, style, zone_map
 from Telepilot_FR.gui.dialogs import ask_yes_no
+from Telepilot_FR.gui.exclusion_dialog import REMOVE, ExclusionDialog
 from Telepilot_FR.gui.flights_page import STATUS_MARKS, category_label
 from Telepilot_FR.gui.layer_feature_dialog import LayerFeatureDialog
 from Telepilot_FR.gui.list_view import (
@@ -214,6 +220,7 @@ class ZonesPage(QWidget):
         pick_feature: Callable | None = None,
         edit_procedures: Callable | None = None,
         today: Callable | None = None,
+        edit_exclusion: Callable | None = None,
     ):
         """
         :param edit: ``edit(zone, libraries or None, library) -> (zone,
@@ -222,6 +229,9 @@ class ZonesPage(QWidget):
             the procedures of a zone (gui/zone_procedures.py by default).
         :param today: returns the day the deadlines are seen from
             (``date.today`` by default; the tests give a fixed day).
+        :param edit_exclusion: ``edit_exclusion(zone) -> Plan, "remove" or
+            None``: the perimeter of a zone (gui/exclusion_dialog.py by
+            default).
         :param ask: ``ask(title, text) -> bool``.
         :param ask_text: ``ask_text(title, label, default) -> str or None``.
         :param choose: ``choose(title, labels) -> index or None``.
@@ -242,6 +252,7 @@ class ZonesPage(QWidget):
         self._pick_feature = pick_feature or self._run_layer_dialog
         self._edit_procedures = edit_procedures or self._run_procedures_dialog
         self._today = today or date.today
+        self._edit_exclusion = edit_exclusion or self._run_exclusion_dialog
         self.libraries: list[Library] = []
         self._entries: dict[str, tuple] = {}
         self._totals: dict[str, flight_log.Totals] = {}
@@ -381,10 +392,19 @@ class ZonesPage(QWidget):
         )
         self.zoom_button = QPushButton(self.tr("Zoom"))
         self.zoom_button.setToolTip(self.tr("Zoom the map to the zone"))
+        self.exclusion_action = QAction(self.tr("Third-party exclusion…"), self)
+        self.exclusion_action.setToolTip(
+            self.tr(
+                "The perimeter kept free of uninvolved persons around the zone, "
+                "for a category, a drone and a height"
+            )
+        )
         self.duplicate_action = QAction(self.tr("Duplicate…"), self)
         self.copy_action = QAction(self.tr("Copy to another library…"), self)
         self.delete_action = QAction(self.tr("Delete…"), self)
         more = QMenu(self)
+        more.addAction(self.exclusion_action)
+        more.addSeparator()
         for action in (self.duplicate_action, self.copy_action, self.delete_action):
             more.addAction(action)
         self.more_button = style.tool_button("more", self.tr("More actions"))
@@ -430,6 +450,7 @@ class ZonesPage(QWidget):
         self.use_point_action.triggered.connect(lambda *_: self.use_as_point())
         self.use_area_action.triggered.connect(lambda *_: self.use_as_area())
         self.use_menu.aboutToShow.connect(lambda: self._fill_use_menu())
+        self.exclusion_action.triggered.connect(lambda *_: self.edit_exclusion())
         self.duplicate_action.triggered.connect(lambda *_: self.duplicate_selected())
         self.copy_action.triggered.connect(lambda *_: self.copy_selected())
         self.delete_action.triggered.connect(lambda *_: self.delete_selected())
@@ -573,6 +594,12 @@ class ZonesPage(QWidget):
                     totals.flights, totals.hours
                 )
             )
+        if zone.exclusion is not None:
+            lines.append(
+                self.tr("Third-party exclusion: {}").format(
+                    messages.exclusion_summary(zone.exclusion)
+                )
+            )
         first, last = zone_plan.planned_days(zone)
         if first is not None:
             lines.append(
@@ -652,6 +679,7 @@ class ZonesPage(QWidget):
             widget.setEnabled(has)
         self.use_point_action.setEnabled(has and zone.takeoff() is not None)
         self.use_area_action.setEnabled(has and zone.has_outline)
+        self.exclusion_action.setEnabled(has and zone.has_outline)
         self.new_button.setEnabled(not editing)
         self.draw_action.setEnabled(self._canvas is not None)
 
@@ -884,6 +912,37 @@ class ZonesPage(QWidget):
         if result is None:
             return None
         path = self._save(result, library)
+        if path is not None:
+            self.refresh(path)
+        return path
+
+    def _run_exclusion_dialog(self, zone: FlightZone):
+        drones = [drone for drone, _library in api.drones()]
+        dialog = ExclusionDialog(zone, drones, self)
+        if dialog.exec() != qenum(QDialog, "DialogCode.Accepted"):
+            return None
+        return REMOVE if dialog.removed else dialog.plan()
+
+    def edit_exclusion(self):
+        """The perimeter free of uninvolved persons of the zone selected.
+
+        :return: the path written, or None.
+        """
+        selected = self._selected()
+        if selected is None or selected[0] is None or self._editor is not None:
+            return None
+        zone, library, _entry = selected
+        if not zone.has_outline:
+            return None
+        result = self._edit_exclusion(zone.copy())
+        if result is None:
+            return None
+        zone = zone.copy()
+        if result == REMOVE:
+            zone.clear_exclusion()
+        else:
+            zone.exclusion = result
+        path = self._save(zone, library)
         if path is not None:
             self.refresh(path)
         return path

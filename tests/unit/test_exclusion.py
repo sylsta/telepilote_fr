@@ -137,3 +137,11 @@ def test_every_category_has_a_plan(category):
     found = exclusion.plan(category, None, 60)
     assert found.rings[0].kind == exclusion.FLIGHT
     assert all(ring.source in ("", *exclusion.SOURCES) for ring in found.rings)
+
+
+def test_metric_projection():
+    assert exclusion.metric_crs(3.88, 43.61) == "EPSG:2154"  # Montpellier
+    assert exclusion.metric_crs(9.45, 42.15) == "EPSG:2154"  # Corsica
+    assert exclusion.metric_crs(55.45, -21.12) == "EPSG:32740"  # La Réunion
+    assert exclusion.metric_crs(-61.55, 16.25) == "EPSG:32620"  # Guadeloupe
+    assert exclusion.metric_crs(-52.33, 4.93) == "EPSG:32622"  # Guyane

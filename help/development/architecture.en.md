@@ -60,6 +60,7 @@ Telepilot_FR/
 │   ├── deadlines_editor.py  table of certificates or papers (pilot, drone)
 │   ├── zones_page.py     the Flight zones tab (list, details, form, actions)
 │   ├── zone_procedures.py  the days planned and procedures of a zone
+│   ├── exclusion_dialog.py  the perimeter free of uninvolved persons of a zone
 │   ├── zone_map.py       the layers of the flight zones, drawing tool,
 │   │                     outline editing, shapes from FlyPath, a selection
 │   │                     or an object of a layer
@@ -412,6 +413,16 @@ notification to the armed forces a window repeated for each day of
 flights) and its state on a day (`state`, `steps`: late, ends before the
 last day, due within 14 days, open, too early, to do, requested, done);
 the lead times are the constants of `core/procedures.py`.
+
+The perimeter free of uninvolved persons (`core/exclusion.py`) is a
+`Plan` of `Ring`s (kind, width, rule, source) computed from the category,
+the drone and the height (`plan`), kept in the zone (`exclusion`).
+`gui/zone_map.exclusion_rings` turns it into polygons: the outline
+projected in metres (`exclusion.metric_crs`: Lambert-93 in metropolitan
+France, the UTM zone elsewhere), buffered at the outer edge of each ring
+minus the buffer at its inner edge, projected back to WGS 84; `show_zones`
+puts them in a third layer of the group, *Third-party exclusion*, made
+once (added to an older group when missing), styled by kind.
 `gui/zone_procedures.py` edits the days and the procedures, the details
 of the zone list them (`messages.plan_line`) and its summary carries the
 mark of the most urgent.
