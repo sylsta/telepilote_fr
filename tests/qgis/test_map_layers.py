@@ -166,6 +166,10 @@ def test_an_empty_project_gets_metres(qgis_app, personal_root, projects):
         _close(log)
         _close(page)
         project.clear()
+        # The bridge before its canvas: it follows the current project, and
+        # the next test that changes this project would make it write in a
+        # canvas already destroyed (crash of the whole run).
+        destroy(bridge)
         destroy(canvas)
 
 
