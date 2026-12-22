@@ -62,6 +62,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from Telepilot_FR import api
 from Telepilot_FR.core import checks, contacts, procedures, sia, verification
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import check_sheet, sia_files, style
@@ -210,13 +211,6 @@ class VerificationTask(QgsTask):
         self._on_done(self.report, self.error)
 
 
-def _inventory():
-    """The drones of every library (the public API, read when needed)."""
-    from Telepilot_FR import api
-
-    return api.drones()
-
-
 #: Tasks running (see :func:`task_runner`).
 _RUNNING: list[VerificationTask] = []
 
@@ -268,7 +262,7 @@ class VerificationPage(QWidget):
         self._project = project
         self._runner = runner or task_runner
         self.area_picker = area_picker
-        self._drones = drones or _inventory
+        self._drones = drones or api.drones
         self._own_picker = picker is None and area_picker is None
         self.picker = None
         if area_picker is None:

@@ -45,6 +45,7 @@ from qgis.PyQt.QtGui import QColor
 
 from Telepilot_FR.core.zone import FlightZone, Takeoff
 from Telepilot_FR.gui import offline as offline_gui
+from Telepilot_FR.gui.layer_loader import find_by_property
 from Telepilot_FR.gui.layer_styles import fill_symbol, halo
 from Telepilot_FR.toolbelt.compat import qenum
 
@@ -168,11 +169,10 @@ class PolygonTool(QgsMapTool):
 # ----------------------------------------------------------------------
 # The layers of the zones
 # ----------------------------------------------------------------------
-def _find(project, kind: str):
-    for layer in project.mapLayers().values():
-        if layer.customProperty(LAYER_PROPERTY) == kind:
-            return layer
-    return None
+def find_layer(project, kind: str):
+    """The layer ``kind`` (:data:`OUTLINES` or :data:`TAKEOFFS`) of the
+    flight zones in ``project``, or None."""
+    return find_by_property(project, LAYER_PROPERTY, kind)
 
 
 def _labeling() -> QgsVectorLayerSimpleLabeling:
@@ -256,7 +256,7 @@ def show_zones(zones, selected_id: str = "", project=None):
     :return: ``(outlines, takeoffs)`` layers.
     """
     project = project or QgsProject.instance()
-    outlines, takeoffs = _find(project, OUTLINES), _find(project, TAKEOFFS)
+    outlines, takeoffs = find_layer(project, OUTLINES), find_layer(project, TAKEOFFS)
     if outlines is None or takeoffs is None:
         outlines, takeoffs = _make_layers(project)
     polygons, points = [], []

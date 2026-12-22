@@ -97,6 +97,21 @@ class AddReport:
     framed_france: bool = False
 
 
+def find_by_property(project, key: str, value=None):
+    """The first layer of ``project`` whose custom property ``key`` is set
+    (``value`` None) or equals ``value``; None if there is none.
+
+    The layers the plugin makes itself (wind map, flight log, flight
+    zones…) carry such a property, so they are found again in a project
+    saved and opened later, and updated instead of added twice.
+    """
+    for layer in project.mapLayers().values():
+        found = layer.customProperty(key)
+        if found if value is None else found == value:
+            return layer
+    return None
+
+
 def layer_ids_in(project) -> dict[str, object]:
     """``{catalogue id: layer}`` of the catalogue layers in ``project``."""
     found = {}

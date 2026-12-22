@@ -42,6 +42,7 @@ from qgis.PyQt.QtCore import QCoreApplication
 from qgis.PyQt.QtGui import QColor
 
 from Telepilot_FR.core import wind
+from Telepilot_FR.gui.layer_loader import find_by_property
 from Telepilot_FR.gui.layer_styles import halo
 
 #: Custom property marking the wind layer of the plugin in a project.
@@ -162,11 +163,7 @@ def cell_label(cell: wind.GridCell, height: int) -> str:
 
 def find_layer(project=None):
     """The wind layer of the plugin in the project, or None."""
-    project = project or QgsProject.instance()
-    for layer in project.mapLayers().values():
-        if layer.customProperty(LAYER_PROPERTY):
-            return layer
-    return None
+    return find_by_property(project or QgsProject.instance(), LAYER_PROPERTY)
 
 
 def show(cells, time: str, height: int, limit: float, project=None, add=True):

@@ -65,6 +65,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from Telepilot_FR import api
 from Telepilot_FR.core import checks
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core.annotators import DroneAnnotation
@@ -73,6 +74,7 @@ from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui.dialogs import ask_yes_no
+from Telepilot_FR.gui.layer_loader import find_by_property
 from Telepilot_FR.gui.layer_styles import halo
 from Telepilot_FR.gui.list_view import (
     BADGES_ROLE,
@@ -117,11 +119,8 @@ LAYER_URI = (
 
 
 def find_layer(project=None):
-    project = project or QgsProject.instance()
-    for layer in project.mapLayers().values():
-        if layer.customProperty(LAYER_PROPERTY):
-            return layer
-    return None
+    """The flight log layer of the plugin in the project, or None."""
+    return find_by_property(project or QgsProject.instance(), LAYER_PROPERTY)
 
 
 def show_on_map(flights, project=None, name: str = ""):
@@ -472,7 +471,7 @@ class FlightLogPage(QWidget):
         :param ask: ``ask(title, text) -> bool`` (a Yes/No box by default).
         """
         super().__init__(parent)
-        self._drones = drones or _inventory
+        self._drones = drones or api.drones
         self._zones = zones or _zone_list
         self._edit = edit or self._run_dialog
         self._ask = ask or (lambda title, text: ask_yes_no(self, title, text))
@@ -929,13 +928,6 @@ class FlightLogPage(QWidget):
         return layer
 
 
-def _inventory():
-    from Telepilot_FR import api
-
-    return api.drones()
-
-
 def _zone_list():
-    from Telepilot_FR import api
-
+    """The flight zones of every library."""
     return [zone for zone, _library in api.zones()]

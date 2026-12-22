@@ -71,6 +71,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
+from Telepilot_FR import api
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import zone as zones
 from Telepilot_FR.core.item import now_iso
@@ -999,6 +1000,5 @@ class ZonesPage(QWidget):
 
 
 def _flight_log():
-    from Telepilot_FR import api
-
+    """The flights of every library."""
     return [flight for flight, _library in api.flights()]

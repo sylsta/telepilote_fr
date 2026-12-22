@@ -183,7 +183,9 @@ order (vectors above images), sets an empty project to Lambert-93
 removes the legend of the layers whose service only publishes a
 placeholder (`legend=False`), recognises the layers already in the project by a
 custom property (`telepilote_fr/layer_id`), and writes source and licence
-in the layer metadata. Its layer factory can be replaced: the QGIS tests
+in the layer metadata. Its `find_by_property` finds the layers the plugin
+makes itself (wind map, flight log, flight zones) by their own custom
+property, so that they are updated rather than added twice. Its layer factory can be replaced: the QGIS tests
 use memory layers and never the network.
 `tests/qgis/test_layer_services.py` checks every service for real when
 `TELEPILOTE_NETWORK_TESTS=1`.

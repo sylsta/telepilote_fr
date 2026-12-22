@@ -79,7 +79,7 @@ def _page(project, canvas=None, form=None, flights=list):
 
 
 def _layer(project, kind):
-    return zone_map._find(project, kind)
+    return zone_map.find_layer(project, kind)
 
 
 def test_create_list_and_map(qgis_app, personal_root, project, canvas):
