@@ -93,7 +93,10 @@ The layout follows the Oslandia QGIS plugin template, as in
   `tests/unit/test_imports.py` runs it with the usual Python.
 - `TELEPILOTE_NETWORK_TESTS=1 make test-qgis` also checks every online layer
   of the catalogue against the real services (valid, and with geometry for
-  the objects). Run it after changing the catalogue; GitHub runs it once a
+  the objects), and the answers of the other services the plugin reads
+  (checks with the fields of the ONF forests, town halls, Open-Meteo for
+  a point and for the wind map grid, elevation of the profile). Run it
+  after changing the catalogue or a service; GitHub runs it once a
   week (`.github/workflows/services.yml`, *Online services*; a failure is
   e-mailed by GitHub, and the check can be started by hand from the
   *Actions* tab).

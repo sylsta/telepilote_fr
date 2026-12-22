@@ -2,11 +2,16 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """Check every online layer of the catalogue against the real services.
 
+Also the other services the plugin reads: tiles of the offline areas and
+of the Data section, Open-Meteo (Wind page and wind map), the checks (the
+fields of the ONF forests among them), the directory of the town halls
+and the elevation service of the Profile section.
+
 Skipped unless ``TELEPILOTE_NETWORK_TESTS=1``: the services may be slow or
 down, which must not fail the CI of every push. GitHub runs them once a
 week (.github/workflows/services.yml) to detect a renamed or withdrawn
-layer, or a change of the Open-Meteo answer of the Wind page; run them by
-hand after changing the catalogue::
+layer, or a changed answer; run them by hand after changing the catalogue
+or a service (or GitHub: Actions > Online services > Run workflow)::
 
     TELEPILOTE_NETWORK_TESTS=1 make test-qgis
 """
@@ -133,3 +138,47 @@ def test_town_hall_contacts():
     assert ("34172", "Montpellier") in found.communes
     town_halls = [c for c in found.contacts if c.kind == contacts.TOWN_HALL]
     assert town_halls and town_halls[0].phones
+
+
+def test_public_forest_fields():
+    """The ONF layer of the public forests still has the fields read by the
+    checks (core/checks.py public_forests): the Gorges de Franchard are in
+    the forêt domaniale de Fontainebleau, a forest of the State."""
+    from Telepilot_FR.core import checks, verification
+
+    report = verification.run(2.6150, 48.4135, _get)
+    (result,) = [r for r in report.results if r.check == verification.FOREST]
+    assert result.error == ""
+    assert result.finding.status == checks.NOTE
+    forest = result.finding.items[0]
+    assert "fontainebleau" in forest["name"].lower()
+    assert forest["code"] and forest["state"] is True
+    # Written "77" or "077": only the number is checked.
+    assert forest["department"].lstrip("0") == "77"
+
+
+def test_ground_altitude_service():
+    """The elevation service of the Géoplateforme answers the requests of
+    the Profile section (core/profile.py): every sample of a short path
+    near Montpellier has a ground altitude, in a plausible range."""
+    from Telepilot_FR.core import profile
+
+    waypoints = [profile.Waypoint(3.8767, 43.6108), profile.Waypoint(3.8800, 43.6130)]
+    samples = profile.sample_path(waypoints, 50)
+    altitudes = []
+    for url in profile.alti_urls(samples):
+        altitudes += profile.parse_alti(_get(url))
+    assert len(altitudes) == len(samples)
+    assert all(a is not None and 0 < a < 200 for a in altitudes)
+
+
+def test_open_meteo_wind_grid():
+    """The free Open-Meteo service answers the request of the wind map in
+    one call for every point of the grid (a list, in the order asked)."""
+    points = wind.grid_points(3.88, 43.61)
+    forecasts = wind.parse_grid(json.loads(_get(wind.grid_url(points))))
+    assert len(forecasts) == len(points)
+    time = forecasts[0].hours[0].time
+    cells = wind.grid_at(forecasts, points, time, 10, 30)
+    assert len(cells) == len(points)
+    assert all(c.speed is not None and c.direction is not None for c in cells)
