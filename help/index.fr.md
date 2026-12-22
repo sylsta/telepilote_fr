@@ -28,6 +28,13 @@ d'activité, obstacles de la BD TOPO, bases RTK Centipède et leur portée,
 géodésie, cadastre, forêts publiques et limites administratives, relief
 et fonds de carte ; chaque couche renvoie à la page de sa source.
 
+**Zones de vol** : les [sites où l'équipe vole](zones.md), rangés dans les
+bibliothèques : dessinés sur la carte, repris de la mission FlyPath ou d'un
+objet sélectionné (une parcelle, une forêt…), avec leur contour, leurs
+points de décollage, leur hauteur maximale et leur catégorie prévue,
+affichés sur la carte ; le contour se modifie avec l'outil de sommets de
+QGIS.
+
 **Point** : le [point de décollage](point.md), choisi une fois (centre de
 la carte, point cliqué ou mission FlyPath), pour deux sections :
 
@@ -65,7 +72,7 @@ tracé, vue de la carte ou mission FlyPath), pour quatre sections :
   leur télépilote, leur lieu, leur catégorie et le résultat des
   vérifications ; export CSV et carte.
 
-Les données de l'équipe (drones, vols) sont rangées dans des
+Les données de l'équipe (drones, vols, zones de vol) sont rangées dans des
 **bibliothèques** : une bibliothèque personnelle dans votre profil QGIS,
 et des bibliothèques d'équipe, dossiers partagés par votre équipe
 (typiquement avec Nextcloud). Voir [Réglages et bibliothèques](settings.md).
@@ -75,6 +82,7 @@ et des bibliothèques d'équipe, dossiers partagés par votre équipe
 - [Installation](installation.md)
 - [Le panneau](panel.md)
 - [Couches](layers.md)
+- [Zones de vol](zones.md)
 - [Point de décollage](point.md) : [vérifications](verification.md),
   [vent](wind.md)
 - [Zone de mission](zone.md) : [hors ligne](offline.md),

@@ -103,6 +103,11 @@ def test_totals_by_drone():
     mavic = totals[MAVIC.id]
     assert (mavic.flights, mavic.minutes, mavic.hours) == (3, 60, 1.0)
     assert mavic.last == "2026-12-21T10:00:00+01:00"
+    # By flight zone.
+    log[0].zone_id = log[3].zone_id = "z1"
+    by_zone = flights.totals_by_zone(log)
+    assert list(by_zone) == ["z1"]
+    assert (by_zone["z1"].flights, by_zone["z1"].minutes) == (2, 35)
 
 
 def test_csv_export(tmp_path):

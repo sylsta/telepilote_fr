@@ -68,6 +68,7 @@ from Telepilot_FR.gui.point_page import PointPage
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from Telepilot_FR.gui.source_indicators import SourceIndicators
 from Telepilot_FR.gui.zone_page import ZonePage
+from Telepilot_FR.gui.zones_page import ZonesPage
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.events import events
@@ -98,6 +99,7 @@ class TelepiloteFrPlugin:
         self.dock: TelepiloteDock | None = None
         self.drones_page: DronesPage | None = None
         self.drones_tab: DronesTab | None = None
+        self.zones_page: ZonesPage | None = None
         # Annotators already reported as failing (reported once each).
         self._failed_annotators: set[str] = set()
         self._actions: list = []
@@ -168,6 +170,13 @@ class TelepiloteFrPlugin:
             self.tr("Layers"),
             self.tr("Layers useful to prepare a flight"),
         )
+        # The flight zones: the sites where the team flies (libraries).
+        self.zones_page = ZonesPage(canvas=self.iface.mapCanvas(), iface=self.iface)
+        self.dock.add_page(
+            self.zones_page,
+            self.tr("Flight zones"),
+            self.tr("The sites where the team flies: outline, take-off points"),
+        )
         # The take-off point: what the data say there, and the wind.
         self.point_page = PointPage(canvas=self.iface.mapCanvas())
         self.dock.add_page(
@@ -205,6 +214,9 @@ class TelepiloteFrPlugin:
         # The pages follow the settings page; other plugins connect to the
         # same signal through Telepilot_FR.api.
         events().librariesChanged.connect(self.drones_tab.reload_libraries)
+        events().librariesChanged.connect(self.zones_page.reload_libraries)
+        # A flight noted changes the totals of the zones.
+        self.drones_tab.log.flightsChanged.connect(self.zones_page.refresh)
         annotators.set_error_handler(self._annotator_failed)
         api._set_plugin(self)
 
@@ -272,6 +284,11 @@ class TelepiloteFrPlugin:
         self._unloaded = True
         api._set_plugin(None)
         annotators.set_error_handler(None)
+        if getattr(self, "zones_page", None) is not None:
+            with contextlib.suppress(TypeError, RuntimeError):
+                events().librariesChanged.disconnect(self.zones_page.reload_libraries)
+            self.zones_page.shutdown()
+            self.zones_page = None
         if getattr(self, "drones_tab", None) is not None:
             # TypeError/RuntimeError: already disconnected, or page destroyed.
             with contextlib.suppress(TypeError, RuntimeError):

@@ -55,7 +55,8 @@ RESTRICTION_COLOURS = {
 }
 
 
-def _fill(fill: str, outline: str, width: str = "0.4") -> QgsFillSymbol:
+def fill_symbol(fill: str, outline: str, width: str = "0.4") -> QgsFillSymbol:
+    """A simple fill symbol: fill and outline colours, outline width (mm)."""
     return QgsFillSymbol.createSimple(
         {
             "color": fill,
@@ -79,7 +80,7 @@ def restriction_label(value: str) -> str:
 
 def _uas_zones_renderer():
     categories = [
-        QgsRendererCategory(value, _fill(*colours), restriction_label(value))
+        QgsRendererCategory(value, fill_symbol(*colours), restriction_label(value))
         for value, colours in RESTRICTION_COLOURS.items()
     ]
     return QgsCategorizedSymbolRenderer("restriction", categories)
@@ -95,14 +96,14 @@ def _drone_restrictions_renderer():
     # Positional arguments: symbol, maximum scale, minimum scale, filter,
     # label. A filter "ELSE" makes the catch-all rule.
     forbidden = QgsRuleBasedRenderer.Rule(
-        _fill("215,25,28,110", "215,25,28,255"),
+        fill_symbol("215,25,28,110", "215,25,28,255"),
         0,
         0,
         "\"limite\" ILIKE '%interdit%'",
         QCoreApplication.translate("LayerStyles", "Flight prohibited"),
     )
     limited = QgsRuleBasedRenderer.Rule(
-        _fill("253,141,60,90", "230,85,13,255"),
+        fill_symbol("253,141,60,90", "230,85,13,255"),
         0,
         0,
         "ELSE",
@@ -260,7 +261,7 @@ def _activity_areas_renderer():
     root = QgsRuleBasedRenderer.Rule(None)
     for value in (*catalog.ACTIVITY_CATEGORIES, ""):
         colour = _ACTIVITY_COLOURS[value]
-        symbol = _fill(f"{colour},30", f"{colour},230", "0.5")
+        symbol = fill_symbol(f"{colour},30", f"{colour},230", "0.5")
         if value:
             # Quotes doubled: a value with an apostrophe stays an SQL string.
             quoted = value.replace("'", "''")
@@ -668,22 +669,22 @@ def renderer_for(style: str):
     if style == catalog.STYLE_ZICAD:
         # No aerial data capture: purple, a colour of its own among the
         # regulation layers (red, orange, yellow are flight restrictions).
-        return _single(_fill("150,40,150,60", "150,40,150,255", "0.5"))
+        return _single(fill_symbol("150,40,150,60", "150,40,150,255", "0.5"))
     if style == catalog.STYLE_RESIDENTIAL:
         # Light brown, the colour of built-up areas on maps.
-        return _single(_fill("200,140,90,45", "170,100,50,200", "0.3"))
+        return _single(fill_symbol("200,140,90,45", "170,100,50,200", "0.3"))
     if style == catalog.STYLE_SENSITIVE_SITES:
         # Places to keep away from or to warn: one colour and one legend
         # check box per category.
         return _activity_areas_renderer()
     if style == catalog.STYLE_RUNWAY:
         # Dark grey, as runways on aeronautical charts.
-        return _single(_fill("70,70,70,200", "40,40,40,255", "0.2"))
+        return _single(fill_symbol("70,70,70,200", "40,40,40,255", "0.2"))
     if style == catalog.STYLE_PUBLIC_FORESTS:
         return _public_forests_renderer()
     if style == catalog.STYLE_RPG:
         # Light green parcels.
-        return _single(_fill("110,170,60,25", "90,140,40,200", "0.25"))
+        return _single(fill_symbol("110,170,60,25", "90,140,40,200", "0.25"))
     boundary = _ADMIN_BOUNDARIES.get(style)
     if boundary is not None:
         colour, width, dashed = boundary
@@ -730,7 +731,7 @@ def renderer_for(style: str):
         # objects stay see-through, and their legend symbol in the layer
         # tree is a tinted square, not an empty one easily taken for an
         # unticked check box.
-        return _single(_fill("90,90,90,26", "90,90,90,255", "0.3"))
+        return _single(fill_symbol("90,90,90,26", "90,90,90,255", "0.3"))
     if style == catalog.STYLE_PROTECTED_PN:
         return _national_parks_renderer()
     area = _PROTECTED_AREAS.get(style)

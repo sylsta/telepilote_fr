@@ -1,0 +1,940 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""The *Flight zones* tab: the sites where the team flies (core/zone.py).
+
+Layout (narrow panel)::
+
+    [New zone ▾] [Filter…            ]   Draw on the map, From the FlyPath
+    ┌──────────────────────────────────┐  mission, From the object selected
+    │ ⇄ Vignes du Pic Saint-Loup       │
+    │   12.4 ha · 2 take-offs · 120 m  │  two-line list, every library
+    └──────────────────────────────────┘
+    details of the zone selected (outline, take-offs, last checks, flights)
+    Outline   [Edit] [Clear]                 QGIS's vertex tool
+    Take-off  [list] [+ Add] [− Remove]      a click on the map
+    [   Edit…   ] [Zoom] [⋯]                 Duplicate, Copy to, Delete
+
+* the zones of every available library, by name, filtered;
+* a new zone is drawn on the map (gui/zone_map.py :class:`PolygonTool`),
+  taken from the FlyPath mission shown (its survey area and take-off
+  areas) or from the object selected in the active layer, then named and
+  written in the library chosen;
+* the outline is edited with QGIS's vertex tool on a temporary layer
+  (:class:`~Telepilot_FR.gui.zone_map.OutlineEditor`), saved by
+  *Finish*, left as it was by *Cancel*;
+* the outlines and take-off points of all the zones are shown in the
+  group *Flight zones* of the project, the zone selected with a thick
+  outline;
+* the number of flights and hours of each zone come from the flight log.
+
+The Point and Mission tabs will work on the zone chosen (next step); the
+procedures of a zone (core/zone.py ``procedures``) get their interface with
+their deadlines.
+"""
+
+from __future__ import annotations
+
+import contextlib
+from collections.abc import Callable
+from pathlib import Path
+
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
+    QgsProject,
+    QgsRectangle,
+)
+from qgis.gui import QgsMapToolEmitPoint
+from qgis.PyQt.QtCore import Qt, pyqtSignal
+from qgis.PyQt.QtWidgets import (
+    QComboBox,
+    QDialog,
+    QDialogButtonBox,
+    QDoubleSpinBox,
+    QFormLayout,
+    QHBoxLayout,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QMenu,
+    QPlainTextEdit,
+    QPushButton,
+    QSizePolicy,
+    QToolButton,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from Telepilot_FR.core import flight as flight_log
+from Telepilot_FR.core import zone as zones
+from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
+from Telepilot_FR.core.library import Library
+from Telepilot_FR.core.zone import FlightZone, Takeoff
+from Telepilot_FR.gui import style, zone_map
+from Telepilot_FR.gui.dialogs import ask_yes_no
+from Telepilot_FR.gui.flights_page import STATUS_MARKS, category_label
+from Telepilot_FR.gui.list_view import (
+    BADGES_ROLE,
+    PATH_ROLE,
+    STATE_ERROR,
+    STATE_ROLE,
+    SUBTITLE_ROLE,
+    setup_two_line_tree,
+)
+from Telepilot_FR.toolbelt import preferences
+from Telepilot_FR.toolbelt.compat import QAction, qenum
+from Telepilot_FR.toolbelt.log_handler import CRITICAL, WARNING, PlgLogger
+
+COL_ZONE, COL_LIBRARY = 0, 1
+
+
+# ----------------------------------------------------------------------
+# The form of a zone
+# ----------------------------------------------------------------------
+class ZoneDialog(QDialog):
+    """Name, description, planned category, height limit and notes of a
+    zone, and its library for a new one."""
+
+    def __init__(self, zone: FlightZone, libraries=None, default=None, parent=None):
+        super().__init__(parent)
+        self.zone = zone
+        self.setWindowTitle(self.tr("Flight zone"))
+        self.name_edit = QLineEdit(zone.name)
+        self.description_edit = QLineEdit(zone.description)
+        self.description_edit.setPlaceholderText(
+            self.tr("Field, structure inspected, training ground…")
+        )
+        self.category_combo = QComboBox()
+        self.category_combo.addItem("", "")
+        for code in flight_log.CATEGORIES:
+            self.category_combo.addItem(category_label(code), code)
+        self.category_combo.setCurrentIndex(
+            max(0, self.category_combo.findData(zone.category))
+        )
+        self.height_spin = QDoubleSpinBox()
+        self.height_spin.setRange(0, 500)
+        self.height_spin.setDecimals(0)
+        self.height_spin.setSuffix(" m")
+        self.height_spin.setSpecialValueText(self.tr("none"))
+        self.height_spin.setValue(zone.max_height_m or 0)
+        self.height_spin.setToolTip(
+            self.tr(
+                "Height limit of the zone above the ground (120 m in the open "
+                "category, less near an aerodrome or in some UAS zones)"
+            )
+        )
+        self.notes_edit = QPlainTextEdit(zone.notes)
+        self.notes_edit.setMaximumHeight(90)
+        self.library_combo = QComboBox()
+        for label, library in libraries or []:
+            self.library_combo.addItem(label, library)
+            if default is not None and library.key == default.key:
+                self.library_combo.setCurrentIndex(self.library_combo.count() - 1)
+        form = QFormLayout()
+        form.addRow(self.tr("Name"), self.name_edit)
+        form.addRow(self.tr("Description"), self.description_edit)
+        form.addRow(self.tr("Category"), self.category_combo)
+        form.addRow(self.tr("Height limit"), self.height_spin)
+        form.addRow(self.tr("Notes"), self.notes_edit)
+        if libraries:
+            form.addRow(self.tr("Library"), self.library_combo)
+        self.buttons = QDialogButtonBox(
+            qenum(QDialogButtonBox, "StandardButton.Ok")
+            | qenum(QDialogButtonBox, "StandardButton.Cancel")
+        )
+        layout = QVBoxLayout(self)
+        layout.addLayout(form)
+        layout.addWidget(self.buttons)
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+        self.name_edit.textChanged.connect(lambda *_: self._update_ok())
+        self._update_ok()
+
+    def _update_ok(self) -> None:
+        self.buttons.button(qenum(QDialogButtonBox, "StandardButton.Ok")).setEnabled(
+            bool(self.name_edit.text().strip())
+        )
+
+    def apply(self) -> FlightZone:
+        zone = self.zone
+        zone.name = self.name_edit.text().strip()
+        zone.description = self.description_edit.text().strip()
+        zone.category = self.category_combo.currentData() or ""
+        zone.max_height_m = self.height_spin.value() or None
+        zone.notes = self.notes_edit.toPlainText().strip()
+        return zone
+
+    def library(self) -> Library | None:
+        return self.library_combo.currentData()
+
+
+# ----------------------------------------------------------------------
+# The page
+# ----------------------------------------------------------------------
+class ZonesPage(QWidget):
+    """The flight zones of every library."""
+
+    #: The zones changed (written, deleted, read again).
+    zonesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
+
+    def __init__(
+        self,
+        parent=None,
+        canvas=None,
+        iface=None,
+        project=None,
+        edit: Callable | None = None,
+        ask: Callable | None = None,
+        ask_text: Callable | None = None,
+        choose: Callable | None = None,
+        flights: Callable | None = None,
+    ):
+        """
+        :param edit: ``edit(zone, libraries or None, library) -> (zone,
+            library) or None``: the form (the tests give their own).
+        :param ask: ``ask(title, text) -> bool``.
+        :param ask_text: ``ask_text(title, label, default) -> str or None``.
+        :param choose: ``choose(title, labels) -> index or None``.
+        :param flights: returns the flights of the log (``api.flights``).
+        """
+        super().__init__(parent)
+        self._canvas = canvas
+        self._iface = iface
+        self._project = project
+        self._edit = edit or self._run_dialog
+        self._ask = ask or (lambda title, text: ask_yes_no(self, title, text))
+        self._ask_text = ask_text or self._input_text
+        self._choose = choose or self._input_choice
+        self._flights = flights or _flight_log
+        self.libraries: list[Library] = []
+        self._entries: dict[str, tuple] = {}
+        self._totals: dict[str, flight_log.Totals] = {}
+        self._draw_tool: zone_map.PolygonTool | None = None
+        self._point_tool: QgsMapToolEmitPoint | None = None
+        self._previous_tool = None
+        self._editor: zone_map.OutlineEditor | None = None
+        self._editing_path: str = ""
+        self._build_ui()
+        self.reload_libraries()
+
+    def project(self):
+        return self._project or QgsProject.instance()
+
+    # ------------------------------------------------------------------
+    # Interface
+    # ------------------------------------------------------------------
+    def _build_ui(self) -> None:
+        self.new_button = QToolButton()
+        self.new_button.setText(self.tr("New zone"))
+        self.new_button.setToolButtonStyle(
+            qenum(Qt, "ToolButtonStyle.ToolButtonTextOnly")
+        )
+        self.new_button.setPopupMode(
+            qenum(QToolButton, "ToolButtonPopupMode.InstantPopup")
+        )
+        self.draw_action = QAction(self.tr("Draw on the map"), self)
+        self.flypath_action = QAction(self.tr("From the FlyPath mission"), self)
+        self.selection_action = QAction(self.tr("From the object selected"), self)
+        self.draw_action.setToolTip(
+            self.tr(
+                "Click the vertices, double click to finish; right click removes "
+                "the last vertex, Escape gives up"
+            )
+        )
+        menu = QMenu(self)
+        for action in (self.draw_action, self.flypath_action, self.selection_action):
+            menu.addAction(action)
+        self.new_button.setMenu(menu)
+        self.filter_edit = QLineEdit()
+        self.filter_edit.setPlaceholderText(self.tr("Filter…"))
+        self.filter_edit.setClearButtonEnabled(True)
+        top = QHBoxLayout()
+        top.addWidget(self.new_button)
+        top.addWidget(self.filter_edit, 1)
+
+        self.tree = QTreeWidget()
+        self.tree.setHeaderLabels([self.tr("Zone"), self.tr("Library")])
+        setup_two_line_tree(self.tree)
+        self.empty_label = style.help_label(
+            self.tr(
+                "No flight zone yet: the sites where your team flies, kept in the "
+                "libraries. Create one with New zone: drawn on the map, from the "
+                "FlyPath mission, or from an object selected (a parcel, a "
+                "forest…)."
+            )
+        )
+        self.details_label = QLabel()
+        self.details_label.setWordWrap(True)
+        self.details_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+
+        self.edit_outline_button = QPushButton(self.tr("Edit the outline"))
+        self.edit_outline_button.setToolTip(
+            self.tr(
+                "The outline in a temporary layer, with QGIS's vertex tool "
+                "(move, add, delete vertices; snapping, undo)"
+            )
+        )
+        self.finish_outline_button = QPushButton(self.tr("Finish"))
+        self.cancel_outline_button = QPushButton(self.tr("Cancel"))
+        self.clear_outline_button = QPushButton(self.tr("Clear"))
+        self.clear_outline_button.setToolTip(
+            self.tr("Remove the outline: the zone is its take-off points")
+        )
+        outline_row = QHBoxLayout()
+        for widget in (
+            self.edit_outline_button,
+            self.finish_outline_button,
+            self.cancel_outline_button,
+            self.clear_outline_button,
+        ):
+            outline_row.addWidget(widget)
+        self.takeoff_list = QListWidget()
+        self.takeoff_list.setMaximumHeight(80)
+        self.add_takeoff_button = QPushButton(self.tr("Add…"))
+        self.add_takeoff_button.setToolTip(
+            self.tr("Click the take-off point on the map, then name it")
+        )
+        self.remove_takeoff_button = QPushButton(self.tr("Remove"))
+        takeoff_buttons = QVBoxLayout()
+        takeoff_buttons.addWidget(self.add_takeoff_button)
+        takeoff_buttons.addWidget(self.remove_takeoff_button)
+        takeoff_buttons.addStretch(1)
+        takeoff_row = QHBoxLayout()
+        takeoff_row.addWidget(self.takeoff_list, 1)
+        takeoff_row.addLayout(takeoff_buttons)
+        geometry_form = QFormLayout()
+        geometry_form.addRow(self.tr("Outline"), outline_row)
+        geometry_form.addRow(self.tr("Take-off"), takeoff_row)
+
+        self.edit_button = QPushButton(self.tr("Edit…"))
+        self.edit_button.setSizePolicy(
+            qenum(QSizePolicy, "Policy.Expanding"), qenum(QSizePolicy, "Policy.Fixed")
+        )
+        self.zoom_button = QPushButton(self.tr("Zoom"))
+        self.zoom_button.setToolTip(self.tr("Zoom the map to the zone"))
+        self.duplicate_action = QAction(self.tr("Duplicate…"), self)
+        self.copy_action = QAction(self.tr("Copy to another library…"), self)
+        self.delete_action = QAction(self.tr("Delete…"), self)
+        more = QMenu(self)
+        for action in (self.duplicate_action, self.copy_action, self.delete_action):
+            more.addAction(action)
+        self.more_button = style.tool_button("more", self.tr("More actions"))
+        self.more_button.setPopupMode(
+            qenum(QToolButton, "ToolButtonPopupMode.InstantPopup")
+        )
+        self.more_button.setMenu(more)
+        actions = QHBoxLayout()
+        actions.addWidget(self.edit_button, 1)
+        actions.addWidget(self.zoom_button)
+        actions.addWidget(self.more_button)
+        self.status_label = style.help_label("")
+        self.libraries_label = style.help_label("")
+
+        layout = QVBoxLayout(self)
+        layout.addLayout(top)
+        layout.addWidget(self.tree, 1)
+        layout.addWidget(self.empty_label)
+        layout.addWidget(self.details_label)
+        layout.addLayout(geometry_form)
+        layout.addLayout(actions)
+        layout.addWidget(self.status_label)
+        layout.addWidget(self.libraries_label)
+
+        self.draw_action.triggered.connect(lambda *_: self.start_drawing())
+        self.flypath_action.triggered.connect(lambda *_: self.new_from_flypath())
+        self.selection_action.triggered.connect(lambda *_: self.new_from_selection())
+        self.filter_edit.textChanged.connect(lambda *_: self._apply_filter())
+        self.tree.itemSelectionChanged.connect(lambda: self._selection_changed())
+        self.tree.itemDoubleClicked.connect(lambda *_: self.edit_selected())
+        self.edit_outline_button.clicked.connect(lambda: self.edit_outline())
+        self.finish_outline_button.clicked.connect(lambda: self.finish_outline())
+        self.cancel_outline_button.clicked.connect(lambda: self.cancel_outline())
+        self.clear_outline_button.clicked.connect(lambda: self.clear_outline())
+        self.add_takeoff_button.clicked.connect(lambda: self.start_takeoff())
+        self.remove_takeoff_button.clicked.connect(lambda: self.remove_takeoff())
+        self.edit_button.clicked.connect(lambda: self.edit_selected())
+        self.zoom_button.clicked.connect(lambda: self.zoom_to_selected())
+        self.duplicate_action.triggered.connect(lambda *_: self.duplicate_selected())
+        self.copy_action.triggered.connect(lambda *_: self.copy_selected())
+        self.delete_action.triggered.connect(lambda *_: self.delete_selected())
+
+    # ------------------------------------------------------------------
+    # Reading
+    # ------------------------------------------------------------------
+    def reload_libraries(self) -> None:
+        self.libraries = preferences.libraries()
+        self.refresh()
+
+    def library_label(self, library: Library) -> str:
+        return self.tr("Personal") if library.personal else library.name
+
+    def zones(self) -> list[FlightZone]:
+        """The readable zones (conflict copies excluded), by name."""
+        found = [
+            entry.item
+            for entry, _library in self._entries.values()
+            if entry.ok and not entry.is_conflict
+        ]
+        return sorted(found, key=lambda z: z.name.casefold())
+
+    def refresh(self, select_path=None) -> None:
+        """Read the zones of every available library."""
+        if select_path is None:
+            selected = self._selected()
+            select_path = str(selected[2].path) if selected else None
+        self.tree.clear()
+        self._entries.clear()
+        labels, read = [], []
+        for library in self.libraries:
+            label = self.library_label(library)
+            if not library.available():
+                labels.append(self.tr("{} (unavailable)").format(label))
+                continue
+            labels.append(label)
+            read += [(e, library, label) for e in library.zone_store().list_items()]
+        read.sort(key=lambda found: found[0].display_name.casefold())
+        try:
+            self._totals = flight_log.totals_by_zone(self._flights())
+        except Exception:  # noqa: BLE001 - the totals are a bonus
+            self._totals = {}
+        selected_item = None
+        for entry, library, label in read:
+            item = self._make_item(entry, library, label)
+            self.tree.addTopLevelItem(item)
+            self._entries[str(entry.path)] = (entry, library)
+            if select_path is not None and Path(select_path) == entry.path:
+                selected_item = item
+        self.libraries_label.setText(self.tr("Libraries: {}").format(", ".join(labels)))
+        self.empty_label.setVisible(not read)
+        if selected_item is not None:
+            self.tree.setCurrentItem(selected_item)
+        self._apply_filter()
+        self._selection_changed()
+        self.zonesChanged.emit()
+
+    def _make_item(self, entry, library, label) -> QTreeWidgetItem:
+        item = QTreeWidgetItem()
+        item.setData(COL_ZONE, PATH_ROLE, str(entry.path))
+        item.setText(COL_LIBRARY, label)
+        item.setData(COL_ZONE, BADGES_ROLE, [] if library.personal else ["team"])
+        if not entry.ok:
+            item.setText(COL_ZONE, entry.path.name)
+            item.setData(COL_ZONE, SUBTITLE_ROLE, self.tr("Unreadable file"))
+            item.setData(COL_ZONE, STATE_ROLE, STATE_ERROR)
+            item.setToolTip(COL_ZONE, entry.error or "")
+            return item
+        zone = entry.item
+        item.setText(COL_ZONE, zone.name)
+        if entry.is_conflict:
+            subtitle = self.tr("Synchronisation conflict: keep one of the files")
+        else:
+            subtitle = self.summary(zone)
+        item.setData(COL_ZONE, SUBTITLE_ROLE, subtitle)
+        item.setToolTip(COL_ZONE, zone.description or zone.name)
+        return item
+
+    def summary(self, zone: FlightZone) -> str:
+        """``12.4 ha · 2 take-off(s) · 120 m · A3 · ⚠``."""
+        parts = []
+        area = zone.area_ha()
+        if area is not None:
+            parts.append(self.tr("{:.1f} ha").format(area))
+        elif zone.takeoffs:
+            parts.append(self.tr("Point only"))
+        else:
+            parts.append(self.tr("No geometry"))
+        if zone.takeoffs:
+            parts.append(self.tr("{} take-off(s)").format(len(zone.takeoffs)))
+        if zone.max_height_m:
+            parts.append(self.tr("{:.0f} m").format(zone.max_height_m))
+        if zone.category:
+            parts.append(zone.category)
+        mark = STATUS_MARKS.get(zone.last_checks.get("status", ""), "")
+        if mark:
+            parts.append(mark)
+        return " · ".join(parts)
+
+    def details(self, zone: FlightZone) -> str:
+        """The details shown under the list."""
+        lines = []
+        if zone.description:
+            lines.append(zone.description)
+        area, perimeter = zone.area_ha(), zone.perimeter_m()
+        if area is not None:
+            lines.append(
+                self.tr("Outline: {:.1f} ha, {:.2f} km around").format(
+                    area, perimeter / 1000
+                )
+            )
+        else:
+            lines.append(self.tr("No outline"))
+        lines.append(
+            self.tr("Height limit: {:.0f} m").format(zone.max_height_m)
+            if zone.max_height_m
+            else self.tr("No height limit set")
+        )
+        if zone.category:
+            lines.append(
+                self.tr("Planned category: {}").format(category_label(zone.category))
+            )
+        checks = zone.last_checks
+        if checks.get("status"):
+            lines.append(
+                self.tr("Last checks: {} on {}").format(
+                    STATUS_MARKS.get(checks["status"], ""),
+                    str(checks.get("date", ""))[:10],
+                )
+            )
+        totals = self._totals.get(zone.id)
+        if totals is not None:
+            lines.append(
+                self.tr("Flight log: {} flight(s), {:.1f} h").format(
+                    totals.flights, totals.hours
+                )
+            )
+        if zone.notes:
+            lines.append(zone.notes)
+        return "\n".join(lines)
+
+    def _apply_filter(self) -> None:
+        text = self.filter_edit.text().strip().casefold()
+        for index in range(self.tree.topLevelItemCount()):
+            item = self.tree.topLevelItem(index)
+            entry, _library = self._entries.get(
+                item.data(COL_ZONE, PATH_ROLE), (None, None)
+            )
+            haystack = item.text(COL_ZONE)
+            if entry is not None and entry.ok:
+                haystack += " " + entry.item.description + " " + entry.item.notes
+            item.setHidden(bool(text) and text not in haystack.casefold())
+
+    def _selected(self):
+        """``(zone or None, library, entry)`` of the row selected, or None."""
+        items = self.tree.selectedItems()
+        if not items:
+            return None
+        found = self._entries.get(items[0].data(COL_ZONE, PATH_ROLE))
+        if found is None:
+            return None
+        entry, library = found
+        return (entry.item if entry.ok else None), library, entry
+
+    def selected_zone(self) -> FlightZone | None:
+        selected = self._selected()
+        return selected[0] if selected else None
+
+    def _selection_changed(self) -> None:
+        selected = self._selected()
+        zone = selected[0] if selected else None
+        self.details_label.setText(self.details(zone) if zone else "")
+        self.takeoff_list.clear()
+        for takeoff in zone.takeoffs if zone else []:
+            item = QListWidgetItem(
+                f"{takeoff.name or self.tr('Take-off')} "
+                f"({takeoff.lat:.5f} N, {takeoff.lon:.5f} E)"
+            )
+            self.takeoff_list.addItem(item)
+        self._update_buttons()
+        self.show_on_map()
+
+    def _update_buttons(self) -> None:
+        zone = self.selected_zone()
+        editing = self._editor is not None
+        has = zone is not None and not editing
+        self.edit_outline_button.setVisible(not editing)
+        self.clear_outline_button.setVisible(not editing)
+        self.finish_outline_button.setVisible(editing)
+        self.cancel_outline_button.setVisible(editing)
+        self.edit_outline_button.setEnabled(has and zone.has_outline)
+        self.clear_outline_button.setEnabled(has and zone.has_outline)
+        self.add_takeoff_button.setEnabled(has and self._canvas is not None)
+        self.remove_takeoff_button.setEnabled(has and bool(zone.takeoffs))
+        for widget in (self.edit_button, self.zoom_button, self.more_button):
+            widget.setEnabled(has)
+        self.new_button.setEnabled(not editing)
+        self.draw_action.setEnabled(self._canvas is not None)
+
+    def show_on_map(self) -> None:
+        """The outlines and take-off points of the zones, in the project."""
+        zone = self.selected_zone()
+        # RuntimeError: the project is being cleared.
+        with contextlib.suppress(RuntimeError):
+            zone_map.show_zones(self.zones(), zone.id if zone else "", self.project())
+
+    # ------------------------------------------------------------------
+    # Writing
+    # ------------------------------------------------------------------
+    def _available(self) -> list[Library]:
+        return [lib for lib in self.libraries if lib.available()]
+
+    def _run_dialog(self, zone, libraries, library):
+        dialog = ZoneDialog(
+            zone,
+            [(self.library_label(lib), lib) for lib in libraries]
+            if libraries
+            else None,
+            library,
+            self,
+        )
+        if dialog.exec() != qenum(QDialog, "DialogCode.Accepted"):
+            return None
+        return dialog.apply(), dialog.library()
+
+    def _input_text(self, title: str, label: str, default: str = ""):
+        text, ok = QInputDialog.getText(self, title, label, text=default)
+        return text.strip() if ok else None
+
+    def _input_choice(self, title: str, labels: list[str]):
+        if not labels:
+            return None
+        text, ok = QInputDialog.getItem(self, title, title, labels, 0, False)
+        return labels.index(text) if ok and text in labels else None
+
+    def _save(self, zone: FlightZone, library: Library, new: bool = False):
+        """Write a zone; a change made meanwhile by someone else is
+        overwritten only if the user agrees.
+
+        :return: the path written, or None.
+        """
+        store = library.zone_store()
+        try:
+            if new:
+                zone.name = store.unique_name(zone.name)
+            else:
+                zone.touch(preferences.user_name())
+            return store.save(zone)
+        except ItemChangedError:
+            if not self._ask(
+                self.tr("Zone changed"),
+                self.tr(
+                    "This zone was changed by someone else since it was shown. "
+                    "Overwrite their changes with yours?"
+                ),
+            ):
+                self.refresh()
+                return None
+            return store.save(zone, force=True)
+        except (OSError, ItemStoreError) as exc:
+            PlgLogger.log(
+                self.tr("Could not save the zone: {}").format(exc), CRITICAL, push=True
+            )
+            return None
+
+    def create(self, outline, takeoffs, origin: str):
+        """A new zone of this geometry, named in the form, written in the
+        library chosen.
+
+        :return: the path written, or None.
+        """
+        libraries = self._available()
+        if not libraries:
+            return None
+        zone = FlightZone(
+            name=self.tr("New zone"),
+            outline=list(outline),
+            takeoffs=list(takeoffs),
+            origin=origin,
+        )
+        result = self._edit(zone, libraries, preferences.default_library())
+        if result is None:
+            return None
+        zone, library = result
+        path = self._save(zone, library or libraries[0], new=True)
+        if path is not None:
+            self.refresh(path)
+        return path
+
+    def start_drawing(self) -> None:
+        """Draw the outline of a new zone on the map."""
+        if self._canvas is None:
+            return
+        if self._draw_tool is None:
+            self._draw_tool = zone_map.PolygonTool(self._canvas)
+            self._draw_tool.finished.connect(self._drawn)
+            self._draw_tool.cancelled.connect(self._tool_done)
+        self._use_tool(self._draw_tool)
+        self.status_label.setText(
+            self.tr(
+                "Click the vertices of the zone, double click to finish (right "
+                "click: last vertex removed, Escape: give up)."
+            )
+        )
+
+    def _use_tool(self, tool) -> None:
+        current = self._canvas.mapTool()
+        if current is not tool:
+            self._previous_tool = current
+        self._canvas.setMapTool(tool)
+
+    def _tool_done(self) -> None:
+        self.status_label.setText("")
+        if self._canvas is None:
+            return
+        if self._previous_tool is not None:
+            self._canvas.setMapTool(self._previous_tool)
+        else:
+            self._canvas.unsetMapTool(self._canvas.mapTool())
+
+    def _drawn(self, vertices) -> None:
+        self._tool_done()
+        self.create(vertices, [], zones.ORIGIN_DRAWN)
+
+    def new_from_flypath(self):
+        found = zone_map.flypath_zone(self.project())
+        if found is None:
+            PlgLogger.log(
+                self.tr(
+                    "FlyPath shows no survey area nor take-off area: plan the "
+                    "mission in FlyPath first."
+                ),
+                WARNING,
+                push=True,
+            )
+            return None
+        outline, takeoffs = found
+        return self.create(outline, takeoffs, zones.ORIGIN_FLYPATH)
+
+    def new_from_selection(self, layer=None):
+        if layer is None and self._iface is not None:
+            layer = self._iface.activeLayer()
+        found = zone_map.selected_shape(layer, self.project())
+        if found is None:
+            PlgLogger.log(
+                self.tr(
+                    "Select a polygon or a point in the active layer first (a "
+                    "parcel, a forest, a take-off point…)."
+                ),
+                WARNING,
+                push=True,
+            )
+            return None
+        outline, takeoffs = found
+        return self.create(outline, takeoffs, zones.ORIGIN_LAYER)
+
+    def edit_selected(self):
+        selected = self._selected()
+        if selected is None or selected[0] is None or self._editor is not None:
+            return None
+        zone, library, _entry = selected
+        result = self._edit(zone.copy(), None, None)
+        if result is None:
+            return None
+        path = self._save(result[0], library)
+        if path is not None:
+            self.refresh(path)
+        return path
+
+    # Outline ---------------------------------------------------------------
+    def edit_outline(self) -> bool:
+        selected = self._selected()
+        if selected is None or selected[0] is None or not selected[0].has_outline:
+            return False
+        self._editor = zone_map.OutlineEditor(selected[0], self.project(), self._iface)
+        self._editing_path = str(selected[2].path)
+        self.tree.setEnabled(False)
+        self._update_buttons()
+        self.status_label.setText(
+            self.tr(
+                "Move, add or delete the vertices with QGIS's vertex tool, then "
+                "click Finish (or Cancel)."
+            )
+        )
+        return True
+
+    def finish_outline(self):
+        if self._editor is None:
+            return None
+        outline = self._editor.finish()
+        self._editor = None
+        self.tree.setEnabled(True)
+        self.status_label.setText("")
+        entry, library = self._entries.get(self._editing_path, (None, None))
+        if entry is None or not entry.ok or len(set(outline)) < 3:
+            self._update_buttons()
+            return None
+        zone = entry.item.copy()
+        zone.outline = outline
+        path = self._save(zone, library)
+        self.refresh(path)
+        return path
+
+    def cancel_outline(self) -> None:
+        if self._editor is not None:
+            self._editor.cancel()
+        self._editor = None
+        self.tree.setEnabled(True)
+        self.status_label.setText("")
+        self._update_buttons()
+
+    def clear_outline(self):
+        selected = self._selected()
+        if selected is None or selected[0] is None:
+            return None
+        zone, library, _entry = selected
+        if not self._ask(
+            self.tr("Clear the outline"),
+            self.tr(
+                "Remove the outline of '{}'? The zone keeps its take-off points."
+            ).format(zone.name),
+        ):
+            return None
+        zone = zone.copy()
+        zone.outline = []
+        path = self._save(zone, library)
+        self.refresh(path)
+        return path
+
+    # Take-off points -----------------------------------------------------
+    def start_takeoff(self) -> None:
+        """Click the take-off point on the map, then name it."""
+        if self._canvas is None or self.selected_zone() is None:
+            return
+        if self._point_tool is None:
+            self._point_tool = QgsMapToolEmitPoint(self._canvas)
+            self._point_tool.canvasClicked.connect(self._takeoff_clicked)
+        self._use_tool(self._point_tool)
+        self.status_label.setText(self.tr("Click the take-off point on the map."))
+
+    def _takeoff_clicked(self, point, _button=None) -> None:
+        self._tool_done()
+        crs = self._canvas.mapSettings().destinationCrs()
+        transform = QgsCoordinateTransform(
+            crs, QgsCoordinateReferenceSystem("EPSG:4326"), self.project()
+        )
+        wgs = transform.transform(point)
+        self.add_takeoff(round(wgs.x(), 7), round(wgs.y(), 7))
+
+    def add_takeoff(self, lon: float, lat: float, name: str | None = None):
+        selected = self._selected()
+        if selected is None or selected[0] is None:
+            return None
+        zone, library, _entry = selected
+        if name is None:
+            name = self._ask_text(
+                self.tr("Take-off point"),
+                self.tr("Name of the take-off point:"),
+                self.tr("Take-off {}").format(len(zone.takeoffs) + 1),
+            )
+            if name is None:
+                return None
+        zone = zone.copy()
+        zone.takeoffs.append(Takeoff(lon, lat, name))
+        path = self._save(zone, library)
+        self.refresh(path)
+        return path
+
+    def remove_takeoff(self):
+        selected = self._selected()
+        row = self.takeoff_list.currentRow()
+        if selected is None or selected[0] is None or row < 0:
+            return None
+        zone, library, _entry = selected
+        zone = zone.copy()
+        del zone.takeoffs[row]
+        path = self._save(zone, library)
+        self.refresh(path)
+        return path
+
+    # Others ---------------------------------------------------------------
+    def zoom_to_selected(self) -> bool:
+        zone = self.selected_zone()
+        bounds = zone.bounds() if zone else None
+        if bounds is None or self._canvas is None:
+            return False
+        west, south, east, north = bounds
+        rect = QgsRectangle(west, south, east, north)
+        transform = QgsCoordinateTransform(
+            QgsCoordinateReferenceSystem("EPSG:4326"),
+            self._canvas.mapSettings().destinationCrs(),
+            self.project(),
+        )
+        rect = transform.transformBoundingBox(rect)
+        if rect.width() == 0 or rect.height() == 0:
+            rect.grow(250 if rect.width() > 1 else 0.003)  # a point: some room
+        else:
+            rect.scale(1.3)
+        self._canvas.setExtent(rect)
+        self._canvas.refresh()
+        return True
+
+    def duplicate_selected(self):
+        selected = self._selected()
+        if selected is None or selected[0] is None:
+            return None
+        zone, library, _entry = selected
+        clone = zone.as_new()
+        clone.name = self.tr("{} (copy)").format(zone.name)
+        clone.procedures = []
+        clone.last_checks = {}
+        result = self._edit(clone, self._available(), library)
+        if result is None:
+            return None
+        path = self._save(result[0], result[1] or library, new=True)
+        self.refresh(path)
+        return path
+
+    def copy_selected(self):
+        selected = self._selected()
+        if selected is None or selected[0] is None:
+            return None
+        zone, library, _entry = selected
+        targets = [lib for lib in self._available() if lib.key != library.key]
+        index = self._choose(
+            self.tr("Copy to another library"),
+            [self.library_label(lib) for lib in targets],
+        )
+        if index is None:
+            return None
+        clone = zone.as_new()
+        path = self._save(clone, targets[index], new=True)
+        self.refresh(path)
+        return path
+
+    def delete_selected(self) -> bool:
+        selected = self._selected()
+        if selected is None:
+            return False
+        _zone, library, entry = selected
+        question = self.tr("Delete the zone '{}'? This cannot be undone.").format(
+            entry.display_name
+        )
+        if not library.personal:
+            question += "\n\n" + self.tr(
+                "It is in a shared library: it will be deleted for everyone."
+            )
+        if not self._ask(self.tr("Delete zone"), question):
+            return False
+        try:
+            library.zone_store().delete(entry.path)
+        except OSError as exc:
+            PlgLogger.log(str(exc), WARNING, push=True)
+        self.refresh()
+        return True
+
+    def shutdown(self) -> None:
+        """The plugin is unloaded: tools left, outline editing cancelled."""
+        if self._editor is not None:
+            with contextlib.suppress(RuntimeError):
+                self._editor.cancel()
+            self._editor = None
+        for tool in (self._draw_tool, self._point_tool):
+            if tool is None or self._canvas is None:
+                continue
+            try:
+                if self._canvas.mapTool() is tool:
+                    self._canvas.unsetMapTool(tool)
+            except RuntimeError:
+                pass
+        if self._draw_tool is not None:
+            with contextlib.suppress(RuntimeError):
+                self._draw_tool.remove_band()
+
+
+def _flight_log():
+    from Telepilot_FR import api
+
+    return [flight for flight, _library in api.flights()]

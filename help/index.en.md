@@ -26,6 +26,12 @@ of the BD TOPO, Centipède RTK bases and their range, geodesy, cadastre,
 public forests and administrative boundaries, relief and base maps; each
 layer links to the page of its source.
 
+**Flight zones**: the [sites where the team flies](zones.md), kept in the
+libraries: drawn on the map, taken from the FlyPath mission or from an
+object selected (a parcel, a forest…), with their outline, take-off
+points, height limit and planned category, shown on the map; the outline
+is edited with QGIS's vertex tool.
+
 **Point**: the [take-off point](point.md), chosen once (map centre, a
 point picked, or the FlyPath mission), for two sections:
 
@@ -59,7 +65,7 @@ rectangle, map view or FlyPath mission), for four sections:
 - **Flight log**: the [flights](flights.md) of the team, with their drone,
   pilot, place, category and the result of the checks; CSV export and map.
 
-The data of the team (drones, flights) are kept in **libraries**: a
+The data of the team (drones, flights, flight zones) are kept in **libraries**: a
 personal library in your QGIS profile, and team libraries, folders shared
 by your team (typically with Nextcloud). See
 [Settings and libraries](settings.md).
@@ -69,6 +75,7 @@ by your team (typically with Nextcloud). See
 - [Installation](installation.md)
 - [The panel](panel.md)
 - [Layers](layers.md)
+- [Flight zones](zones.md)
 - [Take-off point](point.md): [checks](verification.md), [wind](wind.md)
 - [Mission area](zone.md): [offline](offline.md), [data](download.md),
   [profile](profile.md)

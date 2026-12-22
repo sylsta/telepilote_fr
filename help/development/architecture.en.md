@@ -48,6 +48,9 @@ Telepilot_FR/
 │   ├── drones_tab.py     the Drones tab: Inventory and Flight log sections
 │   ├── drones_page.py    the drone inventory (list, details, actions)
 │   ├── flights_page.py   the flight log (list, form, totals, CSV, map)
+│   ├── zones_page.py     the Flight zones tab (list, details, form, actions)
+│   ├── zone_map.py       the layers of the flight zones, drawing tool,
+│   │                     outline editing, shapes from FlyPath or a selection
 │   ├── drone_dialog.py   creating or editing a drone card
 │   ├── list_view.py      two-line lists for the narrow panel
 │   ├── messages.py       translated texts of the codes of core/
@@ -323,4 +326,19 @@ through an annotator registered by `gui/drones_tab.py`; "Log this
 flight" of the checks emits `logFlightRequested`, and the plugin opens
 the log on a flight filled in from the report (`flight.from_report`). A
 flight zone gives the checks its polygon, or its first take-off point
-(`FlightZone.area`); its tab is in progress.
+(`FlightZone.area`).
+
+The Flight zones tab (`gui/zones_page.py`) lists the zones of every
+library. `gui/zone_map.py` holds what touches the map: `PolygonTool`, a
+map tool drawing an outline in a rubber band; `OutlineEditor`, which puts
+the outline in a temporary memory layer in editing mode and triggers
+QGIS's own vertex tool (moving, adding, deleting vertices, snapping and
+undo come from QGIS), then reads the outline back or rolls back;
+`flypath_zone`, the union of the survey areas of the FlyPath mission and a
+take-off point in each take-off area; `selected_shape`, the first object
+selected in a layer. `show_zones` keeps one group, *Flight zones*, with an
+outline layer and a take-off layer, made once with their style (a
+rule-based renderer on a `selected` field) and then only truncated and
+filled again, so that no Python reference to a renderer that QGIS may
+replace is kept. The flights and hours of each zone come from the flight
+log (`flight.totals_by_zone`).

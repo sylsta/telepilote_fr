@@ -31,6 +31,10 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   bases and their range, geodesy, cadastre, public forests and
   administrative boundaries, relief (LiDAR HD) and base maps; each with a
   link to the page of its source.
+- **Flight zones**: the sites where the team flies, drawn on the map,
+  taken from the FlyPath mission or from an object selected, with their
+  outline (edited with QGIS's vertex tool), take-off points, height limit
+  and planned category, shown on the map with their flights from the log.
 - **Take-off point** (map centre, point picked, FlyPath mission), chosen
   once for:
   - **checks**: what the data say there, check by check (UAS zones,
@@ -64,7 +68,7 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   - the **flight log**: flights with their drone, pilot, place, category
     and the result of the checks, totals by drone, CSV export, map;
   - the **flight zones**: sites used again and again (outline, take-off
-    points, height limit, procedures); their tab is in progress.
+    points, height limit, procedures).
 - A **public interface** (`Telepilot_FR.api`) for other plugins:
   libraries, drones, flights, flight zones, signals, and their own
   information shown on each drone.

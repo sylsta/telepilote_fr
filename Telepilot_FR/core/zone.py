@@ -238,6 +238,36 @@ class FlightZone:
         lons, lats = zip(*points)
         return min(lons), min(lats), max(lons), max(lats)
 
+    def area_ha(self) -> float | None:
+        """Surface of the outline in hectares (None without outline): the
+        shoelace formula in Web Mercator, scaled to the ground by the
+        cosine of the latitude (exact enough for a site of a few km)."""
+        area = self.area()
+        if area is None or not area.is_polygon:
+            return None
+        ring = area.outline
+        twice = sum(
+            x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1])
+        )
+        scale = verification.ground_scale(area.centre()[1])
+        return abs(twice) / 2 * scale * scale / 10_000
+
+    def perimeter_m(self) -> float | None:
+        """Length of the outline in metres on the ground (None without
+        outline)."""
+        area = self.area()
+        if area is None or not area.is_polygon:
+            return None
+        ring = area.outline
+        scale = verification.ground_scale(area.centre()[1])
+        return (
+            sum(
+                ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+                for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1])
+            )
+            * scale
+        )
+
     # ------------------------------------------------------------------
     # Procedures
     # ------------------------------------------------------------------

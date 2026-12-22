@@ -408,19 +408,29 @@ class Totals:
         return self.minutes / 60
 
 
-def totals_by_drone(flights: Iterable[Flight]) -> dict[str, Totals]:
-    """Totals of each drone, by the identifier of its card."""
+def _totals_by(flights: Iterable[Flight], key: str) -> dict[str, Totals]:
     found: dict[str, Totals] = {}
     for flight in flights:
-        if not flight.drone_id:
+        value = getattr(flight, key)
+        if not value:
             continue
-        before = found.get(flight.drone_id, Totals())
-        found[flight.drone_id] = Totals(
+        before = found.get(value, Totals())
+        found[value] = Totals(
             before.flights + 1,
             before.minutes + (flight.duration_min or 0),
             max(before.last, flight.start),
         )
     return found
+
+
+def totals_by_drone(flights: Iterable[Flight]) -> dict[str, Totals]:
+    """Totals of each drone, by the identifier of its card."""
+    return _totals_by(flights, "drone_id")
+
+
+def totals_by_zone(flights: Iterable[Flight]) -> dict[str, Totals]:
+    """Totals of each flight zone, by its identifier."""
+    return _totals_by(flights, "zone_id")
 
 
 #: Columns of the CSV export, in order.

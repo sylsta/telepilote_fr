@@ -13,9 +13,9 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 - **Feedback on the first versions** (experimental): fixes, and checks of
   every layer and service against the real data, with remote pilots.
 - **Flight zones**: sites used again and again, kept in the libraries
-  (the core is done): a **Zones** tab to draw them (outline, take-off
-  points, height limit) or take them from a FlyPath mission or a layer;
-  the Point and Mission tabs working on the zone chosen; the procedures of
+  (the core and the **Flight zones** tab are done: drawn, taken from a
+  FlyPath mission or a layer, outline edited, take-off points); next, the
+  Point and Mission tabs working on the zone chosen; the procedures of
   each zone followed (to do, requested, obtained) with their deadlines
   from the day of the flight; the flights of the log linked to their
   zone.

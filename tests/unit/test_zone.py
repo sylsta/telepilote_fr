@@ -94,3 +94,26 @@ def test_procedure_state_defaults():
     assert ProcedureState.from_dict({"code": "x", "status": "obtained"}).status == (
         zones.OBTAINED
     )
+
+
+def test_surface_and_perimeter():
+    from Telepilot_FR.core.offline import mercator_to_lonlat
+    from Telepilot_FR.core.verification import ground_scale
+
+    # A square of 200 m a side on the ground: 4 ha, 800 m around.
+    lat0 = 43.6
+    from Telepilot_FR.core.offline import lonlat_to_mercator
+
+    x, y = lonlat_to_mercator(3.88, lat0)
+    side = 200 / ground_scale(lat0)
+    square = [
+        mercator_to_lonlat(x, y),
+        mercator_to_lonlat(x + side, y),
+        mercator_to_lonlat(x + side, y + side),
+        mercator_to_lonlat(x, y + side),
+    ]
+    zone = FlightZone(name="Carré", outline=square)
+    assert zone.area_ha() == pytest.approx(4.0, rel=0.01)
+    assert zone.perimeter_m() == pytest.approx(800, rel=0.01)
+    points = FlightZone(name="Point", takeoffs=[Takeoff(3.88, 43.6)])
+    assert points.area_ha() is None and points.perimeter_m() is None

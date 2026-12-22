@@ -2374,6 +2374,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Mission</source>
         <translation>Mission</translation>
     </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="177"/>
+        <source>Flight zones</source>
+        <translation>Zones de vol</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="178"/>
+        <source>The sites where the team flies: outline, take-off points</source>
+        <translation>Les sites où l&apos;équipe vole : contour, points de décollage</translation>
+    </message>
 </context>
 <context>
     <name>WindPage</name>
@@ -4619,6 +4629,410 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/flights_page.py" line="463"/>
         <source>No flight yet. Add one with New flight…, or with Log this flight… after the checks of the Point or Mission tab. In a team library, everyone sees the same log.</source>
         <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec Noter ce vol… après les vérifications de l&apos;onglet Point ou Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
+    </message>
+</context>
+<context>
+    <name>ZoneMap</name>
+    <message>
+        <location filename="../../gui/zone_map.py" line="197"/>
+        <source>Flight zones</source>
+        <translation>Zones de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="203"/>
+        <source>Outlines</source>
+        <translation>Contours</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="214"/>
+        <source>Zone selected</source>
+        <translation>Zone sélectionnée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="222"/>
+        <source>Flight zone</source>
+        <translation>Zone de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="231"/>
+        <source>Take-off points</source>
+        <translation>Points de décollage</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="299"/>
+        <source>Outline of {}</source>
+        <translation>Contour de {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_map.py" line="397"/>
+        <source>Take-off {}</source>
+        <translation>Décollage {}</translation>
+    </message>
+</context>
+<context>
+    <name>ZoneDialog</name>
+    <message>
+        <location filename="../../gui/zones_page.py" line="105"/>
+        <source>Flight zone</source>
+        <translation>Zone de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="109"/>
+        <source>Field, structure inspected, training ground…</source>
+        <translation>Parcelle, ouvrage inspecté, terrain d&apos;entraînement…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="122"/>
+        <source>none</source>
+        <translation>aucune</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="125"/>
+        <source>Height limit of the zone above the ground (120 m in the open category, less near an aerodrome or in some UAS zones)</source>
+        <translation>Hauteur maximale de la zone au-dessus du sol (120 m en catégorie ouverte, moins près d&apos;un aérodrome ou dans certaines zones UAS)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="138"/>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="139"/>
+        <source>Description</source>
+        <translation>Description</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="140"/>
+        <source>Category</source>
+        <translation>Catégorie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="141"/>
+        <source>Height limit</source>
+        <translation>Hauteur maximale</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="142"/>
+        <source>Notes</source>
+        <translation>Remarques</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="144"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+</context>
+<context>
+    <name>ZonesPage</name>
+    <message>
+        <location filename="../../gui/zones_page.py" line="232"/>
+        <source>New zone</source>
+        <translation>Nouvelle zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="239"/>
+        <source>Draw on the map</source>
+        <translation>Dessiner sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="240"/>
+        <source>From the FlyPath mission</source>
+        <translation>Depuis la mission FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="241"/>
+        <source>From the object selected</source>
+        <translation>Depuis l&apos;objet sélectionné</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="243"/>
+        <source>Click the vertices, double click to finish; right click removes the last vertex, Escape gives up</source>
+        <translation>Cliquez les sommets, double-clic pour terminer ; le clic droit retire le dernier sommet, Échap abandonne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="253"/>
+        <source>Filter…</source>
+        <translation>Filtrer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="260"/>
+        <source>Zone</source>
+        <translation>Zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="260"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="263"/>
+        <source>No flight zone yet: the sites where your team flies, kept in the libraries. Create one with New zone: drawn on the map, from the FlyPath mission, or from an object selected (a parcel, a forest…).</source>
+        <translation>Aucune zone de vol pour l&apos;instant : les sites où votre équipe vole, rangés dans les bibliothèques. Créez-en une avec Nouvelle zone : dessinée sur la carte, depuis la mission FlyPath, ou depuis un objet sélectionné (une parcelle, une forêt…).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="274"/>
+        <source>Edit the outline</source>
+        <translation>Modifier le contour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="276"/>
+        <source>The outline in a temporary layer, with QGIS&apos;s vertex tool (move, add, delete vertices; snapping, undo)</source>
+        <translation>Le contour dans une couche temporaire, avec l&apos;outil de sommets de QGIS (déplacer, ajouter, supprimer des sommets ; accrochage, annulation)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="281"/>
+        <source>Finish</source>
+        <translation>Terminer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="282"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="283"/>
+        <source>Clear</source>
+        <translation>Effacer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="285"/>
+        <source>Remove the outline: the zone is its take-off points</source>
+        <translation>Effacer le contour : la zone se réduit à ses points de décollage</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="297"/>
+        <source>Add…</source>
+        <translation>Ajouter…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="299"/>
+        <source>Click the take-off point on the map, then name it</source>
+        <translation>Cliquez le point de décollage sur la carte, puis nommez-le</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="301"/>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="310"/>
+        <source>Outline</source>
+        <translation>Contour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="311"/>
+        <source>Take-off</source>
+        <translation>Décollage</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="313"/>
+        <source>Edit…</source>
+        <translation>Modifier…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="317"/>
+        <source>Zoom</source>
+        <translation>Zoomer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="318"/>
+        <source>Zoom the map to the zone</source>
+        <translation>Amener la carte sur la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="319"/>
+        <source>Duplicate…</source>
+        <translation>Dupliquer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="320"/>
+        <source>Copy to another library…</source>
+        <translation>Copier vers une autre bibliothèque…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="321"/>
+        <source>Delete…</source>
+        <translation>Supprimer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="325"/>
+        <source>More actions</source>
+        <translation>Autres actions</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="373"/>
+        <source>Personal</source>
+        <translation>Personnelle</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="395"/>
+        <source>{} (unavailable)</source>
+        <translation>{} (indisponible)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="411"/>
+        <source>Libraries: {}</source>
+        <translation>Bibliothèques : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="426"/>
+        <source>Unreadable file</source>
+        <translation>Fichier illisible</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="433"/>
+        <source>Synchronisation conflict: keep one of the files</source>
+        <translation>Conflit de synchronisation : gardez l&apos;un des fichiers</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="445"/>
+        <source>{:.1f} ha</source>
+        <translation>{:.1f} ha</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="447"/>
+        <source>Point only</source>
+        <translation>Point seul</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="449"/>
+        <source>No geometry</source>
+        <translation>Sans géométrie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="451"/>
+        <source>{} take-off(s)</source>
+        <translation>{} décollage(s)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="453"/>
+        <source>{:.0f} m</source>
+        <translation>{:.0f} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="469"/>
+        <source>Outline: {:.1f} ha, {:.2f} km around</source>
+        <translation>Contour : {:.1f} ha, {:.2f} km de pourtour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="474"/>
+        <source>No outline</source>
+        <translation>Pas de contour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="476"/>
+        <source>Height limit: {:.0f} m</source>
+        <translation>Hauteur maximale : {:.0f} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="478"/>
+        <source>No height limit set</source>
+        <translation>Pas de hauteur maximale</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="482"/>
+        <source>Planned category: {}</source>
+        <translation>Catégorie prévue : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="487"/>
+        <source>Last checks: {} on {}</source>
+        <translation>Dernières vérifications : {} le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="495"/>
+        <source>Flight log: {} flight(s), {:.1f} h</source>
+        <translation>Carnet de vol : {} vol(s), {:.1f} h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="612"/>
+        <source>Zone changed</source>
+        <translation>Zone modifiée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="613"/>
+        <source>This zone was changed by someone else since it was shown. Overwrite their changes with yours?</source>
+        <translation>Cette zone a été modifiée par quelqu&apos;un d&apos;autre depuis son affichage. Écraser ses modifications par les vôtres ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="623"/>
+        <source>Could not save the zone: {}</source>
+        <translation>Impossible d&apos;enregistrer la zone : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="661"/>
+        <source>Click the vertices of the zone, double click to finish (right click: last vertex removed, Escape: give up).</source>
+        <translation>Cliquez les sommets de la zone, double-clic pour terminer (clic droit : dernier sommet retiré, Échap : abandonner).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="690"/>
+        <source>FlyPath shows no survey area nor take-off area: plan the mission in FlyPath first.</source>
+        <translation>FlyPath n&apos;affiche ni zone de levé ni zone de décollage : préparez d&apos;abord la mission dans FlyPath.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="707"/>
+        <source>Select a polygon or a point in the active layer first (a parcel, a forest, a take-off point…).</source>
+        <translation>Sélectionnez d&apos;abord un polygone ou un point dans la couche active (une parcelle, une forêt, un point de décollage…).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="741"/>
+        <source>Move, add or delete the vertices with QGIS&apos;s vertex tool, then click Finish (or Cancel).</source>
+        <translation>Déplacez, ajoutez ou supprimez les sommets avec l&apos;outil de sommets de QGIS, puis cliquez sur Terminer (ou Annuler).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="779"/>
+        <source>Clear the outline</source>
+        <translation>Effacer le contour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="780"/>
+        <source>Remove the outline of &apos;{}&apos;? The zone keeps its take-off points.</source>
+        <translation>Effacer le contour de « {} » ? La zone garde ses points de décollage.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="800"/>
+        <source>Click the take-off point on the map.</source>
+        <translation>Cliquez le point de décollage sur la carte.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="818"/>
+        <source>Take-off point</source>
+        <translation>Point de décollage</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="819"/>
+        <source>Name of the take-off point:</source>
+        <translation>Nom du point de décollage :</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="820"/>
+        <source>Take-off {}</source>
+        <translation>Décollage {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="870"/>
+        <source>{} (copy)</source>
+        <translation>{} (copie)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="887"/>
+        <source>Copy to another library</source>
+        <translation>Copier dans une autre bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="902"/>
+        <source>Delete the zone &apos;{}&apos;? This cannot be undone.</source>
+        <translation>Supprimer la zone « {} » ? C&apos;est définitif.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="906"/>
+        <source>It is in a shared library: it will be deleted for everyone.</source>
+        <translation>Il est dans une bibliothèque partagée : il sera supprimé pour tout le monde.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="909"/>
+        <source>Delete zone</source>
+        <translation>Supprimer la zone</translation>
     </message>
 </context>
 </TS>
