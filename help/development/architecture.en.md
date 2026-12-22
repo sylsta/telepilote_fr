@@ -62,9 +62,9 @@ Telepilot_FR/
 │   ├── download_page.py  the Data section (LiDAR HD, RGE ALTI, BD TOPO)
 │   ├── lidar_download.py the download task of the Data section, VRTs
 │   ├── area_picker.py    the area of the mission (rectangle, map, FlyPath),
-│   │                     shared by the sections of the Zone tab
+│   │                     shared by the sections of the Mission tab
 │   ├── point_page.py     the Point tab: the point, Checks and Wind sections
-│   ├── zone_page.py      the Zone tab: the area, Offline, Data, Checks and
+│   ├── zone_page.py      the Mission tab: the area, Offline, Data, Checks and
 │   │                     Profile sections
 │   ├── point_picker.py   the take-off point (buttons, marker), shared
 │   ├── wind_page.py      the Wind section (request, table, wind map)
@@ -230,7 +230,7 @@ tree; the online source is kept in the custom property
 new data (RGBA bands for MBTiles, one ARGB band for WMTS).
 `flypath_box` reads, without changing anything, the group of FlyPath's
 layers (custom property `flypath_group`). `gui/offline_page.py` is the
-Offline section of the Zone tab (`gui/zone_page.py`): extent chosen once
+Offline section of the Mission tab (`gui/zone_page.py`): extent chosen once
 for the tab (`gui/area_picker.py`: rectangle drawn with `QgsMapToolExtent`,
 map view or FlyPath mission, shared with the Data section) outlined on the
 map by a `QgsRubberBand` while the tab is shown, margin included in this

@@ -4,7 +4,7 @@ In the field there is often no network. Before leaving, prepare an
 **offline area**: the online layers of the project are downloaded for it,
 and the project can then use these copies without network. Add the layers
 you need to the project first, from the **Layers** tab, then open the
-**Offline** section of the [Zone](zone.md) tab. The **visible** layers of the project are taken (those
+**Offline** section of the [Mission](zone.md) tab. The **visible** layers of the project are taken (those
 ticked in the layer tree; the ticks of the Layers tab do not count):
 untick the ones you do not need in the field, the estimate follows.
 
@@ -15,7 +15,7 @@ an offline area (with a warning if the area is old), with **Back online**.
 
 In **Prepare an area**:
 
-1. **Area**: chosen at the top of the [Zone](zone.md) tab (drawn
+1. **Area**: chosen at the top of the [Mission](zone.md) tab (drawn
    rectangle, map view or FlyPath mission). A margin of 1 km is added
    around it. While the section is shown, the area, margin included, is
    **outlined in orange on the map**: what is outlined is what is

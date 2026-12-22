@@ -180,7 +180,7 @@ class TelepiloteFrPlugin:
         self.zone_page = ZonePage(canvas=self.iface.mapCanvas())
         self.dock.add_page(
             self.zone_page,
-            self.tr("Zone"),
+            self.tr("Mission"),
             self.tr(
                 "The area of the mission: offline layers, data to download, checks"
             ),
@@ -198,7 +198,7 @@ class TelepiloteFrPlugin:
             self.tr("Drones"),
             self.tr("The team's drone inventory and flight log"),
         )
-        # "Log this flight" of the checks (Point and Zone): the flight log,
+        # "Log this flight" of the checks (Point and Mission): the flight log,
         # on a new flight filled in from them.
         for checks_page in (self.point_page.checks, self.zone_page.checks):
             checks_page.logFlightRequested.connect(self._log_flight)

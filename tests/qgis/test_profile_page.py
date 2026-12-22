@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The Profile section of the Zone tab: the FlyPath mission read from its
+"""The Profile section of the Mission tab: the FlyPath mission read from its
 layers, the LiDAR HD surface, the chart and its texts."""
 
 import json

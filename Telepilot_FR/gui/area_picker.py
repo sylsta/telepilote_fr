@@ -12,7 +12,7 @@ section does (gui/offline.py gives the helpers), and given back with a
 margin (:meth:`AreaPicker.area_box`) or in Lambert-93
 (:meth:`AreaPicker.box_l93`). ``changed`` is emitted whenever the area may
 have changed: another choice, a new rectangle, the map moved (for the map
-view). Shared by the sections of the Zone tab (gui/zone_page.py); the
+view). Shared by the sections of the Mission tab (gui/zone_page.py); the
 outline on the map includes the margin of the section shown
 (``margin_m``), the area that is really taken.
 """

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Data* section of the Zone tab: data to keep and to process.
+"""The *Data* section of the Mission tab: data to keep and to process.
 
 Unlike the Offline section, which takes map layers into the field, this one
 gets source data of an area: the LiDAR HD elevation models and point

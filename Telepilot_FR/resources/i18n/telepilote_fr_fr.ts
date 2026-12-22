@@ -2278,8 +2278,8 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="260"/>
-        <source>Estimated volume of a download of the Data section (Zone tab). A LiDAR HD tile of 1 km² weighs about 16 MB per model.</source>
-        <translation>Volume estimé d&apos;un téléchargement de la section Données (onglet Zone). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.</translation>
+        <source>Estimated volume of a download of the Data section (Mission tab). A LiDAR HD tile of 1 km² weighs about 16 MB per model.</source>
+        <translation>Volume estimé d&apos;un téléchargement de la section Données (onglet Mission). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.</translation>
     </message>
 </context>
 <context>
@@ -2360,11 +2360,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Le point de décollage : vérification des données et vent</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="180"/>
-        <source>Zone</source>
-        <translation>Zone</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="181"/>
         <source>The area of the mission: offline layers, data to download, checks</source>
         <translation>La zone de la mission : couches hors ligne, données à télécharger, vérifications</translation>
@@ -2373,6 +2368,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../Telepilot_FR_main.py" line="199"/>
         <source>The team&apos;s drone inventory and flight log</source>
         <translation>L&apos;inventaire des drones et le carnet de vol de l&apos;équipe</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="183"/>
+        <source>Mission</source>
+        <translation>Mission</translation>
     </message>
 </context>
 <context>
@@ -4471,11 +4471,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Bibliothèque</translation>
     </message>
     <message>
-        <location filename="../../gui/flights_page.py" line="463"/>
-        <source>No flight yet. Add one with New flight…, or with Log this flight… after the checks of the Point or Zone tab. In a team library, everyone sees the same log.</source>
-        <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec Noter ce vol… après les vérifications de l&apos;onglet Point ou Zone. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
-    </message>
-    <message>
         <location filename="../../gui/flights_page.py" line="470"/>
         <source>Edit…</source>
         <translation>Modifier…</translation>
@@ -4619,6 +4614,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/flights_page.py" line="876"/>
         <source>None of the flights shown has a take-off point.</source>
         <translation>Aucun des vols affichés n&apos;a de point de décollage.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="463"/>
+        <source>No flight yet. Add one with New flight…, or with Log this flight… after the checks of the Point or Mission tab. In a team library, everyone sees the same log.</source>
+        <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec Noter ce vol… après les vérifications de l&apos;onglet Point ou Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
     </message>
 </context>
 </TS>

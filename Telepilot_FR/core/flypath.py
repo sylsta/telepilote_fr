@@ -6,7 +6,7 @@ Télépilote FR works without FlyPath. When FlyPath is loaded, the drone
 dialog offers FlyPath's list of drone models, so that the model of a card
 is written exactly as FlyPath names it (handy for anything linking a
 FlyPath mission to a drone of the inventory). The profile of a mission
-(Zone tab) also reads the flight altitude set in FlyPath (:func:`altitude`).
+(Mission tab) also reads the flight altitude set in FlyPath (:func:`altitude`).
 Nothing else is read from the panel, and nothing of FlyPath is ever
 changed.
 

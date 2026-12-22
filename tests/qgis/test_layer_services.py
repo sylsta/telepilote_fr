@@ -62,7 +62,7 @@ def test_wms_tile_for_offline(source):
 
 def test_lidar_hd_tile_index():
     """The LiDAR HD tile index still answers with the address of each
-    model (Data section of the Zone tab): one tile near Montpellier."""
+    model (Data section of the Mission tab): one tile near Montpellier."""
     from Telepilot_FR.core import lidar
 
     box = (771_200.0, 6_279_200.0, 771_800.0, 6_279_800.0)

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Profile* section of the Zone tab: the ground, the surface and the
+"""The *Profile* section of the Mission tab: the ground, the surface and the
 drone along the flight path of the FlyPath mission (core/profile.py).
 
 Layout (narrow panel)::

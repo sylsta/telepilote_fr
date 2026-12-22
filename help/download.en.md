@@ -1,6 +1,6 @@
 # Data of the area
 
-The **Data** section of the [Zone](zone.md) tab gets source data of the
+The **Data** section of the [Mission](zone.md) tab gets source data of the
 area to keep and to process for your own work, in your personal library.
 (The UAS geographical zones of the SIA are imported in the
 [Layers](layers.md#uas-geographical-zones-of-the-sia) tab.) It complements
@@ -25,7 +25,7 @@ linear structures, aerodromes and runways, residential and activity
 areas) into one GeoPackage, added to the project with their styles
 (counted 2 MB per km²).
 
-1. Choose the **area** at the top of the [Zone](zone.md) tab: a rectangle
+1. Choose the **area** at the top of the [Mission](zone.md) tab: a rectangle
    drawn on the map (**Draw**), the map view, or the FlyPath mission. It
    is outlined on the map, without margin, while the section is shown.
 2. Give it a **name** and tick the **models** you want.

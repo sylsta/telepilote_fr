@@ -462,7 +462,7 @@ class FlightLogPage(QWidget):
         self.empty_label = style.help_label(
             self.tr(
                 "No flight yet. Add one with New flight…, or with Log this "
-                "flight… after the checks of the Point or Zone tab. In a team "
+                "flight… after the checks of the Point or Mission tab. In a team "
                 "library, everyone sees the same log."
             )
         )

@@ -15,7 +15,7 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 - **Flight zones**: sites used again and again, kept in the libraries
   (the core is done): a **Zones** tab to draw them (outline, take-off
   points, height limit) or take them from a FlyPath mission or a layer;
-  the Point and Zone tabs working on the zone chosen; the procedures of
+  the Point and Mission tabs working on the zone chosen; the procedures of
   each zone followed (to do, requested, obtained) with their deadlines
   from the day of the flight; the flights of the log linked to their
   zone.

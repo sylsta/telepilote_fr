@@ -16,7 +16,7 @@ sees the same log.
 - **New flight…**: an empty form, at the current time, with your name as
   pilot.
 - **Log this flight…**, after the checks of the [Point](point.md) or
-  [Zone](zone.md) tab: the form filled in from them: the day of the
+  [Mission](zone.md) tab: the form filled in from them: the day of the
   flight, the point (or the area), the first commune found as place, the
   drone chosen, the worst result of the checks and the PDF sheet if you
   saved one.

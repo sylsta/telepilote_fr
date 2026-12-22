@@ -18,7 +18,7 @@ même carnet.
 - **Nouveau vol…** : un formulaire vide, à l'heure actuelle, avec votre
   nom comme télépilote.
 - **Noter ce vol…**, après les vérifications de l'onglet [Point](point.md)
-  ou [Zone](zone.md) : le formulaire rempli à partir d'elles : le jour du
+  ou [Mission](zone.md) : le formulaire rempli à partir d'elles : le jour du
   vol, le point (ou la zone), la première commune trouvée comme lieu, le
   drone choisi, le résultat le plus grave des vérifications et la fiche
   PDF si vous l'avez enregistrée.

@@ -1,6 +1,6 @@
 # Mission area
 
-The **Zone** tab gathers what concerns the area of the mission. The area is
+The **Mission** tab gathers what concerns the area of the mission. The area is
 chosen once, at the top of the tab, and used by its first three sections:
 
 - **Offline**: the visible layers of the project for the area, to

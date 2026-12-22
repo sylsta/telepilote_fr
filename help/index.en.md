@@ -38,7 +38,7 @@ point picked, or the FlyPath mission), for two sections:
 - **Wind**: the [forecast](wind.md) hour by hour at 10, 80 and 120 m, and
   a **wind map** of arrows around the point.
 
-**Zone**: the [area of the mission](zone.md), chosen once (drawn
+**Mission**: the [area of the mission](zone.md), chosen once (drawn
 rectangle, map view or FlyPath mission), for four sections:
 
 - **Offline**: its layers downloaded, and the project switched to the

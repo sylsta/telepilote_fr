@@ -41,7 +41,7 @@ la carte, point cliqué ou mission FlyPath), pour deux sections :
 - **Vent** : la [prévision](wind.md) heure par heure à 10, 80 et 120 m, et
   une **carte du vent** en flèches autour du point.
 
-**Zone** : la [zone de la mission](zone.md), choisie une fois (rectangle
+**Mission** : la [zone de la mission](zone.md), choisie une fois (rectangle
 tracé, vue de la carte ou mission FlyPath), pour quatre sections :
 
 - **Hors ligne** : ses couches téléchargées, et le projet basculé vers les

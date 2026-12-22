@@ -1,6 +1,6 @@
 # Données de la zone
 
-La section **Données** de l'onglet [Zone](zone.md) récupère des données
+La section **Données** de l'onglet [Mission](zone.md) récupère des données
 sources de la zone à garder et à traiter pour votre propre travail, dans
 votre bibliothèque personnelle. (Les zones géographiques UAS du SIA
 s'importent dans l'onglet [Couches](layers.md#zones-geographiques-uas-du-sia).)
@@ -27,7 +27,7 @@ ponctuelles et linéaires, aérodromes et pistes, zones d'habitation et
 d'activité) dans un seul GeoPackage, ajoutées au projet avec leurs styles
 (comptées 2 Mo par km²).
 
-1. Choisissez la **zone** en haut de l'onglet [Zone](zone.md) : un
+1. Choisissez la **zone** en haut de l'onglet [Mission](zone.md) : un
    rectangle tracé sur la carte (**Tracer**), la vue de la carte, ou la
    mission FlyPath. Elle est entourée sur la carte, sans marge, tant que la
    section est affichée.

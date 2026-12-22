@@ -27,7 +27,7 @@ around, the nearest Centipède RTK base, and the times of the sun.
    progress is in the QGIS task bar); the panel stays usable.
 
 The same checks are made over the mission area in the **Checks** section
-of the [Zone](zone.md) tab: there, an object counts as soon as it meets
+of the [Mission](zone.md) tab: there, an object counts as soon as it meets
 the area, and the distances are measured from the edge of the area (0
 inside it); the nearest Centipède base and the sun are those of the
 centre of the area. An area of 10 km a side at most can be checked.

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Checks* sections of the Point and Zone tabs: what the data say at
+"""The *Checks* sections of the Point and Mission tabs: what the data say at
 a take-off point, or over the area of a mission.
 
 Layout (narrow panel)::

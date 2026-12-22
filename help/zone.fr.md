@@ -1,6 +1,6 @@
 # Zone de mission
 
-L'onglet **Zone** réunit ce qui concerne la zone de la mission. La zone se
+L'onglet **Mission** réunit ce qui concerne la zone de la mission. La zone se
 choisit une fois, en haut de l'onglet, et sert à ses trois premières sections :
 
 - **Hors ligne** : les couches visibles du projet pour la zone, pour
