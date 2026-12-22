@@ -66,6 +66,12 @@ def test_log_flights_totals_and_filters(qgis_app, personal_root, project, tmp_pa
         assert item.text(0) == "21/12/2026 14:30 – Montpellier"
         assert "Ana" in item.data(0, SUBTITLE_ROLE)
         assert "25 min" in item.data(0, SUBTITLE_ROLE)
+        # Prepared again in the Mission tab.
+        asked = []
+        page.repeatRequested.connect(asked.append)
+        page.tree.setCurrentItem(item)
+        assert page.repeat_action.isEnabled() and page.repeat_selected()
+        assert asked[0].place == "Montpellier"
         # Totals of the drone, for the inventory.
         totals = page.totals[mavic.id]
         assert (totals.flights, totals.minutes) == (1, 25)

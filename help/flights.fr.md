@@ -48,6 +48,19 @@ télépilote n'a aucun certificat valide pour la catégorie le jour du vol
 pas dans la section [Télépilotes](pilots.md), ou quand un document du
 drone est alors périmé. Il n'empêche jamais d'enregistrer le vol.
 
+## Refaire un vol
+
+**Refaire ce vol…** (menu ⋯) prépare le même vol pour un autre jour, dans
+l'onglet [Mission](mission.md). C'est utile pour suivre un site dans le temps :
+
+- le vol vient d'une mission : elle est reprise dans une nouvelle mission,
+  avec son lieu, son drone, son télépilote et, avec FlyPath Plus, le **plan
+  FlyPath** gardé ;
+- sinon, le lieu, le drone, le télépilote et la catégorie du vol sont repris.
+
+Le jour est aujourd'hui : changez-le, refaites **Vérifier**, puis
+enregistrez. Ce qui n'est plus dans vos bibliothèques est signalé.
+
 ## La liste
 
 Les vols de toutes les bibliothèques, du plus récent au plus ancien, sur

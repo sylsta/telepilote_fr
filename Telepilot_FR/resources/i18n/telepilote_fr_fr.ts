@@ -5019,6 +5019,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Prepare a flight: choose the place, day, drone and pilot, then check. Save it if needed.</source>
         <translation>Préparez un vol : choisissez lieu, jour, drone et télépilote, puis vérifiez. Enregistrez au besoin.</translation>
     </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="367"/>
+        <source>The place of this flight is not known: choose it.</source>
+        <translation>Le lieu de ce vol n&apos;est pas connu : choisissez-le.</translation>
+    </message>
 </context>
 <context>
     <name>CheckSheet</name>
@@ -5889,6 +5894,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/flights_page.py" line="682"/>
         <source>The flights made, with their drone, pilot and hours. Debrief, in the Mission tab, adds one.</source>
         <translation>Les vols faits, avec leur drone, leur télépilote et leurs heures. RETEX, dans Mission, en ajoute un.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="654"/>
+        <source>Fly it again…</source>
+        <translation>Refaire ce vol…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="656"/>
+        <source>Prepare the same flight for another day in the Mission tab: place, drone, pilot, and the FlyPath plan of its mission</source>
+        <translation>Préparer le même vol pour un autre jour dans l&apos;onglet Mission : lieu, drone, télépilote, et le plan FlyPath de sa mission</translation>
     </message>
 </context>
 <context>

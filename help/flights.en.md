@@ -45,6 +45,18 @@ and the practical training of the scenario of the drone), is not in the
 [Pilots](pilots.md) section, or when a paper of the drone is out of date
 then. It never prevents saving the flight.
 
+## Flying it again
+
+**Fly it again…** (⋯ menu) prepares the same flight for another day, in the
+[Mission](mission.md) tab. It helps to follow a site over time:
+
+- the flight comes from a mission: it is taken up in a new mission, with its
+  place, drone, pilot and, with FlyPath Plus, the **FlyPath plan** kept;
+- otherwise the place, drone, pilot and category of the flight are taken.
+
+The day is today: change it, run **Check** again, then save. What is no longer
+in your libraries is said.
+
 ## The list
 
 The flights of every library, newest first, on two lines: date and place,

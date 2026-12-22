@@ -569,6 +569,14 @@ class MissionBar(QWidget):
         before = self._baseline_place
         return now == (before.key() if before is not None else None)
 
+    def has(self, mission_id: str) -> bool:
+        """Whether the libraries hold this mission."""
+        return any(e.ok and e.item.id == mission_id for e, _lib in self._entries)
+
+    def leave(self) -> bool:
+        """Before something else is prepared: offer to save the changes."""
+        return self._leave()
+
     def _leave(self) -> bool:
         """Before another mission: save the changes if the user wants to.
         False when they could not be saved."""
@@ -703,8 +711,11 @@ class MissionBar(QWidget):
         return False
 
     def plugin_data(self) -> dict:
-        """What other plugins keep in the mission open, by key."""
-        return dict(self.current.plugins) if self.current is not None else {}
+        """What other plugins keep in the mission open, by key, with what is
+        still to save (the copy of another mission)."""
+        data = dict(self.current.plugins) if self.current is not None else {}
+        data.update(self._data)
+        return {key: value for key, value in data.items() if value is not None}
 
     def _run_dialog(self, mission, libraries, default):
         """Name, notes and library asked; None when cancelled."""
@@ -822,15 +833,34 @@ class MissionBar(QWidget):
         return written.path if written is not None else None
 
     def duplicate(self) -> None:
-        """A new mission with the same choices, to give another day."""
+        """A new mission with the same choices and what other plugins keep
+        in it (its FlyPath plan), to give another day."""
         if self.current is None or not self._leave():
             return
-        name = self.current.name
+        name, kept = self.current.name, dict(self.current.plugins)
         self.new()
+        self._data = kept  # written when the copy is saved
+        self.opened.emit()  # the data are shown
         self.status_label.setText(
             self.tr("Copy of '{}': choose its day, then save it.").format(name)
         )
         self.status_label.setVisible(True)
+
+    def repeat(self, mission_id: str) -> list[str] | None:
+        """Prepare again a mission already flown: a copy of it.
+
+        :return: what of it is not in the libraries, in words; None if the
+            mission is not there, or the one open could not be left.
+        """
+        self.refresh()
+        entry = next(
+            (e for e, _lib in self._entries if e.ok and e.item.id == mission_id), None
+        )
+        if entry is None or not self._leave() or not self.open(entry.path):
+            return None
+        missing = list(self._missing)
+        self.duplicate()
+        return missing
 
     def _choose_library(self, libraries) -> Library | None:
         labels = [library_label(library) for library in libraries]

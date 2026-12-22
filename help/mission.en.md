@@ -37,7 +37,7 @@ sees the mission. The button is greyed when there is nothing to save. Opening
 another mission with changes not saved offers to keep them.
 
 The **⋯** menu: **Name and notes…**, **Duplicate for another day** (the same
-choices, in a new mission), **Copy to another library…**, **Delete…** (the
+choices, and the same FlyPath plan if any, in a new mission), **Copy to another library…**, **Delete…** (the
 flights stay in the log).
 
 !!! note "The checks are to be made again"

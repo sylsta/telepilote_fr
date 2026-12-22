@@ -563,6 +563,8 @@ class FlightLogPage(QWidget):
 
     #: The flights changed (the totals of the inventory follow).
     flightsChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
+    #: Prepare this flight again (the Mission tab does).
+    repeatRequested = pyqtSignal(object)  # noqa: N815 - Qt signal naming
 
     def __init__(
         self,
@@ -649,12 +651,22 @@ class FlightLogPage(QWidget):
         self.edit_button.setSizePolicy(
             qenum(QSizePolicy, "Policy.Expanding"), qenum(QSizePolicy, "Policy.Fixed")
         )
+        self.repeat_action = QAction(self.tr("Fly it again…"), self)
+        self.repeat_action.setToolTip(
+            self.tr(
+                "Prepare the same flight for another day in the Mission tab: place, "
+                "drone, pilot, and the FlyPath plan of its mission"
+            )
+        )
         self.duplicate_action = QAction(self.tr("Duplicate…"), self)
         self.delete_action = QAction(self.tr("Delete…"), self)
         self.export_action = QAction(self.tr("Export as CSV…"), self)
         self.map_action = QAction(self.tr("Show the flights on the map"), self)
         self.more_menu = QMenu(self)
+        self.more_menu.setToolTipsVisible(True)
         for action in (
+            self.repeat_action,
+            None,
             self.duplicate_action,
             self.delete_action,
             None,
@@ -697,6 +709,7 @@ class FlightLogPage(QWidget):
         self.edit_button.clicked.connect(lambda: self.edit_selected())
         self.tree.itemDoubleClicked.connect(lambda *_: self.edit_selected())
         self.tree.itemSelectionChanged.connect(lambda: self._update_buttons())
+        self.repeat_action.triggered.connect(lambda *_: self.repeat_selected())
         self.duplicate_action.triggered.connect(lambda *_: self.duplicate_selected())
         self.delete_action.triggered.connect(lambda *_: self.delete_selected())
         self.export_action.triggered.connect(lambda *_: self.export_csv())
@@ -873,6 +886,7 @@ class FlightLogPage(QWidget):
         entry = self._selected_entry()
         editable = entry is not None and entry.ok
         self.edit_button.setEnabled(editable)
+        self.repeat_action.setEnabled(editable)
         self.duplicate_action.setEnabled(editable)
         self.delete_action.setEnabled(entry is not None)
         has = bool(self.flights(visible_only=True))
@@ -981,6 +995,14 @@ class FlightLogPage(QWidget):
         flight.category = category or flight.category
         flight.mission_id = mission_id
         return self.new_flight(flight)
+
+    def repeat_selected(self) -> bool:
+        """Ask the Mission tab to prepare the flight selected again."""
+        entry = self._selected_entry()
+        if entry is None or not entry.ok:
+            return False
+        self.repeatRequested.emit(entry.item)
+        return True
 
     def edit_selected(self):
         entry = self._selected_entry()

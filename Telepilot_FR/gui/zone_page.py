@@ -47,7 +47,7 @@ import html
 from datetime import date
 
 from qgis.core import QgsCoordinateReferenceSystem, QgsRectangle
-from qgis.PyQt.QtCore import pyqtSignal
+from qgis.PyQt.QtCore import QDate, pyqtSignal
 from qgis.PyQt.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 
 from Telepilot_FR.core import offline, profile, verification, zone_plan
@@ -56,6 +56,7 @@ from Telepilot_FR.core.mission import (
     LINE,
     POINT,
     ZONE,
+    Mission,
     Place,
     default_name,
     procedure_steps,
@@ -337,6 +338,47 @@ class ZonePage(QWidget):
         if zone is not None:
             centre = zone.takeoff() or centre
         return Place(kind, *centre, (west, south, east, north), zone_id, zone_name)
+
+    def repeat_flight(self, flight) -> list[str] | None:
+        """Prepare again a flight of the log, for today: a copy of its mission,
+        or its place, drone, pilot and category when it has none.
+
+        :return: what could not be found again, in words; None if the user
+            kept the mission open.
+        """
+        if flight.mission_id and self.missions.has(flight.mission_id):
+            missing = self.missions.repeat(flight.mission_id)
+            if missing is not None:
+                self.header.day_edit.setDate(QDate.currentDate())
+            return missing
+        if not self.missions.leave():
+            return None
+        mission = Mission(
+            name="",
+            day=date.today().isoformat(),
+            category=flight.category,
+            drone_id=flight.drone_id,
+            drone_name=flight.drone_name,
+            pilot=flight.pilot,
+            place=self._place_of(flight),
+        )
+        missing = self.apply_mission(mission)
+        if mission.place is None:
+            missing.append(self.tr("The place of this flight is not known: choose it."))
+        self.missions.new()
+        return missing
+
+    @staticmethod
+    def _place_of(flight) -> Place | None:
+        """The place of a flight of the log."""
+        zone = flight.zone_id, flight.zone_name
+        if flight.zone_id and (flight.area or flight.lon is None):
+            return Place(ZONE, flight.lon, flight.lat, flight.area, *zone)
+        if flight.area:
+            return Place(AREA, flight.lon, flight.lat, flight.area)
+        if flight.lon is not None and flight.lat is not None:
+            return Place(POINT, flight.lon, flight.lat, None, *zone)
+        return None
 
     def apply_mission(self, mission) -> list[str]:
         """Put the choices of a mission in the tab.

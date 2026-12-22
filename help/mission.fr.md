@@ -38,7 +38,7 @@ grisé quand il n'y a rien à enregistrer. Changer de mission avec des
 changements non enregistrés propose de les garder.
 
 Le menu **⋯** : **Nom et notes…**, **Dupliquer pour un autre jour** (mêmes
-choix, dans une nouvelle mission), **Copier vers une autre bibliothèque…**,
+choix, et le même plan FlyPath s'il y en a un, dans une nouvelle mission), **Copier vers une autre bibliothèque…**,
 **Supprimer…** (les vols restent dans le carnet).
 
 !!! note "Les vérifications sont à refaire"

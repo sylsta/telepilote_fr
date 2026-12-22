@@ -237,6 +237,8 @@ class TelepiloteFrPlugin:
         # Keys and limit of the weather, set in the settings.
         events().librariesChanged.connect(self.zone_page.wind.refresh_state)
         events().librariesChanged.connect(self.zone_page.missions.reload_libraries)
+        # "Fly it again" of the flight log: the Mission tab, filled in.
+        self.drones_tab.log.repeatRequested.connect(self._repeat_flight)
         # A flight noted changes the totals of the zones, and what is flown.
         self.drones_tab.log.flightsChanged.connect(self.zone_page.missions.refresh)
         self.drones_tab.log.flightsChanged.connect(self.zones_page.flights_changed)
@@ -527,6 +529,15 @@ class TelepiloteFrPlugin:
             header.category(),
             self.zone_page.missions.mission_id(),
         )
+
+    def _repeat_flight(self, flight) -> None:
+        """Show the Mission tab on the same flight, for another day."""
+        missing = self.zone_page.repeat_flight(flight)
+        if missing is None:
+            return
+        self.dock.show_page(self.zone_page)
+        for line in missing:
+            PlgLogger.log(line, WARNING, push=True)
 
     def _new_drone(self) -> None:
         """The form of a new drone, then chosen for the mission."""

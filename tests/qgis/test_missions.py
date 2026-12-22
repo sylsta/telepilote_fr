@@ -434,3 +434,48 @@ def test_a_line_drawn_on_the_map(world):
     assert tool.finish()
     assert len(picker.line()) == 2 and world.canvas.mapTool() is not tool
     assert picker.box() is not None
+
+
+def test_a_copy_keeps_the_data_of_other_plugins(world):
+    page = world.make()
+    bar = page.missions
+    page.picker.set_zone(world.zone)
+    assert bar.save_data("other", {"plan": 1})
+    first = bar.current.path
+    bar.duplicate()
+    assert bar.current is None and page.mission_context().all_data == {
+        "other": {"plan": 1}
+    }
+    page.header.day_edit.setDate(QDate.currentDate().addDays(9))
+    second = bar.save()
+    assert second != first and bar.current.plugins == {"other": {"plan": 1}}
+    bar.new()
+    assert bar.plugin_data() == {}
+
+
+def test_fly_again(world):
+    """From the flight log: a copy of the mission, or the flight itself."""
+    from Telepilot_FR.core.flight import Flight
+
+    page = world.make()
+    bar = page.missions
+    page.picker.set_zone(world.zone)
+    page.header.set_choices(date(2026, 1, 5), "A3", world.mavic.id, "Alice")
+    bar.save_data("other", {"plan": 1})
+    mission = bar.current.id
+    bar.new()
+    page.picker.set_point(LON + 1, LAT)
+    assert page.repeat_flight(Flight(name="f", mission_id=mission)) == []
+    assert page.picker.zone().id == world.zone.id and not page.picker.is_point
+    assert page.header.day() == TODAY and page.header.category() == "A3"
+    assert page.header.pilot_name() == "Alice" and bar.current is None
+    assert bar.plugin_data() == {"other": {"plan": 1}}
+
+    # Without its mission: its place, drone and pilot.
+    flight = Flight(name="g", lon=LON, lat=LAT, pilot="Bob", mission_id="gone")
+    assert page.repeat_flight(flight) == []
+    assert page.picker.is_point and page.header.pilot_name() == "Bob"
+    assert bar.plugin_data() == {} and page.header.drone() is None
+    flight = Flight(name="h", drone_id="gone", drone_name="Old")
+    missing = page.repeat_flight(flight)
+    assert len(missing) == 2 and "Old" in missing[0] and "place" in missing[1]
