@@ -35,12 +35,13 @@ from qgis.core import (
     QgsRectangle,
 )
 from qgis.gui import QgsMapToolExtent, QgsRubberBand
-from qgis.PyQt.QtCore import pyqtSignal
+from qgis.PyQt.QtCore import Qt, pyqtSignal
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import QComboBox, QHBoxLayout, QPushButton, QWidget
 
 from Telepilot_FR.core import offline, verification
 from Telepilot_FR.gui import offline as offline_gui
+from Telepilot_FR.toolbelt.compat import qenum
 
 #: Choices of the area.
 EXTENT_DRAWN, EXTENT_MAP, EXTENT_FLYPATH, EXTENT_ZONE = (
@@ -62,7 +63,7 @@ class AreaPicker(QWidget):
         self,
         canvas=None,
         project=None,
-        colour=(0, 120, 200),
+        colour=(0, 90, 220),
         margin_m: float = 0,
         tooltip: str = "",
         parent=None,
@@ -70,7 +71,10 @@ class AreaPicker(QWidget):
         """
         :param canvas: the map canvas (drawing, map view, outline).
         :param project: the project (the current one by default).
-        :param colour: RGB of the outline on the map.
+        :param colour: RGB of the outline on the map. A dashed line without
+            fill, in a colour no ring of the third-party exclusion has
+            (gui/zone_map.py ``RING_COLOURS``): the outline is not a layer and
+            must not be taken for one.
         :param margin_m: margin added around the area on the ground (the
             default of :meth:`area_box` and :meth:`box_l93`, and outlined).
         :param tooltip: tooltip of the combo box (a generic one by default).
@@ -115,14 +119,16 @@ class AreaPicker(QWidget):
         if canvas is not None:
             self.rubber_band = QgsRubberBand(canvas, Qgis.GeometryType.Polygon)
             self.rubber_band.setStrokeColor(QColor(*colour))
-            self.rubber_band.setFillColor(QColor(*colour, 30))
+            self.rubber_band.setFillColor(QColor(*colour, 0))
+            self.rubber_band.setLineStyle(qenum(Qt, "PenStyle.DashLine"))
             self.rubber_band.setWidth(2)
             self.rubber_band.hide()
             # The polygon of a flight zone, inside its rectangle.
             self.zone_band = QgsRubberBand(canvas, Qgis.GeometryType.Polygon)
             self.zone_band.setStrokeColor(QColor(*colour))
-            self.zone_band.setFillColor(QColor(*colour, 50))
-            self.zone_band.setWidth(3)
+            self.zone_band.setFillColor(QColor(*colour, 0))
+            self.zone_band.setLineStyle(qenum(Qt, "PenStyle.DashLine"))
+            self.zone_band.setWidth(2)
             self.zone_band.hide()
             # Bound method of this widget: dropped by Qt with the widget.
             canvas.extentsChanged.connect(self._canvas_moved)

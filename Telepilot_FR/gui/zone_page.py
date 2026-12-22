@@ -66,7 +66,6 @@ class ZonePage(QWidget):
         self.picker = AreaPicker(
             canvas=canvas,
             project=project,
-            colour=(230, 120, 0),
             margin_m=offline.DEFAULT_MARGIN_M,
             tooltip=self.tr(
                 "Area of the mission. Drawn rectangle: drag it on the map "

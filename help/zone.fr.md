@@ -27,8 +27,9 @@ choisit une fois, en haut de l'onglet, et sert à ses trois premières sections 
   ligne et Données prennent son rectangle englobant. Les deux sont
   entourés : le polygone, et le rectangle.
 
-Tant que l'onglet est affiché, la zone est **entourée en orange sur la
-carte**. Dans la section Hors ligne, le contour comprend la marge de 1 km
+Tant que l'onglet est affiché, la zone est **entourée de pointillés bleus
+sur la carte** (ce n'est pas une couche : ce tracé disparaît quand on quitte
+l'onglet). Dans la section Hors ligne, le contour comprend la marge de 1 km
 prise autour de la zone ; dans les sections Données et Vérifications, la
 zone seule.
 

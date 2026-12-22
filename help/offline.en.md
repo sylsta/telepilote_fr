@@ -18,7 +18,7 @@ In **Prepare an area**:
 1. **Area**: chosen at the top of the [Mission](zone.md) tab (drawn
    rectangle, map view or FlyPath mission). A margin of 1 km is added
    around it. While the section is shown, the area, margin included, is
-   **outlined in orange on the map**: what is outlined is what is
+   **outlined with a blue dashed line on the map**: what is outlined is what is
    downloaded.
 2. **Name** the area (by default *Area* and the date).
 3. Read the estimate (size of the area, number of layers, tiles, volume,

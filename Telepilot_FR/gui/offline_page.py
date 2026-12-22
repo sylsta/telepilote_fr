@@ -190,7 +190,6 @@ class OfflinePage(QWidget):
         self.picker = self._shared_picker or AreaPicker(
             canvas=self._canvas,
             project=self._project,
-            colour=(230, 120, 0),
             margin_m=offline.DEFAULT_MARGIN_M,
             tooltip=self.tr(
                 "Extent to prepare, plus a margin of {} m around it. Drawn "

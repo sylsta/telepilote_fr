@@ -26,7 +26,8 @@ chosen once, at the top of the tab, and used by its first three sections:
   point of a zone; the Offline and Data sections take its bounding
   rectangle. Both are outlined: the polygon, and the rectangle.
 
-While the tab is shown, the area is **outlined in orange on the map**.
+While the tab is shown, the area is **outlined with a blue dashed line on
+the map** (it is not a layer: the line goes when the tab is left).
 In the Offline section the outline includes the margin of 1 km taken
 around the area; in the Data and Checks sections, the area alone.
 
