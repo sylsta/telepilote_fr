@@ -139,6 +139,8 @@ def test_outline_editor(qgis_app, personal_root, project, canvas):
         assert page.edit_outline()
         editor = page._editor
         assert editor.layer.isEditable()
+        # Read now: the temporary layer is deleted by Finish.
+        layer_id = editor.layer.id()
         assert page.finish_outline_button.isVisibleTo(page)
         assert not page.tree.isEnabled()
         # A vertex moved with QGIS's tools.
@@ -150,7 +152,7 @@ def test_outline_editor(qgis_app, personal_root, project, canvas):
         )
         page.finish_outline()
         assert page.selected_zone().outline == pytest.approx(moved)
-        assert editor.layer.id() not in project.mapLayers()
+        assert layer_id not in project.mapLayers()
         assert page.tree.isEnabled()
         # Cancelled: the zone as it was.
         page.edit_outline()
