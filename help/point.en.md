@@ -7,8 +7,9 @@ chosen once, at the top of the tab, and used by its two sections:
   day: UAS zones of the SIA, drone restrictions, ZICAD, protected areas,
   distance to residential areas, sites and obstacles around, nearest
   Centipède base, times of the sun;
-- **Wind**: the [wind forecast](wind.md) at the point, hour by hour, at
-  10, 80 and 120 m.
+- **Weather**: the [forecast](weather.md) at the point, hour by hour (wind
+  at 10, 80 and 120 m, temperature, rain), and the AROME maps of
+  Météo-France.
 
 ## Choosing the point
 

@@ -70,24 +70,25 @@ cliquez sur ⟳. Une mission d'un FlyPath antérieur à sa version 7 peut ne
 pas nommer sa couche de points de passage : la section cherche alors une
 couche avec des champs `seq` et `mission` dans le groupe de FlyPath.
 
-## Le bouton Afficher du vent est grisé
+## Un bouton Afficher de la météo est grisé
 
-La carte utilise les heures du tableau : cliquez d'abord sur
-**Actualiser**. Il est aussi grisé pendant la demande d'une carte, et
-quand la prévision du vent est désactivée dans les réglages.
+Sous le tableau, les **flèches du vent** utilisent les heures du tableau :
+cliquez d'abord sur **Actualiser**. Dans le bloc **Cartes AROME**, le point
+est peut-être hors de la zone du modèle (outre-mer). Les deux sont grisés
+pendant la demande d'une carte, et quand la section Météo est désactivée
+dans les réglages.
 
 ## Pas de carte AROME
 
-La ligne sous le bouton en donne la raison. *Météo-France refuse la clé* :
+La ligne sous le bouton **Afficher** du bloc en donne la raison. *Météo-France refuse la clé* :
 la clé a expiré, ou le compte n'est pas abonné à l'API **Modèle AROME**
 (générez la clé après l'abonnement). *Trop de requêtes* : attendez une
 minute. *AROME ne va pas jusqu'à cette heure* : choisissez une heure plus
-proche. **Oublier la clé** dans les
-[réglages](settings.md#meteo) revient à la carte du vent
-d'Open-Meteo.
+proche. Sans carte AROME, les flèches du vent d'Open-Meteo, sous le
+tableau, restent disponibles.
 
 La liste *Vent / Température / Précipitations / Visibilité* n'apparaît
-qu'avec une clé et un point dans la zone d'AROME (pas outre-mer). Une
+qu'avec une [clé de Météo-France](weather.md#arome-par-meteo-france). Une
 couche de précipitations ou de visibilité qui semble vide est normale par
 beau temps : la ligne sous le bouton donne les chiffres.
 

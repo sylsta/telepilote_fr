@@ -27,6 +27,8 @@ ANSWER = {
         "wind_gusts_10m": [25.2, 44.6, 31.0],
         "wind_direction_10m": [225, 270, None],
         "wind_direction_120m": [230, 275, 280],
+        "temperature_2m": [11.4, 12.0, None],
+        "precipitation": [0.0, 1.5, None],
     },
 }
 
@@ -65,6 +67,19 @@ def test_parse():
     assert last.speed[10] is None and last.direction_10m is None
     assert last.highest() == 31.0
     assert forecast.hours[1].highest() == 44.6
+
+
+def test_temperature_and_precipitation():
+    forecast = wind.parse(ANSWER)
+    assert [hour.temperature for hour in forecast.hours] == [11.4, 12.0, None]
+    assert [hour.precipitation for hour in forecast.hours] == [0.0, 1.5, None]
+    # A forecast kept by an earlier version has neither.
+    old = dict(ANSWER, hourly={"time": ["2026-12-12T14:00"]})
+    assert wind.parse(old).hours[0].temperature is None
+    # Asked for the table only: the grid of the arrows needs the wind.
+    assert "temperature_2m,precipitation" in wind.forecast_url(43.6, 3.9)
+    grid = wind.grid_url(wind.grid_points(3.9, 43.6))
+    assert "wind_speed_10m" in grid and "temperature_2m" not in grid
 
 
 def test_parse_errors():

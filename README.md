@@ -50,12 +50,12 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
     prefect, AlphaTango…), each with its official link and the day it was
     read; the **contacts** of the town hall, gendarmerie and police
     (Annuaire de l'administration); a **PDF sheet**;
-  - **wind**: hourly forecast at 10, 80 and 120 m and gusts, and a **wind
-    map** of arrows around the point (Météo-France models via Open-Meteo;
-    free service for non-commercial use only, API key for a professional
-    use; with a free Météo-France key, the map shows the cells of AROME
-    straight from Météo-France, and maps of **temperature, precipitation
-    and visibility** are added).
+  - **weather**: hourly forecast of the wind at 10, 80 and 120 m, gusts,
+    temperature and rain, and **wind arrows** around the point (Météo-France
+    models via Open-Meteo; free service for non-commercial use only, API key
+    for a professional use); with a free Météo-France key, **AROME maps**
+    straight from Météo-France: wind on every cell, **temperature,
+    precipitation and visibility**.
 - **Mission area** (drawn rectangle, map view, FlyPath mission, polygon
   of a flight zone), chosen
   once for:

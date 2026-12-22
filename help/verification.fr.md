@@ -20,7 +20,7 @@ proche, et les heures du soleil.
 
 1. Choisissez le point en haut de l'onglet [Point](point.md) (centre de
    la carte par défaut, point choisi sur la carte, ou mission FlyPath) : le
-   [vent](wind.md) utilise le même.
+   [météo](weather.md) utilise le même.
 2. Choisissez le **jour** du vol : il fixe les heures du soleil et le
    cycle des zones UAS du SIA utilisé.
 3. Choisissez le **drone** du vol dans l'inventaire (facultatif) : les

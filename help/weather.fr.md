@@ -1,9 +1,14 @@
-# Vent
+# Météo
 
-La section **Vent** de l'onglet [Point](point.md) donne, heure par heure pour les deux jours à venir, la
-prévision du vent au point de décollage : sa vitesse à **10 m, 80 m et
-120 m** au-dessus du sol (120 m : la hauteur maximale habituelle d'un vol de
-drone), les **rafales** à 10 m et la **direction**.
+La section **Météo** de l'onglet [Point](point.md) a deux blocs, un par
+source, indépendants l'un de l'autre :
+
+| Bloc | Source | Ce qu'il donne |
+| --- | --- | --- |
+| **Prévision au point** | Open-Meteo (sans clé) | heure par heure au point de décollage : vent à 10, 80 et 120 m, rafales, direction, température, pluie ; flèches du vent sur la carte |
+| **Cartes AROME** | Météo-France (clé gratuite) | cartes du modèle autour du point : vent, température, précipitations, visibilité |
+
+## Prévision au point (Open-Meteo)
 
 !!! warning "Service gratuit d'Open-Meteo : usage non commercial uniquement"
     Les prévisions viennent des modèles de Météo-France (AROME, ARPEGE
@@ -22,39 +27,38 @@ drone), les **rafales** à 10 m et la **direction**.
     entre des bâtiments, peut être bien différent : **l'anémomètre sur
     place fait foi**, et la limite est celle du manuel du drone.
 
-## Utilisation
+### Le tableau
 
 1. Choisissez le point en haut de l'onglet [Point](point.md) (centre de
    la carte par défaut, point choisi sur la carte, ou mission FlyPath).
 2. Cliquez sur **Actualiser**. Une requête est envoyée à Open-Meteo :
    jamais d'elle-même, ni quand la carte bouge.
 
-Le tableau donne, à partir de l'heure en cours, en km/h et à l'heure
-locale du point :
+Le tableau donne les deux jours à venir, à partir de l'heure en cours, à
+l'heure locale du point :
 
 | Colonne | Signification |
 | --- | --- |
 | Heure | jour du mois et heure |
-| 10 m, 80 m, 120 m | vent moyen à cette hauteur au-dessus du sol |
-| Rafales | rafales à 10 m |
-| Direction | d'où vient le vent à 10 m (SO : du sud-ouest) ; la flèche montre où il va ; survolez pour la direction à 120 m |
+| 10 m, 80 m, 120 m | vent moyen à cette hauteur au-dessus du sol, en km/h (120 m : la hauteur maximale habituelle d'un vol de drone) |
+| Raf. | rafales à 10 m, en km/h |
+| Dir. | d'où vient le vent à 10 m (SO : du sud-ouest) ; la flèche montre où il va ; survolez pour la direction à 120 m |
+| °C | température à 2 m |
+| Pluie | pluie et neige tombées dans l'heure écoulée, en mm |
 
-Les valeurs au-delà de la limite indicative (36 km/h, soit 10 m/s, par
+Les vents au-delà de la limite indicative (36 km/h, soit 10 m/s, par
 défaut, réglable dans les [réglages](settings.md#meteo)) sont en
 gras sur fond orange. Sous le tableau : l'heure de réception de la
 prévision et l'altitude de la maille du modèle.
 
-## Carte du vent
+### Flèches du vent
 
-Sous le tableau, à côté de **Carte**, le bouton **Afficher** dessine le vent
-autour du point en flèches sur la carte. Les flèches viennent d'Open-Meteo, ou directement de
-Météo-France quand sa clé est dans les
-[réglages](settings.md#meteo) (voir
-[AROME par Météo-France](#arome-par-meteo-france)). Avec Open-Meteo :
+Sous le tableau, **Flèches du vent** dessine le vent autour du point sur la
+carte :
 
 1. Sélectionnez une **heure** dans le tableau (l'heure en cours par
-   défaut) et choisissez la **hauteur** à côté du bouton (10, 80 ou 120 m ;
-   120 m par défaut).
+   défaut) et choisissez la **hauteur** (10, 80 ou 120 m ; 120 m par
+   défaut).
 2. Cliquez sur **Afficher**. Une seule requête demande la prévision
    d'une grille de 5 × 5 points espacés de 1 km autour du point (plus
    espacés, jusqu'à 5 km, pour couvrir une grande mission FlyPath autour
@@ -80,24 +84,35 @@ aussitôt, sans nouvelle requête ; **Afficher** redemande la grille
 
 ## AROME par Météo-France
 
-Avec une clé de Météo-France, la carte du vent montre le modèle AROME
-lui-même :
+Le bloc **Cartes AROME** montre le modèle AROME lui-même, demandé à
+Météo-France. Il lui faut une clé gratuite ; sans clé, le bloc propose
+**Ajouter une clé…**, qui ouvre les réglages. Il ne dépend pas du tableau
+d'Open-Meteo :
+
+1. choisissez la **Carte** : *Vent*, *Température*, *Précipitations* ou
+   *Visibilité* (et la hauteur, pour le vent) ;
+2. choisissez l'**Heure**, parmi les 48 à venir (à l'heure de votre
+   ordinateur) ;
+3. cliquez sur **Afficher**.
+
+Pour le vent :
 
 * une flèche par maille du modèle (0,01°, environ 1 km), sur 4 km autour
   du point, ou plus pour couvrir une grande mission FlyPath autour de lui
   (au-delà de 200 flèches, une maille sur deux ou plus est dessinée) ;
-* les hauteurs du modèle, **10, 20, 50 ou 100 m** (100 m par défaut), au
-  lieu de 10, 80 ou 120 m ;
-* des données sous [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/),
-  libres et gratuites pour tout usage, professionnel compris.
+* les hauteurs du modèle, **10, 20, 50 ou 100 m** (100 m par défaut) ;
+* la couche des flèches est la même que celle du premier bloc : elle montre
+  les dernières demandées, et son nom finit par *AROME*.
 
-Le tableau reste sur Open-Meteo, et la carte prend ses heures :
-**Actualiser** d'abord, comme avant. Chaque heure et chaque hauteur est
-demandée quand vous la choisissez, tant que la couche du vent est dans le
-projet (2 requêtes, 3 à 10 m avec les rafales ; celles déjà reçues sont
-gardées). La ligne d'état donne le passage du modèle (un nouveau toutes les
-3 heures, disponible quelques heures après, jusqu'à 51 heures : les
-dernières heures du tableau peuvent le dépasser).
+Chaque heure et chaque hauteur est demandée quand vous la choisissez, tant
+que la couche est dans le projet (2 requêtes pour le vent, 3 à 10 m avec les
+rafales ; celles déjà reçues sont gardées). La ligne d'état donne le passage
+du modèle (un nouveau toutes les 3 heures, disponible quelques heures après,
+jusqu'à 51 heures : les dernières heures de la liste peuvent manquer).
+
+Les données sont sous
+[Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/),
+libres et gratuites pour tout usage, professionnel compris.
 
 Pour obtenir une clé :
 
@@ -105,20 +120,18 @@ Pour obtenir une clé :
    [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr) ;
 2. abonnez-vous à l'API **Modèle AROME** (gratuite) ;
 3. générez une clé de type *API Key* et collez-la dans les réglages
-   (**Clé Météo-France**). Une clé a une fin de validité : générez-en une
-   autre quand elle est refusée.
+   (groupe **Météo**, *Cartes AROME*, **Clé d'API**). Une clé a une fin de
+   validité : générez-en une autre quand elle est refusée.
 
-Le modèle couvre la France métropolitaine et ses voisins : outre-mer, la
-carte du vent vient d'Open-Meteo.
+Le modèle couvre la France métropolitaine et ses voisins : outre-mer, le
+bouton **Afficher** de ce bloc est grisé, et le premier bloc reste
+disponible.
 
 ## Température, précipitations et visibilité
 
-Avec la clé de Météo-France, une première liste apparaît à côté de
-**Carte** : *Vent*, *Température*, *Précipitations* ou *Visibilité*.
-Choisissez la carte et une heure dans le tableau, puis cliquez sur
-**Afficher** : une grille colorée du modèle AROME (mailles d'environ 1 km)
-est ajoutée au projet, sur **30 km de côté** autour du point (plus pour une
-grande mission FlyPath), sous les flèches du vent.
+Ces trois cartes sont des grilles colorées du modèle AROME (mailles
+d'environ 1 km), ajoutées au projet sur **30 km de côté** autour du point
+(plus pour une grande mission FlyPath), sous les flèches du vent.
 
 | Carte | Ce qu'elle montre | Couleurs (échelle fixe) |
 | --- | --- | --- |
@@ -132,8 +145,7 @@ extrêmes sur la carte (le modèle plafonne la visibilité vers 20 km).
 L'opacité de la couche (60 %) se règle dans ses propriétés, et vos réglages
 d'opacité sont conservés.
 
-La couche de la carte **choisie dans la liste** suit l'heure sélectionnée
-dans le tableau ; les autres gardent l'heure écrite dans leur nom. Chaque
+La couche de la carte **choisie dans la liste** suit l'**Heure** du bloc ; les autres gardent l'heure écrite dans leur nom. Chaque
 carte est une requête par heure (celles déjà reçues sont gardées).
 
 Les grilles sont des fichiers GeoTIFF du dossier `weather` de la
@@ -158,6 +170,6 @@ comme récente.
 
 Prévisions : modèles de Météo-France, diffusés par Open-Meteo.com sous la
 licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ; les
-cartes AROME avec une clé : Météo-France, Licence Ouverte 2.0. L'onglet les
-crédite. L'onglet peut être désactivé dans les réglages : il
+cartes AROME avec une clé : Météo-France, Licence Ouverte 2.0. Chaque bloc
+crédite sa source. La section peut être désactivée dans les réglages : elle
 n'envoie alors plus aucune requête.

@@ -199,8 +199,8 @@ valeur à l'enregistrement des réglages.
 
 ## Météo
 
-- **Afficher la section Vent (prévision et cartes)** : activé par défaut ;
-  désactivé, la section [Vent](wind.md) de l'onglet Point n'envoie plus
+- **Afficher la section Météo (prévision et cartes)** : activé par défaut ;
+  désactivé, la section [Météo](weather.md) de l'onglet Point n'envoie plus
   aucune requête.
 - **Mettre en évidence le vent au-delà de** : la limite indicative (36 km/h
   par défaut ; *aucune* pour ne rien mettre en évidence). Seulement
@@ -221,8 +221,8 @@ abonnement Open-Meteo.
 
 Facultative. Une clé gratuite de
 [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr) (API
-*Modèle AROME*, [comment l'obtenir](wind.md#arome-par-meteo-france)), usage
-professionnel compris. Elle ajoute les cartes de
-[température, précipitations et visibilité](wind.md#temperature-precipitations-et-visibilite),
-et la carte du vent montre alors chaque maille du modèle. Le tableau heure
-par heure reste sur Open-Meteo.
+*Modèle AROME*, [comment l'obtenir](weather.md#arome-par-meteo-france)), usage
+professionnel compris. Elle donne les cartes du bloc **Cartes AROME** : le
+vent sur chaque maille du modèle, et la
+[température, les précipitations et la visibilité](weather.md#temperature-precipitations-et-visibilite).
+La prévision heure par heure reste sur Open-Meteo.

@@ -248,6 +248,29 @@ class HelpLabel(QLabel):
         self.setPalette(palette)
 
 
+class WrappedHelpLabel(HelpLabel):
+    """A :class:`HelpLabel` exactly as high as its lines, in a scroll area.
+
+    The layouts of a scroll area give a wrapped text the height of a wider
+    column (its last line is then missing), and a text holding a link that of
+    a narrower one (a blank is left). The label takes the height its lines
+    need at its width, when it is resized and when its text changes.
+    """
+
+    def setText(self, text: str) -> None:  # noqa: N802 - Qt override
+        super().setText(text)
+        self._fit()
+
+    def resizeEvent(self, event):  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        self._fit()
+
+    def _fit(self) -> None:
+        height = self.heightForWidth(self.width())
+        if height > 0 and height != self.maximumHeight():
+            self.setFixedHeight(height)
+
+
 def help_label(text: str, parent=None) -> QLabel:
     """A :class:`HelpLabel` (kept as a function for readability at call sites)."""
     return HelpLabel(text, parent)

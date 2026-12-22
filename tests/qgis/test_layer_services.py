@@ -3,7 +3,7 @@
 """Check every online layer of the catalogue against the real services.
 
 Also the other services the plugin reads: tiles of the offline areas and
-of the Data section, Open-Meteo (Wind page and wind map), the checks (the
+of the Data section, Open-Meteo (Weather section and wind map), the checks (the
 fields of the ONF forests among them), the directory of the town halls
 and the elevation service of the Profile section.
 

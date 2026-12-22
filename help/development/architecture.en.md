@@ -19,7 +19,7 @@ Telepilot_FR/
 │   ├── offline.py        offline areas: tiles, estimates, MBTiles, offline.json
 │   ├── lidar.py          LiDAR HD, RGE ALTI and BD TOPO downloads: tile grid,
 │   │                     index, estimate, download.json
-│   ├── wind.py           wind forecast at a point (Open-Meteo request, answer)
+│   ├── wind.py           forecast at a point (Open-Meteo request, answer)
 │   ├── arome.py          AROME from Météo-France (requests, rasters to arrows and values)
 │   ├── sun.py            sunrise, sunset, civil twilight (NOAA)
 │   ├── checks.py         statuses of the Verification checks
@@ -86,11 +86,11 @@ Telepilot_FR/
 │   ├── lidar_download.py the download task of the Data section, VRTs
 │   ├── area_picker.py    the area of the mission (rectangle, map, FlyPath),
 │   │                     shared by the sections of the Mission tab
-│   ├── point_page.py     the Point tab: the point, Checks and Wind sections
+│   ├── point_page.py     the Point tab: the point, Checks and Weather sections
 │   ├── zone_page.py      the Mission tab: the area, Offline, Data, Checks and
 │   │                     Profile sections
 │   ├── point_picker.py   the take-off point (buttons, marker), shared
-│   ├── wind_page.py      the Wind section (request, table, wind map)
+│   ├── wind_page.py      the Weather section (forecast table, wind arrows, AROME maps)
 │   ├── wind_map.py       the layer of arrows of the wind map
 │   ├── weather_map.py    the coloured AROME grids (temperature, rain, visibility)
 │   ├── arome_loader.py   the rasters of an AROME map, one map at a time
@@ -270,11 +270,16 @@ only ever removes a folder of the offline root holding an
 `offline.json`); a download still running is cancelled when the plugin
 is unloaded.
 
-## Wind
+## Weather
+
+The section has one block per source, which do not depend on each other:
+the forecast of Open-Meteo (table and wind arrows) and the maps of
+Météo-France.
 
 `core/wind.py` builds the request to Open-Meteo's Météo-France API
 (`/v1/meteofrance`: AROME then ARPEGE; wind at 10, 80 and 120 m, gusts and
-direction, km/h, local time of the point, 48 hours) and reads its answer.
+direction, km/h; temperature at 2 m and precipitation of the hour; local
+time of the point, 48 hours) and reads its answer.
 Without a key, the free server `api.open-meteo.com` (non-commercial use
 only); with one, `customer-api.open-meteo.com` and `apikey`. The key is
 stored encrypted in QGIS's authentication database
@@ -288,7 +293,7 @@ checks), marked on the map with a `QgsRubberBand` while the tab is
 shown. The weekly service check (`tests/qgis/test_layer_services.py`)
 calls the free service once.
 
-The wind map asks the forecast of a grid of 5 × 5 points around the point
+The wind arrows of the first block ask the forecast of a grid of 5 × 5 points around the point
 in one request (lists of coordinates: `grid_points`, `grid_url`,
 `parse_grid`), and `gui/wind_map.py` puts it in a memory layer of the
 project (custom property `telepilote_fr_wind_map`) for the hour selected
@@ -299,16 +304,17 @@ its features (the renderer is made again only when the limit changes:
 replacing renderers while Python held references to their rules crashed
 QGIS when the project was cleared).
 
-With a key of Météo-France (`preferences.set_meteofrance_key`) and a point
-in the area of the model, the map comes from the WCS of AROME 0.01°
-instead: `core/arome.py` builds one GetCoverage per variable, time and
+The second block needs a key of Météo-France
+(`preferences.set_meteofrance_key`) and a point in the area of the model;
+it asks the WCS of AROME 0.01°. Both blocks draw their arrows in the same
+layer, which shows those asked last. For the wind, `core/arome.py` builds one GetCoverage per variable, time and
 height (U and V components, gusts at 10 m), tries the latest run of the
 model and then the ones before (the list of coverages, 2 MB, is never
 asked), and turns the rasters into the same `GridCell` arrows.
 `gui/arome_loader.py` asks them with the key in the `apikey` header, reads
 the GeoTIFF with GDAL in memory, asks one map at a time and keeps the maps
-received. The hours are those of the table, turned into UTC with the offset
-given by Open-Meteo (`Forecast.utc`). The network test of this service runs
+received. The block has its own list of hours, the next 48 in the time of
+the computer, kept in UTC: it needs no forecast of Open-Meteo. The network test of this service runs
 only when `METEOFRANCE_API_KEY` is set.
 
 The temperature, precipitation and visibility maps (`arome.KINDS`) use the

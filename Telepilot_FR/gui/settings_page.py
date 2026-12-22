@@ -84,20 +84,6 @@ WARNING_ROLE = int(getattr(LIBRARY_ROLE, "value", LIBRARY_ROLE)) + 1
 COL_NAME, COL_DESCRIPTION, COL_FOLDER, COL_STATUS = range(4)
 
 
-class _FittedHelpLabel(style.HelpLabel):
-    """A help text exactly as high as its lines need at its width.
-
-    Qt sizes a wrapped text holding a link for a narrow column, which leaves
-    a blank above and below it.
-    """
-
-    def resizeEvent(self, event):  # noqa: N802 - Qt override
-        super().resizeEvent(event)
-        height = self.heightForWidth(self.width())
-        if height > 0 and height != self.maximumHeight():
-            self.setFixedHeight(height)
-
-
 class SettingsPage(QgsOptionsPageWidget):
     """Télépilote FR settings, inside the QGIS options dialog."""
 
@@ -385,7 +371,7 @@ class SettingsPage(QgsOptionsPageWidget):
     # Weather
     # ------------------------------------------------------------------
     def _weather_box(self) -> QGroupBox:
-        """The *Weather* group: the Wind section of the Point tab, then one
+        """The *Weather* group: the Weather section of the Point tab, then one
         sub-group per service, each with its key and what it is for.
 
         The keys are kept encrypted in QGIS's authentication database
@@ -393,7 +379,7 @@ class SettingsPage(QgsOptionsPageWidget):
         """
         box = QGroupBox(self.tr("Weather"))
         self.wind_check = QCheckBox(
-            self.tr("Show the Wind section (forecast and maps)")
+            self.tr("Show the Weather section (forecast and maps)")
         )
         self.wind_limit_spin = QSpinBox()
         self.wind_limit_spin.setRange(0, 150)
@@ -410,8 +396,8 @@ class SettingsPage(QgsOptionsPageWidget):
         general.addRow(self.wind_check)
         general.addRow(self.tr("Highlight the wind above"), self.wind_limit_spin)
 
-        # Open-Meteo: the hourly table (and the wind map without the other
-        # key). Its free service is for non-commercial use only.
+        # Open-Meteo: the hourly table and its wind arrows. Its free service
+        # is for non-commercial use only.
         self.wind_key_edit = QgsPasswordLineEdit()
         self.wind_key_edit.setToolTip(
             self.tr(
@@ -447,9 +433,8 @@ class SettingsPage(QgsOptionsPageWidget):
             self.arome_forget_button,
             self.tr(
                 "Optional: a free key of {} (“AROME model” API), professional "
-                "use included. It adds the temperature, precipitation and "
-                "visibility maps, and draws the wind on every cell of the model "
-                "(about 1 km). The hourly table still comes from Open-Meteo."
+                "use included. It gives maps of the model: wind on every cell "
+                "(about 1 km), temperature, precipitation and visibility."
             ).format(portal),
         )
 
@@ -470,7 +455,7 @@ class SettingsPage(QgsOptionsPageWidget):
         row.addWidget(forget_button)
         form = QFormLayout()
         form.addRow(self.tr("API key"), row)
-        help_label = _FittedHelpLabel(text)
+        help_label = style.WrappedHelpLabel(text)
         help_label.setOpenExternalLinks(True)
         layout = QVBoxLayout(box)
         layout.addLayout(form)

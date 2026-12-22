@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""Wind forecast at a point, from the Météo-France models via Open-Meteo.
+"""Forecast at a point, from the Météo-France models via Open-Meteo.
 
-The *Wind* page of the panel shows, hour by hour, the forecast of the wind
-at 10 m, 80 m and 120 m above the ground (120 m: the maximum height of
-most drone flights), of the gusts at 10 m and of the direction, for the
-take-off point. This module is the part without QGIS, unit tested:
+The *Weather* page of the panel shows, hour by hour, the forecast of the
+wind at 10 m, 80 m and 120 m above the ground (120 m: the maximum height of
+most drone flights), of the gusts at 10 m, of the direction, of the
+temperature and of the precipitation, for the take-off point. This module
+is the part without QGIS, unit tested:
 
 * the request (:func:`forecast_url`): Open-Meteo's *Météo-France API*
   (``/v1/meteofrance``), which combines the AROME models (1.5 to 2.5 km,
@@ -52,8 +53,8 @@ COMMERCIAL_URL = "https://customer-api.open-meteo.com/v1/meteofrance"
 #: Heights of the wind speed, in metres above the ground.
 HEIGHTS = (10, 80, 120)
 
-#: Hourly variables asked for (Open-Meteo names).
-HOURLY = (
+#: Hourly variables of the wind (Open-Meteo names): all the map needs.
+WIND_HOURLY = (
     "wind_speed_10m",
     "wind_speed_80m",
     "wind_speed_120m",
@@ -62,6 +63,11 @@ HOURLY = (
     "wind_direction_80m",
     "wind_direction_120m",
 )
+#: Hourly variables asked for the table at the point: the wind, the
+#: temperature at 2 m (°C) and the precipitation of the hour before (mm,
+#: rain and snow). Kept under ten: above, Open-Meteo counts a request as
+#: more than one call.
+HOURLY = (*WIND_HOURLY, "temperature_2m", "precipitation")
 
 #: Hours of forecast from the current hour (AROME goes to about 2 days).
 FORECAST_HOURS = 48
@@ -130,6 +136,8 @@ class Hour:
     direction_10m: float | None = None  # degrees, where the wind comes from
     direction_120m: float | None = None
     direction_80m: float | None = None
+    temperature: float | None = None  # °C, at 2 m
+    precipitation: float | None = None  # mm, in the hour before
 
     def direction(self, height: int) -> float | None:
         """Direction at ``height`` (10, 80 or 120 m); the nearest height
@@ -260,7 +268,7 @@ def grid_url(points: list[tuple[float, float]], api_key: str = "") -> str:
     params = [
         ("latitude", ",".join(f"{lat:.5f}" for _lon, lat in points)),
         ("longitude", ",".join(f"{lon:.5f}" for lon, _lat in points)),
-        ("hourly", ",".join(HOURLY)),
+        ("hourly", ",".join(WIND_HOURLY)),
         ("wind_speed_unit", "kmh"),
         ("timezone", "auto"),
         ("forecast_hours", str(FORECAST_HOURS)),
@@ -377,6 +385,8 @@ def parse(data: dict[str, Any], retrieved: str = "") -> Forecast:
                 direction_10m=_value(hourly.get("wind_direction_10m"), i),
                 direction_120m=_value(hourly.get("wind_direction_120m"), i),
                 direction_80m=_value(hourly.get("wind_direction_80m"), i),
+                temperature=_value(hourly.get("temperature_2m"), i),
+                precipitation=_value(hourly.get("precipitation"), i),
             )
         )
     return Forecast(

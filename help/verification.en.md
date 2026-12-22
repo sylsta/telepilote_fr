@@ -18,7 +18,7 @@ around, the nearest Centipède RTK base, and the times of the sun.
 
 1. Choose the point at the top of the [Point](point.md) tab (map centre
    by default, a point picked on the map, or the FlyPath mission): the
-   [wind](wind.md) uses the same one.
+   [weather](weather.md) uses the same one.
 2. Choose the **day** of the flight: it sets the times of the sun and the
    cycle of the UAS zones of the SIA used.
 3. Choose the **drone** of the flight in the inventory (optional): the

@@ -2,7 +2,7 @@
 
 **Télépilote FR** is a QGIS 3 / QGIS 4 plugin to prepare drone flights in
 France: the data of the site, what they say, the procedures to plan, the
-wind, the field without network, the drones and the flights of the team.
+weather, the field without network, the drones and the flights of the team.
 
 It adds a **Télépilote FR panel** to QGIS. When the
 [FlyPath](https://plugins.qgis.org/plugins/FlyPath/) mission planner is
@@ -47,8 +47,9 @@ point picked, the FlyPath mission or a flight zone), for two sections:
   of the sun), the **procedures to plan** with their official links, the
   **contacts** of the town hall, gendarmerie and police, a **PDF sheet**,
   and the flight noted in the log;
-- **Wind**: the [forecast](wind.md) hour by hour at 10, 80 and 120 m, and
-  a **wind map** of arrows around the point.
+- **Weather**: the [forecast](weather.md) hour by hour (wind at 10, 80 and
+  120 m, temperature, rain), **wind arrows** around the point and, with a
+  Météo-France key, the **AROME maps**.
 
 **Mission**: the [area of the mission](mission.md), chosen once (drawn
 rectangle, map view, FlyPath mission or the polygon of a flight zone),
@@ -87,7 +88,7 @@ libraries, folders shared by your team (typically with Nextcloud). See
 - [The panel](panel.md)
 - [Layers](layers.md)
 - [Flight zones](zones.md)
-- [Take-off point](point.md): [checks](verification.md), [wind](wind.md)
+- [Take-off point](point.md): [checks](verification.md), [weather](weather.md)
 - [Mission area](mission.md): [offline](offline.md), [data](download.md),
   [profile](profile.md)
 - [Drone inventory](drones.md), [flight log](flights.md),

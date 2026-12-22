@@ -292,7 +292,7 @@ def set_download_thresholds(warn_mb: int, limit_mb: int) -> None:
 # Wind (Open-Meteo)
 # ----------------------------------------------------------------------
 def wind_enabled() -> bool:
-    """The Wind section asks Open-Meteo for forecasts (on by default)."""
+    """The Weather section asks for forecasts and maps (on by default)."""
     return QgsSettings().value(KEY_WIND_ENABLED, True, type=bool)
 
 

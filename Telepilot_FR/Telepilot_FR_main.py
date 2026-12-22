@@ -182,12 +182,14 @@ class TelepiloteFrPlugin:
             self.tr("Flight zones"),
             self.tr("The sites where the team flies: outline, take-off points"),
         )
-        # The take-off point: what the data say there, and the wind.
-        self.point_page = PointPage(canvas=self.iface.mapCanvas())
+        # The take-off point: what the data say there, and the weather.
+        self.point_page = PointPage(
+            canvas=self.iface.mapCanvas(), settings_opener=self.open_settings
+        )
         self.dock.add_page(
             self.point_page,
             self.tr("Point"),
-            self.tr("The take-off point: checks of the data and wind"),
+            self.tr("The take-off point: checks of the data and weather"),
         )
         # The area of the mission: taken offline for the field, or its data
         # downloaded to keep and process.
@@ -232,6 +234,8 @@ class TelepiloteFrPlugin:
         # same signal through Telepilot_FR.api.
         events().librariesChanged.connect(self.drones_tab.reload_libraries)
         events().librariesChanged.connect(self.zones_page.reload_libraries)
+        # Keys and limit of the weather, set in the settings.
+        events().librariesChanged.connect(self.point_page.wind.refresh_state)
         # A flight noted changes the totals of the zones.
         self.drones_tab.log.flightsChanged.connect(self.zones_page.flights_changed)
         annotators.set_error_handler(self._annotator_failed)
@@ -318,6 +322,8 @@ class TelepiloteFrPlugin:
         if getattr(self, "point_page", None) is not None:
             # Marker and map tool off the map; a check still running is
             # cancelled and its end ignored.
+            with contextlib.suppress(TypeError, RuntimeError):
+                events().librariesChanged.disconnect(self.point_page.wind.refresh_state)
             self.point_page.shutdown()
             self.point_page = None
         if getattr(self, "source_indicators", None) is not None:

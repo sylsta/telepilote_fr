@@ -62,7 +62,7 @@ def test_one_point_for_both_sections(qgis_app, personal_root, project, canvas):
         assert page.checks.picker is page.picker
         assert page.wind.picker is page.picker
         assert not page.checks.isAncestorOf(page.picker)
-        assert [page.sections.tabText(i) for i in range(2)] == ["Checks", "Wind"]
+        assert [page.sections.tabText(i) for i in range(2)] == ["Checks", "Weather"]
 
         page.picker.set_point(2.35, 48.85)
         assert page.checks.check()

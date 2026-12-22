@@ -26,6 +26,9 @@ Fixed: the layers of the flight zones are no longer added to the project when QG
 Fixed: an empty project is set to Lambert-93 (UTM outside metropolitan France) before the layers of the flight zones or of the flight log are added; it was given WGS 84, where the perimeter of the third-party exclusion looks stretched
 Fixed: the area of the Mission tab is outlined with a blue dashed line, without fill; in orange it was taken for the intervention zone of the third-party exclusion
 Fixed: in QGIS 4, no more warning "Received feature geometry has Z values" for the ZICAD, power lines, point and linear structures, buildings and aerodrome runways layers
+Fixed: in French, the direction of the wind in the hourly table reads SO, O, NO instead of SW, W, NW
+Added: temperature at 2 m and rain of the hour in the hourly table at the take-off point
+Changed: the Wind section of the Point tab is now Weather, one block per source: the hourly forecast and its wind arrows (Open-Meteo), and the AROME maps (Météo-France), which have their own list of hours and no longer need the table; without a key of Météo-France, their block says what they give and opens the settings
 Changed: the offline area of the Mission tab is a layer of the project while the Offline section is shown, listed and unticked like any other
 Changed: the legend of the third-party exclusion lists only the kinds of ring there are
 Added: Export the zones… (⋯ menu of the Flight zones tab): the zones listed, with their take-off points and third-party exclusion, as GeoPackage, GeoJSON or KML

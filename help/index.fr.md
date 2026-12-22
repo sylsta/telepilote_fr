@@ -2,7 +2,7 @@
 
 **Télépilote FR** est une extension QGIS 3 / QGIS 4 pour préparer des vols
 de drone en France : les données du site, ce qu'elles disent, les
-démarches à prévoir, le vent, le terrain sans réseau, les drones et les
+démarches à prévoir, la météo, le terrain sans réseau, les drones et les
 vols de l'équipe.
 
 Elle ajoute à QGIS un **panneau Télépilote FR**. Quand le planificateur de
@@ -50,8 +50,9 @@ la carte, point cliqué, mission FlyPath ou zone de vol), pour deux sections :
   **démarches à prévoir** avec leurs liens officiels, les **contacts** de
   la mairie, de la gendarmerie et de la police, une **fiche PDF**, et le
   vol noté dans le carnet ;
-- **Vent** : la [prévision](wind.md) heure par heure à 10, 80 et 120 m, et
-  une **carte du vent** en flèches autour du point.
+- **Météo** : la [prévision](weather.md) heure par heure (vent à 10, 80 et
+  120 m, température, pluie), des **flèches du vent** autour du point et, avec
+  une clé de Météo-France, les **cartes AROME**.
 
 **Mission** : la [zone de la mission](mission.md), choisie une fois (rectangle
 tracé, vue de la carte, mission FlyPath ou polygone d'une zone de vol),
@@ -95,7 +96,7 @@ bibliothèques](settings.md).
 - [Couches](layers.md)
 - [Zones de vol](zones.md)
 - [Point de décollage](point.md) : [vérifications](verification.md),
-  [vent](wind.md)
+  [météo](weather.md)
 - [Zone de mission](mission.md) : [hors ligne](offline.md),
   [données](download.md), [profil](profile.md)
 - [Inventaire des drones](drones.md), [carnet de vol](flights.md),

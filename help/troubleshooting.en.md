@@ -65,23 +65,24 @@ mission of FlyPath older than its version 7 may not name its waypoint
 layer: the section then looks for a layer with `seq` and `mission` fields
 in FlyPath's group.
 
-## The Show button of the wind is greyed
+## A Show button of the weather is greyed
 
-The map uses the hours of the table: click **Refresh** first. It is
-also greyed while a map is being asked, and when the wind forecast is
-turned off in the settings.
+Below the table, the **wind arrows** use the hours of the table: click
+**Refresh** first. In the **AROME maps** block, the point may be out of the
+area of the model (overseas). Both are greyed while a map is being asked,
+and when the Weather section is turned off in the settings.
 
 ## No AROME map
 
-The line under the button says why. *Météo-France refuses the key*: the key
+The line under the **Show** button of the block says why. *Météo-France refuses the key*: the key
 has expired, or the account is not subscribed to the **AROME model** API
 (generate the key after subscribing). *Too many requests*: wait a minute.
-*AROME does not go as far as this hour*: choose an earlier hour. **Forget
-the key** in the [settings](settings.md#weather) brings back the
-wind map from Open-Meteo.
+*AROME does not go as far as this hour*: choose an earlier hour. Without
+an AROME map, the wind arrows of Open-Meteo, below the table, stay
+available.
 
 The *Wind / Temperature / Precipitation / Visibility* list appears only with
-a key and a point in the area of AROME (not overseas). A precipitation or
+a [Météo-France key](weather.md#arome-from-meteo-france). A precipitation or
 visibility layer that looks empty is normal in fine weather: the line under
 the button gives the numbers.
 

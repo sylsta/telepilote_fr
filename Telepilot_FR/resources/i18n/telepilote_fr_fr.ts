@@ -2791,6 +2791,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>No key: wind map only, from Open-Meteo</source>
         <translation>Pas de clé : seulement la carte du vent, par Open-Meteo</translation>
     </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="396"/>
+        <source>Show the Weather section (forecast and maps)</source>
+        <translation>Afficher la section Météo (prévision et cartes)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="448"/>
+        <source>Optional: a free key of {} (“AROME model” API), professional use included. It gives maps of the model: wind on every cell (about 1 km), temperature, precipitation and visibility.</source>
+        <translation>Facultatif : une clé gratuite de {} (API « Modèle AROME »), usage professionnel compris. Elle donne des cartes du modèle : vent sur chaque maille (environ 1 km), température, précipitations et visibilité.</translation>
+    </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>
@@ -2899,6 +2909,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The team&apos;s drone inventory, flight log and remote pilots</source>
         <translation>L&apos;inventaire des drones de l&apos;équipe, le carnet de vol et les télépilotes</translation>
     </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="192"/>
+        <source>The take-off point: checks of the data and weather</source>
+        <translation>Le point de décollage : vérifications des données et météo</translation>
+    </message>
 </context>
 <context>
     <name>WindPage</name>
@@ -2950,7 +2965,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/wind_page.py" line="175"/>
         <source>Gusts</source>
-        <translation>Rafales</translation>
+        <translation>Raf.</translation>
     </message>
     <message>
         <location filename="../../gui/wind_page.py" line="175"/>
@@ -3241,6 +3256,121 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="769"/>
         <source>{} km</source>
         <translation>{} km</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="210"/>
+        <source>The weather section is turned off in the settings.</source>
+        <translation>La section Météo est désactivée dans les réglages.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="256"/>
+        <source>Forecast at the point – Open-Meteo</source>
+        <translation>Prévision au point – Open-Meteo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="284"/>
+        <source>Dir.</source>
+        <translation>Dir.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="285"/>
+        <source>°C</source>
+        <translation>°C</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="286"/>
+        <source>Rain</source>
+        <translation>Pluie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="297"/>
+        <source>Temperature at 2 m</source>
+        <translation>Température à 2 m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="298"/>
+        <source>Rain and snow of the hour before, in mm</source>
+        <translation>Pluie et neige de l&apos;heure écoulée, en mm</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="332"/>
+        <source>Wind arrows</source>
+        <translation>Flèches du vent</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="356"/>
+        <source>AROME maps – Météo-France</source>
+        <translation>Cartes AROME – Météo-France</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="358"/>
+        <source>Detailed wind, temperature, precipitation and visibility as maps, with a free key of Météo-France.</source>
+        <translation>Vent détaillé, température, précipitations et visibilité en cartes, avec une clé gratuite de Météo-France.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="363"/>
+        <source>Add a key…</source>
+        <translation>Ajouter une clé…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="364"/>
+        <source>Open the settings, group Weather</source>
+        <translation>Ouvrir les réglages, groupe Météo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="379"/>
+        <source>Hour of the map, in the time of this computer</source>
+        <translation>Heure de la carte, à l&apos;heure de cet ordinateur</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="398"/>
+        <source>Data: Météo-France AROME (Licence Ouverte 2.0)</source>
+        <translation>Données : Météo-France AROME (Licence Ouverte 2.0)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="706"/>
+        <source>Today</source>
+        <translation>Aujourd&apos;hui</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="708"/>
+        <source>Tomorrow</source>
+        <translation>Demain</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="734"/>
+        <source>Arrows of the wind on the cells of the AROME model around the point, for the hour chosen (Météo-France)</source>
+        <translation>Flèches du vent sur les mailles du modèle AROME autour du point, pour l&apos;heure choisie (Météo-France)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="739"/>
+        <source>Coloured grid of the AROME model, 30 km wide around the point, for the hour chosen (Météo-France)</source>
+        <translation>Grille colorée du modèle AROME, sur 30 km autour du point, pour l&apos;heure choisie (Météo-France)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="744"/>
+        <source>The point is out of the area of AROME (metropolitan France and its neighbours).</source>
+        <translation>Le point est hors de la zone d&apos;AROME (France métropolitaine et ses voisins).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="105"/>
+        <source>N</source>
+        <translation>N</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="106"/>
+        <source>E</source>
+        <translation>E</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="107"/>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="108"/>
+        <source>W</source>
+        <translation>O</translation>
     </message>
 </context>
 <context>
@@ -4532,6 +4662,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/point_page.py" line="53"/>
         <source>Wind forecast at the point, hour by hour</source>
         <translation>Prévision du vent au point, heure par heure</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_page.py" line="68"/>
+        <source>Weather</source>
+        <translation>Météo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_page.py" line="70"/>
+        <source>Forecast at the point hour by hour, and weather maps</source>
+        <translation>Prévision au point heure par heure, et cartes météo</translation>
     </message>
 </context>
 <context>

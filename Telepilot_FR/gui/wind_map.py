@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """The wind map: a layer of arrows on a grid around the take-off point.
 
-Made for the hour chosen in the table of the Wind section and the height
+Made for the hour chosen in the table of the Weather section and the height
 chosen next to it, from the Open-Meteo forecasts of a grid (core/wind.py:
 :func:`grid_points`, :func:`grid_url`, :func:`grid_at`) or, with a key of
 Météo-France, from the cells of the AROME model (core/arome.py):

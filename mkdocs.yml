@@ -72,7 +72,7 @@ plugins:
             Data: Données
             Mission area: Zone de mission
             Mission profile: Profil de mission
-            Wind: Vent
+            Weather: Météo
             Take-off point: Point de décollage
             Checks: Vérifications
             Working offline: Travailler hors ligne
@@ -99,7 +99,7 @@ nav:
   - Flight zones: zones.md
   - Take-off point: point.md
   - Checks: verification.md
-  - Wind: wind.md
+  - Weather: weather.md
   - Mission area: mission.md
   - Mission profile: profile.md
   - Working offline: offline.md

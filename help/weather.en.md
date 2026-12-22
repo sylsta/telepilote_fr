@@ -1,9 +1,14 @@
-# Wind
+# Weather
 
-The **Wind** section of the [Point](point.md) tab shows, hour by hour for the next two days, the forecast
-of the wind at the take-off point: its speed at **10 m, 80 m and 120 m**
-above the ground (120 m: the usual maximum height of a drone flight), the
-**gusts** at 10 m and the **direction**.
+The **Weather** section of the [Point](point.md) tab has two blocks, one per
+source, independent of each other:
+
+| Block | Source | What it gives |
+| --- | --- | --- |
+| **Forecast at the point** | Open-Meteo (no key) | hour by hour at the take-off point: wind at 10, 80 and 120 m, gusts, direction, temperature, rain; wind arrows on the map |
+| **AROME maps** | Météo-France (free key) | maps of the model around the point: wind, temperature, precipitation, visibility |
+
+## Forecast at the point (Open-Meteo)
 
 !!! warning "Free Open-Meteo service: non-commercial use only"
     The forecasts come from the Météo-France models (AROME, ARPEGE beyond
@@ -21,38 +26,36 @@ above the ground (120 m: the usual maximum height of a drone flight), the
     be quite different: **the anemometer on site prevails**, and the limit
     is the one of the drone's manual.
 
-## Using it
+### The table
 
 1. Choose the point at the top of the [Point](point.md) tab (map centre
    by default, a point picked on the map, or the FlyPath mission).
 2. Click **Refresh**. One request is sent to Open-Meteo: never on its own,
    nor when the map moves.
 
-The table gives, from the current hour, in km/h and in the local time of
-the point:
+The table gives the next two days, from the current hour, in the local time
+of the point:
 
 | Column | Meaning |
 | --- | --- |
 | Hour | day of the month and hour |
-| 10 m, 80 m, 120 m | mean wind at that height above the ground |
-| Gusts | gusts at 10 m |
-| Direction | where the wind comes from at 10 m (SW: from the south-west); the arrow shows where it goes; hover for the direction at 120 m |
+| 10 m, 80 m, 120 m | mean wind at that height above the ground, in km/h (120 m: the usual maximum height of a drone flight) |
+| Gusts | gusts at 10 m, in km/h |
+| Dir. | where the wind comes from at 10 m (SW: from the south-west); the arrow shows where it goes; hover for the direction at 120 m |
+| °C | temperature at 2 m |
+| Rain | rain and snow fallen in the hour before, in mm |
 
-Values above the indicative limit (36 km/h, that is 10 m/s, by default,
+Winds above the indicative limit (36 km/h, that is 10 m/s, by default,
 set in the [settings](settings.md#weather)) are in bold on an
 orange background. Below the table: when the forecast was received and the
 altitude of the model cell.
 
-## Wind map
+### Wind arrows
 
-Below the table, next to **Map**, the **Show** button draws the wind around
-the point as arrows on the map. The arrows come from Open-Meteo, or straight from Météo-France
-when its key is in the [settings](settings.md#weather) (see
-[AROME from Météo-France](#arome-from-meteo-france)). With Open-Meteo:
+Below the table, **Wind arrows** draws the wind around the point on the map:
 
 1. Select an **hour** in the table (the current hour by default) and
-   choose the **height** next to the button (10, 80 or 120 m; 120 m by
-   default).
+   choose the **height** (10, 80 or 120 m; 120 m by default).
 2. Click **Show**. One request asks the forecast of a grid of 5 × 5
    points, 1 km apart, around the point (more apart, up to 5 km, to cover
    a large FlyPath mission around it).
@@ -77,42 +80,53 @@ or a fresher forecast).
 
 ## AROME from Météo-France
 
-With a key of Météo-France, the wind map shows the AROME model itself:
+The **AROME maps** block shows the AROME model itself, asked to
+Météo-France. It needs a free key; without one, the block offers
+**Add a key…**, which opens the settings. It does not depend on the table of
+Open-Meteo:
+
+1. choose the **Map**: *Wind*, *Temperature*, *Precipitation* or
+   *Visibility* (and the height, for the wind);
+2. choose the **Hour**, among the next 48 (in the time of your computer);
+3. click **Show**.
+
+For the wind:
 
 * one arrow per cell of the model (0.01°, about 1 km), 4 km around the
   point, or more to cover a large FlyPath mission around it (beyond 200
   arrows, one cell out of two or more is drawn);
-* the heights of the model, **10, 20, 50 or 100 m** (100 m by default),
-  instead of 10, 80 or 120 m;
-* data under the [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/),
-  free for any use, professional included.
+* the heights of the model, **10, 20, 50 or 100 m** (100 m by default);
+* the layer of the arrows is the one of the first block: it shows those
+  asked last, and its name ends with *AROME*.
 
-The table stays on Open-Meteo, and the map takes its hours: **Refresh**
-first, as before. Each hour and height is asked when you choose it, as
-long as the wind layer is in the project (2 requests, 3 at 10 m with the
-gusts; those already received are kept). The status line gives the run of
-the model (a new one every 3 hours, available a few hours later, up to 51
-hours ahead: the last hours of the table may be beyond it).
+Each hour and each height is asked when you choose it, as long as the layer
+is in the project (2 requests for the wind, 3 at 10 m with the gusts; those
+already received are kept). The status line gives the run of the model (a new
+one every 3 hours, available a few hours later, up to 51 hours: the last
+hours of the list may be missing).
+
+The data are under the
+[Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/),
+free for any use, professional included.
 
 To get a key:
 
 1. create an account on
    [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr);
 2. subscribe to the **AROME model** API (free);
-3. generate a key of type *API Key*, and paste it in the settings
-   (**Météo-France key**). A key has an end of validity: generate another
-   one when it is refused.
+3. generate a key of the *API Key* kind and paste it in the settings (group
+   **Weather**, *AROME maps*, **API key**). A key has an end of validity:
+   generate another when it is refused.
 
-The model covers metropolitan France and its neighbours: overseas, the wind
-map comes from Open-Meteo.
+The model covers metropolitan France and its neighbours: overseas, the
+**Show** button of this block is greyed, and the first block stays
+available.
 
 ## Temperature, precipitation and visibility
 
-With the Météo-France key, a first list appears next to **Map**: *Wind*,
-*Temperature*, *Precipitation* or *Visibility*. Choose the map and an hour in
-the table, then click **Show**: a coloured grid of the AROME model (cells of
-about 1 km) is added to the project, **30 km wide** around the point (more
-for a large FlyPath mission), under the wind arrows.
+These three maps are coloured grids of the AROME model (cells of about
+1 km), added to the project over **30 km** around the point (more for a
+large FlyPath mission), below the wind arrows.
 
 | Map | What it shows | Colours (fixed scale) |
 | --- | --- | --- |
@@ -125,8 +139,8 @@ status line gives the numbers: the value at the point and the extremes on the
 map (the model caps the visibility around 20 km). The opacity of the layer
 (60 %) is set in its properties, and yours is kept.
 
-The layer of the map **chosen in the list** follows the hour selected in the
-table; the others keep the hour written in their name. Each map is one
+The layer of the map **chosen in the list** follows the **Hour** of the
+block; the others keep the hour written in their name. Each map is one
 request per hour (those already received are kept).
 
 The grids are GeoTIFF files in the `weather` folder of the personal library:
@@ -148,6 +162,6 @@ never shown as a fresh one.
 
 Forecasts: Météo-France models, served by Open-Meteo.com under the
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence; the
-AROME maps with a key: Météo-France, Licence Ouverte 2.0. The tab credits
-them. The tab can be turned off in the settings: it then sends no
+AROME maps with a key: Météo-France, Licence Ouverte 2.0. Each block credits its
+source. The section can be turned off in the settings: it then sends no
 request at all.

@@ -184,8 +184,8 @@ follow the new value when the settings are saved.
 
 ## Weather
 
-- **Show the Wind section (forecast and maps)**: on by default; off, the
-  [Wind](wind.md) section of the Point tab sends no request at all.
+- **Show the Weather section (forecast and maps)**: on by default; off, the
+  [Weather](weather.md) section of the Point tab sends no request at all.
 - **Highlight the wind above**: the indicative limit (36 km/h by default;
   *none* for no highlight). Indicative only: the limit is the one of the
   drone's manual.
@@ -205,8 +205,8 @@ Open-Meteo subscription.
 
 Optional. A free key of
 [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr) (the
-*AROME model* API, [how to get it](wind.md#arome-from-meteo-france)),
-professional use included. It adds the
-[temperature, precipitation and visibility](wind.md#temperature-precipitation-and-visibility)
-maps, and the wind map then shows every cell of the model. The hourly table
-still comes from Open-Meteo.
+*AROME model* API, [how to get it](weather.md#arome-from-meteo-france)),
+professional use included. It gives the maps of the **AROME maps** block:
+the wind on every cell of the model, and the
+[temperature, precipitation and visibility](weather.md#temperature-precipitation-and-visibility).
+The hourly forecast stays on Open-Meteo.
