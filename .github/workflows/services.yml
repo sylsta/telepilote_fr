@@ -3,7 +3,8 @@
 #
 # Every online layer of the catalogue is loaded from the real service
 # (tests/qgis/test_layer_services.py), and the other services are asked
-# as the plugin asks them (checks, town halls, Open-Meteo, elevation): a
+# as the plugin asks them (checks, town halls, Open-Meteo, elevation, what
+# crosses a perimeter in the BD TOPO): a
 # layer renamed or withdrawn, or an answer changed, by its producer (IGN
 # Géoplateforme, ONF, Centipède RTK...) is found before the users report
 # it. Not part of the CI of every push, so that a service down for

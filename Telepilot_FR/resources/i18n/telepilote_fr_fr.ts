@@ -1887,6 +1887,81 @@ Cette version : modifiée le {} par {}.</translation>
         <source>{}: {:.0f} m around the zone</source>
         <translation>{} : {:.0f} m autour de la zone</translation>
     </message>
+    <message>
+        <location filename="../../gui/messages.py" line="484"/>
+        <source>and {} more</source>
+        <translation>et {} autres</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="489"/>
+        <source>Nothing of the BD TOPO crosses it.</source>
+        <translation>Rien de la BD TOPO ne la traverse.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="492"/>
+        <source>Roads ({}): {}</source>
+        <translation>Routes ({}) : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="498"/>
+        <source>Paths ({}): {}</source>
+        <translation>Chemins ({}) : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="504"/>
+        <source>Railways ({}): {}</source>
+        <translation>Voies ferrées ({}) : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="512"/>
+        <source>Buildings ({}): {}</source>
+        <translation>Bâtiments ({}) : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="516"/>
+        <source>{} dwelling(s)</source>
+        <translation>{} logement(s)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="523"/>
+        <source>{}: many objects, some may be missing.</source>
+        <translation>{} : beaucoup d&apos;objets, certains peuvent manquer.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="529"/>
+        <source>Could not be read: {}</source>
+        <translation>Lecture impossible : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="532"/>
+        <source>Source: {}, on {}.</source>
+        <translation>Source : {}, le {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="543"/>
+        <source>{} road(s)</source>
+        <translation>{} route(s)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="545"/>
+        <source>{} path(s)</source>
+        <translation>{} chemin(s)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="548"/>
+        <source>{} railway(s)</source>
+        <translation>{} voie(s) ferrée(s)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="552"/>
+        <source>{} building(s)</source>
+        <translation>{} bâtiment(s)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="554"/>
+        <source>nothing</source>
+        <translation>rien</translation>
+    </message>
 </context>
 <context>
     <name>Offline</name>
@@ -5654,6 +5729,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Third-party exclusion: {}</source>
         <translation>Exclusion des tiers : {}</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="605"/>
+        <source>Crossing it: {}</source>
+        <translation>La traversent : {}</translation>
+    </message>
 </context>
 <context>
     <name>LayerFeatureDialog</name>
@@ -6071,6 +6151,51 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/exclusion_dialog.py" line="222"/>
         <source>Sources: {}</source>
         <translation>Sources : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="70"/>
+        <source>Télépilote FR: what crosses the perimeter</source>
+        <translation>Télépilote FR : ce qui traverse le périmètre</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="119"/>
+        <source>What crosses it:</source>
+        <translation>Ce qui la traverse :</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="236"/>
+        <source>Search (BD TOPO)</source>
+        <translation>Rechercher (BD TOPO)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="238"/>
+        <source>The roads, paths, railways and buildings that meet the outer edge of the rings: where to mark or close the area</source>
+        <translation>Les routes, chemins, voies ferrées et bâtiments qui touchent le bord extérieur des anneaux : où baliser ou fermer la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="246"/>
+        <source>What crosses it</source>
+        <translation>Ce qui la traverse</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="343"/>
+        <source>Not searched: the roads, paths and buildings within the rings.</source>
+        <translation>Pas recherché : les routes, chemins et bâtiments dans les anneaux.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="347"/>
+        <source>The rings changed: search again.</source>
+        <translation>Les anneaux ont changé : recherchez à nouveau.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="361"/>
+        <source>Asking the BD TOPO…</source>
+        <translation>Interrogation de la BD TOPO…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="370"/>
+        <source>The search failed: {}</source>
+        <translation>La recherche a échoué : {}</translation>
     </message>
 </context>
 </TS>

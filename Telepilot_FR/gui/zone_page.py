@@ -37,6 +37,7 @@ from qgis.PyQt.QtWidgets import QFormLayout, QTabWidget, QVBoxLayout, QWidget
 from Telepilot_FR.core import offline, profile, verification
 from Telepilot_FR.gui.area_picker import AreaPicker
 from Telepilot_FR.gui.download_page import DownloadPage
+from Telepilot_FR.gui.exclusion_dialog import sheet_part as exclusion_sheet_part
 from Telepilot_FR.gui.offline_page import OfflinePage
 from Telepilot_FR.gui.profile_page import ProfilePage
 from Telepilot_FR.gui.verification_page import VerificationPage
@@ -94,7 +95,8 @@ class ZonePage(QWidget):
         )
         # The profile knows the flight zone of the area (its height limit,
         # its outline) and the drone restrictions found by the checks; the
-        # PDF sheet of the checks shows the profile computed.
+        # PDF sheet of the checks shows the profile computed, and the
+        # perimeter free of uninvolved persons of the zone.
         self.profile = ProfilePage(
             project=project,
             runner=profile_runner,
@@ -102,7 +104,10 @@ class ZonePage(QWidget):
             restriction_height=lambda: self._restriction_height(),
             restriction_ceiling=lambda: self._restriction_ceiling(),
         )
-        self.checks.extra_parts = lambda: self.profile.sheet_part()
+        self.checks.extra_parts = lambda: [
+            self.profile.sheet_part(),
+            exclusion_sheet_part(self.picker.zone()),
+        ]
         self.sections = QTabWidget()
         self.sections.addTab(self.offline, self.tr("Offline"))
         self.sections.setTabToolTip(

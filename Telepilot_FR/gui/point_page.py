@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from qgis.PyQt.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 
+from Telepilot_FR.gui.exclusion_dialog import sheet_part as exclusion_sheet_part
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.gui.verification_page import VerificationPage
 from Telepilot_FR.gui.wind_page import WindPage
@@ -40,6 +41,9 @@ class PointPage(QWidget):
         self.checks = VerificationPage(
             project=project, canvas=canvas, runner=runner, picker=self.picker
         )
+        # The PDF sheet of the checks of a flight zone: its perimeter free of
+        # uninvolved persons.
+        self.checks.extra_parts = lambda: exclusion_sheet_part(self.picker.zone())
         self.wind = WindPage(
             project=project, canvas=canvas, fetch=fetch, picker=self.picker
         )

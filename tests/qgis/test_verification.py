@@ -473,6 +473,12 @@ def test_flight_zone_at_the_point_and_over_its_polygon(
         text = check_sheet.sheet_html(page, report, extra=extra)
         assert "Profile of flight 1" in text and "Too high" in text
         assert "data:image/png;base64," in text
+        # Several parts, one without image (the perimeter of the zone).
+        images = text.count("<img")
+        perimeter = ("Third-party exclusion: Vignes", None, [], ["A2, 50 m"])
+        text = check_sheet.sheet_html(page, report, extra=[extra, None, perimeter])
+        assert "Profile of flight 1" in text and "Third-party exclusion: Vignes" in text
+        assert text.count("<img") == images  # no image for the perimeter
         image = check_sheet.render_map(report, project, layers=[])
         assert not image.isNull()
         # The polygon outlined on the map.

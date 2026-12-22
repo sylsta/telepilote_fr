@@ -222,7 +222,9 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
     (its descriptions of the checks and procedures, its drone).
 
     :param extra: ``(title, image, warnings, lines)`` added after the
-        checks: the profile of the FlyPath mission (Mission tab), or None.
+        checks (the profile of the FlyPath mission, the perimeter free of
+        uninvolved persons of the zone: its image None), a list of them, or
+        None.
     """
     when = datetime.now().strftime("%Y-%m-%d %H:%M")
     if report.is_area:
@@ -335,10 +337,12 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
                     ).format(source_title, procedures.CHECKED.isoformat()),
                 )
             )
-    if extra is not None:
-        title_text, image, warnings, lines = extra
+    if extra is not None and not isinstance(extra, list):
+        extra = [extra]
+    for title_text, image, warnings, lines in [e for e in extra or [] if e]:
         parts.append(f"<h3>{_e(title_text)}</h3>")
-        parts.append(f'<p><img src="{image_data_uri(image)}" width="640"/></p>')
+        if image is not None:
+            parts.append(f'<p><img src="{image_data_uri(image)}" width="640"/></p>')
         if warnings:
             parts.append(
                 '<p style="color: #b00020"><b>'

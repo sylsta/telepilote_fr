@@ -465,3 +465,91 @@ def exclusion_summary(plan) -> str:
     return _translate("Messages", "{}: {:.0f} m around the zone").format(
         ", ".join(parts), plan.total_m()
     )
+
+
+def crossing_lines(found) -> list[str]:
+    """What crosses a perimeter (core/crossing.py Crossing), line by line:
+    the roads, the paths, the railways, the buildings, what could not be
+    read, and the source with its date."""
+    from Telepilot_FR.core import crossing
+
+    def names(rows, limit=6):
+        labels = []
+        for row in rows[:limit]:
+            label = " ".join(t for t in (row.get("number"), row.get("name")) if t)
+            labels.append(label or row.get("nature") or "?")
+        more = len(rows) - limit
+        text = ", ".join(labels)
+        if more > 0:
+            text += " " + _translate("Messages", "and {} more").format(more)
+        return text
+
+    lines = []
+    if found.empty:
+        lines.append(_translate("Messages", "Nothing of the BD TOPO crosses it."))
+    if found.roads:
+        lines.append(
+            _translate("Messages", "Roads ({}): {}").format(
+                len(found.roads), names(found.roads)
+            )
+        )
+    if found.paths:
+        lines.append(
+            _translate("Messages", "Paths ({}): {}").format(
+                len(found.paths), names(found.paths)
+            )
+        )
+    if found.railways:
+        lines.append(
+            _translate("Messages", "Railways ({}): {}").format(
+                len(found.railways), names(found.railways)
+            )
+        )
+    if found.buildings:
+        uses = ", ".join(
+            f"{use or '?'} {count}" for use, count in found.buildings.items()
+        )
+        text = _translate("Messages", "Buildings ({}): {}").format(
+            found.building_count, uses
+        )
+        if found.dwellings:
+            text += " · " + _translate("Messages", "{} dwelling(s)").format(
+                found.dwellings
+            )
+        lines.append(text)
+    for kind in found.truncated:
+        lines.append(
+            "⚠ "
+            + _translate("Messages", "{}: many objects, some may be missing.").format(
+                kind.split(":")[-1]
+            )
+        )
+    for error in found.errors:
+        lines.append(
+            "⚠ " + _translate("Messages", "Could not be read: {}").format(error)
+        )
+    lines.append(
+        _translate("Messages", "Source: {}, on {}.").format(
+            crossing.SOURCE, found.date[:10] or "?"
+        )
+    )
+    return lines
+
+
+def crossing_summary(found) -> str:
+    """``3 road(s), 2 path(s), 12 building(s) (2026-12-22)``."""
+    parts = []
+    if found.roads:
+        parts.append(_translate("Messages", "{} road(s)").format(len(found.roads)))
+    if found.paths:
+        parts.append(_translate("Messages", "{} path(s)").format(len(found.paths)))
+    if found.railways:
+        parts.append(
+            _translate("Messages", "{} railway(s)").format(len(found.railways))
+        )
+    if found.buildings:
+        parts.append(
+            _translate("Messages", "{} building(s)").format(found.building_count)
+        )
+    text = ", ".join(parts) or _translate("Messages", "nothing")
+    return f"{text} ({found.date[:10]})"

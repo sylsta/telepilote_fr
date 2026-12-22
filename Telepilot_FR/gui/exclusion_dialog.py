@@ -11,19 +11,28 @@
     buffer of 15 m (STS-01, table A: height and mass) — up to 25 m
     what to check (mass unknown, STS-02 without its distance…)
     minimums, indicative: the MANEX decides; sources
+    What crosses it  [Search (BD TOPO)]
+    Roads (2): D17, Rue des Vignes · Paths (1): … · Buildings (3): …
     [Remove] [Cancel] [Save]
 
 *Save* keeps the plan in the zone (its file in the library): the rings
 are drawn around the outline in the layer *Third-party exclusion* of the
 group *Flight zones* (gui/zone_map.py), and follow the outline when it is
 edited. *Remove* takes them away.
+
+*Search* asks the BD TOPO, in the background (:class:`CrossingTask`), for
+the roads, paths, railways and buildings that meet the outer edge of the
+rings (core/crossing.py); the result is saved with the plan, as long as
+the rings are not changed after it. :func:`sheet_part` gives the
+perimeter and what crosses it to the PDF sheet of the checks of a zone.
 """
 
 from __future__ import annotations
 
 import html
 
-from qgis.PyQt.QtCore import Qt
+from qgis.core import QgsApplication, QgsTask
+from qgis.PyQt.QtCore import QCoreApplication, Qt
 from qgis.PyQt.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -31,37 +40,119 @@ from qgis.PyQt.QtWidgets import (
     QDialogButtonBox,
     QDoubleSpinBox,
     QFormLayout,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
     QVBoxLayout,
 )
 
+from Telepilot_FR.core import crossing as crossing_rules
 from Telepilot_FR.core import exclusion
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.zone import FlightZone
-from Telepilot_FR.gui import messages, style
+from Telepilot_FR.gui import messages, style, zone_map
 from Telepilot_FR.gui.flights_page import category_label
+from Telepilot_FR.gui.verification_page import json_get
 from Telepilot_FR.toolbelt.compat import qenum
 
 #: What the dialog gives back when the perimeter is removed.
 REMOVE = "remove"
 
 
+class CrossingTask(QgsTask):
+    """Search what crosses a perimeter (core/crossing.py :func:`find`) in
+    the background; ``on_done(crossing, error)`` in the main thread."""
+
+    def __init__(self, outline, on_done, fetch=None):
+        super().__init__(
+            QCoreApplication.translate(
+                "ExclusionDialog", "Télépilote FR: what crosses the perimeter"
+            )
+        )
+        self._outline = list(outline)
+        self._on_done = on_done
+        self._fetch = fetch or json_get
+        self.crossing = None
+        self.error = ""
+
+    def run(self) -> bool:
+        try:
+            self.crossing = crossing_rules.find(self._outline, self._fetch)
+        except Exception as exc:  # noqa: BLE001 - reported, never raised
+            self.error = str(exc)
+            return False
+        return True
+
+    def finished(self, result: bool) -> None:  # noqa: ARG002 - QgsTask API
+        self._on_done(self.crossing, self.error)
+
+
+#: Tasks running (see :func:`crossing_runner`).
+_RUNNING: list[CrossingTask] = []
+
+
+def crossing_runner(outline, on_done) -> None:
+    """Start a :class:`CrossingTask` in QGIS's task manager."""
+    task = CrossingTask(outline, on_done)
+    # Keep the Python wrapper alive until the task ends.
+    _RUNNING.append(task)
+    task.taskCompleted.connect(lambda: _RUNNING.remove(task))
+    task.taskTerminated.connect(lambda: _RUNNING.remove(task))
+    QgsApplication.taskManager().addTask(task)
+
+
+def sheet_part(zone):
+    """The perimeter of ``zone`` and what crosses it, for the PDF sheet of
+    its checks: ``(title, None, warnings, lines)``, or None without
+    perimeter."""
+    plan = zone.exclusion if zone is not None else None
+    if plan is None:
+        return None
+    lines = [messages.exclusion_summary(plan)]
+    lines += [
+        messages.exclusion_ring_text(ring, outer) for ring, outer in plan.outer_edges()
+    ]
+    warnings = [messages.exclusion_issue_text(code) for code in plan.issues]
+    if plan.crossing is not None:
+        lines.append(QCoreApplication.translate("ExclusionDialog", "What crosses it:"))
+        lines += messages.crossing_lines(plan.crossing)
+    title = QCoreApplication.translate(
+        "ExclusionDialog", "Third-party exclusion: {}"
+    ).format(zone.name)
+    return title, None, warnings, lines
+
+
 class ExclusionDialog(QDialog):
     """Choose the category, the drone and the height of the perimeter of a
     zone, and see its rings before saving them."""
 
-    def __init__(self, zone: FlightZone, drones=(), parent=None):
+    def __init__(
+        self,
+        zone: FlightZone,
+        drones=(),
+        parent=None,
+        runner=None,
+        project=None,
+    ):
         """
         :param drones: the drones of the inventory (core/drone.py Drone).
+        :param runner: ``runner(outline, on_done)``: the search of what
+            crosses the perimeter (:func:`crossing_runner`; the tests give a
+            synchronous one).
         """
         super().__init__(parent)
         self.zone = zone
         self.removed = False
         self._drones = list(drones)
+        self._runner = runner or crossing_runner
+        self._project = project
+        self._closed = False
         previous = zone.exclusion
+        #: What crosses the rings, and the plan it was searched for.
+        self.crossing = previous.crossing if previous else None
+        self._searched = previous if self.crossing is not None else None
         self.setWindowTitle(self.tr("Third-party exclusion: {}").format(zone.name))
 
         self.category_combo = QComboBox()
@@ -142,6 +233,24 @@ class ExclusionDialog(QDialog):
         self.sources_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
         self.sources_label.setOpenExternalLinks(True)
 
+        self.search_button = QPushButton(self.tr("Search (BD TOPO)"))
+        self.search_button.setToolTip(
+            self.tr(
+                "The roads, paths, railways and buildings that meet the outer "
+                "edge of the rings: where to mark or close the area"
+            )
+        )
+        self.crossing_label = QLabel()
+        self.crossing_label.setWordWrap(True)
+        self.crossing_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+        crossing_box = QGroupBox(self.tr("What crosses it"))
+        crossing_layout = QVBoxLayout(crossing_box)
+        search_row = QHBoxLayout()
+        search_row.addWidget(self.search_button)
+        search_row.addStretch(1)
+        crossing_layout.addLayout(search_row)
+        crossing_layout.addWidget(self.crossing_label)
+
         self.buttons = QDialogButtonBox(
             qenum(QDialogButtonBox, "StandardButton.Save")
             | qenum(QDialogButtonBox, "StandardButton.Cancel")
@@ -159,11 +268,13 @@ class ExclusionDialog(QDialog):
         layout.addWidget(self.issues_label)
         layout.addWidget(self.caveat_label)
         layout.addWidget(self.sources_label)
+        layout.addWidget(crossing_box)
         layout.addWidget(self.buttons)
 
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         self.remove_button.clicked.connect(lambda: self._remove())
+        self.search_button.clicked.connect(lambda: self.search())
         for signal in (
             self.category_combo.currentIndexChanged,
             self.drone_combo.currentIndexChanged,
@@ -190,6 +301,8 @@ class ExclusionDialog(QDialog):
             margin_m=self.margin_spin.value(),
         )
         found.date = now_iso()
+        if self.crossing is not None and found.same_rings(self._searched):
+            found.crossing = self.crossing
         return found
 
     def update_preview(self) -> None:
@@ -222,6 +335,52 @@ class ExclusionDialog(QDialog):
             self.tr("Sources: {}").format("; ".join(links)) if links else ""
         )
         self.sources_label.setVisible(bool(links))
+        self._show_crossing(found)
+
+    # What crosses it --------------------------------------------------------
+    def _show_crossing(self, found: exclusion.Plan) -> None:
+        if self.crossing is None:
+            text = self.tr(
+                "Not searched: the roads, paths and buildings within the rings."
+            )
+        elif found.crossing is None:
+            text = self.tr("The rings changed: search again.")
+        else:
+            text = "\n".join(messages.crossing_lines(self.crossing))
+        self.crossing_label.setText(text)
+
+    def search(self) -> bool:
+        """Search what crosses the outer edge of the rings chosen."""
+        found = self.plan()
+        probe = self.zone.copy()
+        probe.exclusion = found
+        outline = zone_map.exclusion_outer(probe, self._project)
+        if not outline:
+            return False
+        self.search_button.setEnabled(False)
+        self.crossing_label.setText(self.tr("Asking the BD TOPO…"))
+        searched = found
+
+        def done(result, error):
+            if self._closed:
+                return
+            self.search_button.setEnabled(True)
+            if result is None:
+                self.crossing_label.setText(
+                    self.tr("The search failed: {}").format(error or "?")
+                )
+                return
+            result.date = now_iso()
+            self.crossing = result
+            self._searched = searched
+            self.update_preview()
+
+        self._runner(outline, done)
+        return True
+
+    def done(self, result):  # noqa: D401 - Qt override
+        self._closed = True
+        super().done(result)
 
     def _remove(self) -> None:
         self.removed = True

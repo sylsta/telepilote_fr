@@ -351,6 +351,45 @@ def exclusion_rings(zone: FlightZone, project=None) -> list:
     return found
 
 
+def exclusion_outer(zone: FlightZone, project=None) -> list[tuple[float, float]]:
+    """The outer edge of the perimeter of ``zone`` as Web Mercator vertices
+    (not closed), for the search of what crosses it (core/crossing.py):
+    the outline grown by the distance of the outer edge, or the outline
+    itself without ring; [] without outline."""
+    if not zone.has_outline:
+        return []
+    project = project or QgsProject.instance()
+    plan = zone.exclusion
+    total = plan.total_m() if plan is not None else 0.0
+    lons = [lon for lon, _lat in zone.outline]
+    lats = [lat for _lon, lat in zone.outline]
+    crs = QgsCoordinateReferenceSystem(
+        exclusion.metric_crs(sum(lons) / len(lons), sum(lats) / len(lats))
+    )
+    geometry = QgsGeometry.fromPolygonXY(
+        [[QgsPointXY(lon, lat) for lon, lat in zone.outline]]
+    )
+    geometry.transform(
+        QgsCoordinateTransform(QgsCoordinateReferenceSystem(WGS84), crs, project)
+    )
+    if not geometry.isGeosValid():
+        geometry = geometry.makeValid()
+    if total > 0:
+        geometry = geometry.buffer(total, BUFFER_SEGMENTS)
+    geometry.transform(
+        QgsCoordinateTransform(crs, QgsCoordinateReferenceSystem("EPSG:3857"), project)
+    )
+    polygons = (
+        geometry.asMultiPolygon() if geometry.isMultipart() else [geometry.asPolygon()]
+    )
+    polygons = [p for p in polygons if p and p[0]]
+    if not polygons:
+        return []
+    largest = max(polygons, key=lambda p: QgsGeometry.fromPolygonXY(p).area())
+    ring = [(point.x(), point.y()) for point in largest[0]]
+    return ring[:-1] if len(ring) > 1 and ring[0] == ring[-1] else ring
+
+
 def show_zones(zones, selected_id: str = "", project=None):
     """Put the outlines and take-off points of ``zones`` in the layers of
     the flight zones (made once, then updated).

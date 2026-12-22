@@ -160,6 +160,23 @@ distance of the outer edge.
     specific category (annex 5) and the DSAC SORA guide; the method of
     your operations manual (MANEX) decides.
 
+### What crosses it
+
+**Search (BD TOPO)**, in the dialog, asks the Géoplateforme for what meets
+the outer edge of the rings: the **roads** (by name or number, such as
+D17) and **paths**, the **railways**, and the **buildings** (by main use,
+with their dwellings), in service and not in a tunnel. These are the
+places to mark or close (tape, cones, barriers, people); occupying public
+space needs the agreement of the commune. The result is saved with the
+rings, with its date, as long as they are not changed after the search
+(otherwise the dialog asks to search again); the details of the zone sum
+it up. A feature type with many objects (more than 500 in the box) is
+said: some may be missing.
+
+The rings and what crosses them are printed in the **PDF sheet** of the
+checks of the zone (Point or Mission tab), and the layer is drawn on its
+map extract when it is shown.
+
 ## Other actions
 
 In the ⋯ menu:

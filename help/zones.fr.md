@@ -172,6 +172,24 @@ et la distance du bord extérieur.
     la catégorie spécifique (annexe 5) et le guide SORA de la DSAC ; la
     méthode de votre manuel d'exploitation (MANEX) décide.
 
+### Ce qui la traverse
+
+**Rechercher (BD TOPO)**, dans la fenêtre, demande à la Géoplateforme ce
+qui touche le bord extérieur des anneaux : les **routes** (par nom ou
+numéro, comme D17) et les **chemins**, les **voies ferrées**, et les
+**bâtiments** (par usage principal, avec leurs logements), en service et
+hors tunnel. Ce sont les endroits à baliser ou fermer (rubalise, cônes,
+barrières, personnes) ; occuper l'espace public demande l'accord de la
+commune. Le résultat est enregistré avec les anneaux, avec sa date, tant
+qu'ils ne changent pas après la recherche (sinon la fenêtre demande de
+rechercher à nouveau) ; le détail de la zone le résume. Un type d'objet
+très présent (plus de 500 dans le rectangle) est signalé : certains peuvent
+manquer.
+
+Les anneaux et ce qui les traverse sont imprimés dans la **fiche PDF**
+des vérifications de la zone (onglet Point ou Mission), et la couche est
+dessinée sur son extrait de carte quand elle est affichée.
+
 ## Autres actions
 
 Dans le menu ⋯ :

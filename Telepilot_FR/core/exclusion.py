@@ -37,7 +37,9 @@ ring. These are the regulatory minimums, **indicative**: they do not
 replace the method of the operations manual (MANEX).
 
 The plan is kept in the zone (core/zone.py ``exclusion``,
-:meth:`Plan.to_dict`): the rings follow the outline when it changes.
+:meth:`Plan.to_dict`): the rings follow the outline when it changes. What
+crosses the perimeter (roads, paths, railways, buildings of the BD TOPO,
+core/crossing.py) is kept with it, with its date.
 
 Pure Python, unit tested.
 """
@@ -48,6 +50,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from Telepilot_FR.core import deadline as deadlines
+from Telepilot_FR.core.crossing import Crossing
 from Telepilot_FR.core.drone import Drone
 
 # Kinds of ring, from the inside out.
@@ -180,6 +183,8 @@ class Plan:
     :ivar margin_m: the extra margin typed by the remote pilot.
     :ivar issues: what the page says next to the rings (``A1_NO_DISTANCE``...).
     :ivar date: when it was computed (ISO).
+    :ivar crossing: what crosses the perimeter (core/crossing.py), or None
+        when it was not searched for these rings.
     """
 
     category: str
@@ -193,6 +198,7 @@ class Plan:
     margin_m: float = 0.0
     issues: list[str] = field(default_factory=list)
     date: str = ""
+    crossing: Crossing | None = None
 
     def total_m(self) -> float:
         """Distance from the edge of the flight zone to the outer edge."""
@@ -222,6 +228,7 @@ class Plan:
             "rings": [ring.to_dict() for ring in self.rings],
             "issues": list(self.issues),
             "date": self.date,
+            **({"crossing": self.crossing.to_dict()} if self.crossing else {}),
         }
 
     @classmethod
@@ -246,7 +253,15 @@ class Plan:
             margin_m=_number(data.get("margin_m")) or 0.0,
             issues=[str(i) for i in data.get("issues") or [] if i],
             date=str(data.get("date") or ""),
+            crossing=Crossing.from_dict(data.get("crossing")),
         )
+
+    def same_rings(self, other: Plan | None) -> bool:
+        """True if ``other`` draws the same rings (what crosses them is then
+        the same)."""
+        return other is not None and [(r.kind, r.width_m) for r in self.rings] == [
+            (r.kind, r.width_m) for r in other.rings
+        ]
 
 
 #: Lambert-93, the projection of metropolitan France and Corsica, and the

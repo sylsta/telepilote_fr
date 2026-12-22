@@ -605,3 +605,65 @@ def test_exclusion_dialog(qgis_app):
         assert dialog.removed
     finally:
         destroy(dialog)
+
+
+def test_what_crosses_the_perimeter(qgis_app):
+    """The outer edge in Web Mercator, the search from the dialog (kept as
+    long as the rings do not change), and the part of the PDF sheet."""
+    from Telepilot_FR.core import crossing, exclusion, verification
+    from Telepilot_FR.gui.exclusion_dialog import ExclusionDialog, sheet_part
+
+    zone = FlightZone(name="Vignes", outline=SQUARE, category="A2", max_height_m=50)
+    zone.exclusion = exclusion.plan("A2", None, 50)
+    outer = zone_map.exclusion_outer(zone)
+    x0, _y0 = offline.lonlat_to_mercator(LON, LAT)
+    # 30 m on the ground to the west of the outline, in Web Mercator.
+    west = min(x for x, _y in outer)
+    assert west == pytest.approx(x0 - 30 / verification.ground_scale(LAT), abs=1)
+    assert outer[0] != outer[-1]  # not closed
+    assert zone_map.exclusion_outer(FlightZone(name="Point")) == []
+
+    calls = []
+
+    def runner(outline, on_done):
+        calls.append(outline)
+        on_done(
+            crossing.Crossing(
+                roads=[
+                    {
+                        "name": "Rue des Vignes",
+                        "number": "",
+                        "nature": "Route à 1 chaussée",
+                        "count": 2,
+                    }
+                ],
+                buildings={"Résidentiel": 3},
+                dwellings=5,
+            ),
+            "",
+        )
+
+    dialog = ExclusionDialog(zone, [], runner=runner)
+    try:
+        assert "Not searched" in dialog.crossing_label.text()
+        assert dialog.search()
+        assert len(calls) == 1 and len(calls[0]) > 8
+        text = dialog.crossing_label.text()
+        assert "Roads (1): Rue des Vignes" in text
+        assert "Buildings (3): Résidentiel 3 · 5 dwelling(s)" in text
+        assert dialog.plan().crossing is not None
+        dialog.low_speed_check.setChecked(True)  # other rings
+        assert "The rings changed: search again." in dialog.crossing_label.text()
+        assert dialog.plan().crossing is None
+        dialog.low_speed_check.setChecked(False)
+        plan = dialog.plan()
+        assert plan.crossing is not None and plan.crossing.date
+    finally:
+        destroy(dialog)
+    zone.exclusion = plan
+    title, image, warnings, lines = sheet_part(zone)
+    assert title == "Third-party exclusion: Vignes" and image is None
+    assert warnings == []
+    assert "What crosses it:" in lines
+    assert any(line.startswith("Roads (1)") for line in lines)
+    assert sheet_part(FlightZone(name="Bare")) is None and sheet_part(None) is None

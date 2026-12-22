@@ -600,6 +600,12 @@ class ZonesPage(QWidget):
                     messages.exclusion_summary(zone.exclusion)
                 )
             )
+            if zone.exclusion.crossing is not None:
+                lines.append(
+                    self.tr("Crossing it: {}").format(
+                        messages.crossing_summary(zone.exclusion.crossing)
+                    )
+                )
         first, last = zone_plan.planned_days(zone)
         if first is not None:
             lines.append(

@@ -182,3 +182,23 @@ def test_open_meteo_wind_grid():
     cells = wind.grid_at(forecasts, points, time, 10, 30)
     assert len(cells) == len(points)
     assert all(c.speed is not None and c.direction is not None for c in cells)
+
+
+def test_what_crosses_a_perimeter():
+    """The BD TOPO still has the fields read by core/crossing.py: around
+    the Place de la Comédie in Montpellier, named streets and residential
+    buildings meet a square of 200 m."""
+    from Telepilot_FR.core import crossing
+
+    x, y = offline.lonlat_to_mercator(3.8797, 43.6085)
+    outline = [
+        (x - 100, y - 100),
+        (x + 100, y - 100),
+        (x + 100, y + 100),
+        (x - 100, y + 100),
+    ]
+    found = crossing.find(outline, _get)
+    assert found.errors == []
+    assert any(road["name"] for road in found.roads)
+    assert found.building_count > 0
+    assert any(use for use in found.buildings)

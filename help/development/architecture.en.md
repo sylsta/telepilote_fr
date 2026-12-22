@@ -40,6 +40,8 @@ Telepilot_FR/
 │   ├── workdays.py       working days and public holidays of France
 │   ├── exclusion.py      the perimeter kept free of uninvolved persons around
 │   │                     a flight zone: rings by category, drone, height
+│   ├── crossing.py       roads, paths, railways, buildings (BD TOPO) meeting
+│   │                     the outer edge of the perimeter of a zone
 │   ├── pilot.py          remote pilots and their certificates (pilots sub-folder)
 │   ├── deadline.py       dated papers: certificates, insurance…, states, checks
 │   ├── item.py           identifiers, timestamps, file names of JSON items
@@ -423,6 +425,15 @@ France, the UTM zone elsewhere), buffered at the outer edge of each ring
 minus the buffer at its inner edge, projected back to WGS 84; `show_zones`
 puts them in a third layer of the group, *Third-party exclusion*, made
 once (added to an older group when missing), styled by kind.
+`zone_map.exclusion_outer` gives the outer edge in Web Mercator;
+`core/crossing.find` asks the WFS for `troncon_de_route`,
+`troncon_de_voie_ferree` and `batiment` in its box (`wfs_box_url`), keeps
+what meets it (`verification.meets_outline`: in service, not fictive, not
+in a tunnel) and sums it up (`Crossing`), kept in the plan as long as the
+rings do not change (`Plan.same_rings`). The exclusion dialog runs it in a
+`QgsTask` (`crossing_runner`); `exclusion_dialog.sheet_part` gives the
+rings and what crosses them to the PDF sheet, whose `extra` takes a list
+of parts (an image may be None).
 `gui/zone_procedures.py` edits the days and the procedures, the details
 of the zone list them (`messages.plan_line`) and its summary carries the
 mark of the most urgent.
