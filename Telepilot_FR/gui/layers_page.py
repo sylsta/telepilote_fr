@@ -176,7 +176,9 @@ class LayersPage(QWidget):
                     )
                 theme.addChild(item)
                 self._items[source.id] = item
-            theme.setExpanded(True)
+            # Folded: the themes hold on one screen, and the box of each one
+            # tells whether some or all of its layers are ticked.
+            theme.setExpanded(False)
         header = self.tree.header()
         header.setStretchLastSection(False)
         header.setSectionResizeMode(0, qenum(QHeaderView, "ResizeMode.Stretch"))

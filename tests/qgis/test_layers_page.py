@@ -15,7 +15,7 @@ import zipfile
 import pytest
 from qgis.core import QgsProject, QgsSettings, QgsVectorLayer
 from qgis.gui import QgsLayerTreeMapCanvasBridge, QgsMapCanvas
-from qgis.PyQt.QtCore import QCoreApplication
+from qgis.PyQt.QtCore import QCoreApplication, Qt
 from qt_helpers import destroy
 from sia_data import NAME, raw_dataset
 
@@ -23,6 +23,7 @@ from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import layer_loader, sia_files
 from Telepilot_FR.gui import layers_page as page_module
 from Telepilot_FR.gui.layers_page import KEY_CHECKED, LayersPage, sia_folder
+from Telepilot_FR.toolbelt.compat import qenum
 
 
 def fake_factory(source, folder):
@@ -72,6 +73,11 @@ def _tree(project):
 
 def test_first_use_ticks_the_flight_preparation_set(page):
     assert page.checked_ids() == catalog.flight_prep_ids()
+    # The themes are folded; their box shows that some layers are ticked.
+    themes = [page.tree.topLevelItem(i) for i in range(page.tree.topLevelItemCount())]
+    assert themes and not any(theme.isExpanded() for theme in themes)
+    partly = qenum(Qt, "CheckState.PartiallyChecked")
+    assert any(theme.checkState(0) == partly for theme in themes)
     page.set_checked([])
     again = LayersPage(factory=fake_factory)
     assert again.checked_ids() == []  # the user's choice, even empty
@@ -508,7 +514,6 @@ def test_range_circles_scale_is_a_setting(page, project):
 
 
 def test_administrative_boundaries_have_no_fill():
-    from qgis.PyQt.QtCore import Qt
 
     from Telepilot_FR.gui import layer_styles
 

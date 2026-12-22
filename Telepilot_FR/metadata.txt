@@ -144,6 +144,7 @@ changelog=
         - procedure in an agglomeration: since 1 January 2026 (arrêté of 23 December 2025), the open category allows a flight for a professional activity there, declared to the prefect 10 to 30 working days before the first day of the flights (CERFA 15476, AlphaTango in the specific category); the procedure said such flights belonged to the specific category
         Changed:
         - the weather layers (wind arrows, AROME maps) are in their own group of the layer tree, Weather
+        - the themes of the Layers tab are folded when it opens; the box of each one tells whether some or all of its layers are ticked
         - the copy of a mission for another day keeps what other plugins keep in it (its FlyPath plan)
         - the Point tab is gone: a take-off point is now one of the places of the Mission tab, next to the drawn rectangle, the map view, the FlyPath mission and the flight zones; a single Checks section, and the weather at the point, at the take-off point of the flight zone or at the centre of the area
         - another day chosen after a check updates the sun and the UAS zones at once, without asking the services again; the time of the checks shown stays the one of the services' answers

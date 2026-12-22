@@ -29,7 +29,8 @@ couches, dans un sous-groupe par thème : *Réglementation*, *Espaces
 protégés*, *Population et sites sensibles*, *Obstacles et bâtiments*, *RTK et géodésie*, *Cadastre et Limites administratives*, *Relief* et *Fonds de carte*,
 de haut en bas, pour que la réglementation et les obstacles restent
 visibles au-dessus des fonds. La page présente les thèmes dans le même
-ordre. Un sous-groupe est créé avec sa première
+ordre, **repliés** : la flèche déplie un thème, et sa case dit si toutes ses
+couches sont cochées, ou seulement certaines. Un sous-groupe est créé avec sa première
 couche ; vous pouvez le renommer ou le déplacer, il reste utilisé pour les
 couches ajoutées ensuite.
 
