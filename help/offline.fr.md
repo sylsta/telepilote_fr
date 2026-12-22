@@ -4,7 +4,7 @@ Sur le terrain, il n'y a souvent pas de réseau. Avant de partir, préparez
 une **zone hors ligne** : les couches en ligne du projet sont téléchargées
 pour elle, et le projet peut ensuite utiliser ces copies sans réseau.
 Ajoutez d'abord au projet les couches utiles, depuis l'onglet **Couches**,
-puis ouvrez la section **Hors ligne** de l'onglet [Mission](zone.md). Ce sont les couches **visibles** du
+puis ouvrez la section **Hors ligne** de l'onglet [Mission](mission.md). Ce sont les couches **visibles** du
 projet qui sont emportées (celles cochées dans l'arbre des couches ; les
 coches de l'onglet Couches ne comptent pas) : décochez celles dont vous
 n'avez pas besoin sur le terrain, l'estimation suit.
@@ -17,7 +17,7 @@ une zone hors ligne (avec un avertissement si la zone est ancienne), avec
 
 Dans **Préparer une zone** :
 
-1. **Zone** : choisie en haut de l'onglet [Mission](zone.md) (rectangle
+1. **Zone** : choisie en haut de l'onglet [Mission](mission.md) (rectangle
    tracé, vue de la carte ou mission FlyPath). Une marge de 1 km est
    ajoutée autour. Tant que la section est affichée, la zone, marge
    comprise, est **entourée de pointillés bleus sur la carte** (couche *Zone hors ligne*,

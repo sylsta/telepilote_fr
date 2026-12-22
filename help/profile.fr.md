@@ -1,6 +1,6 @@
 # Profil de mission
 
-La section **Profil** de l'onglet [Mission](zone.md) trace, le long du trajet
+La section **Profil** de l'onglet [Mission](mission.md) trace, le long du trajet
 de la mission FlyPath, le sol, les bâtiments et les arbres, et le drone,
 avec les obstacles rencontrés.
 

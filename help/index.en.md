@@ -50,7 +50,7 @@ point picked, the FlyPath mission or a flight zone), for two sections:
 - **Wind**: the [forecast](wind.md) hour by hour at 10, 80 and 120 m, and
   a **wind map** of arrows around the point.
 
-**Mission**: the [area of the mission](zone.md), chosen once (drawn
+**Mission**: the [area of the mission](mission.md), chosen once (drawn
 rectangle, map view, FlyPath mission or the polygon of a flight zone),
 for four sections:
 
@@ -88,7 +88,7 @@ libraries, folders shared by your team (typically with Nextcloud). See
 - [Layers](layers.md)
 - [Flight zones](zones.md)
 - [Take-off point](point.md): [checks](verification.md), [wind](wind.md)
-- [Mission area](zone.md): [offline](offline.md), [data](download.md),
+- [Mission area](mission.md): [offline](offline.md), [data](download.md),
   [profile](profile.md)
 - [Drone inventory](drones.md), [flight log](flights.md),
   [remote pilots](pilots.md)

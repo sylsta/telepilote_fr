@@ -53,7 +53,7 @@ la carte, point cliqué, mission FlyPath ou zone de vol), pour deux sections :
 - **Vent** : la [prévision](wind.md) heure par heure à 10, 80 et 120 m, et
   une **carte du vent** en flèches autour du point.
 
-**Mission** : la [zone de la mission](zone.md), choisie une fois (rectangle
+**Mission** : la [zone de la mission](mission.md), choisie une fois (rectangle
 tracé, vue de la carte, mission FlyPath ou polygone d'une zone de vol),
 pour quatre sections :
 
@@ -96,7 +96,7 @@ bibliothèques](settings.md).
 - [Zones de vol](zones.md)
 - [Point de décollage](point.md) : [vérifications](verification.md),
   [vent](wind.md)
-- [Zone de mission](zone.md) : [hors ligne](offline.md),
+- [Zone de mission](mission.md) : [hors ligne](offline.md),
   [données](download.md), [profil](profile.md)
 - [Inventaire des drones](drones.md), [carnet de vol](flights.md),
   [télépilotes](pilots.md)

@@ -1,6 +1,6 @@
 # Mission profile
 
-The **Profile** section of the [Mission](zone.md) tab draws, along the flight
+The **Profile** section of the [Mission](mission.md) tab draws, along the flight
 path of the FlyPath mission, the ground, the buildings and trees, and the
 drone, with the obstacles met on the way.
 

@@ -100,7 +100,7 @@ nav:
   - Take-off point: point.md
   - Checks: verification.md
   - Wind: wind.md
-  - Mission area: zone.md
+  - Mission area: mission.md
   - Mission profile: profile.md
   - Working offline: offline.md
   - Data: download.md

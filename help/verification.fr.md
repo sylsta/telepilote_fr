@@ -30,7 +30,7 @@ proche, et les heures du soleil.
    panneau reste utilisable.
 
 Les mêmes vérifications se font sur la zone de mission dans la section
-**Vérifications** de l'onglet [Mission](zone.md) : un objet compte dès qu'il
+**Vérifications** de l'onglet [Mission](mission.md) : un objet compte dès qu'il
 touche la zone, et les distances se mesurent depuis le bord de la zone
 (0 à l'intérieur) ; la base Centipède la plus proche et le soleil sont
 ceux du centre de la zone. Une zone de 10 km de côté au plus peut être

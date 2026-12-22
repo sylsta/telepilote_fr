@@ -24,3 +24,8 @@ site/
 .vscode/
 /flypath-plus-conventions.md
 /telepilote-fr-backlog.md
+
+# Local samples and test material, not part of the plugin
+/arome_samples*/
+/*.qgz
+/Guide_categorie_*.pdf
