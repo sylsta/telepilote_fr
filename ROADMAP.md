@@ -10,19 +10,11 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 
 ## In progress
 
-- **Feedback on the first versions** (experimental): fixes, and checks of
-  every layer and service against the real data, with remote pilots.
-- **Mission tab**: place, day, category, drone and pilot chosen once for the
-  checks, the weather and the field, and missions saved in the libraries (a
-  place, a day, a team, the state of its checks, its sheet and its flights)
-  are done; next, the feedback of the remote pilots.
-- **Flight zones**: sites used again and again, kept in the libraries
-  (the core, the **Flight zones** tab and its use by the Mission
-  tab, the checks, the flight log, the procedures of each zone
-  with their deadlines from the days planned, the perimeter free of
-  uninvolved persons, and the exchange with FlyPath through FlyPath Plus
-  are done); next, feedback from the remote pilots in the field, and the
-  tethered drones (a radius of the tether plus 5 m).
+- **Feedback of remote pilots** on the first versions (experimental), on
+  real flights: the Mission and Flight zones tabs, the procedures and their
+  deadlines, and every layer and service against the real data.
+- **Tethered drones** in the third-party exclusion of a flight zone (a
+  radius of the tether plus 5 m).
 
 ## Planned
 

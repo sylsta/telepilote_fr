@@ -1164,8 +1164,13 @@ CATALOG: tuple[LayerSource, ...] = (
         # tile addresses of the offline download, see offline.tile_url).
         style="CORINE Land Cover",
         tile_matrix_set="PM_0_16",
-        # European Copernicus programme, French part produced by the SDES.
-        attribution="Copernicus (EEA) – SDES – IGN Géoplateforme",
+        # Free use, the source named in these words (data policy of the
+        # service, https://land.copernicus.eu/en/data-policy, read on
+        # 22 December 2026); French part produced by the SDES.
+        attribution=(
+            "European Union's Copernicus Land Monitoring Service information – "
+            "SDES – IGN Géoplateforme"
+        ),
         # Not ticked by default; its legend (the classes) is folded, as for
         # every image layer (layer_loader).
     ),
