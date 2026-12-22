@@ -17,6 +17,10 @@ servent :
 Changer un choix ne déclenche aucune requête : chaque section a son bouton,
 car chacune interroge d'autres services.
 
+Tant qu'aucun drone ou aucun télépilote n'est enregistré, une ligne en haut
+de l'onglet le dit, avec le bouton pour l'ajouter ([Premiers
+pas](installation.md#premiers-pas)).
+
 Un vol préparé peut être [enregistré](#enregistrer-une-mission) comme une
 **mission**, retrouvée plus tard et partagée avec l'équipe.
 

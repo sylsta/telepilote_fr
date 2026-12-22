@@ -58,7 +58,9 @@ Le tableau de la page des réglages liste les bibliothèques :
   sélectionnée** (ou double-cliquez). Cette liste n'apparaît que s'il y a
   quelque chose à ajouter. Quelques secondes après le démarrage de QGIS, un
   message signale aussi une fois chaque nouvelle bibliothèque trouvée, avec
-  un bouton qui ouvre cette page.
+  un bouton qui ouvre cette page ; les [Premiers
+  pas](installation.md#premiers-pas) la proposent aussi, avec un bouton pour
+  l'ajouter.
 - **Utiliser le nouveau dossier** : quand le dossier d'une bibliothèque
   d'équipe a été déplacé (votre dossier Nextcloud a été déplacé ou renommé,
   par exemple), son état indique *déplacée : trouvée dans …* ;

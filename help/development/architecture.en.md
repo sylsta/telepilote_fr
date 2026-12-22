@@ -59,10 +59,14 @@ Telepilot_FR/
 │   ├── library.py        Library (a folder, one sub-folder per item kind),
 │   │                     item folders registered by other plugins
 │   ├── library_info.py   shared identity file of a team library, discovery
+│   ├── first_steps.py    what is still to register before a first flight, and
+│   │                     when the First steps open by themselves
 │   └── nextcloud.py      what the Nextcloud desktop client leaves on disk
 ├── gui/
 │   ├── dock.py           the panel: one tab per feature (add_page), help
 │   │                     and settings buttons at the end of the tab bar
+│   ├── first_steps.py    the First steps window, and the line of the Mission
+│   │                     tab when a drone or a pilot is missing
 │   ├── drones_tab.py     the Team tab: Pilots, Drones, Flight log
 │   ├── drones_page.py    the drone inventory (list, details, actions)
 │   ├── flights_page.py   the flight log (list, form, totals, CSV, map)
@@ -128,6 +132,11 @@ position). When FlyPath is installed, the panel is tabified with FlyPath's
 (`telepilote_fr/dock_placed`) records it, and the layout saved by QGIS
 governs afterwards. As QGIS loads plugins in an unspecified order, the
 placement is attempted at `initGui` and again at `initializationCompleted`.
+
+The First steps window opens by itself once (`telepilote_fr/first_steps_seen`),
+when the panel is **in front**: with FlyPath's panel over it, it waits for the
+tab to be clicked (`visibilityChanged`). It never opens during the start of
+QGIS, over another window, or when a library declared cannot be read.
 
 Télépilote FR never changes anything of FlyPath. It only reads: the list
 of its drone models and its flight altitude (`core/flypath.py`, its panel

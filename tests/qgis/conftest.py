@@ -140,6 +140,7 @@ _KEYS = (
     preferences.KEY_DEFAULT_LIBRARY,
     preferences.KEY_USER_NAME,
     preferences.KEY_ANNOUNCED,
+    preferences.KEY_FIRST_STEPS,
     preferences.KEY_MISSION,
     preferences.KEY_MAP_LOCATION,
     preferences.KEY_MAP_PERSONAL_ID,

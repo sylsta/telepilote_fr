@@ -39,6 +39,7 @@ KEY_TEAM_LIBRARIES = f"{__slug__}/team_libraries"
 KEY_DEFAULT_LIBRARY = f"{__slug__}/default_library"
 KEY_USER_NAME = f"{__slug__}/user_name"
 KEY_ANNOUNCED = f"{__slug__}/announced_libraries"
+KEY_FIRST_STEPS = f"{__slug__}/first_steps_seen"
 KEY_OFFLINE_WARN_MB = f"{__slug__}/offline/warn_mb"
 KEY_OFFLINE_MAX_MB = f"{__slug__}/offline/max_mb"
 KEY_DOWNLOAD_WARN_MB = f"{__slug__}/downloads/warn_mb"
@@ -234,6 +235,15 @@ def announced_libraries() -> set[str]:
     """
     raw = QgsSettings().value(KEY_ANNOUNCED, "", type=str)
     return {item for item in raw.split(",") if item}
+
+
+def first_steps_seen() -> bool:
+    """Whether the First steps window has nothing more to say by itself."""
+    return QgsSettings().value(KEY_FIRST_STEPS, False, type=bool)
+
+
+def set_first_steps_seen() -> None:
+    QgsSettings().setValue(KEY_FIRST_STEPS, True)
 
 
 def mark_announced(ids) -> None:

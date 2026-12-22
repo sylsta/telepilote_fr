@@ -17,6 +17,10 @@ sections:
 Changing a choice asks nothing: each section has its own button, because each
 asks other services.
 
+As long as no drone or no remote pilot is registered, a line at the top of
+the tab says so, with the button to add it ([First
+steps](installation.md#first-steps)).
+
 A flight prepared can be [saved](#saving-a-mission) as a **mission**, found
 again later and shared with the team.
 

@@ -52,7 +52,8 @@ The table of the settings page lists the libraries:
   the selected library** (or double-click it). This list is only shown
   when there is something to add. A few seconds after QGIS starts, a
   message also tells you once about each new library found, with a button
-  opening this page.
+  opening this page; so do the [First steps](installation.md#first-steps),
+  with a button adding it.
 - **Use the new folder**: when the folder of a team library moved (your
   Nextcloud folder was moved or renamed, for instance), its status reads
   *moved: found in …*; select it and click this button to use the new

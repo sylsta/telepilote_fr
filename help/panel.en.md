@@ -32,6 +32,6 @@ The tabs **Mission**, **Pilots** and **Drones** are named in the singular or in
 the plural after what your libraries hold: one at most, or several.
 
 At the right end of the tab bar, two small buttons: **?** (this
-documentation, and *About Télépilote FR*: purpose of the plugin, its
+documentation, the [First steps](installation.md#first-steps), and *About Télépilote FR*: purpose of the plugin, its
 limits, sources of the data, links to the source code) and the gear
 (the settings). Both are also in *Plugins > Télépilote FR*.

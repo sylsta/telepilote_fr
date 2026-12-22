@@ -2784,6 +2784,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Missions</source>
         <translation>Missions</translation>
     </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="298"/>
+        <source>First steps…</source>
+        <translation>Premiers pas…</translation>
+    </message>
 </context>
 <context>
     <name>WindPage</name>
@@ -7035,6 +7040,157 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/date_cell.py" line="41"/>
         <source>Choose in a calendar</source>
         <translation>Choisir dans un calendrier</translation>
+    </message>
+</context>
+<context>
+    <name>FirstStepsDialog</name>
+    <message>
+        <location filename="../../gui/first_steps.py" line="52"/>
+        <source>First steps with Télépilote FR</source>
+        <translation>Premiers pas avec Télépilote FR</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="57"/>
+        <source>Three points to set once, to prepare flights. All of them can be changed later, in the Team tab and in the settings.</source>
+        <translation>Trois points à régler une fois pour préparer des vols. Tout peut être modifié plus tard, dans l&apos;onglet Équipe et dans les réglages.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="68"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="68"/>
+        <source>Remote pilot</source>
+        <translation>Télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="68"/>
+        <source>Drone</source>
+        <translation>Drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="91"/>
+        <source>Prepare a flight</source>
+        <translation>Préparer un vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="124"/>
+        <source>Add it</source>
+        <translation>Ajouter</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="126"/>
+        <source>Settings…</source>
+        <translation>Réglages…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="128"/>
+        <source>Team library…</source>
+        <translation>Bibliothèque d&apos;équipe…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="135"/>
+        <source>None yet. Give a name and the certificates, to be warned before they expire.</source>
+        <translation>Aucun pour l&apos;instant. Indiquer un nom et les certificats, pour être prévenu avant leur expiration.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="139"/>
+        <source>Add another…</source>
+        <translation>Ajouter un autre…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="139"/>
+        <source>Add a pilot…</source>
+        <translation>Ajouter un télépilote…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="145"/>
+        <source>None yet. Give its model and its class: the rules to apply depend on them.</source>
+        <translation>Aucun pour l&apos;instant. Indiquer son modèle et sa classe : les règles à appliquer en dépendent.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="149"/>
+        <source>Add a drone…</source>
+        <translation>Ajouter un drone…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="152"/>
+        <source>Everything is ready for a first flight, in the Mission tab.</source>
+        <translation>Tout est prêt pour un premier vol, dans l&apos;onglet Mission.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="158"/>
+        <source>This window opens by itself only once. It stays available with the “?” button of the panel.</source>
+        <translation>Cette fenêtre ne s&apos;ouvre d&apos;elle-même qu&apos;une fois. Elle reste accessible par le bouton « ? » du panneau.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="175"/>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="175"/>
+        <source>Later</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="180"/>
+        <source>“{}” was found in your Nextcloud: the drones and pilots of the team may already be there.</source>
+        <translation>Trouvée dans votre Nextcloud : « {} ». Les drones et les télépilotes de l&apos;équipe y sont peut-être déjà.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="185"/>
+        <source>Shared with the team: {}</source>
+        <translation>Partagée avec l&apos;équipe : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="186"/>
+        <source>Personal, on this computer. A team shares its own: a folder on Nextcloud or on a network drive.</source>
+        <translation>Personnelle, sur cet ordinateur. Une équipe partage la sienne : un dossier sur Nextcloud ou sur un lecteur réseau.</translation>
+    </message>
+</context>
+<context>
+    <name>SetupReminder</name>
+    <message>
+        <location filename="../../gui/first_steps.py" line="209"/>
+        <source>Not everything can be read in: {}. Network drive unplugged, or files of Nextcloud not downloaded?</source>
+        <translation>Tout ne peut pas être lu dans : {}. Lecteur réseau débranché, ou fichiers de Nextcloud non téléchargés ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="241"/>
+        <source>Settings…</source>
+        <translation>Réglages…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="244"/>
+        <source>No drone and no remote pilot registered yet.</source>
+        <translation>Aucun drone ni télépilote enregistré.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="245"/>
+        <source>First steps…</source>
+        <translation>Premiers pas…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="247"/>
+        <source>No drone registered yet.</source>
+        <translation>Aucun drone enregistré.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="248"/>
+        <source>Add a drone…</source>
+        <translation>Ajouter un drone…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="250"/>
+        <source>No remote pilot registered yet.</source>
+        <translation>Aucun télépilote enregistré.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/first_steps.py" line="251"/>
+        <source>Add a pilot…</source>
+        <translation>Ajouter un télépilote…</translation>
     </message>
 </context>
 </TS>

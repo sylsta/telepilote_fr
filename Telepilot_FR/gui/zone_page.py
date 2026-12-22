@@ -68,6 +68,7 @@ from Telepilot_FR.gui.area_picker import AreaPicker, PlacePoint
 from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.exclusion_dialog import sheet_part as exclusion_sheet_part
 from Telepilot_FR.gui.field_page import FieldPage
+from Telepilot_FR.gui.first_steps import SetupReminder
 from Telepilot_FR.gui.mission_actions_row import MissionActionsRow
 from Telepilot_FR.gui.mission_bar import Choices, MissionBar
 from Telepilot_FR.gui.mission_header import MissionHeader
@@ -216,6 +217,9 @@ class ZonePage(QWidget):
             )
         )
         layout.addWidget(self.intro_label)
+        # A drone or a pilot still to register (filled by the plugin).
+        self.reminder = SetupReminder()
+        layout.addWidget(self.reminder)
         layout.addWidget(self.missions)
         layout.addWidget(self.picker)
         layout.addWidget(self.header)

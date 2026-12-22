@@ -45,7 +45,13 @@ from qgis.PyQt.QtCore import (
     QUrl,
 )
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
-from qgis.PyQt.QtWidgets import QDockWidget, QMenu, QPushButton, QToolButton
+from qgis.PyQt.QtWidgets import (
+    QApplication,
+    QDockWidget,
+    QMenu,
+    QPushButton,
+    QToolButton,
+)
 
 from Telepilot_FR import api
 from Telepilot_FR.__about__ import (
@@ -55,13 +61,16 @@ from Telepilot_FR.__about__ import (
     __uri_documentation__,
 )
 from Telepilot_FR.core import annotators, zone_actions
+from Telepilot_FR.core.first_steps import Setup
+from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.library_info import discover_libraries, find_moved
-from Telepilot_FR.core.nextcloud import read_sync_folders
+from Telepilot_FR.core.nextcloud import pending_files, read_sync_folders
 from Telepilot_FR.gui import style
 from Telepilot_FR.gui.about_page import AboutDialog
 from Telepilot_FR.gui.dock import TelepiloteDock
 from Telepilot_FR.gui.drones_page import DronesPage
 from Telepilot_FR.gui.drones_tab import DronesTab
+from Telepilot_FR.gui.first_steps import FirstStepsDialog
 from Telepilot_FR.gui.flights_page import FlightLogPage
 from Telepilot_FR.gui.layers_page import LayersPage
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
@@ -87,6 +96,11 @@ KEY_DOCK_PLACED = f"{__slug__}/dock_placed"
 #: QGIS has started (milliseconds): reading folders must never slow down
 #: the start of QGIS.
 ANNOUNCE_DELAY_MS = 5000
+#: The same when the plugin is installed or enabled while QGIS runs.
+ENABLED_DELAY_MS = 500
+#: Another window is open (the plugin manager, after an installation): the
+#: First steps wait for its end, looked at with this period.
+RETRY_DELAY_MS = 1000
 
 
 class TelepiloteFrPlugin:
@@ -107,6 +121,10 @@ class TelepiloteFrPlugin:
         self.settings_factory = None
         # Set by unload(): a delayed call (QTimer) must then do nothing.
         self._unloaded = False
+        # QGIS has started: the First steps may open (_offer_first_steps).
+        self._started = False
+        self.first_steps: FirstStepsDialog | None = None
+        self._found: list = []  # team libraries found and not added
         self._install_translator()
 
     @staticmethod
@@ -242,6 +260,15 @@ class TelepiloteFrPlugin:
         # A flight noted changes the totals of the zones, and what is flown.
         self.drones_tab.log.flightsChanged.connect(self.zone_page.missions.refresh)
         self.drones_tab.log.flightsChanged.connect(self.zones_page.flights_changed)
+        # What is still to register before a first flight.
+        reminder = self.zone_page.reminder
+        reminder.stepsRequested.connect(self.show_first_steps)
+        reminder.settingsRequested.connect(self.open_settings)
+        reminder.droneRequested.connect(self._new_drone)
+        reminder.pilotRequested.connect(self._new_pilot)
+        self.drones_page.dronesChanged.connect(self._setup_changed)
+        self.drones_tab.pilots.pilotsChanged.connect(self._setup_changed)
+        self._setup_changed()
         annotators.set_error_handler(self._annotator_failed)
         zone_actions.set_error_handler(self._zone_action_failed)
         api._set_plugin(self)
@@ -266,6 +293,13 @@ class TelepiloteFrPlugin:
         )
         self.action_help.triggered.connect(self.open_documentation)
 
+        self.action_first_steps = QAction(
+            QgsApplication.getThemeIcon("mActionToggleEditing.svg"),
+            self.tr("First steps…"),
+            main_window,
+        )
+        self.action_first_steps.triggered.connect(self.show_first_steps)
+
         self.action_about = QAction(
             QgsApplication.getThemeIcon("mActionHelpAbout.svg"),
             self.tr("About Télépilote FR…"),
@@ -278,6 +312,7 @@ class TelepiloteFrPlugin:
         self.help_button = style.tool_button("help", self.tr("Help and about"))
         help_menu = QMenu(self.help_button)
         help_menu.addAction(self.action_help)
+        help_menu.addAction(self.action_first_steps)
         help_menu.addAction(self.action_about)
         self.help_button.setMenu(help_menu)
         self.help_button.setPopupMode(
@@ -291,6 +326,7 @@ class TelepiloteFrPlugin:
             self.action_show,
             self.action_settings,
             self.action_help,
+            self.action_first_steps,
             self.action_about,
         ]
         for action in self._actions:
@@ -304,10 +340,22 @@ class TelepiloteFrPlugin:
 
         self._place_dock()
         self.iface.initializationCompleted.connect(self._on_initialization_completed)
+        # The panel shown for the first time, maybe long after the start.
+        self.dock.visibilityChanged.connect(
+            lambda visible: self._offer_first_steps() if visible else None
+        )
+        if main_window.isVisible():
+            # Installed or enabled while QGIS runs: the signal above, sent at
+            # the end of the start of QGIS, will not come.
+            QTimer.singleShot(ENABLED_DELAY_MS, self._on_started)
 
     def unload(self):
         """Remove everything ``initGui`` added (called on disable/reload)."""
         self._unloaded = True
+        if self.first_steps is not None:
+            self.first_steps.close()
+            self.first_steps.deleteLater()
+            self.first_steps = None
         api._set_plugin(None)
         annotators.set_error_handler(None)
         zone_actions.set_error_handler(None)
@@ -366,7 +414,15 @@ class TelepiloteFrPlugin:
         self._place_dock()
         # The search for team libraries reads folders: it is delayed a few
         # seconds so that it never slows down the start of QGIS.
-        QTimer.singleShot(ANNOUNCE_DELAY_MS, self._announce_libraries)
+        QTimer.singleShot(ANNOUNCE_DELAY_MS, self._on_started)
+
+    def _on_started(self) -> None:
+        """QGIS is up: what may be said to the user is said."""
+        if self._unloaded or self._started:
+            return  # disabled before the timer fired, or already said
+        self._started = True
+        self._offer_first_steps()
+        self._announce_libraries()
 
     def _flypath_dock(self) -> QDockWidget | None:
         """FlyPath's panel, if FlyPath is loaded."""
@@ -397,8 +453,118 @@ class TelepiloteFrPlugin:
         settings.setValue(KEY_DOCK_PLACED, True)
 
     # ------------------------------------------------------------------
+    # First steps (core/first_steps.py)
+    # ------------------------------------------------------------------
+    def _setup(self) -> Setup:
+        """What the libraries hold, as read by the Team tab."""
+        reached = {lib.key for lib in self.drones_page._available_libraries()}
+        return Setup(
+            drones=tuple(drone.name for drone, _library in self.drones_page.drones()),
+            pilots=tuple(pilot.name for pilot in self.drones_tab.pilots.pilots()),
+            unread=tuple(
+                library.name
+                for library in self.drones_page.libraries
+                if not library.personal
+                and (
+                    library.key not in reached
+                    or pending_files(library.drones_dir)
+                    or pending_files(library.pilots_dir)
+                )
+            ),
+        )
+
+    def _setup_changed(self) -> None:
+        """A drone, a pilot or a library more or less."""
+        if self._unloaded or self.drones_page is None:
+            return
+        setup = self._setup()
+        self.zone_page.reminder.show_setup(setup)
+        if self.first_steps is not None and self.first_steps.isVisible():
+            self._fill_first_steps(setup)
+
+    def _offer_first_steps(self) -> bool:
+        """Open the First steps by themselves, once, for who starts from
+        nothing and has the panel in front of them; True when it is done."""
+        if self._unloaded or not self._started or preferences.first_steps_seen():
+            return False
+        setup = self._setup()
+        if setup.settles():
+            preferences.set_first_steps_seen()
+            return False
+        if not setup.opens_window(seen=False) or not self.dock.isUserVisible():
+            return False
+        if QApplication.activeModalWidget() is not None:
+            QTimer.singleShot(RETRY_DELAY_MS, self._offer_first_steps)
+            return False
+        self.show_first_steps()
+        return True
+
+    def show_first_steps(self) -> None:
+        """Open the window, or bring it back to the front."""
+        if self.first_steps is None:
+            window = self.first_steps = FirstStepsDialog(self.iface.mainWindow())
+            window.addLibraryRequested.connect(self._add_found_library)
+            window.settingsRequested.connect(self.open_settings)
+            window.pilotRequested.connect(self._new_pilot)
+            window.droneRequested.connect(self._new_drone)
+            window.missionRequested.connect(lambda: self.dock.show_page(self.zone_page))
+        preferences.set_first_steps_seen()
+        self._found, _moved = self._look_for_libraries()
+        self._fill_first_steps(self._setup())
+        self.first_steps.show()
+        self.first_steps.raise_()
+        self.first_steps.activateWindow()
+
+    def _fill_first_steps(self, setup: Setup) -> None:
+        teams = [lib for lib in self.drones_page.libraries if not lib.personal]
+        keys = {library.key for library in teams}
+        self._found = [
+            f for f in self._found if Library(f.info.name, f.root).key not in keys
+        ]
+        self.first_steps.show_setup(setup, [lib.name for lib in teams], self._found)
+
+    def _add_found_library(self, found) -> None:
+        """The library of the team found in the Nextcloud folders."""
+        library = Library(
+            name=found.info.name,
+            root=found.root,
+            id=found.info.id,
+            description=found.info.description,
+        )
+        teams = preferences.team_libraries()
+        if library.key not in {lib.key for lib in teams}:
+            preferences.set_team_libraries([*teams, library])
+        preferences.mark_announced([found.info.id])
+        self._settings_applied()  # the lists are read again, then this window
+
+    # ------------------------------------------------------------------
     # Team libraries
     # ------------------------------------------------------------------
+    @staticmethod
+    def _look_for_libraries() -> tuple[list, list]:
+        """``(new, moved)``: the team libraries of the Nextcloud folders that
+        are not in the settings, and those of the settings whose folder is
+        missing but was found elsewhere."""
+        try:
+            found = discover_libraries([f.local_path for f in read_sync_folders()])
+        except OSError:
+            return [], []
+        team = preferences.team_libraries()
+        known_ids = {lib.id for lib in team if lib.id}
+        known_keys = {lib.key for lib in team}
+        new = [
+            f
+            for f in found
+            if f.info.id not in known_ids
+            and str(f.root.expanduser().resolve()) not in known_keys
+        ]
+        moved = [
+            lib
+            for lib in team
+            if not lib.available() and find_moved(lib.id, found) is not None
+        ]
+        return new, moved
+
     def _announce_libraries(self):
         """Tell the user about team libraries found in the Nextcloud folders.
 
@@ -415,29 +581,13 @@ class TelepiloteFrPlugin:
         """
         if self._unloaded:
             return  # the plugin was disabled before the timer fired
-        try:
-            folders = read_sync_folders()
-            found = discover_libraries([f.local_path for f in folders])
-        except OSError:
-            return
-        if not found:
-            return
-        team = preferences.team_libraries()
-        known_ids = {lib.id for lib in team if lib.id}
-        known_keys = {lib.key for lib in team}
+        new, moved = self._look_for_libraries()
+        if self.first_steps is not None and self.first_steps.isVisible():
+            # The First steps say it, with the button to add it.
+            preferences.mark_announced(f.info.id for f in new)
+            new = []
         announced = preferences.announced_libraries()
-        new = [
-            f
-            for f in found
-            if f.info.id not in known_ids
-            and str(f.root.expanduser().resolve()) not in known_keys
-            and f.info.id not in announced
-        ]
-        moved = [
-            lib
-            for lib in team
-            if not lib.available() and find_moved(lib.id, found) is not None
-        ]
+        new = [f for f in new if f.info.id not in announced]
         if not new and not moved:
             return
 

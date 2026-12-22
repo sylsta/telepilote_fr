@@ -44,6 +44,7 @@ def test_without_flypath_the_panel_goes_right(iface):
     assert plugin.dock.tabs.cornerWidget() is plugin.dock.corner
     assert plugin.help_button.menu().actions() == [
         plugin.action_help,
+        plugin.action_first_steps,
         plugin.action_about,
     ]
     submenu = next(
@@ -154,6 +155,7 @@ def test_menu_toolbar_and_unload(iface):
         __title__,
         "Settings…",
         "Help",
+        "First steps…",
         "About Télépilote FR…",
     ]
     assert plugin.action_show in iface.toolbar_actions

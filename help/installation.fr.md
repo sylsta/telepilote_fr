@@ -30,6 +30,35 @@ un ZIP*.
 - le panneau **Télépilote FR** est affiché : à côté de celui de FlyPath si
   FlyPath est installé, à droite sinon.
 
+## Premiers pas
+
+La première fois que le panneau est affiché, si aucun drone ni télépilote
+n'est enregistré, la fenêtre **Premiers pas** s'ouvre. Elle liste trois
+points à régler une fois, chacun avec son bouton et un ✓ quand il est fait :
+
+1. **Bibliothèque** : l'endroit où sont gardées les données. Si votre équipe
+   partage déjà une bibliothèque synchronisée sur cet ordinateur par
+   Nextcloud, son nom est donné : cliquez sur **Ajouter**, et les drones et
+   télépilotes de l'équipe sont là sans rien saisir. Sinon, tout est gardé
+   dans votre bibliothèque personnelle ; **Bibliothèque d'équipe…** ouvre les
+   [réglages](settings.md) pour en créer ou en ajouter une partagée.
+2. **Télépilote** : votre nom et vos [certificats](pilots.md), pour être
+   prévenu avant leur expiration.
+3. **Drone** : sa [fiche](drones.md), avec son modèle et sa classe : les
+   règles à appliquer en dépendent.
+
+**Plus tard** ferme la fenêtre ; elle ne s'ouvre plus d'elle-même. Pour la
+rouvrir : **?** au bout de la barre d'onglets, puis *Premiers pas…*. Tant
+qu'il manque un drone ou un télépilote, une ligne en haut de l'onglet
+[Mission](mission.md) le dit, avec le bouton pour l'ajouter.
+
+La fenêtre ne s'ouvre pas quand une bibliothèque de vos réglages ne peut pas
+être lue (lecteur réseau débranché, fichiers de Nextcloud pas encore
+téléchargés) : vos drones y sont peut-être, et la ligne de l'onglet Mission
+dit de quelle bibliothèque il s'agit.
+
+## Langue
+
 L'interface suit la langue de QGIS : en français quand QGIS est en
 français, en anglais sinon.
 
