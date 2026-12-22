@@ -67,6 +67,27 @@ SIA_NO_RESTRICTION = "NO_RESTRICTION"
 
 _HEIGHT = re.compile(r"(\d+)\s*m", re.IGNORECASE)
 
+#: Reference altitude of an aerodrome, in the remark of a zone of the drone
+#: restriction map ("Altitude de référence de la plateforme : 275 m",
+#: checked on the WFS on 22 December 2026). The height limits of such a
+#: zone are counted from that altitude, not from the ground (arrêté
+#: « espace » of 3 December 2020, articles 7.1 and 8.1; DSAC guides of the
+#: open category, annex 4, and of the specific category, § 18.1 b and
+#: annex 4): over a ground 35 m above it, a limit of 60 m leaves 25 m above
+#: the ground. The zones without it (the 50 m of a civil control zone,
+#: the low flying areas of the military) count from the ground.
+_REFERENCE = re.compile(
+    r"altitude\s+de\s+r[ée]f[ée]rence[^:0-9]*:?\s*(-?\d+(?:[.,]\d+)?)\s*m\b",
+    re.IGNORECASE,
+)
+
+
+def reference_altitude(remark: Any) -> float | None:
+    """The reference altitude of the aerodrome written in the remark of a
+    zone of the drone restriction map, in metres, or None."""
+    match = _REFERENCE.search(_text(remark))
+    return float(match.group(1).replace(",", ".")) if match else None
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -142,15 +163,27 @@ def sia_zones(properties: Iterable[Mapping[str, Any]] | None) -> Finding:
 def drone_restrictions(properties: Iterable[Mapping[str, Any]] | None) -> Finding:
     """Restrictions for the open category and model aircraft (Géoportail map:
     ``limite`` such as "Vol interdit *" or "Hauteur maximale de vol de 50 m *",
-    ``remarque`` such as the reference altitude of the aerodrome).
+    ``remarque`` such as the reference altitude of the aerodrome, from which
+    the height of such a zone is counted: :func:`reference_altitude`).
 
-    The lowest height limit is given in ``facts["max_height_m"]``.
+    Facts, when height limits are found:
+
+    * ``max_height_m``: the lowest height written on the map, whatever it
+      is counted from (the sentence of the page);
+    * ``ground_height_m``: the lowest of the heights counted from the
+      ground (zones without a reference altitude);
+    * ``ceiling_m``: the lowest altitude the drone may reach in a zone of
+      an aerodrome (its reference altitude plus its height), with
+      ``ceiling_height_m`` and ``ceiling_reference_m`` of that zone. Over a
+      ground higher than the aerodrome, it leaves less than the height
+      written above the ground.
     """
     if properties is None:
         return Finding(UNKNOWN)
     items, heights = [], []
     for zone in properties:
         limit = _text(zone.get("limite"))
+        remark = _text(zone.get("remarque"))
         height = None
         if "interdit" in limit.lower():
             status = FORBIDDEN
@@ -164,12 +197,32 @@ def drone_restrictions(properties: Iterable[Mapping[str, Any]] | None) -> Findin
             {
                 "status": status,
                 "limit": limit,
-                "remark": _text(zone.get("remarque")),
+                "remark": remark,
                 "height_m": height,
+                "reference_m": reference_altitude(remark),
             }
         )
     items.sort(key=lambda item: (SEVERITY.index(item["status"]), item["height_m"] or 0))
-    facts = {"max_height_m": min(heights)} if heights else {}
+    facts: dict[str, Any] = {}
+    if heights:
+        facts["max_height_m"] = min(heights)
+    ground = [
+        i["height_m"]
+        for i in items
+        if i["height_m"] is not None and i["reference_m"] is None
+    ]
+    if ground:
+        facts["ground_height_m"] = min(ground)
+    ceilings = [
+        (i["reference_m"] + i["height_m"], i)
+        for i in items
+        if i["height_m"] is not None and i["reference_m"] is not None
+    ]
+    if ceilings:
+        altitude, zone = min(ceilings, key=lambda pair: pair[0])
+        facts["ceiling_m"] = altitude
+        facts["ceiling_height_m"] = zone["height_m"]
+        facts["ceiling_reference_m"] = zone["reference_m"]
     return Finding(worst(i["status"] for i in items), tuple(items), facts)
 
 

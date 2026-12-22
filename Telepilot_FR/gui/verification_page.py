@@ -924,15 +924,26 @@ class VerificationPage(QWidget):
                 )
             return self.tr("Flight prohibited on the drone restriction map."), details
         if finding.status == checks.LIMITED:
-            height = finding.facts.get("max_height_m")
-            if height is not None:
-                return (
-                    self.tr("Maximum height {} m on the drone restriction map.").format(
-                        height
-                    ),
-                    details,
+            facts = finding.facts
+            height = facts.get("max_height_m")
+            if height is None:
+                return self.tr("Restricted on the drone restriction map."), details
+            text = self.tr("Maximum height {} m on the drone restriction map.").format(
+                height
+            )
+            if facts.get("ceiling_m") is not None:
+                # Near an aerodrome the height is counted from its reference
+                # altitude (arrêté « espace »), not from the ground.
+                text += " " + self.tr(
+                    "Near an aerodrome, {:.0f} m above its reference altitude of "
+                    "{:.0f} m: at most {:.0f} m of altitude, whatever the ground "
+                    "(less above a ground higher than the aerodrome)."
+                ).format(
+                    facts["ceiling_height_m"],
+                    facts["ceiling_reference_m"],
+                    facts["ceiling_m"],
                 )
-            return self.tr("Restricted on the drone restriction map."), details
+            return text, details
         if report.is_area:
             return self.tr("Nothing in the area on the drone restriction map."), []
         return self.tr("Nothing at the point on the drone restriction map."), []

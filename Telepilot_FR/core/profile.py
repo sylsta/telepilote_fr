@@ -29,7 +29,11 @@ drone above the ground, its lowest clearance above the surface and where
 it goes above a height limit (:func:`height_limit`: the
 :data:`OPEN_MAX_HEIGHT_M` of the open category, 120 m from the closest
 point of the surface of the earth, or less: the height limit of the
-flight zone, or of a drone restriction found by the checks).
+flight zone, or of a drone restriction found by the checks). Near an
+aerodrome, the restriction map counts its heights from the reference
+altitude of the aerodrome, not from the ground: such a limit is a
+:class:`Ceiling`, an altitude the drone stays under, which leaves less
+height above a ground higher than the aerodrome (:meth:`HeightLimit.at`).
 
 :func:`zone_fit` tells whether the path stays inside the outline of a
 flight zone: where it leaves it, and how close to its edge it passes
@@ -85,14 +89,17 @@ OBSTACLE_BUFFER_M = 50.0
 #: Highest height above the ground in the open category (m).
 OPEN_MAX_HEIGHT_M = 120.0
 
-#: Kinds of obstacle.
 #: Distance to the edge of a flight zone under which the path is said to
-#: pass close to it (accuracy of the positioning, drift in the wind).
+#: pass close to it (accuracy of the positioning, drift in the wind). It is
+#: also the least width of the intervention zone around the flight
+#: geography in the standard scenarios of the specific category (DSAC guide
+#: of the specific category, annex 5).
 ZONE_EDGE_MARGIN_M = 10.0
 
 #: Where a height limit comes from (:class:`HeightLimit`).
 LIMIT_OPEN, LIMIT_ZONE, LIMIT_RESTRICTION = "open", "zone", "restriction"
 
+#: Kinds of obstacle.
 POWER_LINE = "power_line"
 STRUCTURE = "structure"
 
@@ -211,43 +218,146 @@ class Profile:
         """True if the drone goes higher than the open category allows."""
         return self.above(OPEN_MAX_HEIGHT_M)
 
-    def above(self, limit_m: float) -> bool:
-        """True if the drone goes higher than ``limit_m`` above the ground."""
-        highest = self.max_above_ground()
-        return highest is not None and highest > limit_m
+    def allowed(self, limit: HeightLimit | float) -> list[float | None]:
+        """Height allowed above the ground at each sample by ``limit`` (a
+        :class:`HeightLimit`, or a height in metres)."""
+        if not isinstance(limit, HeightLimit):
+            return [float(limit)] * len(self.samples)
+        return [limit.at(ground) for ground in self.ground]
 
-    def spans_above(self, limit_m: float) -> list[tuple[float, float, float]]:
-        """``(from, to, highest)`` of each part of the path where the drone
-        is higher than ``limit_m`` above the ground (distances from the
-        start, height above the ground)."""
-        heights = self.above_ground()
-        return _spans(
-            self.samples,
-            [h if h is not None and h > limit_m else None for h in heights],
-        )
+    def above(self, limit: HeightLimit | float) -> bool:
+        """True if the drone goes higher than ``limit`` (a
+        :class:`HeightLimit`, or a height above the ground in metres)."""
+        return bool(self.spans_above(limit))
+
+    def spans_above(self, limit: HeightLimit | float) -> list[LimitSpan]:
+        """Each part of the path where the drone is higher than ``limit``
+        allows (a :class:`HeightLimit`, or a height above the ground in
+        metres), as a :class:`LimitSpan`."""
+        ceiling = limit.ceiling if isinstance(limit, HeightLimit) else None
+        spans: list[LimitSpan] = []
+        current: dict[str, Any] | None = None
+        for sample, height, allowed, ground in zip(
+            self.samples, self.above_ground(), self.allowed(limit), self.ground
+        ):
+            if height is None or allowed is None or height <= allowed:
+                if current is not None:
+                    spans.append(LimitSpan(**current))
+                    current = None
+                continue
+            excess = height - allowed
+            # The ceiling of the aerodrome is what is passed here when it
+            # leaves less than the height limits counted from the ground.
+            by_ceiling = (
+                ceiling is not None
+                and ground is not None
+                and ceiling.altitude_m - ground < limit.height_m
+            )
+            if current is None:
+                current = {
+                    "start_m": sample.distance_m,
+                    "end_m": sample.distance_m,
+                    "highest_m": height,
+                    "excess_m": excess,
+                    "ceiling": by_ceiling,
+                }
+                continue
+            current["end_m"] = sample.distance_m
+            current["highest_m"] = max(current["highest_m"], height)
+            if excess > current["excess_m"]:
+                current["excess_m"] = excess
+                current["ceiling"] = by_ceiling
+        if current is not None:
+            spans.append(LimitSpan(**current))
+        return spans
+
+
+@dataclass(frozen=True)
+class LimitSpan:
+    """A part of the path where the drone is higher than the limit allows.
+
+    :ivar start_m: where it starts, from the start of the path.
+    :ivar end_m: where it ends.
+    :ivar highest_m: the highest height of the drone above the ground there.
+    :ivar excess_m: the most the drone goes over the limit there.
+    :ivar ceiling: True if, where it goes the most over, the limit is the
+        ceiling of an aerodrome (:class:`Ceiling`).
+    """
+
+    start_m: float
+    end_m: float
+    highest_m: float
+    excess_m: float
+    ceiling: bool = False
+
+
+@dataclass(frozen=True)
+class Ceiling:
+    """A height limit of the restriction map counted from the reference
+    altitude of an aerodrome (``height_m`` above ``reference_m``), not
+    from the ground: the drone stays under :attr:`altitude_m` whatever the
+    ground under it (arrêté « espace », articles 7.1 and 8.1; DSAC guide of
+    the specific category, § 18.1 b and annex 4)."""
+
+    height_m: float
+    reference_m: float
+
+    @property
+    def altitude_m(self) -> float:
+        """The altitude the drone stays under."""
+        return self.reference_m + self.height_m
 
 
 @dataclass(frozen=True)
 class HeightLimit:
-    """The height limit of a flight above the ground, and where it comes
-    from (:data:`LIMIT_OPEN`, :data:`LIMIT_ZONE`, :data:`LIMIT_RESTRICTION`)."""
+    """The height limit of a flight above the ground, where it comes from
+    (:data:`LIMIT_OPEN`, :data:`LIMIT_ZONE`, :data:`LIMIT_RESTRICTION`),
+    and the ceiling of an aerodrome when the checks found one."""
 
     height_m: float
     source: str = LIMIT_OPEN
+    ceiling: Ceiling | None = None
+
+    def at(self, ground_m: float | None) -> float:
+        """The height allowed above a ground of altitude ``ground_m``: the
+        height limit, or less under the ceiling of an aerodrome (the height
+        limit when the ground is not known)."""
+        if self.ceiling is None or ground_m is None:
+            return self.height_m
+        return min(self.height_m, self.ceiling.altitude_m - ground_m)
 
 
 def height_limit(
-    zone_m: float | None = None, restriction_m: float | None = None
+    zone_m: float | None = None,
+    restriction_m: float | None = None,
+    ceiling: Ceiling | None = None,
 ) -> HeightLimit:
-    """The lowest of the limits that apply: the 120 m of the open category,
-    the height limit of the flight zone, and the lowest limit of the drone
-    restrictions found by the checks (an equal limit keeps the first)."""
+    """The lowest of the limits counted from the ground: the 120 m of the
+    open category, the height limit of the flight zone, and the lowest
+    limit counted from the ground of the drone restrictions found by the
+    checks (an equal limit keeps the first); with the ceiling of an
+    aerodrome, if any, which applies along the path with the ground under
+    it (:meth:`HeightLimit.at`)."""
     found = [HeightLimit(OPEN_MAX_HEIGHT_M, LIMIT_OPEN)]
     if zone_m:
         found.append(HeightLimit(float(zone_m), LIMIT_ZONE))
     if restriction_m:
         found.append(HeightLimit(float(restriction_m), LIMIT_RESTRICTION))
-    return min(found, key=lambda limit: limit.height_m)
+    lowest = min(found, key=lambda limit: limit.height_m)
+    return HeightLimit(lowest.height_m, lowest.source, ceiling)
+
+
+def ceiling_of(facts: Mapping[str, Any] | None) -> Ceiling | None:
+    """The ceiling of an aerodrome in the facts of the drone restrictions
+    found by the checks (:func:`Telepilot_FR.core.checks.drone_restrictions`),
+    or None."""
+    if not facts:
+        return None
+    height = facts.get("ceiling_height_m")
+    reference = facts.get("ceiling_reference_m")
+    if height is None or reference is None:
+        return None
+    return Ceiling(float(height), float(reference))
 
 
 @dataclass

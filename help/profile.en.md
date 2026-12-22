@@ -41,7 +41,14 @@ drone, with the obstacles met on the way.
   comes near it: the lowest of the 120 m of the open category, the height
   limit of the [flight zone](zones.md) chosen as mission area, and the
   lowest limit of the drone restrictions found by the
-  [checks](verification.md) of the area.
+  [checks](verification.md) of the area. Near an aerodrome, the restriction
+  map counts its height from the **reference altitude of the aerodrome**
+  (written in its remark), not from the ground: the drone stays under that
+  altitude, so the line follows it and leaves less height above a ground
+  higher than the aerodrome (for example 60 m above an aerodrome at 300 m
+  leave 25 m over a ground at 335 m). The heights without a reference
+  altitude, such as the 50 m of a civil control zone, are counted from the
+  ground.
 
 Hover the chart to read the values at a point of the path.
 
@@ -50,11 +57,13 @@ Hover the chart to read the values at a point of the path.
 Under the chart: the length of the path and the altitude of the take-off
 point, the lowest and highest heights of the drone above the ground, the
 lowest clearance above the buildings and trees, and each obstacle with its
-distance from the start; the height limit and where it comes from. A
-warning, in red, says where the drone goes higher than the limit (from
-where to where along the path, and how high), when the ground or the
-surface is above it (a path that goes into a slope: terrain follow off),
-and a line says what could not be read.
+distance from the start; the height limit and where it comes from, and
+near an aerodrome the altitude not to pass and the height it leaves along
+the path. A warning, in red, says where the drone goes higher than the
+limit (from where to where along the path, and how high, or how far over
+the altitude of the aerodrome), when the ground or the surface is above
+it (a path that goes into a slope: terrain follow off), and a line says
+what could not be read.
 
 ## In the flight zone
 

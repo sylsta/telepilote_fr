@@ -323,9 +323,15 @@ request), reads the LiDAR HD surface models downloaded in the Data section
 FlyPath measures its heights. The chart is drawn with QPainter (no
 plotting library). The height limit (`height_limit`) is the lowest of the
 open category, the flight zone chosen in the area picker of the Mission
-tab and the drone restrictions of the checks shown there
-(`facts["max_height_m"]`), given to `ProfilePage` as callables by
-`ZonePage`; `spans_above` gives the parts of the path above it.
+tab and the drone restrictions of the checks shown there counted from the
+ground (`facts["ground_height_m"]`); the lowest ceiling of an aerodrome
+(`facts["ceiling_m"]`, a height counted from the reference altitude read
+in the remark of the restriction map, `checks.reference_altitude`) is a
+`Ceiling` of the limit, which `HeightLimit.at(ground)` turns into the
+height left above the ground at each sample. Both are given to
+`ProfilePage` as callables by `ZonePage`; `spans_above` gives the parts of
+the path above the limit (`LimitSpan`: where, how high, by how much, and
+whether the ceiling is what is passed).
 `zone_fit` compares the samples with the outline of the zone
 (`verification.inside_outline`, `outline_edge_distance`). The checks page
 of the Mission tab adds `ProfilePage.sheet_part()` (title, chart drawn in

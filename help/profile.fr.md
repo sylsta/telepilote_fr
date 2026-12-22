@@ -43,7 +43,14 @@ avec les obstacles rencontrés.
   drone s'en approche : la plus basse des 120 m de la catégorie Ouverte,
   de la hauteur maximale de la [zone de vol](zones.md) choisie comme zone
   de la mission, et de la plus basse des restrictions drones trouvées par
-  les [vérifications](verification.md) de la zone.
+  les [vérifications](verification.md) de la zone. Près d'un aérodrome, la
+  carte des restrictions compte sa hauteur depuis l'**altitude de
+  référence de l'aérodrome** (écrite dans sa remarque), pas depuis le sol :
+  le drone reste sous cette altitude, la ligne la suit et laisse moins de
+  hauteur au-dessus d'un sol plus haut que l'aérodrome (par exemple 60 m
+  au-dessus d'un aérodrome à 300 m laissent 25 m sur un sol à 335 m). Les
+  hauteurs sans altitude de référence, comme les 50 m d'une zone de
+  contrôle civile, se comptent depuis le sol.
 
 Survolez le graphique pour lire les valeurs en un point du trajet.
 
@@ -53,11 +60,13 @@ Sous le graphique : la longueur du trajet et l'altitude du point de
 décollage, les hauteurs du drone au-dessus du sol, la plus basse et la
 plus haute, la plus petite marge au-dessus des bâtiments et des arbres, et
 chaque obstacle avec sa distance au départ ; la hauteur maximale et sa
-provenance. Un avertissement, en rouge, signale où le drone dépasse la
-hauteur maximale (de quel point à quel point du trajet, et jusqu'à quelle
-hauteur), quand le sol ou la surface passe au-dessus de lui (un trajet qui
-entre dans une pente : suivi de terrain désactivé), et une ligne dit ce
-qui n'a pas pu être lu.
+provenance, et près d'un aérodrome l'altitude à ne pas dépasser et la
+hauteur qu'elle laisse le long du trajet. Un avertissement, en rouge,
+signale où le drone dépasse la hauteur maximale (de quel point à quel
+point du trajet, et jusqu'à quelle hauteur, ou de combien il dépasse
+l'altitude de l'aérodrome), quand le sol ou la surface passe au-dessus de
+lui (un trajet qui entre dans une pente : suivi de terrain désactivé), et
+une ligne dit ce qui n'a pas pu être lu.
 
 ## Dans la zone de vol
 

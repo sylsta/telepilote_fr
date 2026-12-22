@@ -292,9 +292,11 @@ class ProfileChart(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.profile: profile.Profile | None = None
-        #: Height limit above the ground drawn as a dashed line (the 120 m
-        #: of the open category, or the lower limit that applies).
-        self.limit_m: float = profile.OPEN_MAX_HEIGHT_M
+        #: Height limit drawn as a dashed line (the 120 m of the open
+        #: category, or the lower limit that applies, under the ceiling of an
+        #: aerodrome if any), and its height above the ground.
+        self.limit = profile.height_limit()
+        self.limit_m: float = self.limit.height_m
         self.setMinimumHeight(180)
         self.setSizePolicy(
             qenum(QSizePolicy, "Policy.Expanding"),
@@ -306,11 +308,30 @@ class ProfileChart(QWidget):
         return QSize(320, 220)
 
     def set_profile(
-        self, value: profile.Profile | None, limit_m: float | None = None
+        self,
+        value: profile.Profile | None,
+        limit: profile.HeightLimit | float | None = None,
     ) -> None:
+        """Show ``value`` with ``limit`` (a :class:`~profile.HeightLimit`, a
+        height above the ground in metres, or None for the 120 m of the
+        open category)."""
         self.profile = value
-        self.limit_m = limit_m or profile.OPEN_MAX_HEIGHT_M
+        if not isinstance(limit, profile.HeightLimit):
+            limit = profile.HeightLimit(float(limit or profile.OPEN_MAX_HEIGHT_M))
+        self.limit = limit
+        self.limit_m = limit.height_m
         self.update()
+
+    def limit_line(self) -> list[float | None]:
+        """Altitude of the limit at each sample: the ground plus the height
+        allowed there."""
+        p = self.profile
+        if p is None:
+            return []
+        return [
+            g + allowed if g is not None else None
+            for g, allowed in zip(p.ground, p.allowed(self.limit))
+        ]
 
     # Ranges -------------------------------------------------------------
     def ranges(self) -> tuple[float, float, float, float] | None:
@@ -327,11 +348,15 @@ class ProfileChart(QWidget):
         if not values:
             return None
         ymin, ymax = min(values), max(values)
-        highest = p.max_above_ground()
-        # The limit line only when the drone comes near it.
-        show_limit = highest is not None and highest >= self.limit_m - 30
+        # The limit line only when the drone comes within 30 m of it.
+        show_limit = any(
+            h is not None and allowed is not None and h >= allowed - 30
+            for h, allowed in zip(p.above_ground(), p.allowed(self.limit))
+        )
         if show_limit:
-            ymax = max(ymax, max(g for g in p.ground if g is not None) + self.limit_m)
+            line = [v for v in self.limit_line() if v is not None]
+            if line:
+                ymax = max(ymax, max(line))
         pad = max(5.0, (ymax - ymin) * 0.08)
         return max(p.length_m, 1.0), ymin - pad, ymax + pad, float(show_limit)
 
@@ -463,8 +488,7 @@ class ProfileChart(QWidget):
             pen = QPen(LIMIT, 1.2)
             pen.setStyle(qenum(Qt, "PenStyle.DashLine"))
             painter.setPen(pen)
-            limit = [g + self.limit_m if g is not None else None for g in p.ground]
-            for run in polyline(limit):
+            for run in polyline(self.limit_line()):
                 painter.drawPolyline(run)
         # Obstacles: a line crossed from the ground up, a structure as a bar
         # of its height (10 m drawn when the BD TOPO gives none).
@@ -546,6 +570,7 @@ class ProfilePage(QWidget):
         altitude: Callable | None = None,
         zone: Callable | None = None,
         restriction_height: Callable | None = None,
+        restriction_ceiling: Callable | None = None,
     ):
         """
         :param runner: ``runner(waypoints, height_m, on_done)``
@@ -558,8 +583,13 @@ class ProfilePage(QWidget):
             (the Mission tab gives the zone chosen in its area picker):
             its height limit applies, and the path is compared with its
             outline.
-        :param restriction_height: returns the lowest height limit of the
-            drone restrictions found by the checks of the area, or None.
+        :param restriction_height: returns the lowest height limit counted
+            from the ground of the drone restrictions found by the checks of
+            the area, or None.
+        :param restriction_ceiling: returns the lowest ceiling of an
+            aerodrome found by the checks of the area (a
+            :class:`~Telepilot_FR.core.profile.Ceiling`: a height counted
+            from the reference altitude of the aerodrome), or None.
         """
         super().__init__(parent)
         self._project = project
@@ -568,6 +598,7 @@ class ProfilePage(QWidget):
         self._altitude = altitude or flypath.altitude
         self._zone = zone or (lambda: None)
         self._restriction_height = restriction_height or (lambda: None)
+        self._restriction_ceiling = restriction_ceiling or (lambda: None)
         self._flights: list[list[profile.Waypoint]] = []
         self._flypath_altitude: float | None = None
         self._busy = False
@@ -729,12 +760,14 @@ class ProfilePage(QWidget):
         zone = self._zone()
         self.zone = zone
         self.limit = profile.height_limit(
-            zone.max_height_m if zone is not None else None, self._restriction_height()
+            zone.max_height_m if zone is not None else None,
+            self._restriction_height(),
+            self._restriction_ceiling(),
         )
         self.fit = (
             profile.zone_fit(result.samples, zone.outline) if zone is not None else None
         )
-        self.chart.set_profile(result, self.limit.height_m)
+        self.chart.set_profile(result, self.limit)
         warnings, lines = self.texts(result)
         self.warning_label.setText("\n".join(warnings))
         self.warning_label.setVisible(bool(warnings))
@@ -777,12 +810,60 @@ class ProfilePage(QWidget):
                     limit.height_m, self.limit_source(limit)
                 )
             )
-            for start, end, top in result.spans_above(limit.height_m):
+            ceiling = limit.ceiling
+            if ceiling is not None:
+                allowed = [
+                    a
+                    for a, g in zip(result.allowed(limit), result.ground)
+                    if g is not None
+                ]
+                lines.append(
+                    self.tr(
+                        "Near an aerodrome: {:.0f} m above its reference altitude "
+                        "of {:.0f} m, so at most {:.0f} m of altitude, counted "
+                        "from the aerodrome and not from the ground."
+                    ).format(ceiling.height_m, ceiling.reference_m, ceiling.altitude_m)
+                )
+                if allowed and min(allowed) < limit.height_m:
+                    lines.append(
+                        self.tr(
+                            "With the ground under the path, it leaves from {:.0f} "
+                            "to {:.0f} m above the ground."
+                        ).format(
+                            # Below 0, the ceiling is under the ground there.
+                            max(0.0, min(allowed)),
+                            max(0.0, min(max(allowed), limit.height_m)),
+                        )
+                    )
+            for span in result.spans_above(limit):
+                if span.ceiling:
+                    warnings.append(
+                        self.tr(
+                            "Above the altitude of {:.0f} m allowed near the "
+                            "aerodrome ({:.0f} m above its reference altitude of "
+                            "{:.0f} m) from {:.0f} to {:.0f} m from the start, up "
+                            "to {:.0f} m over it."
+                        ).format(
+                            ceiling.altitude_m,
+                            ceiling.height_m,
+                            ceiling.reference_m,
+                            span.start_m,
+                            span.end_m,
+                            span.excess_m,
+                        )
+                    )
+                    continue
                 warnings.append(
                     self.tr(
                         "Above the limit of {:.0f} m ({}) from {:.0f} to {:.0f} m "
                         "from the start, up to {:.0f} m above the ground."
-                    ).format(limit.height_m, self.limit_source(limit), start, end, top)
+                    ).format(
+                        limit.height_m,
+                        self.limit_source(limit),
+                        span.start_m,
+                        span.end_m,
+                        span.highest_m,
+                    )
                 )
             if lowest < 0:
                 warnings.append(
@@ -862,7 +943,7 @@ class ProfilePage(QWidget):
         image = QImage(1200, 480, qenum(QImage, "Format.Format_ARGB32"))
         image.fill(QColor("white"))
         chart = ProfileChart()
-        chart.set_profile(self.profile, self.limit.height_m)
+        chart.set_profile(self.profile, self.limit)
         # Black texts on the white page, whatever the theme of QGIS.
         palette = chart.palette()
         palette.setColor(style.palette_role("WindowText"), QColor("black"))

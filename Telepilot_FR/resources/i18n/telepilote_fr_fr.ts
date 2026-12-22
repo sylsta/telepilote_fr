@@ -3900,6 +3900,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The area is {:.1f} km a side: {} km at most can be checked. Draw a smaller rectangle or zone.</source>
         <translation>La zone fait {:.1f} km de côté : {} km au plus peuvent être vérifiés. Tracez un rectangle ou une zone plus petits.</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="937"/>
+        <source>Near an aerodrome, {:.0f} m above its reference altitude of {:.0f} m: at most {:.0f} m of altitude, whatever the ground (less above a ground higher than the aerodrome).</source>
+        <translation>Près d&apos;un aérodrome, {:.0f} m au-dessus de son altitude de référence de {:.0f} m : au plus {:.0f} m d&apos;altitude, quel que soit le sol (moins au-dessus d&apos;un sol plus haut que l&apos;aérodrome).</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -4369,6 +4374,21 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/profile_page.py" line="878"/>
         <source>Profile of flight {} of the FlyPath mission</source>
         <translation>Profil du vol {} de la mission FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="819"/>
+        <source>Near an aerodrome: {:.0f} m above its reference altitude of {:.0f} m, so at most {:.0f} m of altitude, counted from the aerodrome and not from the ground.</source>
+        <translation>Près d&apos;un aérodrome : {:.0f} m au-dessus de son altitude de référence de {:.0f} m, soit au plus {:.0f} m d&apos;altitude, comptés depuis l&apos;aérodrome et non depuis le sol.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="827"/>
+        <source>With the ground under the path, it leaves from {:.0f} to {:.0f} m above the ground.</source>
+        <translation>Avec le sol sous le trajet, cela laisse de {:.0f} à {:.0f} m au-dessus du sol.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="839"/>
+        <source>Above the altitude of {:.0f} m allowed near the aerodrome ({:.0f} m above its reference altitude of {:.0f} m) from {:.0f} to {:.0f} m from the start, up to {:.0f} m over it.</source>
+        <translation>Au-dessus de l&apos;altitude de {:.0f} m permise près de l&apos;aérodrome ({:.0f} m au-dessus de son altitude de référence de {:.0f} m) de {:.0f} à {:.0f} m du départ, jusqu&apos;à {:.0f} m au-delà.</translation>
     </message>
 </context>
 <context>

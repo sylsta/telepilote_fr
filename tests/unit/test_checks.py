@@ -2,6 +2,8 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """Tests of the statuses of the Verification page."""
 
+import pytest
+
 from Telepilot_FR.core import checks
 from Telepilot_FR.core.checks import CLEAR, FORBIDDEN, LIMITED, NOTE, UNKNOWN
 
@@ -51,9 +53,44 @@ def test_drone_restrictions():
     assert found.status == LIMITED
     assert found.facts["max_height_m"] == 30
     assert found.items[0]["height_m"] == 30
+    assert found.facts["ground_height_m"] == 30
+    assert "ceiling_m" not in found.facts
     forbidden = checks.drone_restrictions([{"limite": "Vol interdit *"}])
     assert forbidden.status == FORBIDDEN
     assert forbidden.facts == {}
+
+
+def test_reference_altitude_of_aerodromes():
+    """Near an aerodrome the height of the restriction map is counted from
+    its reference altitude, written in the remark (as on the WFS)."""
+    assert checks.reference_altitude(
+        "Altitude de référence de la plateforme : 275 m"
+    ) == pytest.approx(275)
+    assert checks.reference_altitude("altitude de reference : 42,5 m") == 42.5
+    assert checks.reference_altitude("Notification préalable obligatoire") is None
+    assert checks.reference_altitude(None) is None
+    found = checks.drone_restrictions(
+        [
+            # Civil control zone: 50 m above the ground, no remark.
+            {"limite": "Hauteur maximale de vol de 50 m *", "remarque": None},
+            # Two aerodromes: 60 m above 480 m, 30 m above 42 m.
+            {
+                "limite": "Hauteur maximale de vol de 60 m *",
+                "remarque": "Altitude de référence de la plateforme : 480 m",
+            },
+            {
+                "limite": "Hauteur maximale de vol de 30 m *",
+                "remarque": "Altitude de référence de la plateforme : 42 m",
+            },
+        ]
+    )
+    assert found.facts["max_height_m"] == 30  # the lowest height written
+    assert found.facts["ground_height_m"] == 50  # the control zone
+    # The lowest ceiling is the second aerodrome: 42 + 30 = 72 m.
+    assert found.facts["ceiling_m"] == 72
+    assert found.facts["ceiling_height_m"] == 30
+    assert found.facts["ceiling_reference_m"] == 42
+    assert [i["reference_m"] for i in found.items] == [42, None, 480]
 
 
 def test_zicad():

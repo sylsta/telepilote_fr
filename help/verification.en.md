@@ -54,7 +54,7 @@ the flight.
 | Check | Source | What is looked for |
 | --- | --- | --- |
 | UAS zones (SIA) | the dataset imported in the [Layers](layers.md#uas-geographical-zones-of-the-sia) tab, cycle in force on the chosen day | the zones whose horizontal outline contains the point, with their restriction, their vertical limits, and the site of their authority; an outdated cycle is flagged |
-| Drone restrictions | Géoplateforme WFS, `carte_restriction_drones_lf` (DGAC) | the restriction containing the point: flight prohibited, or the maximum height read in its text (`limite`), and its remark |
+| Drone restrictions | Géoplateforme WFS, `carte_restriction_drones_lf` (DGAC) | the restriction containing the point: flight prohibited, or the maximum height read in its text (`limite`), and its remark; near an aerodrome, the remark gives its reference altitude, from which the height is counted (not from the ground) |
 | ZICAD | Géoplateforme WFS (SGDSN) | a zone where capturing data from an aircraft is forbidden without a derogation, even where flying is allowed |
 | Protected areas | Géoplateforme WFS, the nine PatriNat feature types of the [Layers](layers.md#protected-areas-patrinat-geoplateforme-wfs) tab | the protected areas containing the point, with their INPN page, where their rules are |
 | Public forests | Géoplateforme WFS, `ONF.FORETS_PUBLIQUES` (ONF) | the public forests containing the point: forests of the State (domaniales) or other public forests (communal…) |

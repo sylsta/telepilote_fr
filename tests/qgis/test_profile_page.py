@@ -250,13 +250,14 @@ def test_height_limit_and_flight_zone(qgis_app):
             (LON - 0.0003, LAT + half),
         ],
     )
-    restriction = []
+    restriction, ceiling = [], []
     page = ProfilePage(
         runner=SyncRunner(),
         flights=lambda: flights,
         altitude=lambda: 50,
         zone=lambda: zone,
         restriction_height=lambda: restriction[0] if restriction else None,
+        restriction_ceiling=lambda: ceiling[0] if ceiling else None,
     )
     try:
         assert page.sheet_part() is None  # nothing computed yet
@@ -286,6 +287,24 @@ def test_height_limit_and_flight_zone(qgis_app):
         summary = page.summary_label.text()
         assert "The path stays inside the flight zone 'Vignes'." in summary
         assert "from the edge of the zone" not in summary  # 22 m away
+
+        # Near an aerodrome: 20 m above its reference altitude of 120 m, so
+        # at most 140 m of altitude whatever the ground; the drone flies at
+        # 150 m (50 m above the take-off point, at 100 m).
+        restriction.clear()
+        zone.max_height_m = None
+        ceiling.append(profile.Ceiling(20, 120))
+        page.compute()
+        assert (
+            "Above the altitude of 140 m allowed near the aerodrome (20 m above "
+            "its reference altitude of 120 m) from 0 to"
+        ) in page.warning_label.text()
+        assert (
+            "Near an aerodrome: 20 m above its reference altitude of 120 m"
+        ) in page.summary_label.text()
+        assert page.chart.limit.ceiling == profile.Ceiling(20, 120)
+        line = page.chart.limit_line()
+        assert line[0] == pytest.approx(140) and line[-1] == pytest.approx(140)
     finally:
         page.shutdown()
         destroy(page)

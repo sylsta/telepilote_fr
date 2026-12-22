@@ -45,6 +45,7 @@ Changed: the "Range" entry in the legend of the Centipède bases is unfolded whe
 Fixed: texts still naming the former Download page or the Layers "page" (settings, checks): they name the Data section of the Mission tab and the Layers tab
 Fixed: an answer of Open-Meteo arriving after the plugin was unloaded (wind forecast, wind map) is ignored instead of reaching a destroyed page
 Changed: the Zone tab is renamed Mission, to tell the area of a mission from the flight zones to come
+Fixed: near an aerodrome, the heights of the drone restriction map are counted from the reference altitude of the aerodrome written in its remark, not from the ground (arrêté « espace »; DSAC guides, annex 4): the checks say so, and the Profile keeps the drone under that altitude along the path, which leaves less height above a ground higher than the aerodrome (warning: from where to where, and by how much); the heights without a reference altitude (control zones, military low flying areas) are still counted from the ground
 
 ## 0.1.2 - 2026-12-19
 

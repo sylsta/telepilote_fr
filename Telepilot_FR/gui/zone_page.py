@@ -34,7 +34,7 @@ from __future__ import annotations
 
 from qgis.PyQt.QtWidgets import QFormLayout, QTabWidget, QVBoxLayout, QWidget
 
-from Telepilot_FR.core import offline, verification
+from Telepilot_FR.core import offline, profile, verification
 from Telepilot_FR.gui.area_picker import AreaPicker
 from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.offline_page import OfflinePage
@@ -100,6 +100,7 @@ class ZonePage(QWidget):
             runner=profile_runner,
             zone=lambda: self.picker.zone(),
             restriction_height=lambda: self._restriction_height(),
+            restriction_ceiling=lambda: self._restriction_ceiling(),
         )
         self.checks.extra_parts = lambda: self.profile.sheet_part()
         self.sections = QTabWidget()
@@ -147,16 +148,26 @@ class ZonePage(QWidget):
         super().hideEvent(event)
         self.picker.set_outline_visible(False)
 
-    def _restriction_height(self):
-        """The lowest height limit of the drone restrictions found by the
-        checks shown (over the area), or None."""
+    def _restriction_facts(self) -> dict:
+        """The facts of the drone restrictions found by the checks shown
+        (over the area), or an empty dict."""
         report = self.checks.report
         if report is None:
-            return None
+            return {}
         found = next(
             (r for r in report.results if r.check == verification.RESTRICTIONS), None
         )
-        return found.finding.facts.get("max_height_m") if found else None
+        return dict(found.finding.facts) if found else {}
+
+    def _restriction_height(self):
+        """The lowest height limit counted from the ground of the drone
+        restrictions found by the checks shown, or None."""
+        return self._restriction_facts().get("ground_height_m")
+
+    def _restriction_ceiling(self):
+        """The lowest ceiling of an aerodrome found by the checks shown
+        (a height counted from its reference altitude), or None."""
+        return profile.ceiling_of(self._restriction_facts())
 
     def shutdown(self) -> None:
         """The plugin is unloaded: downloads cancelled, outline and drawing

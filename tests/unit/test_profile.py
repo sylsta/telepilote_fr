@@ -188,10 +188,45 @@ def test_height_limits():
     # ground rises 80 m (Services): from 50 m above the ground to 10 m.
     result = profile.run(_flight((50, 90)), 50, Services())
     assert result.above(40) and not result.above(60)
-    ((start, end, highest),) = result.spans_above(45)
-    assert start == 0 and 90 < end < 110
-    assert highest == pytest.approx(50)
+    (span,) = result.spans_above(45)
+    assert span.start_m == 0 and 90 < span.end_m < 110
+    assert span.highest_m == pytest.approx(50)
+    assert span.excess_m == pytest.approx(5)
+    assert not span.ceiling
     assert result.spans_above(60) == []
+    assert result.spans_above(profile.height_limit(80, 45)) == [span]
+
+
+def test_ceiling_of_an_aerodrome():
+    """A height counted from the reference altitude of an aerodrome: the
+    drone stays under one altitude, whatever the ground (the example of the
+    DSAC guide: 60 m over a ground 35 m above the aerodrome leaves 25 m)."""
+    ceiling = profile.Ceiling(60, 65)
+    assert ceiling.altitude_m == 125
+    limit = profile.height_limit(None, None, ceiling)
+    assert limit.height_m == 120 and limit.ceiling == ceiling
+    assert limit.at(100) == 25  # the ground 35 m above the aerodrome
+    assert limit.at(10) == 115
+    assert limit.at(None) == 120
+    assert profile.ceiling_of(None) is None
+    assert profile.ceiling_of({"ceiling_height_m": 30}) is None
+    assert profile.ceiling_of(
+        {"ceiling_m": 72, "ceiling_height_m": 30, "ceiling_reference_m": 42}
+    ) == profile.Ceiling(30, 42)
+    # The ground rises from 100 to 180 m; the drone flies 30 m above the
+    # take-off point (130 m of altitude) under a ceiling of 125 m: above it
+    # all along, by 5 m; the height above the ground falls from 30 to -50 m.
+    result = profile.run(_flight((30, 30)), 30, Services())
+    allowed = result.allowed(limit)
+    assert allowed[0] == pytest.approx(25) and allowed[-1] == pytest.approx(-55, abs=1)
+    (span,) = result.spans_above(limit)
+    assert span.start_m == 0 and span.ceiling
+    assert span.excess_m == pytest.approx(5, abs=0.5)
+    # Counted from the ground, the same 60 m would not be passed.
+    assert not result.above(60)
+    # A ceiling high enough is not passed; the 120 m still applies.
+    high = profile.height_limit(None, None, profile.Ceiling(100, 200))
+    assert not result.above(high)
 
 
 def test_zone_fit():
