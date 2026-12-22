@@ -50,12 +50,17 @@ JSON layout of a drone file (format version 1)
       "signalling": "builtin",
       "signalling_id": "1581F5FHD23...",
       "notes": "Lab drone, kept in cabinet B",
+      "deadlines": [{"kind": "insurance", "until": "2027-06-30", "number": "",
+                     "obtained": "", "note": "Contract 1234"}],
       "created": "2026-12-10T18:20:00+00:00",
       "modified": "2026-12-10T18:20:00+00:00",
       "modified_by": "Sylvain"
     }
 
 Empty texts are written as ``""`` and an unknown mass as ``null``.
+``deadlines`` (insurance, AlphaTango registration, maintenance… with their
+ends of validity, see :mod:`Telepilot_FR.core.deadline`) is only written
+when the drone has some.
 ``serial``, ``operator_number``, ``registration`` and ``signalling_id``
 identify an aircraft or its operator: they are :data:`SENSITIVE_KEYS`,
 removed by :func:`public_dict` when a drone is exported for people
@@ -80,6 +85,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from Telepilot_FR.core.deadline import Deadline
+from Telepilot_FR.core.deadline import read_list as read_deadlines
 from Telepilot_FR.core.item import (
     ItemFormatError,
     new_id,
@@ -141,6 +148,7 @@ _KNOWN_KEYS = {
     "signalling",
     "signalling_id",
     "notes",
+    "deadlines",
     "created",
     "modified",
     "modified_by",
@@ -199,6 +207,8 @@ class Drone:
     signalling: str = ""
     signalling_id: str = ""
     notes: str = ""
+    #: Dated papers of the aircraft (core/deadline.py DRONE_KINDS).
+    deadlines: list[Deadline] = field(default_factory=list)
     id: str = field(default_factory=new_id)
     created: str = field(default_factory=now_iso)
     modified: str = field(default_factory=now_iso)
@@ -276,6 +286,8 @@ class Drone:
                 "modified_by": self.modified_by,
             }
         )
+        if self.deadlines:
+            data["deadlines"] = [d.to_dict() for d in self.deadlines]
         # An unreadable original value (see from_dict) is written back as
         # long as the user did not set the field.
         for key in _KEPT_WHEN_UNSET:
@@ -343,6 +355,7 @@ class Drone:
             signalling=signalling,
             signalling_id=text("signalling_id"),
             notes=text("notes"),
+            deadlines=read_deadlines(data.get("deadlines")),
             id=item_id,
             created=text("created") or now_iso(),
             modified=text("modified") or text("created") or now_iso(),

@@ -32,6 +32,7 @@ row, paragraphs in the details, a warning before deletion) through
 from __future__ import annotations
 
 import html
+from datetime import date
 from pathlib import Path
 
 from qgis.PyQt.QtCore import Qt, QUrl, pyqtSignal
@@ -56,6 +57,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR.core import annotators, flypath
+from Telepilot_FR.core import deadline as deadlines
 from Telepilot_FR.core import drone as drone_rules
 from Telepilot_FR.core.drone import Drone, public_dict
 from Telepilot_FR.core.item import ItemFormatError, slugify
@@ -460,6 +462,12 @@ class DronesPage(QWidget):
             )
         else:
             badges = [a.badge for a in annotators.annotations(drone) if a.badge]
+            # A paper out of date, or soon (core/deadline.py).
+            state = deadlines.worst_state(drone.deadlines, date.today())
+            if state == deadlines.EXPIRED:
+                badges.insert(0, "✕ " + self.tr("paper out of date"))
+            elif state == deadlines.SOON:
+                badges.insert(0, "⚠ " + self.tr("paper to renew"))
             item.setData(
                 COL_NAME,
                 SUBTITLE_ROLE,
@@ -565,6 +573,15 @@ class DronesPage(QWidget):
                 )
             )
         )
+        if drone.deadlines:
+            today = date.today()
+            parts.append(
+                "<p>{}</p>".format(
+                    "<br>".join(
+                        esc(messages.deadline_line(d, today)) for d in drone.deadlines
+                    )
+                )
+            )
         codes = drone_rules.reminders(drone)
         if codes:
             parts.append(

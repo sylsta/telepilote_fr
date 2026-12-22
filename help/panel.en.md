@@ -24,7 +24,7 @@ panel automatically again.
 | Flight zones | the [flight zones](zones.md) of the team: sites used again and again, with their outline, take-off points and height limit, shown on the map |
 | Point | the [take-off point](point.md), chosen once, with two sections: Checks ([what the data say](verification.md) there: UAS zones, restrictions, ZICAD, protected areas, distances, Centipède base, sun) and Wind ([forecast](wind.md) hour by hour at 10, 80 and 120 m, and wind map around the point) |
 | Mission | the [area of the mission](zone.md), chosen once, with four sections: Offline ([offline areas](offline.md): the layers of the area downloaded for the field, the project switched to them and back) and Data ([data to keep and process](download.md): LiDAR HD models and point clouds, RGE ALTI, BD TOPO) and Checks (the same [checks](verification.md) over the area), and Profile (the [profile](profile.md) of the FlyPath mission: ground, buildings and trees, drone, obstacles) |
-| Drones | two sections: Inventory (the team's [drone inventory](drones.md)) and Flight log (the [flights](flights.md) of the team, with their totals by drone) |
+| Drones | three sections: Inventory (the team's [drone inventory](drones.md)), Flight log (the [flights](flights.md) of the team, with their totals by drone) and Pilots (the [remote pilots](pilots.md) and their certificates); above them, what expires soon |
 
 At the right end of the tab bar, two small buttons: **?** (this
 documentation, and *About Télépilote FR*: purpose of the plugin, its

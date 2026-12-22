@@ -186,3 +186,60 @@ def reminders_notice() -> str:
         "Indicative reminders, based on the French rules known to this "
         "version: only the official texts count.",
     )
+
+
+# ----------------------------------------------------------------------
+# Deadlines (core/deadline.py)
+# ----------------------------------------------------------------------
+def deadline_kind_label(kind: str) -> str:
+    """Name of a kind of certificate or paper."""
+    from Telepilot_FR.core import deadline as deadlines
+
+    texts = {
+        deadlines.OPEN_A1_A3: _translate("Messages", "OPEN A1/A3 certificate"),
+        deadlines.OPEN_A2: _translate("Messages", "OPEN A2 (BAPD)"),
+        deadlines.CATS: _translate("Messages", "CATS (standard scenarios)"),
+        deadlines.CATT: _translate("Messages", "CATT (former national certificate)"),
+        deadlines.PRACTICAL: _translate("Messages", "Practical training"),
+        deadlines.INSURANCE: _translate("Messages", "Liability insurance"),
+        deadlines.REGISTRATION: _translate("Messages", "AlphaTango registration"),
+        deadlines.MAINTENANCE: _translate("Messages", "Maintenance"),
+        deadlines.OTHER: _translate("Messages", "Other"),
+    }
+    return texts.get(kind, kind)
+
+
+def deadline_state_text(item, on) -> str:
+    """``⚠ expired on 2026-11-30``, ``⚠ until 2027-01-15 (24 days)``,
+    ``until 2028-04-01``, or ``no end date``."""
+    from Telepilot_FR.core import deadline as deadlines
+
+    state = item.state(on)
+    if state == deadlines.NO_DATE:
+        return _translate("Messages", "no end date")
+    if state == deadlines.EXPIRED:
+        return "✕ " + _translate("Messages", "expired on {}").format(item.until)
+    if state == deadlines.SOON:
+        return "⚠ " + _translate("Messages", "until {} ({} days)").format(
+            item.until, item.days_left(on)
+        )
+    return _translate("Messages", "until {}").format(item.until)
+
+
+def deadline_line(item, on) -> str:
+    """``OPEN A1/A3 certificate: until 2028-04-01``."""
+    return f"{deadline_kind_label(item.kind)}: {deadline_state_text(item, on)}"
+
+
+def pilot_issue_text(code: str, pilot_name: str, category: str) -> str:
+    """Why the pilot of a flight is not covered (deadline.pilot_issue)."""
+    from Telepilot_FR.core import deadline as deadlines
+
+    if code == deadlines.CERTIFICATE_EXPIRED:
+        return _translate(
+            "Messages",
+            "The certificate of {} for {} is out of date on the day of the flight.",
+        ).format(pilot_name, category)
+    return _translate(
+        "Messages", "No certificate of {} covers the category {} (Pilots section)."
+    ).format(pilot_name, category)

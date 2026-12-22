@@ -197,7 +197,7 @@ class TelepiloteFrPlugin:
         )
         # Info icons next to the catalogue layers in the QGIS layer tree.
         self.source_indicators = SourceIndicators(self.iface.layerTreeView())
-        # The drones: the inventory and the flight log, as two sections.
+        # The drones: the inventory, the flight log and the pilots.
         self.drones_page = DronesPage(settings_opener=self.open_settings)
         self.drones_tab = DronesTab(
             inventory=self.drones_page,
@@ -206,7 +206,7 @@ class TelepiloteFrPlugin:
         self.dock.add_page(
             self.drones_tab,
             self.tr("Drones"),
-            self.tr("The team's drone inventory and flight log"),
+            self.tr("The team's drone inventory, flight log and remote pilots"),
         )
         # "Log this flight" of the checks (Point and Mission): the flight log,
         # on a new flight filled in from them.

@@ -59,18 +59,22 @@ for four sections:
   drone](profile.md) along the flight path of the FlyPath mission, with
   the obstacles and the 120 m limit.
 
-**Drones**: two sections:
+**Drones**: three sections, under a line listing what expires soon:
 
 - **Inventory**: the team's [drone inventory](drones.md): model, class,
   mass, serial number, operator number, AlphaTango registration and
   electronic signalling device, with reminders of the French rules and
   the flights and hours of each drone;
 - **Flight log**: the [flights](flights.md) of the team, with their drone,
-  pilot, place, category and the result of the checks; CSV export and map.
+  pilot, place, category and the result of the checks; CSV export and map;
+- **Pilots**: the [remote pilots](pilots.md) of the team and their
+  certificates (OPEN A1/A3, OPEN A2, CATS…) with their ends of validity,
+  checked when a flight is logged, as the papers of the drones
+  (insurance, registration, maintenance).
 
-The data of the team (drones, flights, flight zones) are kept in **libraries**: a
-personal library in your QGIS profile, and team libraries, folders shared
-by your team (typically with Nextcloud). See
+The data of the team (drones, flights, flight zones, pilots) are kept in
+**libraries**: a personal library in your QGIS profile, and team
+libraries, folders shared by your team (typically with Nextcloud). See
 [Settings and libraries](settings.md).
 
 ## Where to start
@@ -82,6 +86,7 @@ by your team (typically with Nextcloud). See
 - [Take-off point](point.md): [checks](verification.md), [wind](wind.md)
 - [Mission area](zone.md): [offline](offline.md), [data](download.md),
   [profile](profile.md)
-- [Drone inventory](drones.md), [flight log](flights.md)
+- [Drone inventory](drones.md), [flight log](flights.md),
+  [remote pilots](pilots.md)
 - [Settings and libraries](settings.md)
 - [Troubleshooting](troubleshooting.md)

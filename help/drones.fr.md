@@ -47,7 +47,8 @@ Le bouton **▤** ouvre le dossier de la bibliothèque, **⚙** les
 | **Numéro d'exploitant** | le numéro d'enregistrement d'exploitant UAS délivré par AlphaTango (`FRA` et 13 caractères), apposé sur tous les drones de l'exploitant. Le numéro déjà utilisé par vos autres drones est proposé |
 | **Enregistrement AlphaTango** | l'enregistrement de l'appareil (`UAS-FR-…`), à partir de 800 g ou pour un drone équipé d'un dispositif de signalement électronique |
 | **Dispositif de signalement** | le dispositif de signalement électronique français : intégré au drone, balise ajoutée, ou aucun ; et son **identifiant**, tel que déclaré sur AlphaTango |
-| **Notes** | texte libre (rangement, batteries, assurance…) |
+| **Échéances** | les documents du drone avec leur date de fin de validité : assurance responsabilité civile, enregistrement AlphaTango, entretien, autre (voir [Télépilotes](pilots.md#les-documents-des-drones)) ; un document qui expire dans les 60 jours ou périmé est signalé dans la liste |
+| **Notes** | texte libre (rangement, batteries…) |
 
 ## Rappels
 

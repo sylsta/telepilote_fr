@@ -117,6 +117,22 @@ Texts are plain text (never HTML). An annotator is called for each drone on
 every refresh of the page: it must be fast and change nothing. An
 annotator raising an exception is skipped, and reported once in the log.
 
+## Remote pilots
+
+```python
+for pilot, library in api.pilots():  # by name (API_VERSION >= 5)
+    for certificate in pilot.certificates:
+        print(pilot.name, certificate.kind, certificate.until)
+
+found = api.find_pilot("Sylvain Théry")  # (pilot, library) or None
+```
+
+A pilot is a JSON file of the `pilots` sub-folder of a library
+(`Telepilot_FR.core.pilot`); its certificates, like the `deadlines` of a
+drone, are `Deadline` objects (`kind`, `number`, `obtained`, `until`,
+`note`; `Telepilot_FR.core.deadline`), whose `state(day)` is `expired`,
+`soon`, `valid` or `no_date`.
+
 ## Adding actions to the flight zones
 
 A plugin that can do something with a flight zone adds an entry to the

@@ -39,10 +39,12 @@ DRONES = "drones"
 FLIGHTS = "flights"
 #: Sub-folder of the flight zones (core/zone.py).
 ZONES = "zones"
+#: Sub-folder of the remote pilots (core/pilot.py).
+PILOTS = "pilots"
 
 #: Item sub-folders known in this QGIS session: Télépilote FR's own, plus
 #: those registered by other plugins (see :func:`register_item_folder`).
-_ITEM_FOLDERS: list[str] = [DRONES, FLIGHTS, ZONES]
+_ITEM_FOLDERS: list[str] = [DRONES, FLIGHTS, ZONES, PILOTS]
 
 
 def register_item_folder(name: str) -> None:
@@ -135,6 +137,17 @@ class Library:
         from Telepilot_FR.core.zone import ZoneStore
 
         return ZoneStore(self.zones_dir)
+
+    @property
+    def pilots_dir(self) -> Path:
+        """Folder of the remote pilots."""
+        return self.folder(PILOTS)
+
+    def pilot_store(self):
+        """The :class:`~Telepilot_FR.core.pilot.PilotStore` of the library."""
+        from Telepilot_FR.core.pilot import PilotStore
+
+        return PilotStore(self.pilots_dir)
 
     def available(self) -> bool:
         """True if the library folder exists (or can be created).

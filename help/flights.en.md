@@ -38,6 +38,11 @@ sees the same log.
 | Notes | remarks, incidents |
 | Library | where the flight is written: the library of its drone by default |
 
+Under the form, a warning in orange says when the pilot holds no valid
+certificate for the category on the day of the flight, is not in the
+[Pilots](pilots.md) section, or when a paper of the drone is out of date
+then. It never prevents saving the flight.
+
 ## The list
 
 The flights of every library, newest first, on two lines: date and place,

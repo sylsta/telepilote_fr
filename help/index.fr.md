@@ -64,7 +64,7 @@ pour quatre sections :
   drone](profile.md) le long du trajet de la mission FlyPath, avec les
   obstacles et la limite de 120 m.
 
-**Drones** : deux sections :
+**Drones** : trois sections, sous une ligne qui liste ce qui expire bientôt :
 
 - **Inventaire** : l'[inventaire des drones](drones.md) de l'équipe :
   modèle, classe, masse, numéro de série, numéro d'exploitant,
@@ -73,12 +73,17 @@ pour quatre sections :
   drone ;
 - **Carnet de vol** : les [vols](flights.md) de l'équipe, avec leur drone,
   leur télépilote, leur lieu, leur catégorie et le résultat des
-  vérifications ; export CSV et carte.
+  vérifications ; export CSV et carte ;
+- **Télépilotes** : les [télépilotes](pilots.md) de l'équipe et leurs
+  certificats (OPEN A1/A3, OPEN A2, CATS…) avec leurs dates de fin de
+  validité, vérifiés quand un vol est noté, comme les documents des drones
+  (assurance, enregistrement, entretien).
 
-Les données de l'équipe (drones, vols, zones de vol) sont rangées dans des
-**bibliothèques** : une bibliothèque personnelle dans votre profil QGIS,
-et des bibliothèques d'équipe, dossiers partagés par votre équipe
-(typiquement avec Nextcloud). Voir [Réglages et bibliothèques](settings.md).
+Les données de l'équipe (drones, vols, zones de vol, télépilotes) sont
+rangées dans des **bibliothèques** : une bibliothèque personnelle dans
+votre profil QGIS, et des bibliothèques d'équipe, dossiers partagés par
+votre équipe (typiquement avec Nextcloud). Voir [Réglages et
+bibliothèques](settings.md).
 
 ## Par où commencer
 
@@ -90,6 +95,7 @@ et des bibliothèques d'équipe, dossiers partagés par votre équipe
   [vent](wind.md)
 - [Zone de mission](zone.md) : [hors ligne](offline.md),
   [données](download.md), [profil](profile.md)
-- [Inventaire des drones](drones.md), [carnet de vol](flights.md)
+- [Inventaire des drones](drones.md), [carnet de vol](flights.md),
+  [télépilotes](pilots.md)
 - [Réglages et bibliothèques](settings.md)
 - [En cas de problème](troubleshooting.md)

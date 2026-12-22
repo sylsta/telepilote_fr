@@ -66,6 +66,7 @@ plugins:
             The panel: Le panneau
             Drone inventory: Inventaire des drones
             Flight log: Carnet de vol
+            Remote pilots: Télépilotes
             Flight zones: Zones de vol
             Layers: Couches
             Data: Données
@@ -93,6 +94,7 @@ nav:
   - The panel: panel.md
   - Drone inventory: drones.md
   - Flight log: flights.md
+  - Remote pilots: pilots.md
   - Layers: layers.md
   - Flight zones: zones.md
   - Take-off point: point.md

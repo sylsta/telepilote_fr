@@ -35,6 +35,11 @@ zones of every available library
 (:class:`~Telepilot_FR.core.zone.FlightZone`: outline, take-off points,
 height limit, procedures). Since API version 3.
 
+**Remote pilots**: :func:`pilots` and :func:`find_pilot` read the pilots
+of every available library (:class:`~Telepilot_FR.core.pilot.Pilot`: their
+certificates with their ends of validity, see
+:mod:`Telepilot_FR.core.deadline`). Since API version 5.
+
 **Zone actions**: :func:`register_zone_action` adds an entry to the Use
 menu of the Flight zones tab, called with the zone selected (see
 :mod:`Telepilot_FR.core.zone_actions`); :func:`unregister_zone_action`
@@ -73,14 +78,15 @@ from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.library import Library, register_item_folder
+from Telepilot_FR.core.pilot import Pilot
 from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.core.zone_actions import ZoneAction
 from Telepilot_FR.toolbelt import preferences as _preferences
 from Telepilot_FR.toolbelt.events import events
 
 #: Version of this interface (1: libraries, drones, annotators, signals;
-#: 2: flight log; 3: flight zones; 4: zone actions).
-API_VERSION = 4  # 2: flights(); 3: zones(), find_zone(); 4: zone actions
+#: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots).
+API_VERSION = 5  # 2: flights(); 3: zones(); 4: zone actions; 5: pilots()
 
 __all__ = [
     "API_VERSION",
@@ -89,6 +95,7 @@ __all__ = [
     "Flight",
     "FlightZone",
     "Library",
+    "Pilot",
     "ZoneAction",
     "default_library",
     "drones",
@@ -100,6 +107,8 @@ __all__ = [
     "libraries",
     "open_settings",
     "personal_library",
+    "pilots",
+    "find_pilot",
     "register_drone_annotator",
     "register_item_folder",
     "register_zone_action",
@@ -257,6 +266,38 @@ def find_zone(zone_id: str) -> tuple[FlightZone, Library] | None:
     """The flight zone with this identifier, and its library, or ``None``."""
     return next(
         ((zone, library) for zone, library in zones() if zone.id == zone_id), None
+    )
+
+
+# ----------------------------------------------------------------------
+# Remote pilots
+# ----------------------------------------------------------------------
+def pilots() -> list[tuple[Pilot, Library]]:
+    """Every readable remote pilot of the available libraries, with its
+    library, by name (core/pilot.py: certificates and their ends of
+    validity)."""
+    result = []
+    for library in libraries():
+        if not library.available():
+            continue
+        for entry in library.pilot_store().list_items():
+            if entry.ok and not entry.is_conflict:
+                result.append((entry.item, library))
+    result.sort(key=lambda pair: pair[0].name.casefold())
+    return result
+
+
+def find_pilot(name: str) -> tuple[Pilot, Library] | None:
+    """The pilot of this name (case and spaces ignored), and its library,
+    or ``None``."""
+    wanted = " ".join(name.split()).casefold()
+    return next(
+        (
+            (pilot, library)
+            for pilot, library in pilots()
+            if " ".join(pilot.name.split()).casefold() == wanted
+        ),
+        None,
     )
 
 

@@ -35,6 +35,8 @@ Telepilot_FR/
 │   ├── zone.py           flight zones: outline, take-off points, height
 │   │                     limit, procedures (zones sub-folder of the libraries)
 │   ├── zone_actions.py   actions added by other plugins to the flight zones
+│   ├── pilot.py          remote pilots and their certificates (pilots sub-folder)
+│   ├── deadline.py       dated papers: certificates, insurance…, states, checks
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── item_store.py     one folder of JSON items: atomic writes, hashes,
 │   │                     Nextcloud conflict copies, protection of
@@ -49,6 +51,8 @@ Telepilot_FR/
 │   ├── drones_tab.py     the Drones tab: Inventory and Flight log sections
 │   ├── drones_page.py    the drone inventory (list, details, actions)
 │   ├── flights_page.py   the flight log (list, form, totals, CSV, map)
+│   ├── pilots_page.py    the Pilots section of the Drones tab
+│   ├── deadlines_editor.py  table of certificates or papers (pilot, drone)
 │   ├── zones_page.py     the Flight zones tab (list, details, form, actions)
 │   ├── zone_map.py       the layers of the flight zones, drawing tool,
 │   │                     outline editing, shapes from FlyPath, a selection
@@ -328,6 +332,15 @@ of the Mission tab adds `ProfilePage.sheet_part()` (title, chart drawn in
 an image, warnings, lines) to its PDF sheet through `extra_parts`.
 
 ## Flight log and flight zones
+
+The remote pilots (`core/pilot.py`, `pilots` sub-folder) and the papers
+of the drones (`Drone.deadlines`) are lists of `core/deadline.Deadline`:
+kind, number, dates, and a state on a day (expired, soon within 60 days,
+valid, no date). `pilot_issue` checks the certificate of a pilot for the
+category of a flight (`COVERS`), `expired_on` the papers of a drone; the
+flight form shows both (`FlightDialog.team_issues`), the Drones tab lists
+what is urgent above its sections (`DronesTab.refresh_deadlines`,
+`pilots_page.urgent_lines`).
 
 Flights (`core/flight.py`) and flight zones (`core/zone.py`) are items of
 the libraries, like the drones: one JSON file each, in the `flights` and

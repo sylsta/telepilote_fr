@@ -27,7 +27,7 @@ Layout (narrow panel)::
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from qgis.core import (
@@ -41,10 +41,18 @@ from qgis.core import (
     QgsVectorLayer,
     QgsVectorLayerSimpleLabeling,
 )
-from qgis.PyQt.QtCore import QCoreApplication, QDate, QDateTime, QTime, pyqtSignal
+from qgis.PyQt.QtCore import (
+    QCoreApplication,
+    QDate,
+    QDateTime,
+    Qt,
+    QTime,
+    pyqtSignal,
+)
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import (
     QComboBox,
+    QCompleter,
     QDateTimeEdit,
     QDialog,
     QDialogButtonBox,
@@ -67,11 +75,13 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR import api
 from Telepilot_FR.core import checks
+from Telepilot_FR.core import deadline as deadlines
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
+from Telepilot_FR.core.pilot import find_by_name
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.layer_loader import find_by_property
@@ -197,17 +207,22 @@ class FlightDialog(QDialog):
         default_library: Library | None = None,
         parent=None,
         zones: list | None = None,
+        pilots: list | None = None,
     ):
         """
         :param drones: ``[(drone, library), ...]`` of the inventory.
         :param libraries: ``[(label, library), ...]`` for a new flight
             (None: editing, the flight stays in its library).
         :param zones: the flight zones offered, ``[zone, ...]``.
+        :param pilots: the remote pilots of the team (core/pilot.py): their
+            names are offered, and the certificate of the pilot and the
+            papers of the drone are checked on the day of the flight.
         """
         super().__init__(parent)
         self.flight = flight
         self._drones = drones
         self._zones = list(zones or [])
+        self._pilots = list(pilots or [])
         self.setWindowTitle(self.tr("Flight"))
         self.start_edit = QDateTimeEdit()
         self.start_edit.setCalendarPopup(True)
@@ -250,6 +265,18 @@ class FlightDialog(QDialog):
             self.tr("The flight zone of the flight (Flight zones tab)")
         )
         self.pilot_edit = QLineEdit(flight.pilot)
+        if self._pilots:
+            completer = QCompleter([p.name for p in self._pilots], self.pilot_edit)
+            completer.setCaseSensitivity(qenum(Qt, "CaseSensitivity.CaseInsensitive"))
+            self.pilot_edit.setCompleter(completer)
+        # The certificate of the pilot and the papers of the drone on the
+        # day of the flight (indicative, never blocking).
+        self.team_label = QLabel()
+        self.team_label.setWordWrap(True)
+        self.team_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+        palette = self.team_label.palette()
+        palette.setColor(style.palette_role("WindowText"), style.warning_color(self))
+        self.team_label.setPalette(palette)
         self.place_edit = QLineEdit(flight.place)
         self.place_edit.setToolTip(self.tr("Commune or name of the site"))
         self.point_label = QLabel(
@@ -313,12 +340,18 @@ class FlightDialog(QDialog):
         )
         layout = QVBoxLayout(self)
         layout.addLayout(form)
+        layout.addWidget(self.team_label)
         layout.addWidget(buttons)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         self.sheet_button.clicked.connect(self._choose_sheet)
+        self.pilot_edit.textChanged.connect(lambda *_: self.update_team())
+        self.category_combo.currentIndexChanged.connect(lambda *_: self.update_team())
+        self.start_edit.dateTimeChanged.connect(lambda *_: self.update_team())
         self.drone_combo.currentIndexChanged.connect(lambda *_: self._drone_changed())
         self.zone_combo.currentIndexChanged.connect(lambda *_: self._zone_changed())
+        self.drone_combo.currentIndexChanged.connect(lambda *_: self.update_team())
+        self.update_team()
 
     def _choose_sheet(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -352,6 +385,42 @@ class FlightDialog(QDialog):
     def zone(self):
         zone_id = self.zone_combo.currentData()
         return next((z for z in self._zones if z.id == zone_id), None)
+
+    def team_issues(self) -> list[str]:
+        """What the certificate of the pilot and the papers of the drone
+        lack on the day of the flight (core/deadline.py)."""
+        day = self.start_edit.date()
+        on = date(day.year(), day.month(), day.day())
+        issues = []
+        drone = self.drone()
+        category = self.category_combo.currentData() or ""
+        name = self.pilot_edit.text().strip()
+        pilot = find_by_name(self._pilots, name) if self._pilots else None
+        if pilot is not None and category:
+            code = pilot.issue(category, on, drone.class_mark if drone else "")
+            if code:
+                issues.append(messages.pilot_issue_text(code, pilot.name, category))
+        elif name and self._pilots and category in deadlines.COVERS:
+            issues.append(
+                self.tr(
+                    "{} is not in the Pilots section: their certificate is not checked."
+                ).format(name)
+            )
+        if drone is not None:
+            for item in deadlines.expired_on(drone.deadlines, on):
+                issues.append(
+                    self.tr(
+                        "{} of {} is out of date on the day of the flight ({})."
+                    ).format(
+                        messages.deadline_kind_label(item.kind), drone.name, item.until
+                    )
+                )
+        return issues
+
+    def update_team(self) -> None:
+        issues = self.team_issues()
+        self.team_label.setText("\n".join("⚠ " + issue for issue in issues))
+        self.team_label.setVisible(bool(issues))
 
     def drone(self):
         drone_id = self.drone_combo.currentData()
@@ -459,12 +528,15 @@ class FlightLogPage(QWidget):
         ask: Callable | None = None,
         project=None,
         zones: Callable | None = None,
+        pilots: Callable | None = None,
     ):
         """
         :param drones: returns ``[(drone, library), ...]`` (``api.drones``
             by default).
         :param zones: returns the flight zones offered in the form
             (``api.zones`` by default).
+        :param pilots: returns the remote pilots checked in the form (the
+            Pilots section of the Drones tab gives its own).
         :param edit: ``edit(flight, libraries or None, library) ->
             (flight, library) or None``: the form (the tests give their
             own).
@@ -473,6 +545,7 @@ class FlightLogPage(QWidget):
         super().__init__(parent)
         self._drones = drones or api.drones
         self._zones = zones or _zone_list
+        self._pilots = pilots or _pilot_list
         self._edit = edit or self._run_dialog
         self._ask = ask or (lambda title, text: ask_yes_no(self, title, text))
         self._project = project
@@ -773,6 +846,7 @@ class FlightLogPage(QWidget):
             library,
             self,
             zones=self._zones(),
+            pilots=self._pilots(),
         )
         if dialog.exec() != qenum(QDialog, "DialogCode.Accepted"):
             return None
@@ -926,6 +1000,11 @@ class FlightLogPage(QWidget):
                 push=True,
             )
         return layer
+
+
+def _pilot_list():
+    """The remote pilots of every library."""
+    return [pilot for pilot, _library in api.pilots()]
 
 
 def _zone_list():

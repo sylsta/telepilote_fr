@@ -23,8 +23,6 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 
 ## Planned
 
-- **Profile in the PDF sheet**: the chart of the profile of the mission
-  added to the sheet of the checks.
 - **Wind map from AROME**: the grids of the Météo-France AROME model
   (1.3 km) on the map, with a free Météo-France API key, next to the
   Open-Meteo arrows.
@@ -37,8 +35,6 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 
 - **Team offline areas**: prepare an area once and share it with the team
   through a team library.
-- **Pilots and deadlines**: certificates, training, insurance of the
-  remote pilots of the team, with a reminder of their expiry dates.
 - **Flight logs of the drones**: flights imported from the logs of the
   aircraft (time, duration, path) into the flight log.
 

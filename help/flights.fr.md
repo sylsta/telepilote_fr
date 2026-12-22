@@ -42,6 +42,11 @@ même carnet.
 | Remarques | remarques, incidents |
 | Bibliothèque | où le vol est écrit : la bibliothèque de son drone par défaut |
 
+Sous le formulaire, un avertissement en orange indique quand le
+télépilote n'a aucun certificat valide pour la catégorie le jour du vol,
+n'est pas dans la section [Télépilotes](pilots.md), ou quand un document
+du drone est alors périmé. Il n'empêche jamais d'enregistrer le vol.
+
 ## La liste
 
 Les vols de toutes les bibliothèques, du plus récent au plus ancien, sur

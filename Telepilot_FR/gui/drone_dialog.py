@@ -11,6 +11,8 @@ page). The fields follow the order of a drone's papers:
 * **registrations**: serial number, operator registration number,
   AlphaTango registration, electronic signalling device and its
   identifier;
+* **deadlines**: insurance, AlphaTango registration, maintenance… with
+  their ends of validity (gui/deadlines_editor.py);
 * free **notes**.
 
 Reminders (:func:`Telepilot_FR.core.drone.reminders`) are shown live
@@ -35,9 +37,11 @@ from qgis.PyQt.QtWidgets import (
     QVBoxLayout,
 )
 
+from Telepilot_FR.core import deadline as deadlines
 from Telepilot_FR.core import drone as drone_rules
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.gui import messages, style
+from Telepilot_FR.gui.deadlines_editor import DeadlinesEditor
 from Telepilot_FR.toolbelt.compat import qenum
 
 
@@ -192,6 +196,14 @@ class DroneDialog(QDialog):
             )
         )
 
+        # --- Deadlines ---------------------------------------------------
+        self.deadlines_editor = DeadlinesEditor(
+            deadlines.DRONE_KINDS, drone.deadlines if drone else ()
+        )
+        deadlines_box = QGroupBox(self.tr("Deadlines"))
+        deadlines_layout = QVBoxLayout(deadlines_box)
+        deadlines_layout.addWidget(self.deadlines_editor)
+
         # --- Notes, library ---------------------------------------------
         self.notes_edit = QPlainTextEdit(drone.notes if drone else "")
         self.notes_edit.setMaximumHeight(80)
@@ -231,6 +243,7 @@ class DroneDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.addLayout(identification)
         layout.addWidget(registrations_box)
+        layout.addWidget(deadlines_box)
         layout.addLayout(others)
         layout.addWidget(self.reminders_label)
         layout.addWidget(self.clash_label)
@@ -300,6 +313,7 @@ class DroneDialog(QDialog):
             "signalling": self.signalling_combo.currentData() or "",
             "signalling_id": self.signalling_id_edit.text().strip(),
             "notes": self.notes_edit.toPlainText().strip(),
+            "deadlines": self.deadlines_editor.deadlines(),
         }
 
     def library_key(self):

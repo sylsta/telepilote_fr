@@ -211,6 +211,11 @@
         <source>A drone with this name already exists in this library.</source>
         <translation>Un drone portant ce nom existe déjà dans cette bibliothèque.</translation>
     </message>
+    <message>
+        <location filename="../../gui/drone_dialog.py" line="203"/>
+        <source>Deadlines</source>
+        <translation>Échéances</translation>
+    </message>
 </context>
 <context>
     <name>DronesPage</name>
@@ -596,6 +601,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/drones_page.py" line="978"/>
         <source>Notes</source>
         <translation>Notes</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_page.py" line="468"/>
+        <source>paper out of date</source>
+        <translation>document périmé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_page.py" line="470"/>
+        <source>paper to renew</source>
+        <translation>document à renouveler</translation>
     </message>
 </context>
 <context>
@@ -1542,6 +1557,81 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Indicative reminders, based on the French rules known to this version: only the official texts count.</source>
         <translation>Rappels indicatifs, fondés sur les règles françaises connues de cette version : seuls les textes officiels font foi.</translation>
     </message>
+    <message>
+        <location filename="../../gui/messages.py" line="199"/>
+        <source>OPEN A1/A3 certificate</source>
+        <translation>Attestation OPEN A1/A3</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="200"/>
+        <source>OPEN A2 (BAPD)</source>
+        <translation>OPEN A2 (BAPD)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="201"/>
+        <source>CATS (standard scenarios)</source>
+        <translation>CATS (scénarios standard)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="202"/>
+        <source>CATT (former national certificate)</source>
+        <translation>CATT (ancien certificat national)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="203"/>
+        <source>Practical training</source>
+        <translation>Formation pratique</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="204"/>
+        <source>Liability insurance</source>
+        <translation>Assurance responsabilité civile</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="205"/>
+        <source>AlphaTango registration</source>
+        <translation>Enregistrement AlphaTango</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="206"/>
+        <source>Maintenance</source>
+        <translation>Entretien</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="207"/>
+        <source>Other</source>
+        <translation>Autre</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="219"/>
+        <source>no end date</source>
+        <translation>sans date de fin</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="221"/>
+        <source>expired on {}</source>
+        <translation>validité terminée le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="223"/>
+        <source>until {} ({} days)</source>
+        <translation>jusqu&apos;au {} ({} jours)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="226"/>
+        <source>until {}</source>
+        <translation>jusqu&apos;au {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="239"/>
+        <source>The certificate of {} for {} is out of date on the day of the flight.</source>
+        <translation>Le certificat de {} pour {} n&apos;est plus valable le jour du vol.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="243"/>
+        <source>No certificate of {} covers the category {} (Pilots section).</source>
+        <translation>Aucun certificat de {} ne couvre la catégorie {} (section Télépilotes).</translation>
+    </message>
 </context>
 <context>
     <name>Offline</name>
@@ -2365,11 +2455,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>La zone de la mission : couches hors ligne, données à télécharger, vérifications</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="199"/>
-        <source>The team&apos;s drone inventory and flight log</source>
-        <translation>L&apos;inventaire des drones et le carnet de vol de l&apos;équipe</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="183"/>
         <source>Mission</source>
         <translation>Mission</translation>
@@ -2388,6 +2473,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../Telepilot_FR_main.py" line="524"/>
         <source>The action {} of another plugin failed: {}</source>
         <translation>L&apos;action {} d&apos;une autre extension a échoué : {}</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="209"/>
+        <source>The team&apos;s drone inventory, flight log and remote pilots</source>
+        <translation>L&apos;inventaire des drones de l&apos;équipe, le carnet de vol et les télépilotes</translation>
     </message>
 </context>
 <context>
@@ -4364,6 +4454,21 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The flights of the libraries, with their drone and pilot</source>
         <translation>Les vols des bibliothèques, avec leur drone et leur télépilote</translation>
     </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="74"/>
+        <source>Pilots</source>
+        <translation>Télépilotes</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="76"/>
+        <source>The remote pilots of the team and their certificates</source>
+        <translation>Les télépilotes de l&apos;équipe et leurs certificats</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="102"/>
+        <source>{} deadline(s) to watch:</source>
+        <translation>{} échéance(s) à surveiller :</translation>
+    </message>
 </context>
 <context>
     <name>FlightDialog</name>
@@ -4541,6 +4646,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/flights_page.py" line="300"/>
         <source>Flight zone</source>
         <translation>Zone de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="405"/>
+        <source>{} is not in the Pilots section: their certificate is not checked.</source>
+        <translation>{} n&apos;est pas dans la section Télépilotes : son certificat n&apos;est pas vérifié.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="412"/>
+        <source>{} of {} is out of date on the day of the flight ({}).</source>
+        <translation>{} de {} n&apos;est plus valable le jour du vol ({}).</translation>
     </message>
 </context>
 <context>
@@ -5231,6 +5346,180 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/layer_feature_dialog.py" line="138"/>
         <source>{} object(s)</source>
         <translation>{} objet(s)</translation>
+    </message>
+</context>
+<context>
+    <name>DeadlinesEditor</name>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="55"/>
+        <source>Kind</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="56"/>
+        <source>Number</source>
+        <translation>Numéro</translation>
+    </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="57"/>
+        <source>Obtained</source>
+        <translation>Obtenu le</translation>
+    </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="58"/>
+        <source>Valid until</source>
+        <translation>Valable jusqu&apos;au</translation>
+    </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="59"/>
+        <source>Note</source>
+        <translation>Remarque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="70"/>
+        <source>Dates as YYYY-MM-DD; leave empty what you do not know</source>
+        <translation>Dates au format AAAA-MM-JJ ; laissez vide ce que vous ne savez pas</translation>
+    </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="72"/>
+        <source>Add</source>
+        <translation>Ajouter</translation>
+    </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="73"/>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/deadlines_editor.py" line="176"/>
+        <source>Row {}: &apos;{}&apos; is not a date (YYYY-MM-DD).</source>
+        <translation>Ligne {} : « {} » n&apos;est pas une date (AAAA-MM-JJ).</translation>
+    </message>
+</context>
+<context>
+    <name>PilotDialog</name>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="73"/>
+        <source>Remote pilot</source>
+        <translation>Télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="85"/>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="86"/>
+        <source>Certificates</source>
+        <translation>Certificats</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="87"/>
+        <source>Notes</source>
+        <translation>Remarques</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="89"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="92"/>
+        <source>OPEN A1/A3, OPEN A2 and CATS are valid 5 years: the end of validity is proposed from the day obtained ({}, read on {}).</source>
+        <translation>OPEN A1/A3, OPEN A2 et CATS sont valables 5 ans : la fin de validité est proposée depuis la date d&apos;obtention ({}, lu le {}).</translation>
+    </message>
+</context>
+<context>
+    <name>PilotsPage</name>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="155"/>
+        <source>New pilot…</source>
+        <translation>Nouveau télépilote…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="157"/>
+        <source>Filter…</source>
+        <translation>Filtrer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="163"/>
+        <source>Pilot</source>
+        <translation>Télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="163"/>
+        <source>Library</source>
+        <translation>Bibliothèque</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="166"/>
+        <source>No remote pilot yet: add the pilots of the team with their certificates (OPEN A1/A3, OPEN A2, CATS…) and their ends of validity, to be warned before they expire.</source>
+        <translation>Aucun télépilote pour l&apos;instant : ajoutez les télépilotes de l&apos;équipe avec leurs certificats (OPEN A1/A3, OPEN A2, CATS…) et leurs dates de fin de validité, pour être prévenu avant qu&apos;ils n&apos;expirent.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="175"/>
+        <source>Edit…</source>
+        <translation>Modifier…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="179"/>
+        <source>Delete…</source>
+        <translation>Supprimer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="204"/>
+        <source>Personal</source>
+        <translation>Personnelle</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="254"/>
+        <source>No certificate</source>
+        <translation>Aucun certificat</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="263"/>
+        <source>Unreadable file</source>
+        <translation>Fichier illisible</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="270"/>
+        <source>Synchronisation conflict: keep one of the files</source>
+        <translation>Conflit de synchronisation : gardez l&apos;un des fichiers</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="307"/>
+        <source>obtained on {}</source>
+        <translation>obtenu le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="337"/>
+        <source>Pilot changed</source>
+        <translation>Télépilote modifié</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="338"/>
+        <source>This pilot was changed by someone else since it was shown. Overwrite their changes with yours?</source>
+        <translation>Ce télépilote a été modifié par quelqu&apos;un d&apos;autre depuis son affichage. Écraser ses modifications par les vôtres ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="348"/>
+        <source>Could not save the pilot: {}</source>
+        <translation>Impossible d&apos;enregistrer le télépilote : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="384"/>
+        <source>Delete the pilot &apos;{}&apos;? This cannot be undone.</source>
+        <translation>Supprimer le télépilote « {} » ? C&apos;est définitif.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="388"/>
+        <source>It is in a shared library: it will be deleted for everyone.</source>
+        <translation>Il est dans une bibliothèque partagée : il sera supprimé pour tout le monde.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/pilots_page.py" line="391"/>
+        <source>Delete pilot</source>
+        <translation>Supprimer le télépilote</translation>
     </message>
 </context>
 </TS>
