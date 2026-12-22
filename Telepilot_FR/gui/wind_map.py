@@ -10,7 +10,8 @@ Météo-France, from the cells of the AROME model (core/arome.py):
 * one point per point of the grid, in a temporary layer of the project
   (in memory, like the layers of FlyPath: gone when the project is
   closed), recognised by its custom property :data:`LAYER_PROPERTY` so
-  that another hour or height updates it instead of adding another;
+  that another hour or height updates it instead of adding another; it is
+  in the group *Weather* (:func:`weather_group`), with the coloured maps;
 * an arrow pointing to where the wind goes (the direction of the forecast
   is where it comes from: turned by 180°), longer for a stronger wind;
 * its colour by class (core/wind.py :func:`level`): green below 75 % of
@@ -48,6 +49,8 @@ from Telepilot_FR.gui.layer_styles import halo
 
 #: Custom property marking the wind layer of the plugin in a project.
 LAYER_PROPERTY = "telepilote_fr_wind_map"
+#: Custom property marking the group of the weather layers.
+GROUP_PROPERTY = "telepilote_fr_weather"
 #: Custom property: the limit the classes of the layer were made with.
 LIMIT_PROPERTY = "telepilote_fr_wind_limit"
 
@@ -164,6 +167,20 @@ def cell_label(cell: wind.GridCell, height: int) -> str:
     return QCoreApplication.translate("WindMap", "{} km/h").format(round(cell.speed))
 
 
+def weather_group(project):
+    """The group *Weather* of the layer tree, holding the arrows and the
+    coloured maps (gui/weather_map.py): made once at the top of the tree,
+    then found wherever the user moved it and whatever its name."""
+    root = project.layerTreeRoot()
+    group = next(
+        (g for g in root.findGroups(True) if g.customProperty(GROUP_PROPERTY)), None
+    )
+    if group is None:
+        group = root.insertGroup(0, QCoreApplication.translate("WindMap", "Weather"))
+        group.setCustomProperty(GROUP_PROPERTY, True)
+    return group
+
+
 def find_layer(project=None):
     """The wind layer of the plugin in the project, or None."""
     return find_by_property(project or QgsProject.instance(), LAYER_PROPERTY)
@@ -174,7 +191,7 @@ def show(
 ):
     """Put the arrows of ``cells`` in the wind layer of the project: the
     existing one is updated (name, features, classes), or a new one is
-    added at the top of the layer tree when ``add`` is True.
+    added at the top of the group *Weather* when ``add`` is True.
 
     :return: the layer, or None (none in the project and ``add`` False).
     """
@@ -188,7 +205,7 @@ def show(
         layer.setLabeling(labeling())
         layer.setLabelsEnabled(True)
         project.addMapLayer(layer, False)
-        project.layerTreeRoot().insertLayer(0, layer)
+        weather_group(project).insertLayer(0, layer)
     layer.setName(layer_name(time, height, source))
     # The classes depend on the limit only: the renderer is made once, and
     # again only when the limit of the settings changed.

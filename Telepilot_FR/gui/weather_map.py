@@ -15,7 +15,7 @@ One raster layer per map, made from the GeoTIFF of Météo-France
   visibility above 10 km are transparent, so that an empty map is a fine
   one;
 * half transparent (the opacity chosen by the user is kept), placed under
-  the wind arrows.
+  the wind arrows in the group *Weather* of the layer tree.
 """
 
 from __future__ import annotations
@@ -222,12 +222,12 @@ def find_layer(kind: str, project=None):
     return find_by_property(project or QgsProject.instance(), LAYER_PROPERTY, kind)
 
 
-def _position(project) -> int:
-    """Where a new layer goes in the layer tree: at the top, but under the
-    wind arrows."""
+def _position(project, group) -> int:
+    """Where a new layer goes in the group *Weather*: at the top, but under
+    the wind arrows."""
     wind_layer = wind_map.find_layer(project)
     if wind_layer is not None:
-        for index, node in enumerate(project.layerTreeRoot().children()):
+        for index, node in enumerate(group.children()):
             if isinstance(node, QgsLayerTreeLayer) and node.layerId() == (
                 wind_layer.id()
             ):
@@ -253,7 +253,8 @@ def show(kind: str, path: Path, time: str, project=None, add=True):
             return None
         layer.setCustomProperty(LAYER_PROPERTY, kind)
         project.addMapLayer(layer, False)
-        project.layerTreeRoot().insertLayer(_position(project), layer)
+        group = wind_map.weather_group(project)
+        group.insertLayer(_position(project, group), layer)
     else:
         if layer.renderer() is not None:
             opacity = layer.renderer().opacity()

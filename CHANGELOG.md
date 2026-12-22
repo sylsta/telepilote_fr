@@ -28,6 +28,7 @@ Fixed: the area of the Mission tab is outlined with a blue dashed line, without 
 Fixed: in QGIS 4, no more warning "Received feature geometry has Z values" for the ZICAD, power lines, point and linear structures, buildings and aerodrome runways layers
 Fixed: in French, the direction of the wind in the hourly table reads SO, O, NO instead of SW, W, NW
 Added: temperature at 2 m and rain of the hour in the hourly table at the take-off point
+Changed: the weather layers (wind arrows, AROME maps) are in their own group of the layer tree, Weather
 Added: missions saved in the libraries, at the top of the Mission tab: place, day, category, drone, pilot, state of the last checks, PDF sheet and notes; the list shows those to come and not flown yet, All missions… the others, with a filter; duplicate for another day, copy to another library, delete; the changes of a colleague are never overwritten without asking
 Added: a flight logged from a mission is linked to it, which marks the mission as flown
 Added: the procedures the flight zone of the mission still needs, with their deadlines counted from its day, below the choices of the Mission tab

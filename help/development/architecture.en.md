@@ -301,7 +301,9 @@ calls the free service once.
 The wind arrows of the first block ask the forecast of a grid of 5 × 5 points around the point
 in one request (lists of coordinates: `grid_points`, `grid_url`,
 `parse_grid`), and `gui/wind_map.py` puts it in a memory layer of the
-project (custom property `telepilote_fr_wind_map`) for the hour selected
+project (custom property `telepilote_fr_wind_map`), in the group *Weather*
+it shares with the coloured maps (`weather_group`, custom property
+`telepilote_fr_weather`), for the hour selected
 in the table and the height chosen: the arrows are placed at the points
 asked, not at the centre of the model cell given back. The layer and its
 rule-based renderer are made once; another hour or height only replaces

@@ -12,6 +12,11 @@ La météo est celle d'un point, écrit en haut de la section : le point choisi
 comme lieu, le premier point de décollage de la zone de vol, ou le centre de
 la zone.
 
+Toutes les couches météo sont rangées dans un groupe **Météo** de l'arbre des
+couches, créé en haut : un clic les masque toutes. Vous pouvez le déplacer ou
+le renommer, les couches suivantes y vont quand même. Les couches d'un projet
+enregistré avant ce groupe restent où elles sont.
+
 ## Prévision au point (Open-Meteo)
 
 !!! warning "Service gratuit d'Open-Meteo : usage non commercial uniquement"
@@ -68,7 +73,7 @@ carte :
    espacés, jusqu'à 5 km, pour couvrir une grande mission FlyPath autour
    de lui).
 
-Les flèches sont placées dans une couche du projet, *Vent – jour heure –
+Les flèches sont placées dans une couche du groupe **Météo**, *Vent – jour heure –
 hauteur*, en mémoire : elle disparaît à la fermeture du projet. Chaque
 flèche indique où va le vent, s'allonge quand il forcit, et prend la
 couleur de la limite indicative des réglages : verte jusqu'à 75 % de

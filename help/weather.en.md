@@ -12,6 +12,11 @@ The weather is the one of a point, written at the top of the section: the
 point chosen as the place, the first take-off point of the flight zone, or
 the centre of the area.
 
+All the weather layers are in a **Weather** group of the layer tree, made at
+the top: one click hides them all. You can move it or rename it, the next
+layers still go there. The layers of a project saved before this group stay
+where they are.
+
 ## Forecast at the point (Open-Meteo)
 
 !!! warning "Free Open-Meteo service: non-commercial use only"
@@ -64,7 +69,7 @@ Below the table, **Wind arrows** draws the wind around the point on the map:
    points, 1 km apart, around the point (more apart, up to 5 km, to cover
    a large FlyPath mission around it).
 
-The arrows are put in a layer of the project, *Wind – day hour – height*,
+The arrows are put in a layer of the **Weather** group, *Wind – day hour – height*,
 in memory: it is gone when the project is closed. Each arrow points to
 where the wind goes, is longer for a stronger wind, and is coloured by the
 indicative limit of the settings: green up to 75 % of it, orange up to it,

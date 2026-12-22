@@ -5331,6 +5331,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>{} km/h</source>
         <translation>{} km/h</translation>
     </message>
+    <message>
+        <location filename="../../gui/wind_map.py" line="179"/>
+        <source>Weather</source>
+        <translation>Météo</translation>
+    </message>
 </context>
 <context>
     <name>DronesTab</name>

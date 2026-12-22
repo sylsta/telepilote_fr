@@ -490,7 +490,9 @@ def test_arome_coloured_maps(qgis_app, personal_root, project, canvas, meteofran
         assert len(service.urls) == asked + 1
         assert layer.isValid() and layer.source() == source
         # Under the wind arrows.
-        order = [node.layerId() for node in project.layerTreeRoot().children()]
+        (group,) = project.layerTreeRoot().children()
+        assert group.name() == "Weather"
+        order = [node.layerId() for node in group.children()]
         assert order == [wind_layer.id(), layer.id()]
 
         # Another hour: the same layer, the opacity of the user kept.
@@ -557,3 +559,23 @@ def test_without_meteofrance_key(qgis_app, personal_root, project, canvas):
         assert page.refresh_button.isEnabled()
     finally:
         destroy(page)
+
+
+def test_the_weather_group_follows_the_user(qgis_app, project):
+    from Telepilot_FR.gui import wind_map
+
+    root = project.layerTreeRoot()
+    other = root.addGroup("Other")
+    cell = wind.GridCell(LON, LAT, 20.0, 30.0, 225.0, wind.CALM)
+    layer = wind_map.show([cell], "2026-12-22T14:00", 10, 36, project)
+    group = root.findLayer(layer.id()).parent()
+    assert [g.name() for g in root.findGroups()] == ["Weather", "Other"]
+    # Renamed and moved in another group, the arrows removed: still used.
+    group.setName("My weather")
+    moved = group.clone()
+    other.insertChildNode(0, moved)
+    root.removeChildNode(group)
+    project.removeMapLayer(layer.id())
+    layer = wind_map.show([cell], "2026-12-22T15:00", 10, 36, project)
+    assert root.findLayer(layer.id()).parent().name() == "My weather"
+    assert [g.name() for g in root.findGroups()] == ["Other"]
