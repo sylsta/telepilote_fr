@@ -212,6 +212,8 @@ valeur à l'enregistrement des réglages.
   enregistrée, **Oublier la clé** la supprime.
 - **Clé Météo-France** : facultative. La
   [carte du vent](wind.md#arome-par-meteo-france) montre alors le modèle
-  AROME, directement depuis Météo-France. Clé gratuite de
+  AROME, directement depuis Météo-France, et les cartes de
+  [température, précipitations et visibilité](wind.md#temperature-precipitations-et-visibilite)
+  sont proposées. Clé gratuite de
   [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr), conservée
   comme celle d'Open-Meteo.

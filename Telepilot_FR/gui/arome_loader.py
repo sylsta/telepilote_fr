@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""Asks Météo-France the rasters of one AROME wind map (core/arome.py).
+"""Asks Météo-France the rasters of one AROME map (core/arome.py).
 
-A map needs 2 rasters (the wind components), 3 at 10 m (with the gusts),
-asked one after the other through QGIS's network manager, without blocking.
+A wind map needs 2 rasters (the wind components), 3 at 10 m (with the
+gusts), the other maps one; they are asked one after the other through
+QGIS's network manager, without blocking.
 The service allows a limited number of requests a minute, so:
 
 * one map is asked at a time (:attr:`AromeLoader.busy`);
@@ -86,6 +87,16 @@ class Rasters:
 
 
 @dataclass(frozen=True)
+class Grid:
+    """The raster of one map other than the wind."""
+
+    values: list
+    geotransform: tuple
+    #: Run of the model it comes from.
+    run: datetime
+
+
+@dataclass(frozen=True)
 class Failure:
     """Why there is no map: a kind of core/arome.py (``ERROR_*``, or
     ``"range"``: the model does not go that far) and the service's words."""
@@ -108,16 +119,27 @@ class AromeLoader:
         self._cache: dict = {}
         self.busy = False
 
-    def cached(self, valid: datetime, height: int, area) -> Rasters | None:
-        return self._cache.get((valid, height, area))
+    def cached(
+        self, valid: datetime, height: int | None, area, kind: str = arome.KIND_WIND
+    ) -> Rasters | Grid | None:
+        return self._cache.get((kind, valid, height, area))
 
-    def load(self, valid: datetime, height: int, area, key: str, done) -> bool:
-        """Give ``done`` the :class:`Rasters` of the map, or a
-        :class:`Failure`; at once when they are kept in memory.
+    def load(
+        self,
+        valid: datetime,
+        height: int | None,
+        area,
+        key: str,
+        done,
+        kind: str = arome.KIND_WIND,
+    ) -> bool:
+        """Give ``done`` the :class:`Rasters` of a wind map, the
+        :class:`Grid` of another one, or a :class:`Failure`; at once when
+        they are kept in memory.
 
         :return: False if another map is being asked (nothing is done).
         """
-        found = self.cached(valid, height, area)
+        found = self.cached(valid, height, area, kind)
         if found is not None:
             done(found)
             return True
@@ -128,26 +150,31 @@ class AromeLoader:
             done(Failure("range"))
             return True
         self.busy = True
-        self._next_run(runs, (valid, height, area), key, done)
+        self._next_run(runs, (kind, valid, height, area), key, done)
         return True
 
     def _next_run(self, runs, job, key, done) -> None:
-        self._next_raster(runs, job, key, done, list(arome.names(job[1])), [])
+        asked = list(arome.requests(job[0], job[2]))
+        self._next_raster(runs, job, key, done, asked, [])
 
-    def _next_raster(self, runs, job, key, done, names, rasters) -> None:
-        valid, height, area = job
-        if not names:
-            gusts = rasters[2][0] if len(rasters) > 2 else None
-            result = Rasters(
-                rasters[0][0], rasters[1][0], gusts, rasters[0][1], runs[0]
-            )
+    def _next_raster(self, runs, job, key, done, asked, rasters) -> None:
+        kind, valid, _height, area = job
+        if not asked:
+            if kind == arome.KIND_WIND:
+                gusts = rasters[2][0] if len(rasters) > 2 else None
+                result = Rasters(
+                    rasters[0][0], rasters[1][0], gusts, rasters[0][1], runs[0]
+                )
+            else:
+                result = Grid(rasters[0][0], rasters[0][1], runs[0])
             if len(self._cache) >= CACHE_SIZE:
                 self._cache.pop(next(iter(self._cache)))
             self._cache[job] = result
             self.busy = False
             done(result)
             return
-        url = arome.url(names[0], runs[0], valid, height, area)
+        name, level, suffix = asked[0]
+        url = arome.url(name, runs[0], valid, level, area, suffix)
 
         def received(status, content, error):
             if status == 200:
@@ -156,7 +183,7 @@ class AromeLoader:
                 except ValueError as exc:
                     self._fail(Failure(arome.ERROR_SERVICE, str(exc)), done)
                     return
-                self._next_raster(runs, job, key, done, names[1:], [*rasters, raster])
+                self._next_raster(runs, job, key, done, asked[1:], [*rasters, raster])
                 return
             kind = arome.error_kind(status)
             # The latest run may not be there, or not as far as this time:

@@ -245,6 +245,16 @@ class Arome:
     ``missing`` are not there; ``hold`` keeps the answers until
     :meth:`release`."""
 
+    #: Value of the rasters, by variable.
+    VALUES = {
+        "U_COMPONENT": -5.0,
+        "V_COMPONENT": 0.0,
+        "WIND_SPEED_GUST": 12.0,
+        "TEMPERATURE": 8.0,
+        "PRECIPITATION": 1.5,
+        "VISIBILITY": 800.0,
+    }
+
     def __init__(self, missing=0, status=200, hold=False):
         self.missing = missing
         self.status = status
@@ -261,8 +271,8 @@ class Arome:
         elif runs.index(run) < self.missing:
             answer = (404, b"<ExceptionText>no such run</ExceptionText>", "")
         else:
-            value = -5.0 if "U_COMPONENT" in url else 0.0
-            value = 12.0 if "GUST" in url else value
+            name = url.split("coverageid=")[1].split("___")[0]
+            value = next(v for key, v in self.VALUES.items() if key in name)
             answer = (200, _geotiff(value), "")
         if self.hold:
             self.waiting.append((done, answer))
@@ -377,5 +387,110 @@ def test_arome_refused_key(qgis_app, personal_root, project, canvas, meteofrance
         page.set_point(55.45, -20.88)
         assert page.map_height_combo.itemData(3) is None
         assert page.map_height_combo.itemData(2) == 120
+    finally:
+        destroy(page)
+
+
+def _choose(page, kind):
+    page.map_kind_combo.setCurrentIndex(page.map_kind_combo.findData(kind))
+
+
+def test_arome_coloured_maps(qgis_app, personal_root, project, canvas, meteofrance_key):
+    from Telepilot_FR.core import arome
+    from Telepilot_FR.gui import weather_map, wind_map
+
+    service = Arome()
+    page = WindPage(
+        project=project,
+        canvas=canvas,
+        fetch=FakeService(_answer()),
+        arome_request=service,
+    )
+    try:
+        assert page.map_kind() == arome.KIND_WIND
+        page.refresh()
+        assert page.make_map()
+        wind_layer = wind_map.find_layer(project)
+        asked = len(service.urls)
+
+        _choose(page, arome.KIND_TEMPERATURE)
+        # Choosing a map that is not in the project asks nothing.
+        assert len(service.urls) == asked
+        assert not page.map_height_combo.isVisibleTo(page)
+        assert page.make_map()
+        assert len(service.urls) == asked + 1
+        assert "subset=height(2)" in service.urls[-1]
+        layer = weather_map.find_layer(arome.KIND_TEMPERATURE, project)
+        assert layer.isValid() and layer.name().startswith("Temperature at 2 m – ")
+        assert "At the point: 8 °C." in page.status_label.text()
+        assert layer.renderer().opacity() == pytest.approx(weather_map.OPACITY)
+        # Shown again for the same hour: the file is reused.
+        source = layer.source()
+        assert page.make_map()
+        assert len(service.urls) == asked + 1
+        assert layer.isValid() and layer.source() == source
+        # Under the wind arrows.
+        order = [node.layerId() for node in project.layerTreeRoot().children()]
+        assert order == [wind_layer.id(), layer.id()]
+
+        # Another hour: the same layer, the opacity of the user kept.
+        layer.renderer().setOpacity(0.3)
+        name = layer.name()
+        page.table.selectRow(1)
+        assert len(service.urls) == asked + 2
+        assert weather_map.find_layer(arome.KIND_TEMPERATURE, project) == layer
+        assert layer.isValid() and layer.name() != name
+        assert layer.renderer().opacity() == pytest.approx(0.3)
+
+        _choose(page, arome.KIND_PRECIPITATION)
+        assert page.make_map()
+        assert "_PT1H" in service.urls[-1] and "height" not in service.urls[-1]
+        assert "1.5 mm" in page.status_label.text()
+
+        _choose(page, arome.KIND_VISIBILITY)
+        assert page.make_map()
+        assert "800 m" in page.status_label.text()
+        assert len(project.mapLayers()) == 4
+
+        # Back to a map of the project: it takes the hour selected.
+        page.table.selectRow(2)
+        _choose(page, arome.KIND_TEMPERATURE)
+        assert layer.name().endswith("– AROME") and len(project.mapLayers()) == 4
+        assert layer.name() != name
+    finally:
+        destroy(page)
+
+
+def test_arome_map_chosen_while_waiting(
+    qgis_app, personal_root, project, canvas, meteofrance_key
+):
+    from Telepilot_FR.core import arome
+    from Telepilot_FR.gui import weather_map
+
+    service = Arome(hold=True)
+    page = WindPage(
+        project=project,
+        canvas=canvas,
+        fetch=FakeService(_answer()),
+        arome_request=service,
+    )
+    try:
+        page.refresh()
+        _choose(page, arome.KIND_PRECIPITATION)
+        assert page.make_map()
+        _choose(page, arome.KIND_WIND)
+        service.release()
+        # The answer still makes its layer; nothing else is asked.
+        assert weather_map.find_layer(arome.KIND_PRECIPITATION, project)
+        assert len(service.urls) == 1 and page.map_button.isEnabled()
+    finally:
+        destroy(page)
+
+
+def test_coloured_maps_need_meteofrance(qgis_app, personal_root, project, canvas):
+    page = WindPage(project=project, canvas=canvas, fetch=FakeService(_answer()))
+    try:
+        assert not page.map_kind_combo.isVisibleTo(page)
+        assert page.map_height_combo.isVisibleTo(page)
     finally:
         destroy(page)

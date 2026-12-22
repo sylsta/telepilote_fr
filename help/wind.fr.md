@@ -46,8 +46,8 @@ prévision et l'altitude de la maille du modèle.
 
 ## Carte du vent
 
-Sous le tableau, **Carte du vent** dessine le vent autour du point en
-flèches sur la carte. Les flèches viennent d'Open-Meteo, ou directement de
+Sous le tableau, à côté de **Carte**, le bouton **Afficher** dessine le vent
+autour du point en flèches sur la carte. Les flèches viennent d'Open-Meteo, ou directement de
 Météo-France quand sa clé est dans les
 [réglages](settings.md#vent-open-meteo) (voir
 [AROME par Météo-France](#arome-par-meteo-france)). Avec Open-Meteo :
@@ -55,7 +55,7 @@ Météo-France quand sa clé est dans les
 1. Sélectionnez une **heure** dans le tableau (l'heure en cours par
    défaut) et choisissez la **hauteur** à côté du bouton (10, 80 ou 120 m ;
    120 m par défaut).
-2. Cliquez sur **Carte du vent**. Une seule requête demande la prévision
+2. Cliquez sur **Afficher**. Une seule requête demande la prévision
    d'une grille de 5 × 5 points espacés de 1 km autour du point (plus
    espacés, jusqu'à 5 km, pour couvrir une grande mission FlyPath autour
    de lui).
@@ -68,7 +68,7 @@ celle-ci, orange jusqu'à elle, rouge au-delà (à 10 m, les rafales
 comptent). Son étiquette donne la vitesse en km/h, et les rafales à 10 m.
 
 Sélectionner une autre heure ou une autre hauteur met la couche à jour
-aussitôt, sans nouvelle requête ; **Carte du vent** redemande la grille
+aussitôt, sans nouvelle requête ; **Afficher** redemande la grille
 (pour un nouveau point, ou une prévision plus fraîche).
 
 !!! note "Mailles du modèle"
@@ -80,7 +80,7 @@ aussitôt, sans nouvelle requête ; **Carte du vent** redemande la grille
 
 ## AROME par Météo-France
 
-Avec une clé de Météo-France, **Carte du vent** montre le modèle AROME
+Avec une clé de Météo-France, la carte du vent montre le modèle AROME
 lui-même :
 
 * une flèche par maille du modèle (0,01°, environ 1 km), sur 4 km autour
@@ -109,7 +109,42 @@ Pour obtenir une clé :
    autre quand elle est refusée.
 
 Le modèle couvre la France métropolitaine et ses voisins : outre-mer, la
-carte vient d'Open-Meteo.
+carte du vent vient d'Open-Meteo.
+
+## Température, précipitations et visibilité
+
+Avec la clé de Météo-France, une première liste apparaît à côté de
+**Carte** : *Vent*, *Température*, *Précipitations* ou *Visibilité*.
+Choisissez la carte et une heure dans le tableau, puis cliquez sur
+**Afficher** : une grille colorée du modèle AROME (mailles d'environ 1 km)
+est ajoutée au projet, sur **30 km de côté** autour du point (plus pour une
+grande mission FlyPath), sous les flèches du vent.
+
+| Carte | Ce qu'elle montre | Couleurs (échelle fixe) |
+| --- | --- | --- |
+| Température | à 2 m, à l'heure choisie | tous les 5 °C de -10 à 40 °C, du bleu (froid) au rouge |
+| Précipitations | cumul de l'heure qui finit à l'heure choisie (pluie et neige, en mm) | transparent jusqu'à 0,1 mm, puis du bleu clair au rouge (plus de 10 mm) |
+| Visibilité | la plus faible de cette même heure | rouge jusqu'à 1 km, orange, jaune, gris jusqu'à 10 km, transparent au-delà |
+
+Une couche de précipitations ou de visibilité **vide est donc un bon
+signe**. La ligne d'état donne les chiffres : la valeur au point et les
+extrêmes sur la carte (le modèle plafonne la visibilité vers 20 km).
+L'opacité de la couche (60 %) se règle dans ses propriétés, et vos réglages
+d'opacité sont conservés.
+
+La couche de la carte **choisie dans la liste** suit l'heure sélectionnée
+dans le tableau ; les autres gardent l'heure écrite dans leur nom. Chaque
+carte est une requête par heure (celles déjà reçues sont gardées).
+
+Les grilles sont des fichiers GeoTIFF du dossier `weather` de la
+bibliothèque personnelle : un projet enregistré les retrouve. Ils sont
+supprimés au bout de 30 jours, une prévision de cet âge n'ayant plus
+d'usage.
+
+!!! note "Une prévision par maille"
+    La pluie et le brouillard sont souvent très locaux : une maille sèche
+    ou dégagée n'est pas une garantie. Regardez le ciel, et le radar des
+    pluies le jour du vol.
 
 ## Sans réseau
 
@@ -122,7 +157,7 @@ comme récente.
 ## Données et licence
 
 Prévisions : modèles de Météo-France, diffusés par Open-Meteo.com sous la
-licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ; la
-carte AROME avec une clé : Météo-France, Licence Ouverte 2.0. L'onglet les
+licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ; les
+cartes AROME avec une clé : Météo-France, Licence Ouverte 2.0. L'onglet les
 crédite. L'onglet peut être désactivé dans les réglages : il
 n'envoie alors plus aucune requête.

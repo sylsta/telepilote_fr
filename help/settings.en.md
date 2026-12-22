@@ -195,6 +195,8 @@ follow the new value when the settings are saved.
   asks for its master password, or to create one), never shown back; an
   empty field keeps the saved key, **Forget the key** removes it.
 - **Météo-France key**: optional. The [wind map](wind.md#arome-from-meteo-france)
-  then shows the AROME model, straight from Météo-France. A free key of
+  then shows the AROME model, straight from Météo-France, and the
+  [temperature, precipitation and visibility](wind.md#temperature-precipitation-and-visibility)
+  maps are offered. A free key of
   [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr), kept like
   the Open-Meteo one.

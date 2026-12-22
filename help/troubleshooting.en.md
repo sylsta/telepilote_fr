@@ -65,20 +65,25 @@ mission of FlyPath older than its version 7 may not name its waypoint
 layer: the section then looks for a layer with `seq` and `mission` fields
 in FlyPath's group.
 
-## The Wind map button is greyed
+## The Show button of the wind is greyed
 
-The wind map uses the hours of the table: click **Refresh** first. It is
+The map uses the hours of the table: click **Refresh** first. It is
 also greyed while a map is being asked, and when the wind forecast is
 turned off in the settings.
 
-## No AROME wind map
+## No AROME map
 
 The line under the button says why. *Météo-France refuses the key*: the key
 has expired, or the account is not subscribed to the **AROME model** API
 (generate the key after subscribing). *Too many requests*: wait a minute.
 *AROME does not go as far as this hour*: choose an earlier hour. **Forget
 the key** in the [settings](settings.md#wind-open-meteo) brings back the
-map from Open-Meteo.
+wind map from Open-Meteo.
+
+The *Wind / Temperature / Precipitation / Visibility* list appears only with
+a key and a point in the area of AROME (not overseas). A precipitation or
+visibility layer that looks empty is normal in fine weather: the line under
+the button gives the numbers.
 
 ## The procedures of a zone have no deadline
 

@@ -236,3 +236,44 @@ def test_arome_wind_from_meteofrance():
     cells = arome.cells(result.u, result.v, result.gusts, result.geotransform, 36)
     assert cells and all(c.gusts is not None for c in cells)
     assert all(3.7 < c.lon < 4.1 and 43.5 < c.lat < 43.7 for c in cells)
+
+
+@pytest.mark.skipif(
+    not os.environ.get("METEOFRANCE_API_KEY"),
+    reason="METEOFRANCE_API_KEY is not set",
+)
+def test_arome_grids_from_meteofrance():
+    """The temperature, precipitation and visibility of AROME are still
+    there, with the units expected."""
+    from datetime import datetime, timezone
+
+    from Telepilot_FR.core import arome
+    from Telepilot_FR.gui import arome_loader
+
+    def request(url, key, done):
+        asked = urllib.request.Request(url, headers={"apikey": key})
+        try:
+            with urllib.request.urlopen(asked, timeout=90) as answer:  # noqa: S310
+                done(answer.status, answer.read(), "")
+        except urllib.error.HTTPError as error:
+            done(error.code, error.read(), str(error))
+
+    valid = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    area = arome.box(3.88, 43.61, 3000, 3000)
+    loader = arome_loader.AromeLoader(request)
+    bounds = {
+        arome.KIND_TEMPERATURE: (-50, 60),
+        arome.KIND_PRECIPITATION: (0, 500),
+        arome.KIND_VISIBILITY: (0, 100_000),
+    }
+    for kind, (low, high) in bounds.items():
+        answers = []
+        key = os.environ["METEOFRANCE_API_KEY"]
+        loader.load(valid, None, area, key, answers.append, kind=kind)
+        (result,) = answers
+        assert isinstance(result, arome_loader.Grid), (kind, result)
+        values = result.values
+        if kind == arome.KIND_TEMPERATURE:
+            values = arome.celsius(values)
+        lowest, highest = arome.value_range(values)
+        assert low <= lowest <= highest <= high, kind

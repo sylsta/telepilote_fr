@@ -119,3 +119,34 @@ def test_utc_of_the_hours():
     )
     assert forecast.utc("2026-12-22T16:00") == _utc(2026, 12, 22, 15)
     assert forecast.utc("?") is None
+
+
+def test_requests_of_each_map():
+    wind_map = arome.requests(arome.KIND_WIND, 10)
+    assert [name for name, _level, _end in wind_map] == list(arome.names(10))
+    assert arome.requests(arome.KIND_TEMPERATURE, None) == ((arome.TEMPERATURE, 2, ""),)
+    ((name, level, suffix),) = arome.requests(arome.KIND_PRECIPITATION, None)
+    assert (name, level, suffix) == (arome.PRECIPITATION, None, "_PT1H")
+    run, valid = _utc(2026, 12, 22, 12), _utc(2026, 12, 22, 18)
+    url = arome.url(name, run, valid, level, (3.2, 43.2, 4.4, 44.0), suffix)
+    assert "___2026-12-22T12.00.00Z_PT1H&subset=time(2026-12-22T18:00:00Z)" in url
+    assert "height" not in url.split("___")[1]
+    assert url.endswith("&subset=long(3.20,4.40)&format=image/tiff")
+
+
+def test_celsius_from_both_units():
+    assert arome.celsius([[0.8, 12.5]]) == [[0.8, 12.5]]
+    assert arome.celsius([[273.15, 283.15]])[0] == pytest.approx([0.0, 10.0])
+
+
+def test_values_of_a_raster():
+    values = [[1.0, 2.0], [float("nan"), 4.0]]
+    transform = (3.0, 0.01, 0, 44.0, 0, -0.01)
+    assert arome.value_range(values) == (1.0, 4.0)
+    assert arome.value_range([[float("nan")]]) is None
+    assert arome.value_at(values, transform, 3.015, 43.995) == 2.0
+    assert arome.value_at(values, transform, 3.015, 43.985) == 4.0
+    assert arome.value_at(values, transform, 3.005, 43.985) is None  # no value
+    assert arome.value_at(values, transform, 3.5, 43.995) is None  # outside
+    west = (357.99, 0.01, 0, 45.0, 0, -0.01)
+    assert arome.value_at(values, west, -2.005, 44.995) == 1.0

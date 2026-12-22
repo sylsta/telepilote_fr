@@ -3092,6 +3092,116 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Météo-France does not answer ({})</source>
         <translation>Météo-France ne répond pas ({})</translation>
     </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="235"/>
+        <source>Wind</source>
+        <translation>Vent</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="236"/>
+        <source>Temperature</source>
+        <translation>Température</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="237"/>
+        <source>Precipitation</source>
+        <translation>Précipitations</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="238"/>
+        <source>Visibility</source>
+        <translation>Visibilité</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="245"/>
+        <source>Show</source>
+        <translation>Afficher</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="298"/>
+        <source>maps: Météo-France AROME (Licence Ouverte 2.0)</source>
+        <translation>cartes : Météo-France AROME (Licence Ouverte 2.0)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="484"/>
+        <source>Coloured grid of the AROME model, 30 km wide around the point, for the hour selected in the table (Météo-France)</source>
+        <translation>Grille colorée du modèle AROME, sur 30 km de côté autour du point, à l&apos;heure choisie dans le tableau (Météo-France)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="556"/>
+        <source>No map: the point is out of the area of AROME.</source>
+        <translation>Pas de carte : le point est hors de la zone d&apos;AROME.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="621"/>
+        <source>No map: the Météo-France key cannot be read.</source>
+        <translation>Pas de carte : la clé Météo-France ne peut pas être lue.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="628"/>
+        <source>Asking Météo-France for the map…</source>
+        <translation>Demande de la carte à Météo-France…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="673"/>
+        <source>No map: {}.</source>
+        <translation>Pas de carte : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="714"/>
+        <source>the raster cannot be read</source>
+        <translation>le raster ne peut pas être lu</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="724"/>
+        <source>AROME run of {}.</source>
+        <translation>Passage AROME du {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="734"/>
+        <source>At the point: {} °C.</source>
+        <translation>Au point : {} °C.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="736"/>
+        <source>On the map: {} to {} °C.</source>
+        <translation>Sur la carte : de {} à {} °C.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="740"/>
+        <source>No precipitation forecast on the map in this hour.</source>
+        <translation>Aucune précipitation prévue sur la carte pour cette heure.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="743"/>
+        <source>At the point: {} mm in the hour.</source>
+        <translation>Au point : {} mm dans l&apos;heure.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="748"/>
+        <source>On the map: up to {} mm.</source>
+        <translation>Sur la carte : jusqu&apos;à {} mm.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="755"/>
+        <source>At the point: {} at the lowest.</source>
+        <translation>Au point : {} au plus bas.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="759"/>
+        <source>On the map: down to {}.</source>
+        <translation>Sur la carte : jusqu&apos;à {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="765"/>
+        <source>20 km or more</source>
+        <translation>20 km ou plus</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="769"/>
+        <source>{} km</source>
+        <translation>{} km</translation>
+    </message>
 </context>
 <context>
     <name>DownloadPage</name>
@@ -6359,6 +6469,39 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/map_notice.py" line="54"/>
         <source>The project is not saved: the file of the layers is in the folder of the plugin, and will go next to the project once saved.</source>
         <translation>Le projet n&apos;est pas enregistré : le fichier des couches est dans le dossier de l&apos;extension, et ira à côté du projet une fois celui-ci enregistré.</translation>
+    </message>
+</context>
+<context>
+    <name>WeatherMap</name>
+    <message>
+        <location filename="../../gui/weather_map.py" line="108"/>
+        <source>Up to {} {}</source>
+        <translation>Jusqu&apos;à {} {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/weather_map.py" line="112"/>
+        <source>Above {} {}</source>
+        <translation>Plus de {} {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/weather_map.py" line="116"/>
+        <source>{} to {} {}</source>
+        <translation>{} à {} {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/weather_map.py" line="152"/>
+        <source>Temperature at 2 m – {} – AROME</source>
+        <translation>Température à 2 m – {} – AROME</translation>
+    </message>
+    <message>
+        <location filename="../../gui/weather_map.py" line="155"/>
+        <source>Precipitation in 1 h – {} – AROME</source>
+        <translation>Précipitations sur 1 h – {} – AROME</translation>
+    </message>
+    <message>
+        <location filename="../../gui/weather_map.py" line="158"/>
+        <source>Lowest visibility in 1 h – {} – AROME</source>
+        <translation>Visibilité minimale sur 1 h – {} – AROME</translation>
     </message>
 </context>
 </TS>

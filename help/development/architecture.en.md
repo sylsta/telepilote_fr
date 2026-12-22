@@ -20,7 +20,7 @@ Telepilot_FR/
 │   ├── lidar.py          LiDAR HD, RGE ALTI and BD TOPO downloads: tile grid,
 │   │                     index, estimate, download.json
 │   ├── wind.py           wind forecast at a point (Open-Meteo request, answer)
-│   ├── arome.py          AROME from Météo-France (requests, rasters to arrows)
+│   ├── arome.py          AROME from Météo-France (requests, rasters to arrows and values)
 │   ├── sun.py            sunrise, sunset, civil twilight (NOAA)
 │   ├── checks.py         statuses of the Verification checks
 │   ├── verification.py   the checks at a point or over an area (requests,
@@ -92,6 +92,7 @@ Telepilot_FR/
 │   ├── point_picker.py   the take-off point (buttons, marker), shared
 │   ├── wind_page.py      the Wind section (request, table, wind map)
 │   ├── wind_map.py       the layer of arrows of the wind map
+│   ├── weather_map.py    the coloured AROME grids (temperature, rain, visibility)
 │   ├── arome_loader.py   the rasters of an AROME map, one map at a time
 │   ├── verification_page.py  the Checks section and its task
 │   ├── check_sheet.py    the PDF sheet of the checks (HTML, map extract)
@@ -309,6 +310,17 @@ the GeoTIFF with GDAL in memory, asks one map at a time and keeps the maps
 received. The hours are those of the table, turned into UTC with the offset
 given by Open-Meteo (`Forecast.utc`). The network test of this service runs
 only when `METEOFRANCE_API_KEY` is set.
+
+The temperature, precipitation and visibility maps (`arome.KINDS`) use the
+same loader with one raster each (`arome.requests`; the precipitation
+coverage ids end with their duration, `_PT1H`). `gui/weather_map.py` writes
+the values as a GeoTIFF in `<personal library>/weather` (named after map,
+hour, run and area; removed after 30 days) and shows it in one raster layer
+per map (custom property `telepilote_fr_weather_map`) with a fixed colour
+scale. The temperature GeoTIFF holds °C although its description says
+kelvins: `arome.celsius` accepts both. The precipitation raster is labelled
+as a rate by GDAL (GRIB parameter 0-1-52) but is an accumulation over one
+hour, in mm.
 
 ## Verification
 

@@ -45,15 +45,15 @@ altitude of the model cell.
 
 ## Wind map
 
-Below the table, **Wind map** draws the wind around the point as arrows
-on the map. The arrows come from Open-Meteo, or straight from Météo-France
+Below the table, next to **Map**, the **Show** button draws the wind around
+the point as arrows on the map. The arrows come from Open-Meteo, or straight from Météo-France
 when its key is in the [settings](settings.md#wind-open-meteo) (see
 [AROME from Météo-France](#arome-from-meteo-france)). With Open-Meteo:
 
 1. Select an **hour** in the table (the current hour by default) and
    choose the **height** next to the button (10, 80 or 120 m; 120 m by
    default).
-2. Click **Wind map**. One request asks the forecast of a grid of 5 × 5
+2. Click **Show**. One request asks the forecast of a grid of 5 × 5
    points, 1 km apart, around the point (more apart, up to 5 km, to cover
    a large FlyPath mission around it).
 
@@ -65,7 +65,7 @@ red above (at 10 m, the gusts count). Its label gives the speed in km/h,
 and the gusts at 10 m.
 
 Selecting another hour or another height updates the layer at once,
-without a new request; **Wind map** asks the grid again (for a new point,
+without a new request; **Show** asks the grid again (for a new point,
 or a fresher forecast).
 
 !!! note "Model cells"
@@ -77,7 +77,7 @@ or a fresher forecast).
 
 ## AROME from Météo-France
 
-With a key of Météo-France, **Wind map** shows the AROME model itself:
+With a key of Météo-France, the wind map shows the AROME model itself:
 
 * one arrow per cell of the model (0.01°, about 1 km), 4 km around the
   point, or more to cover a large FlyPath mission around it (beyond 200
@@ -103,8 +103,39 @@ To get a key:
    (**Météo-France key**). A key has an end of validity: generate another
    one when it is refused.
 
-The model covers metropolitan France and its neighbours: overseas, the map
-comes from Open-Meteo.
+The model covers metropolitan France and its neighbours: overseas, the wind
+map comes from Open-Meteo.
+
+## Temperature, precipitation and visibility
+
+With the Météo-France key, a first list appears next to **Map**: *Wind*,
+*Temperature*, *Precipitation* or *Visibility*. Choose the map and an hour in
+the table, then click **Show**: a coloured grid of the AROME model (cells of
+about 1 km) is added to the project, **30 km wide** around the point (more
+for a large FlyPath mission), under the wind arrows.
+
+| Map | What it shows | Colours (fixed scale) |
+| --- | --- | --- |
+| Temperature | at 2 m, at the hour chosen | every 5 °C from -10 to 40 °C, from blue (cold) to red |
+| Precipitation | total of the hour ending at the hour chosen (rain and snow, mm) | transparent up to 0.1 mm, then light blue to red (above 10 mm) |
+| Visibility | the lowest of that same hour | red up to 1 km, orange, yellow, grey up to 10 km, transparent above |
+
+An **empty** precipitation or visibility layer is therefore good news. The
+status line gives the numbers: the value at the point and the extremes on the
+map (the model caps the visibility around 20 km). The opacity of the layer
+(60 %) is set in its properties, and yours is kept.
+
+The layer of the map **chosen in the list** follows the hour selected in the
+table; the others keep the hour written in their name. Each map is one
+request per hour (those already received are kept).
+
+The grids are GeoTIFF files in the `weather` folder of the personal library:
+a saved project finds them again. They are removed after 30 days, a forecast
+of that age being of no use.
+
+!!! note "One forecast per cell"
+    Rain and fog are often very local: a dry or clear cell is no guarantee.
+    Look at the sky, and at the rain radar on the day of the flight.
 
 ## Without network
 
@@ -117,6 +148,6 @@ never shown as a fresh one.
 
 Forecasts: Météo-France models, served by Open-Meteo.com under the
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence; the
-AROME map with a key: Météo-France, Licence Ouverte 2.0. The tab credits
+AROME maps with a key: Météo-France, Licence Ouverte 2.0. The tab credits
 them. The tab can be turned off in the settings: it then sends no
 request at all.

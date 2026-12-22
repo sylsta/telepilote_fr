@@ -1,11 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The wind of the AROME model, asked to Météo-France itself.
+"""Maps of the AROME model, asked to Météo-France itself.
 
-The wind map draws one arrow per cell of the AROME France model (0.01°,
-about 1.1 km north to south and 0.8 km west to east), at 10, 20, 50 or
-100 m above the ground. This module is the part without QGIS, unit tested;
-gui/arome_loader.py makes the requests and reads the rasters.
+Four maps (:data:`KINDS`), on the cells of the AROME France model (0.01°,
+about 1.1 km north to south and 0.8 km west to east):
+
+* the wind, one arrow per cell, at 10, 20, 50 or 100 m above the ground
+  (gui/wind_map.py);
+* the temperature at 2 m, the precipitation of an hour and the lowest
+  visibility of an hour, coloured grids (gui/weather_map.py).
+
+This module is the part without QGIS, unit tested; gui/arome_loader.py
+makes the requests and reads the rasters.
 
 The service is the WCS of the *AROME* API of the Météo-France portal
 (https://portail-api.meteofrance.fr): a free account, a subscription to the
@@ -23,6 +29,15 @@ Ouverte 2.0 (any use, with the source). Observed on the service on
   (toward the north); the gusts (``WIND_SPEED_GUST``, at 10 m only) are the
   strongest of the hour that ends at the time asked, and start one hour
   after the run;
+* the temperature (``TEMPERATURE``) has the height 2 m only; its
+  description says kelvins but the GeoTIFF holds degrees Celsius (GDAL
+  converts them): both are read (:func:`celsius`);
+* the precipitation (``TOTAL_PRECIPITATION``, a coverage per duration:
+  ``..._PT1H`` for one hour, in kg/m², i.e. mm) and the lowest visibility
+  of the last hour (``VISIBILITY_MINI_60MIN``, metres, about 20 000 at
+  most) have no height, and start one hour after the run;
+* the latest run is published hour after hour: a time it does not have yet
+  is answered like a missing run;
 * a wrong height or time is answered by an XML exception (HTTP 404).
 
 The run is not asked to the service (its list of coverages weighs 2 MB):
@@ -50,6 +65,20 @@ _HEIGHT_LEVEL = "__SPECIFIC_HEIGHT_LEVEL_ABOVE_GROUND"
 U_WIND = "U_COMPONENT_OF_WIND" + _HEIGHT_LEVEL
 V_WIND = "V_COMPONENT_OF_WIND" + _HEIGHT_LEVEL
 GUST = "WIND_SPEED_GUST" + _HEIGHT_LEVEL
+TEMPERATURE = "TEMPERATURE" + _HEIGHT_LEVEL
+PRECIPITATION = "TOTAL_PRECIPITATION__GROUND_OR_WATER_SURFACE"
+#: The ids of the precipitation end with their duration: one hour.
+PRECIPITATION_SUFFIX = "_PT1H"
+VISIBILITY = "VISIBILITY_MINI_60MIN__GROUND_OR_WATER_SURFACE"
+
+#: The maps.
+KIND_WIND = "wind"
+KIND_TEMPERATURE = "temperature"
+KIND_PRECIPITATION = "precipitation"
+KIND_VISIBILITY = "visibility"
+KINDS = (KIND_WIND, KIND_TEMPERATURE, KIND_PRECIPITATION, KIND_VISIBILITY)
+#: Height of the temperature.
+TEMPERATURE_HEIGHT = 2
 
 #: Heights of the wind, metres above the ground.
 HEIGHTS = (10, 20, 50, 100)
@@ -71,6 +100,8 @@ MAX_RUNS = 5
 #: its largest value (a large FlyPath mission).
 HALF_SIDE_M = 4000
 MAX_HALF_SIDE_M = 20000
+#: Half side of the coloured grids: wider, to see the rain coming.
+GRID_HALF_SIDE_M = 15000
 #: Arrows drawn at most: beyond, one cell out of 2, 3... is shown.
 MAX_ARROWS = 200
 
@@ -95,9 +126,21 @@ def names(height: int) -> tuple[str, ...]:
     return (U_WIND, V_WIND, GUST) if height == GUST_HEIGHT else (U_WIND, V_WIND)
 
 
-def coverage_id(name: str, run: datetime) -> str:
-    """``<name>___2026-12-22T09.00.00Z``."""
-    return f"{name}___{run.astimezone(timezone.utc):%Y-%m-%dT%H.%M.%SZ}"
+def requests(kind: str, height: int | None) -> tuple[tuple, ...]:
+    """What is asked for one map, as (variable, height or None, end of the
+    coverage id). ``height`` is that of the wind, ignored for the others."""
+    if kind == KIND_WIND:
+        return tuple((name, height, "") for name in names(height))
+    if kind == KIND_TEMPERATURE:
+        return ((TEMPERATURE, TEMPERATURE_HEIGHT, ""),)
+    if kind == KIND_PRECIPITATION:
+        return ((PRECIPITATION, None, PRECIPITATION_SUFFIX),)
+    return ((VISIBILITY, None, ""),)
+
+
+def coverage_id(name: str, run: datetime, suffix: str = "") -> str:
+    """``<name>___2026-12-22T09.00.00Z``, followed by ``suffix``."""
+    return f"{name}___{run.astimezone(timezone.utc):%Y-%m-%dT%H.%M.%SZ}{suffix}"
 
 
 def candidate_runs(valid: datetime, now: datetime) -> list[datetime]:
@@ -150,18 +193,21 @@ def url(
     name: str,
     run: datetime,
     valid: datetime,
-    height: int,
+    height: int | None,
     area: tuple[float, float, float, float],
+    suffix: str = "",
 ) -> str:
-    """GetCoverage of one variable, time and height over ``area``."""
+    """GetCoverage of one variable, time and height (None: a variable of
+    the surface) over ``area``."""
     west, south, east, north = area
+    level = "" if height is None else f"&subset=height({height})"
     return (
         f"{BASE_URL}?service=WCS&version=2.0.1"
-        f"&coverageid={coverage_id(name, run)}"
+        f"&coverageid={coverage_id(name, run, suffix)}"
         f"&subset=time({valid.astimezone(timezone.utc):%Y-%m-%dT%H:%M:%SZ})"
         f"&subset=lat({south:.2f},{north:.2f})"
         f"&subset=long({west:.2f},{east:.2f})"
-        f"&subset=height({height})"
+        f"{level}"
         "&format=image/tiff"
     )
 
@@ -245,3 +291,32 @@ def cells(u, v, gusts, geotransform, limit: float) -> list[wind.GridCell]:
                 )
             )
     return out
+
+
+def celsius(values) -> list[list[float]]:
+    """The temperatures in °C, from a raster in °C or in kelvins (no place
+    on Earth has been above 150 °C)."""
+    rows = [[float(value) for value in row] for row in values]
+    finite = [v for row in rows for v in row if math.isfinite(v)]
+    if finite and max(finite) > 150:
+        rows = [[value - 273.15 for value in row] for row in rows]
+    return rows
+
+
+def value_range(values) -> tuple[float, float] | None:
+    """(lowest, highest) value of a raster, or None if it has none."""
+    finite = [float(v) for row in values for v in row if math.isfinite(float(v))]
+    return (min(finite), max(finite)) if finite else None
+
+
+def value_at(values, geotransform, lon: float, lat: float) -> float | None:
+    """Value of the cell of a raster holding (lon, lat); None outside it."""
+    x0, dx, _rx, y0, _ry, dy = geotransform
+    if x0 > 180:  # longitudes counted from 360
+        x0 -= 360
+    column = math.floor((lon - x0) / dx)
+    row = math.floor((lat - y0) / dy)
+    if not (0 <= row < len(values) and 0 <= column < len(values[row])):
+        return None
+    value = float(values[row][column])
+    return value if math.isfinite(value) else None
