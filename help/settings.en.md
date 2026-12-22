@@ -152,7 +152,7 @@ limits.
 
 ## Downloads
 
-The same two limits for a download of the [Data](download.md) section of the Mission tab
+The same two limits for a download of [data](download.md) in the Mission tab
 (LiDAR HD models): **Ask to confirm above** (1,024 MB by default) and
 **Refuse above** (5,120 MB by default). A LiDAR HD tile of 1 km² weighs
 about 16 MB per model; a point cloud tile, 500 MB to 2 GB (counted 1 GB).
@@ -185,7 +185,7 @@ follow the new value when the settings are saved.
 ## Weather
 
 - **Show the Weather section (forecast and maps)**: on by default; off, the
-  [Weather](weather.md) section of the Point tab sends no request at all.
+  [Weather](weather.md) section of the Mission tab sends no request at all.
 - **Highlight the wind above**: the indicative limit (36 km/h by default;
   *none* for no highlight). Indicative only: the limit is the one of the
   drone's manual.

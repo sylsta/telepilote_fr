@@ -1,10 +1,11 @@
 # Data of the area
 
-The **Data** section of the [Mission](mission.md) tab gets source data of the
+The **Data to keep** page of the **Field** section of the
+[Mission](mission.md) tab gets source data of the
 area to keep and to process for your own work, in your personal library.
 (The UAS geographical zones of the SIA are imported in the
 [Layers](layers.md#uas-geographical-zones-of-the-sia) tab.) It complements
-the **Offline** section, which takes map layers into the field.
+the **Offline layers** page, which takes map layers into the field.
 
 ## Elevation models: LiDAR HD and RGE ALTI
 

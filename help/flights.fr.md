@@ -1,6 +1,6 @@
 # Carnet de vol
 
-La section **Carnet de vol** de l'onglet **Drones** garde les vols de
+La section **Carnet de vol** de l'onglet **Équipe** garde les vols de
 l'équipe : quand, combien de temps, avec quel drone, par qui, où, dans
 quelle catégorie, pour quoi, et ce que disaient les vérifications avant.
 Chaque vol est un petit fichier d'une [bibliothèque](settings.md), comme
@@ -17,11 +17,11 @@ même carnet.
 
 - **Nouveau vol…** : un formulaire vide, à l'heure actuelle, avec votre
   nom comme télépilote.
-- **Noter ce vol…**, après les vérifications de l'onglet [Point](point.md)
-  ou [Mission](mission.md) : le formulaire rempli à partir d'elles : le jour du
+- **Noter ce vol…**, après les vérifications de l'onglet
+  [Mission](mission.md) : le formulaire rempli à partir d'elles : le jour du
   vol, le point (ou la zone), la zone de vol vérifiée s'il y en a une,
-  avec son nom comme lieu (sinon la première commune trouvée), le drone
-  choisi, le résultat le plus grave des vérifications et la fiche PDF si
+  avec son nom comme lieu (sinon la première commune trouvée), le drone,
+  le télépilote et la catégorie choisis, le résultat le plus grave des vérifications et la fiche PDF si
   vous l'avez enregistrée.
 - **Dupliquer…** (menu ⋯) : même drone, même lieu, même télépilote, à
   partir de maintenant.

@@ -407,7 +407,7 @@ def test_flight_zone_at_the_point_and_over_its_polygon(
         ],
         takeoffs=[Takeoff(LON, LAT, "Haut"), Takeoff(LON + 0.001, LAT, "Bas")],
     )
-    # At its take-off point (Point tab).
+    # At its take-off point.
     runner = SyncRunner()
     page = VerificationPage(project=project, canvas=canvas, runner=runner)
     checked = []
@@ -489,3 +489,37 @@ def test_flight_zone_at_the_point_and_over_its_polygon(
         picker.shutdown()
         destroy(page)
         destroy(picker)
+
+
+def test_another_day_asks_nothing(qgis_app, personal_root, project, canvas):
+    runner = SyncRunner()
+    page = VerificationPage(project=project, canvas=canvas, runner=runner)
+    try:
+        page.day_edit.setDate(QDate(2026, 12, 21))
+        assert page.check()
+        sun = _cards(page)["sun"].summary_label.text()
+        checked_at = page.status_label.text()
+        page.day_edit.setDate(QDate(2027, 6, 21))
+        assert len(runner.calls) == 1
+        assert page.report.day == date(2027, 6, 21)
+        assert _cards(page)["sun"].summary_label.text() != sun
+        assert page.status_label.text() == checked_at
+    finally:
+        page.shutdown()
+        destroy(page)
+
+
+def test_pilot_and_category_on_the_sheet(qgis_app, personal_root, project, canvas):
+    from Telepilot_FR.gui import check_sheet
+
+    page = VerificationPage(project=project, canvas=canvas, runner=SyncRunner())
+    try:
+        page.check()
+        assert "Remote pilot" not in check_sheet.sheet_html(page, page.report)
+        page.header.pilot_combo.setEditText("Alice")
+        page.header.category_combo.setCurrentIndex(3)
+        text = check_sheet.sheet_html(page, page.report)
+        assert "Remote pilot: Alice" in text and "Category: A3" in text
+    finally:
+        page.shutdown()
+        destroy(page)

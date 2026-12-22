@@ -284,6 +284,28 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
                 )
             )
         )
+    pilot, category = page.header.pilot_name(), page.header.category()
+    if pilot:
+        parts.append(
+            "<br/>"
+            + _e(
+                QCoreApplication.translate("CheckSheet", "Remote pilot: {}").format(
+                    pilot
+                )
+            )
+        )
+    if category:
+        parts.append(
+            "<br/>"
+            + _e(
+                QCoreApplication.translate("CheckSheet", "Category: {}").format(
+                    messages.category_label(category)
+                )
+            )
+        )
+    issues = page.header.issues()
+    if issues:
+        parts.append("<br/>" + "<br/>".join(_e("⚠ " + issue) for issue in issues))
     parts.append("</p>")
     parts.append(
         '<p style="color: #b00020"><b>'

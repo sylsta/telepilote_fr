@@ -219,7 +219,7 @@ volume) into your personal library (`sia` folder). The line under the list
 of layers shows the cycle imported and until when it is in force; it turns
 into a warning once the cycle is over. If the project already shows the
 zones, the layer switches to the new cycle when it is the one in force. The
-[checks](verification.md) of the Point tab read the same file.
+[checks](verification.md) of the Mission tab read the same file.
 
 Limits of the dataset, as stated by the SIA: no activation times (only
 "permanent" yes or no), no NOTAM nor AIP supplements; zones published
@@ -228,7 +228,7 @@ without lateral limits are drawn as circles. It is for geo-awareness only.
 ## Working offline
 
 To use the layers in the field without network, prepare an area in the
-**Offline** section of the Mission tab: see [Working offline](offline.md).
+**Field** section of the Mission tab: see [Working offline](offline.md).
 
 ## When a layer cannot be added
 

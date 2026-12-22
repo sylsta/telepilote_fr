@@ -1,10 +1,11 @@
 # Verification
 
-The **Checks** section of the [Point](point.md) tab says what the data say at a take-off point, check
-by check: the UAS geographical zones of the SIA, the drone restrictions of
-the open category, the ZICAD, the protected areas, the distance to the
-residential areas, the activity or interest areas and the obstacles
-around, the nearest Centipède RTK base, and the times of the sun.
+The **Checks** section of the [Mission](mission.md) tab says what the data say
+at a take-off point or over an area, check by check: the UAS geographical
+zones of the SIA, the drone restrictions of the open category, the ZICAD,
+the protected areas, the distance to the residential areas, the activity or
+interest areas and the obstacles around, the nearest Centipède RTK base, and
+the times of the sun.
 
 !!! warning "Nothing found is not an authorisation"
     The tab only reports what it found in each source, at the time it
@@ -16,21 +17,19 @@ around, the nearest Centipède RTK base, and the times of the sun.
 
 ## Use
 
-1. Choose the point at the top of the [Point](point.md) tab (map centre
-   by default, a point picked on the map, or the FlyPath mission): the
-   [weather](weather.md) uses the same one.
+1. At the top of the [Mission](mission.md) tab, choose the **place**: a
+   take-off point or an area.
 2. Choose the **day** of the flight: it sets the times of the sun and the
-   cycle of the UAS zones of the SIA used.
-3. Choose the **drone** of the flight in the inventory (optional): the
-   procedures to plan follow its class and its card.
+   cycle of the UAS zones of the SIA used. Changing it afterwards works
+   these two checks out again, without a new request.
+3. Choose the **drone** of the flight (optional): the procedures to plan
+   follow its class and its card.
 4. Click **Check**. About fifteen requests are sent in the background (the
    progress is in the QGIS task bar); the panel stays usable.
 
-The same checks are made over the mission area in the **Checks** section
-of the [Mission](mission.md) tab: there, an object counts as soon as it meets
-the area, and the distances are measured from the edge of the area (0
-inside it); the nearest Centipède base and the sun are those of the
-centre of the area. An area of 10 km a side at most can be checked.
+Over an area, an object counts as soon as it meets it, and the distances are
+measured from its edge (0 inside it); the nearest Centipède base and the sun
+are those of its centre. An area of 10 km a side at most can be checked.
 
 When the point or the area is a [flight zone](zones.md), its checks are
 kept with it (result and day), and the procedures found that are a
@@ -44,7 +43,7 @@ most serious first, the sun last, under a line counting each status:
 | --- | --- |
 | ⛔ | the data forbid it at the point (flight prohibited, ZICAD) |
 | ⚠ | a constraint applies (height limit, conditions of a zone, residential area closer than 150 m) |
-| ℹ | something to read (protected area, site or obstacle nearby, Centipède base far away) |
+| 🛈 | something to read (protected area, site or obstacle nearby, Centipède base far away); shown as ℹ when no font of the computer has this symbol |
 | ○ | nothing found in that source |
 | ? | the source could not be read (no network, service down, UAS zones not imported): nothing can be said |
 

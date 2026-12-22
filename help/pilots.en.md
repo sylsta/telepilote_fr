@@ -1,6 +1,6 @@
 # Remote pilots
 
-The **Pilots** section of the **Drones** tab keeps the remote pilots of
+The **Pilots** section of the **Team** tab keeps the remote pilots of
 the team and their certificates, with their ends of validity, so that a
 certificate or a paper is renewed before it expires. Each pilot is a small
 file of a [library](settings.md): in a team library, everyone sees the
@@ -48,7 +48,7 @@ it in the inventory.
 
 ## What expires
 
-Above the sections of the Drones tab, a line in orange lists every
+Above the sections of the Team tab, a line in orange lists every
 certificate and paper out of date or ending within 60 days, with whom or
 what it concerns. It is hidden when there is none.
 

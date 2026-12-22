@@ -51,6 +51,7 @@ KEY_CONTOUR_MIN_SCALE = f"{__slug__}/layers/contour_min_scale"
 KEY_RANGE_MIN_SCALE = f"{__slug__}/layers/rtk_range_min_scale"
 KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
 KEY_AROME_HAS_KEY = f"{__slug__}/wind/has_meteofrance_key"
+KEY_MISSION = f"{__slug__}/mission"
 KEY_MAP_LOCATION = f"{__slug__}/map/location"
 KEY_MAP_PERSONAL_ID = f"{__slug__}/map/personal_id"
 #: Key of the Open-Meteo API key in QGIS's authentication database
@@ -200,6 +201,27 @@ def set_user_name(name: str) -> None:
         settings.remove(KEY_USER_NAME)
     else:
         settings.setValue(KEY_USER_NAME, name)
+
+
+def mission_team() -> tuple[str, str, str]:
+    """Drone (its identifier), pilot (their name) and category chosen last in
+    the Mission tab, "" when none."""
+    settings = QgsSettings()
+    return tuple(
+        settings.value(f"{KEY_MISSION}/{name}", "", type=str)
+        for name in ("drone", "pilot", "category")
+    )
+
+
+def set_mission_team(drone_id: str, pilot: str, category: str) -> None:
+    """Remember them (``category``: "" when it follows the drone)."""
+    settings = QgsSettings()
+    for name, value in (
+        ("drone", drone_id),
+        ("pilot", pilot),
+        ("category", category),
+    ):
+        settings.setValue(f"{KEY_MISSION}/{name}", value)
 
 
 # ----------------------------------------------------------------------

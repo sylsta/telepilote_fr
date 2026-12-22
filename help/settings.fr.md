@@ -164,8 +164,8 @@ réduisez la zone plutôt que de relever ces limites.
 
 ## Téléchargements
 
-Les deux mêmes limites pour un téléchargement de la section
-[Données](download.md) de l'onglet Mission (modèles LiDAR HD) : **Demander confirmation
+Les deux mêmes limites pour un téléchargement de
+[données](download.md), dans l'onglet Mission (modèles LiDAR HD) : **Demander confirmation
 au-delà de** (1 024 Mo par défaut) et **Refuser au-delà de** (5 120 Mo par
 défaut). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle, une dalle de nuage de points de 500 Mo à 2 Go
 (comptée 1 Go).
@@ -200,7 +200,7 @@ valeur à l'enregistrement des réglages.
 ## Météo
 
 - **Afficher la section Météo (prévision et cartes)** : activé par défaut ;
-  désactivé, la section [Météo](weather.md) de l'onglet Point n'envoie plus
+  désactivé, la section [Météo](weather.md) de l'onglet Mission n'envoie plus
   aucune requête.
 - **Mettre en évidence le vent au-delà de** : la limite indicative (36 km/h
   par défaut ; *aucune* pour ne rien mettre en évidence). Seulement

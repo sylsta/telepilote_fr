@@ -119,20 +119,21 @@ Son fichier est alors **laissé tel quel** et l'onglet le dit :
 
 ## Utiliser une zone
 
-**Utiliser** donne la zone sélectionnée à un autre onglet :
+**Utiliser** donne la zone sélectionnée à l'onglet [Mission](mission.md),
+comme lieu :
 
-- **Comme point de décollage (onglet Point)** : son premier point de
-  décollage (le centre de son contour s'il n'en a pas), pour les
-  vérifications et le vent ;
-- **Comme zone de mission (onglet Mission)** : son polygone, pour les
-  vérifications, les zones hors ligne et les données (une zone avec
-  contour).
+- **Point de décollage (onglet Mission)** : son premier point de décollage
+  (le centre de son contour s'il n'en a pas) ;
+- **Zone (onglet Mission)** : son polygone (une zone avec contour).
+
+La catégorie prévue de la zone et son prochain jour de vol sont repris avec
+elle.
 
 D'autres extensions peuvent ajouter leurs propres entrées après ces deux
 là : avec FlyPath Plus, **Comme zone de levé (FlyPath)** donne le contour
 de la zone à FlyPath.
 
-La zone peut aussi être choisie dans ces onglets (**Zone de vol**). Les
+La zone peut aussi être choisie dans cet onglet (**Zone de vol**). Les
 vérifications d'une zone sont gardées avec elle : leur résultat et leur
 jour sont ses *dernières vérifications*, la zone est nommée sur la fiche
 PDF, et **Noter ce vol…** la propose dans le [carnet de vol](flights.md),
@@ -140,7 +141,7 @@ son nom comme lieu.
 
 ## Démarches et échéances
 
-Les vérifications d'une zone (onglet Point ou Mission) lui ajoutent les
+Les vérifications d'une zone (onglet Mission) lui ajoutent les
 démarches trouvées qui sont une demande à quelqu'un : dérogation ZICAD,
 autorisation dans le cœur d'un parc national, accord de l'ONF en forêt
 publique, conditions d'une zone UAS, déclaration au préfet en
@@ -234,7 +235,7 @@ très présent (plus de 500 dans le rectangle) est signalé : certains peuvent
 manquer.
 
 Les anneaux et ce qui les traverse sont imprimés dans la **fiche PDF**
-des vérifications de la zone (onglet Point ou Mission), et la couche est
+des vérifications de la zone (onglet Mission), et la couche est
 dessinée sur son extrait de carte quand elle est affichée.
 
 ## Autres actions

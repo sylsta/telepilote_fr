@@ -1,11 +1,11 @@
 # Vérification
 
-La section **Vérifications** de l'onglet [Point](point.md) dit ce que disent les données en un point de
-décollage, vérification par vérification : les zones géographiques UAS du
-SIA, les restrictions drones de la catégorie Ouverte, les ZICAD, les
-espaces protégés, la distance aux zones d'habitation, les zones d'activité
-ou d'intérêt et les obstacles alentour, la base Centipède RTK la plus
-proche, et les heures du soleil.
+La section **Vérifications** de l'onglet [Mission](mission.md) dit ce que
+disent les données en un point de décollage ou sur une zone, vérification
+par vérification : les zones géographiques UAS du SIA, les restrictions
+drones de la catégorie Ouverte, les ZICAD, les espaces protégés, la distance
+aux zones d'habitation, les zones d'activité ou d'intérêt et les obstacles
+alentour, la base Centipède RTK la plus proche, et les heures du soleil.
 
 !!! warning "Rien trouvé n'est pas une autorisation"
     L'onglet ne rapporte que ce qu'il a trouvé dans chaque source, au
@@ -18,23 +18,21 @@ proche, et les heures du soleil.
 
 ## Utilisation
 
-1. Choisissez le point en haut de l'onglet [Point](point.md) (centre de
-   la carte par défaut, point choisi sur la carte, ou mission FlyPath) : le
-   [météo](weather.md) utilise le même.
+1. En haut de l'onglet [Mission](mission.md), choisissez le **lieu** : un
+   point de décollage ou une zone.
 2. Choisissez le **jour** du vol : il fixe les heures du soleil et le
-   cycle des zones UAS du SIA utilisé.
-3. Choisissez le **drone** du vol dans l'inventaire (facultatif) : les
-   démarches à prévoir suivent sa classe et sa fiche.
+   cycle des zones UAS du SIA utilisé. Le changer ensuite refait ces deux
+   vérifications, sans nouvelle requête.
+3. Choisissez le **drone** du vol (facultatif) : les démarches à prévoir
+   suivent sa classe et sa fiche.
 4. Cliquez sur **Vérifier**. Une quinzaine de requêtes partent en
    arrière-plan (l'avancement est dans la barre des tâches de QGIS) ; le
    panneau reste utilisable.
 
-Les mêmes vérifications se font sur la zone de mission dans la section
-**Vérifications** de l'onglet [Mission](mission.md) : un objet compte dès qu'il
-touche la zone, et les distances se mesurent depuis le bord de la zone
-(0 à l'intérieur) ; la base Centipède la plus proche et le soleil sont
-ceux du centre de la zone. Une zone de 10 km de côté au plus peut être
-vérifiée.
+Sur une zone, un objet compte dès qu'il la touche, et les distances se
+mesurent depuis son bord (0 à l'intérieur) ; la base Centipède la plus
+proche et le soleil sont ceux de son centre. Une zone de 10 km de côté au
+plus peut être vérifiée.
 
 Quand le point ou la zone est une [zone de vol](zones.md), ses
 vérifications sont gardées avec elle (résultat et jour), et les démarches
@@ -49,7 +47,7 @@ ligne qui compte chaque statut :
 | --- | --- |
 | ⛔ | les données l'interdisent au point (vol interdit, ZICAD) |
 | ⚠ | une contrainte s'applique (hauteur limitée, conditions d'une zone, zone d'habitation à moins de 150 m) |
-| ℹ | quelque chose à lire (espace protégé, site ou obstacle proche, base Centipède éloignée) |
+| 🛈 | quelque chose à lire (espace protégé, site ou obstacle proche, base Centipède éloignée) ; affiché ℹ quand aucune police de l'ordinateur n'a ce symbole |
 | ○ | rien trouvé dans cette source |
 | ? | la source n'a pas pu être lue (pas de réseau, service en panne, zones UAS non importées) : rien ne peut être dit |
 

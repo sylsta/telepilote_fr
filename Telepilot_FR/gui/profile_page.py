@@ -23,7 +23,7 @@ changed.
 
 The ground is asked to the elevation service of the Géoplateforme; the
 surface (buildings and trees) is read in the LiDAR HD surface models (MNS)
-downloaded in the Data section, where they cover the path. All of it runs
+downloaded in the Field section, where they cover the path. All of it runs
 in a QGIS task.
 """
 
@@ -649,8 +649,8 @@ class ProfilePage(QWidget):
         self.compute_button.setToolTip(
             self.tr(
                 "Ask the ground along the path (RGE ALTI) and the obstacles "
-                "(BD TOPO), read the LiDAR HD surface models downloaded in the "
-                "Data section, in the background"
+                "(BD TOPO), read the LiDAR HD surface models downloaded (Field "
+                "section), in the background"
             )
         )
         self.chart = ProfileChart(self)
@@ -876,7 +876,7 @@ class ProfilePage(QWidget):
         if result.surface is None:
             lines.append(
                 self.tr(
-                    "No LiDAR HD surface model covers the path (Data section): "
+                    "No LiDAR HD surface model covers the path (Field section): "
                     "buildings and trees are not taken into account."
                 )
             )

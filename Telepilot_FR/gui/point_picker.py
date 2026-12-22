@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The take-off point: chosen once, used by the checks and the wind.
+"""The take-off point: chosen once, used by the checks and the weather.
 
 Layout (narrow panel)::
 
@@ -12,9 +12,9 @@ Layout (narrow panel)::
   take-off point of a flight zone (gui/zones_page.py), whose zone is then
   kept with the checks and the flight logged (:meth:`PointPicker.zone`);
 * it is marked on the map (an orange circle) while the picker is shown;
-* :class:`PointPicker` is shared by the two sections of the Point tab
-  (gui/point_page.py); the Wind and Checks sections also make their own
-  when used alone (tests).
+* :class:`PointPicker` is part of the place of the Mission tab
+  (gui/area_picker.py, choice *Point*); the Weather and Checks sections also
+  make their own when used alone (tests).
 """
 
 from __future__ import annotations
@@ -224,12 +224,25 @@ class PointPicker(QWidget):
         point = transform.transform(QgsPointXY(x, y))
         return point.x(), point.y()
 
-    def use_map_centre(self) -> bool:
+    def point_or_centre(self, centre: bool = False) -> tuple[float, float] | None:
+        """The point, or the centre of the map while none is chosen (or if
+        ``centre``); None without a map."""
+        if self._point is not None and not centre:
+            return self._point
         if self._canvas is None:
-            return False
-        centre = self._canvas.extent().center()
+            return None
+        middle = self._canvas.extent().center()
         crs = self._canvas.mapSettings().destinationCrs()
-        self.set_point(*self._to_wgs84(centre.x(), centre.y(), crs))
+        try:
+            return self._to_wgs84(middle.x(), middle.y(), crs)
+        except Exception:  # noqa: BLE001 - QgsCsException: outside the CRS
+            return None
+
+    def use_map_centre(self) -> bool:
+        found = self.point_or_centre(centre=True)
+        if found is None:
+            return False
+        self.set_point(*found)
         return True
 
     def use_flypath(self) -> bool:

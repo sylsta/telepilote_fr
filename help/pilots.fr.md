@@ -1,6 +1,6 @@
 # Télépilotes
 
-La section **Télépilotes** de l'onglet **Drones** garde les télépilotes de
+La section **Télépilotes** de l'onglet **Équipe** garde les télépilotes de
 l'équipe et leurs certificats, avec leurs dates de fin de validité, pour
 renouveler un certificat ou un document avant qu'il n'expire. Chaque
 télépilote est un petit fichier d'une [bibliothèque](settings.md) : dans
@@ -52,7 +52,7 @@ drone dont un document est à renouveler le signale dans l'inventaire.
 
 ## Ce qui expire
 
-Au-dessus des sections de l'onglet Drones, une ligne en orange liste
+Au-dessus des sections de l'onglet Équipe, une ligne en orange liste
 chaque certificat et document périmé ou qui expire dans les 60 jours,
 avec la personne ou le drone concerné. Elle est masquée quand il n'y en a
 aucun.

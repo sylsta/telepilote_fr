@@ -1,12 +1,16 @@
 # Weather
 
-The **Weather** section of the [Point](point.md) tab has two blocks, one per
+The **Weather** section of the [Mission](mission.md) tab has two blocks, one per
 source, independent of each other:
 
 | Block | Source | What it gives |
 | --- | --- | --- |
 | **Forecast at the point** | Open-Meteo (no key) | hour by hour at the take-off point: wind at 10, 80 and 120 m, gusts, direction, temperature, rain; wind arrows on the map |
 | **AROME maps** | Météo-France (free key) | maps of the model around the point: wind, temperature, precipitation, visibility |
+
+The weather is the one of a point, written at the top of the section: the
+point chosen as the place, the first take-off point of the flight zone, or
+the centre of the area.
 
 ## Forecast at the point (Open-Meteo)
 
@@ -28,8 +32,7 @@ source, independent of each other:
 
 ### The table
 
-1. Choose the point at the top of the [Point](point.md) tab (map centre
-   by default, a point picked on the map, or the FlyPath mission).
+1. Choose the [place](mission.md#choosing-the-place) at the top of the tab.
 2. Click **Refresh**. One request is sent to Open-Meteo: never on its own,
    nor when the map moves.
 
@@ -48,7 +51,8 @@ of the point:
 Winds above the indicative limit (36 km/h, that is 10 m/s, by default,
 set in the [settings](settings.md#weather)) are in bold on an
 orange background. Below the table: when the forecast was received and the
-altitude of the model cell.
+altitude of the model cell, with a warning when the forecast is the one of
+another place (farther than 10 km).
 
 ### Wind arrows
 

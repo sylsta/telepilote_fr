@@ -32,9 +32,8 @@ def test_without_flypath_the_panel_goes_right(iface):
     assert [plugin.dock.tabs.tabText(i) for i in range(plugin.dock.tabs.count())] == [
         "Layers",
         "Flight zones",
-        "Point",
         "Mission",
-        "Drones",
+        "Team",
     ]
     # Help, About and Settings: buttons at the end of the tab bar.
     assert plugin.dock.tabs.cornerWidget() is plugin.dock.corner

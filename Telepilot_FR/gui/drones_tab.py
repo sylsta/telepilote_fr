@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Drones* tab of the panel: the inventory, the flight log and the
+"""The *Team* tab of the panel: the inventory, the flight log and the
 pilots.
 
 Layout (narrow panel)::

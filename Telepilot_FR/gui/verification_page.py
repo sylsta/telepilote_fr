@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Checks* sections of the Point and Mission tabs: what the data say at
-a take-off point, or over the area of a mission.
+"""The *Checks* section of the Mission tab: what the data say at a take-off
+point, or over the area of a mission.
 
 Layout (narrow panel)::
 
     What the data say at the point. "Nothing found" never means that the
     flight is allowed: the regulations and the decision stay with you.
-    Day [21/12/2026]          [          Check          ]
-    ⛔ 1 · ⚠ 2 · ℹ 3 · ○ 2                                   (summary)
+    [                      Check                       ]
+    ⛔ 1 · ⚠ 2 · 🛈 3 · ○ 2                                   (summary)
     ┌────────────────────────────────────────────────────┐
     │ ⛔ ZICAD                                            │  one card per
     │ In a ZICAD: no photo, video or other data captured  │  check, the
@@ -29,10 +29,11 @@ Layout (narrow panel)::
   wrapped on the whole width of the narrow panel; each card gives the
   data it was read in, in its tooltip, and a detail with a page (INPN,
   authority of a UAS zone) is a link;
-* the point is the take-off point of the Point page (gui/point_picker.py,
-  shared with the wind); used alone (tests), the page makes its own;
-* a flight zone chosen (its take-off point, or its polygon in the Mission
-  tab) is kept with the report (``zone_id``, ``zone_name``) and its result
+* the point or the area is the place of the Mission tab
+  (gui/area_picker.py), its texts follow the kind of place; used alone
+  (tests), the page makes its own point picker;
+* a flight zone chosen (its take-off point, or its polygon) is kept with
+  the report (``zone_id``, ``zone_name``) and its result
   is sent with ``zoneChecked`` to be written in the zone, with the
   procedures found that the zone keeps (core/zone_plan.py).
 """
@@ -46,13 +47,11 @@ from datetime import date, datetime
 from pathlib import Path
 
 from qgis.core import QgsApplication, QgsBlockingNetworkRequest, QgsTask
-from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt, QUrl, pyqtSignal
+from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QDesktopServices
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
     QApplication,
-    QComboBox,
-    QDateEdit,
     QFileDialog,
     QFrame,
     QHBoxLayout,
@@ -63,7 +62,6 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from Telepilot_FR import api
 from Telepilot_FR.core import (
     checks,
     contacts,
@@ -73,20 +71,11 @@ from Telepilot_FR.core import (
     zone_plan,
 )
 from Telepilot_FR.core import layer_catalog as catalog
-from Telepilot_FR.gui import check_sheet, sia_files, style
+from Telepilot_FR.gui import check_sheet, messages, sia_files, style
 from Telepilot_FR.gui.layer_styles import restriction_label
+from Telepilot_FR.gui.mission_header import MissionHeader
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt.compat import qenum
-
-#: Mark of each status in the first column: no tick for "nothing found",
-#: which must not read as "allowed".
-MARKS = {
-    checks.FORBIDDEN: "⛔",
-    checks.LIMITED: "⚠",
-    checks.UNKNOWN: "?",
-    checks.NOTE: "ℹ",
-    checks.CLEAR: "○",
-}
 
 #: Order of the cards: the most serious first; the sun, not a status,
 #: last.
@@ -255,30 +244,41 @@ class VerificationPage(QWidget):
         picker: PointPicker | None = None,
         area_picker=None,
         drones: Callable | None = None,
+        header: MissionHeader | None = None,
     ):
         """
         :param canvas: the map canvas (its centre is the default point).
         :param runner: ``runner(area, day, sia_folder, on_done)``
             (:func:`task_runner`; the tests give a synchronous one).
-        :param picker: the shared :class:`PointPicker` of the Point page;
-            None: the page makes and shows its own.
+        :param picker: a shared :class:`PointPicker`; None: the page makes
+            and shows its own.
         :param area_picker: the :class:`AreaPicker` of the Zone page: the
-            page then checks that area instead of a point.
+            page then checks the place chosen there, an area or a point.
         :param drones: returns the drones of the inventory, as
             ``[(drone, library), ...]`` (``api.drones`` by default).
+        :param header: the day, drone and pilot of the Mission tab
+            (gui/mission_header.py); None: the page makes and shows its own.
         """
         super().__init__(parent)
         self._project = project
         self._runner = runner or task_runner
         self.area_picker = area_picker
-        self._drones = drones or api.drones
+        self._own_header = header is None
+        self.header = header or MissionHeader(self, drones=drones)
+        #: The fields of the header the checks use.
+        self.day_edit = self.header.day_edit
+        self.drone_combo = self.header.drone_combo
         self._own_picker = picker is None and area_picker is None
-        self.picker = None
-        if area_picker is None:
-            self.picker = picker or PointPicker(self, project, canvas)
+        self.picker = (
+            area_picker.points
+            if area_picker is not None
+            else picker or PointPicker(self, project, canvas)
+        )
         self._busy = False
         self._closed = False
         self._zone = None  # the flight zone of the checks running
+        self._checked_area = False  # they are over an area, not at a point
+        self._checked_at: datetime | None = None  # when the services answered
         #: Returns what is added to the PDF sheet after the checks, or None:
         #: ``(title, image, warnings, lines)`` (the profile, in the Mission
         #: tab).
@@ -289,20 +289,18 @@ class VerificationPage(QWidget):
 
     @property
     def is_area(self) -> bool:
-        """True if the page checks the mission area (Zone page)."""
-        return self.area_picker is not None
+        """True if the place to check is an area, not a point."""
+        return self.area_picker is not None and not self.area_picker.is_point
 
     def point(self) -> tuple[float, float] | None:
-        return self.picker.point() if self.picker is not None else None
+        return self.picker.point()
 
     def set_point(self, lon: float, lat: float) -> None:
-        self.picker.set_point(lon, lat)
+        (self.area_picker or self.picker).set_point(lon, lat)
 
-    # ------------------------------------------------------------------
-    # User interface
-    # ------------------------------------------------------------------
-    def _build_ui(self):
-        self.caveat_label = style.help_label(
+    def _update_texts(self) -> None:
+        """The texts that depend on the kind of place."""
+        self.caveat_label.setText(
             self.tr(
                 'What the data say over the mission area. "Nothing found" never '
                 "means that the flight is allowed: the regulations in force and "
@@ -315,12 +313,6 @@ class VerificationPage(QWidget):
                 "decision stay with the remote pilot."
             )
         )
-        self.day_edit = QDateEdit(QDate.currentDate())
-        self.day_edit.setCalendarPopup(True)
-        self.day_edit.setToolTip(
-            self.tr("Day of the flight: sun times and cycle of the UAS zones")
-        )
-        self.check_button = QPushButton(self.tr("Check"))
         self.check_button.setToolTip(
             self.tr(
                 "Ask the services about the mission area (about fifteen "
@@ -332,29 +324,20 @@ class VerificationPage(QWidget):
                 "the background)"
             )
         )
-        # The drone of the flight: the procedures depend on its class and
-        # its card (AlphaTango). Changing it asks nothing again.
-        self.drone_combo = QComboBox()
-        self.drone_combo.setToolTip(
-            self.tr(
-                "Drone of the flight, from the inventory: the procedures follow "
-                "its class and its card"
-            )
-        )
-        drone_row = QHBoxLayout()
-        drone_row.addWidget(QLabel(self.tr("Drone")))
-        drone_row.addWidget(self.drone_combo, 1)
-        day_row = QHBoxLayout()
-        day_row.addWidget(QLabel(self.tr("Day")))
-        day_row.addWidget(self.day_edit)
-        day_row.addWidget(self.check_button, 1)
+        self.refresh_state()
 
+    # ------------------------------------------------------------------
+    # User interface
+    # ------------------------------------------------------------------
+    def _build_ui(self):
+        self.caveat_label = style.help_label("")
+        self.check_button = QPushButton(self.tr("Check"))
         self.summary_label = QLabel()
         self.summary_label.setToolTip(
             self.tr(
                 "⛔ forbidden by the data · ⚠ a constraint applies · ? could not "
                 "be read · ℹ something to read · ○ nothing found"
-            )
+            ).replace(messages.INFO_MARK_FALLBACK, messages.info_mark())
         )
         self.summary_label.setVisible(False)
         # The PDF sheet of the checks shown (gui/check_sheet.py).
@@ -430,8 +413,9 @@ class VerificationPage(QWidget):
         layout.addWidget(self.caveat_label)
         if self._own_picker:
             layout.addWidget(self.picker)
-        layout.addLayout(day_row)
-        layout.addLayout(drone_row)
+        if self._own_header:
+            layout.addWidget(self.header)
+        layout.addWidget(self.check_button)
         layout.addLayout(summary_row)
         layout.addWidget(self.cards_area, 1)
         layout.addWidget(self.status_label)
@@ -443,10 +427,12 @@ class VerificationPage(QWidget):
                 self.report, self.drone(), self.last_sheet
             )
         )
-        self.drone_combo.currentIndexChanged.connect(lambda *_: self._drone_changed())
-        if self.picker is not None:
-            self.picker.failed.connect(self.status_label.setText)
-        self.refresh_drones()
+        self.header.droneChanged.connect(lambda: self._drone_changed())
+        self.header.dayChanged.connect(lambda: self._day_changed())
+        self.picker.failed.connect(self.status_label.setText)
+        if self.area_picker is not None:
+            self.area_picker.changed.connect(lambda: self._update_texts())
+        self._update_texts()
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
@@ -460,49 +446,41 @@ class VerificationPage(QWidget):
             self.picker.set_enabled(not self._busy)
         if self.report is None and not self._busy:
             self.status_label.setText(
-                self.tr("Choose the mission area and the day, then click Check.")
+                self.tr("Choose the mission area, then click Check.")
                 if self.is_area
-                else self.tr("Choose the take-off point and the day, then click Check.")
+                else self.tr("Choose the take-off point, then click Check.")
             )
 
     # ------------------------------------------------------------------
     # Drone
     # ------------------------------------------------------------------
     def refresh_drones(self) -> None:
-        """Fill the drone list from the inventory, keeping the choice."""
-        current = self.drone_combo.currentData()
-        self.drone_combo.blockSignals(True)
-        self.drone_combo.clear()
-        self.drone_combo.addItem(self.tr("No drone chosen"), None)
-        try:
-            entries = self._drones()
-        except Exception:  # noqa: BLE001 - libraries unreadable: none listed
-            entries = []
-        self._drone_by_id = {}
-        for aircraft, _library in sorted(entries, key=lambda e: e[0].name.lower()):
-            self._drone_by_id[aircraft.id] = aircraft
-            label = aircraft.name
-            if aircraft.class_mark:
-                label += f" ({aircraft.class_mark})"
-            self.drone_combo.addItem(label, aircraft.id)
-        index = self.drone_combo.findData(current)
-        self.drone_combo.setCurrentIndex(max(0, index))
-        self.drone_combo.blockSignals(False)
+        """Read the inventory again, keeping the choice."""
+        self.header.refresh()
 
     def drone(self):
         """The drone chosen, or None."""
-        return self._drone_by_id.get(self.drone_combo.currentData())
+        return self.header.drone()
 
     def _drone_changed(self) -> None:
         if self.report is not None:
             self.show_report(self.report)
 
+    def _day_changed(self) -> None:
+        """Another day: the sun and the UAS zones of the cycle in force that
+        day (imported file) are worked out again, nothing is asked."""
+        if self.report is None or self._busy or self.report.day == self.day():
+            return
+        self.last_sheet = ""  # the sheet saved is of the other day
+        self.show_report(
+            verification.with_day(self.report, sia_files.sia_folder(), self.day())
+        )
+
     # ------------------------------------------------------------------
     # Checks
     # ------------------------------------------------------------------
     def day(self) -> date:
-        value = self.day_edit.date()
-        return date(value.year(), value.month(), value.day())
+        return self.header.day()
 
     def target(self) -> verification.Area | None:
         """What to check: the mission area, or the point (map centre by
@@ -544,6 +522,7 @@ class VerificationPage(QWidget):
         if area is None:
             return False
         self._zone = self.checked_zone()
+        self._checked_area = not area.is_point
         self._busy = True
         self.refresh_state()
         self.status_label.setText(self.tr("Asking the services…"))
@@ -562,6 +541,9 @@ class VerificationPage(QWidget):
             )
             return
         self.last_sheet = ""  # a new report: no sheet of it yet
+        self._checked_at = datetime.now()
+        if report.day != self.day():  # changed while the services answered
+            report = verification.with_day(report, sia_files.sia_folder(), self.day())
         zone = self._zone
         if zone is not None:
             report = replace(report, zone_id=zone.id, zone_name=zone.name)
@@ -571,14 +553,17 @@ class VerificationPage(QWidget):
                 procedures.procedures(report, self.drone())
             )
             self.zoneChecked.emit(
-                zone.id, report.worst(), "area" if self.is_area else "point", found
+                zone.id,
+                report.worst(),
+                "area" if self._checked_area else "point",
+                found,
             )
 
     def checked_zone(self):
         """The flight zone of the point or of the area, or None."""
         if self.is_area:
             return self.area_picker.zone()
-        return self.picker.zone() if self.picker is not None else None
+        return self.picker.zone()
 
     def clear_cards(self) -> None:
         for card in self.cards + self.procedure_cards + self.contact_cards:
@@ -608,7 +593,7 @@ class VerificationPage(QWidget):
             card = CheckCard(
                 result.check,
                 status,
-                "☀" if sun else MARKS[status],
+                "☀" if sun else messages.status_mark(status),
                 self.title(result.check),
                 text,
                 details,
@@ -620,7 +605,7 @@ class VerificationPage(QWidget):
             self.cards.append(card)
         statuses = [r.finding.status for r in results if r.check != verification.SUN]
         counts = [
-            f"{MARKS[status]} {statuses.count(status)}"
+            f"{messages.status_mark(status)} {statuses.count(status)}"
             for status in CARD_ORDER
             if status in statuses
         ]
@@ -634,7 +619,7 @@ class VerificationPage(QWidget):
             self.tr(
                 "Checked at {}, with the data of the services at that time. "
                 "Hover a card for its source."
-            ).format(datetime.now().strftime("%H:%M"))
+            ).format((self._checked_at or datetime.now()).strftime("%H:%M"))
         )
 
     def show_procedures(self, report: verification.Report) -> None:
@@ -653,7 +638,7 @@ class VerificationPage(QWidget):
             card = CheckCard(
                 procedure.code,
                 procedure.status,
-                MARKS[procedure.status],
+                messages.status_mark(procedure.status),
                 title,
                 text,
                 details,
@@ -1495,7 +1480,7 @@ class VerificationPage(QWidget):
     def shutdown(self) -> None:
         """The plugin is unloaded: cancel a check still running; the
         page's own picker leaves the map (a shared one is shut down by the
-        Point page)."""
+        Zone page)."""
         self._closed = True
         for task in list(_RUNNING):
             task.cancel()

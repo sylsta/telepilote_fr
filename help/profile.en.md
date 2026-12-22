@@ -29,7 +29,7 @@ drone, with the obstacles met on the way.
 - **Ground** (brown): the altitude of the ground every 10 m along the path,
   from the elevation service of the Géoplateforme (RGE ALTI);
 - **Buildings and trees** (green): the LiDAR HD surface model (MNS), when
-  a download of the [Data](download.md) section covers the path;
+  a download of [data](download.md) covers the path;
   otherwise it is said, and they are not taken into account;
 - **Drone** (blue, waypoints as dots): the altitude of the take-off point
   (the ground at the first waypoint, from which FlyPath measures its

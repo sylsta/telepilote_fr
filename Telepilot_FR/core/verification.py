@@ -749,6 +749,31 @@ def run_area(
     return _run(area, fetch, sia_folder, day, progress)
 
 
+def with_day(report: Report, sia_folder: Path | None, day: date) -> Report:
+    """The same report for another day, without asking the services: the sun,
+    and the UAS zones when another cycle is in force that day (the imported
+    file is read again)."""
+    area = report.area or Area.point(report.lon, report.lat)
+    best = sia.best_file(sia_folder, day) if sia_folder is not None else None
+    if best is not None and best[0] == report.sia_cycle:
+        zones, cycle = report.result(SIA), report.sia_cycle
+        cycle_status = sia.status(cycle, day)
+    else:
+        zones, cycle, cycle_status = _sia(area, sia_folder, day)
+    changed = {
+        SIA: zones,
+        SUN: Result(SUN, checks.Finding(checks.CLEAR, facts={"day": day.isoformat()})),
+    }
+    return replace(
+        report,
+        day=day,
+        results=tuple(changed.get(r.check, r) for r in report.results),
+        sun=sun_times(day, report.lat, report.lon),
+        sia_cycle=cycle,
+        sia_status=cycle_status,
+    )
+
+
 def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
     day = day or date.today()
     lon, lat = area.centre()

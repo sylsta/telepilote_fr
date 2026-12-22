@@ -53,7 +53,7 @@ from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.gui import messages, style, zone_map
-from Telepilot_FR.gui.flights_page import category_label
+from Telepilot_FR.gui.messages import category_label
 from Telepilot_FR.gui.verification_page import json_get
 from Telepilot_FR.toolbelt.compat import qenum
 

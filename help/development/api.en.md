@@ -51,7 +51,7 @@ for drone, library in api.drones():  # readable cards of every library
     print(drone.id, drone.name, drone.full_model, drone.class_mark)
 
 found = api.find_drone(drone_id)  # (drone, library) or None
-api.show_drones(drone_id)  # show the inventory (Drones tab) on it
+api.show_drones(drone_id)  # show the inventory (Team tab) on it
 ```
 
 Refer to a drone by its `id`: names and files change. `api.drones()` reads
@@ -103,7 +103,7 @@ its zone by `zone_id`.
 ## Adding information to the drones
 
 A plugin linking its own data to drones can show it in the inventory
-(Inventory section of the Drones tab):
+(Inventory section of the Team tab):
 
 ```python
 def annotate(drone):
@@ -162,7 +162,7 @@ api.unregister_zone_action("my_plugin.area")  # in unload
 ```
 
 The menu is built each time it opens: the entries follow the plugin's own
-two (Point and Mission tabs), each enabled when `enabled(zone)` is true.
+two (take-off point and area, Mission tab), each enabled when `enabled(zone)` is true.
 An action raising an exception is skipped and reported in the log.
 
 ## Signals

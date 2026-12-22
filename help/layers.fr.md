@@ -228,7 +228,7 @@ ligne sous la liste des couches indique le cycle importé et jusqu'à quand
 il est en vigueur ; elle devient un avertissement une fois le cycle
 terminé. Si le projet affiche déjà les zones, la couche passe au nouveau
 cycle quand c'est celui en vigueur. Les
-[vérifications](verification.md) de l'onglet Point lisent le même fichier.
+[vérifications](verification.md) de l'onglet Mission lisent le même fichier.
 
 Limites du jeu de données, selon le SIA : pas d'horaires d'activation
 (seulement « permanente » oui ou non), ni NOTAM ni suppléments AIP ; les
@@ -238,7 +238,7 @@ sert uniquement à la géovigilance.
 ## Travailler hors ligne
 
 Pour utiliser les couches sur le terrain sans réseau, préparez une zone
-dans la section **Hors ligne** de l'onglet Mission : voir [Travailler hors ligne](offline.md).
+dans la section **Terrain** de l'onglet Mission : voir [Travailler hors ligne](offline.md).
 
 ## Quand une couche ne peut pas être ajoutée
 

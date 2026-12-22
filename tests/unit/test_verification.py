@@ -411,3 +411,28 @@ def test_area_from_a_polygon_and_its_checks(tmp_path):
     # (500, 500) to x + y = 590: 410 / √2 ≈ 290 m, minus the 10 m half side
     # of the house measured along the diagonal (≈ 14 m).
     assert 260 < residential.facts["distance_m"] < 300
+
+
+def test_another_day_without_asking(tmp_path):
+    here = _square(LON, LAT, 0.01)
+    folder = _sia_folder(
+        tmp_path, [({"identifier": "1", "restriction": "CONDITIONAL"}, here)]
+    )
+    (folder / "UASZones_2026-12-24.geojson").write_text(
+        _collection(({"identifier": "2", "restriction": "PROHIBITED"}, here)).decode(),
+        encoding="utf-8",
+    )
+    services = Services(_answers())
+    report = verification.run(LON, LAT, services, folder, date(2026, 12, 21))
+    assert report.result("sia").finding.status == checks.LIMITED
+    # The same cycle: only the sun changes.
+    later = verification.with_day(report, folder, date(2026, 12, 23))
+    assert later.day == date(2026, 12, 23) and later.sun != report.sun
+    assert later.result("sun").finding.facts["day"] == "2026-12-23"
+    assert later.result("sia") is report.result("sia")
+    # The next cycle: its zones; the other checks are those already made.
+    later = verification.with_day(report, folder, date(2026, 12, 28))
+    assert later.sia_cycle == date(2026, 12, 24)
+    assert later.result("sia").finding.status == checks.FORBIDDEN
+    assert later.result("zicad") is report.result("zicad")
+    assert [r.check for r in later.results] == list(verification.ORDER)

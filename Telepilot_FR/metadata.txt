@@ -27,7 +27,7 @@ about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en
 
 	Il donne la météo au point de décollage, heure par heure : vent à 10, 80 et 120 m, rafales, température et pluie (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial). Avec une clé gratuite de Météo-France, des cartes du modèle AROME montrent le vent, la température, les précipitations et la visibilité.
 
-	Son onglet Point dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
+	Son onglet Mission prépare un vol (lieu, jour, drone, télépilote) et dit ce que disent les données sur ce lieu, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
 	Son onglet Zones de vol garde les sites où l'équipe vole : contour, points de décollage, hauteur maximale, les démarches de chacun avec leur date limite d'après les jours de vol prévus, et le périmètre sans personnes non impliquées (A2, A3, STS-01, STS-02) avec les routes et bâtiments qui le traversent. Son onglet Mission vérifie la zone de mission et dessine le profil de la mission FlyPath (sol, bâtiments et arbres, hauteurs maximales, aérodromes).
 
@@ -41,7 +41,7 @@ about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en
 
 	It gives the weather at the take-off point, hour by hour: wind at 10, 80 and 120 m, gusts, temperature and rain (Météo-France models via Open-Meteo; its free service is for non-commercial use only). With a free Météo-France key, maps of the AROME model show the wind, temperature, precipitation and visibility.
 
-	Its Point tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
+	Its Mission tab prepares a flight (place, day, drone, pilot) and says what the data say at that place, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
 
 	Its Flight zones tab keeps the sites where the team flies: outline, take-off points, height limit, the procedures each one needs with by when to ask them from the days planned for the flights, and the perimeter kept free of uninvolved persons (A2, A3, STS-01, STS-02) with the roads and buildings that cross it. Its Mission tab checks the mission area and draws the profile of the FlyPath mission (ground, buildings and trees, height limits, aerodromes).
 
@@ -57,7 +57,7 @@ about[en]=Télépilote FR helps remote pilots prepare drone flights in France wi
 
 	It gives the weather at the take-off point, hour by hour: wind at 10, 80 and 120 m, gusts, temperature and rain (Météo-France models via Open-Meteo; its free service is for non-commercial use only). With a free Météo-France key, maps of the AROME model show the wind, temperature, precipitation and visibility.
 
-	Its Point tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
+	Its Mission tab prepares a flight (place, day, drone, pilot) and says what the data say at that place, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
 
 	Its Flight zones tab keeps the sites where the team flies: outline, take-off points, height limit, the procedures each one needs with by when to ask them from the days planned for the flights, and the perimeter kept free of uninvolved persons (A2, A3, STS-01, STS-02) with the roads and buildings that cross it. Its Mission tab checks the mission area and draws the profile of the FlyPath mission (ground, buildings and trees, height limits, aerodromes).
 
@@ -72,7 +72,7 @@ about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de dron
 
 	Il donne la météo au point de décollage, heure par heure : vent à 10, 80 et 120 m, rafales, température et pluie (modèles de Météo-France via Open-Meteo ; son service gratuit est réservé à un usage non commercial). Avec une clé gratuite de Météo-France, des cartes du modèle AROME montrent le vent, la température, les précipitations et la visibilité.
 
-	Son onglet Point dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
+	Son onglet Mission prépare un vol (lieu, jour, drone, télépilote) et dit ce que disent les données sur ce lieu, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
 	Son onglet Zones de vol garde les sites où l'équipe vole : contour, points de décollage, hauteur maximale, les démarches de chacun avec leur date limite d'après les jours de vol prévus, et le périmètre sans personnes non impliquées (A2, A3, STS-01, STS-02) avec les routes et bâtiments qui le traversent. Son onglet Mission vérifie la zone de mission et dessine le profil de la mission FlyPath (sol, bâtiments et arbres, hauteurs maximales, aérodromes).
 
@@ -95,6 +95,8 @@ changelog=
         - API version 5: pilots() and find_pilot()
         - the layers of the flight zones and of the flight log are read-only GeoPackage files rewritten from the libraries, instead of temporary layers: they stay when QGIS is closed and open without the plugin; in the folder of the plugin or next to the project (setting), updated when a project is opened and when a colleague changes a zone or a flight; a file next to a shared project holding objects of libraries not available is left as it is
         - temperature at 2 m and rain of the hour in the hourly table at the take-off point
+        - day, category, drone and pilot of the flight at the top of the Mission tab, chosen once for the checks, the PDF sheet and the flight logged; what the pilot and the drone lack that day (certificate, insurance, registration, maintenance) is said before the flight; a flight zone gives its planned category and its next day of flight; the drone, the pilot and the category are remembered
+        - a warning when the forecast shown is the one of another place
         - Export the zones… (⋯ menu of the Flight zones tab): the zones listed, with their take-off points and third-party exclusion, as GeoPackage, GeoJSON or KML
         - Profile: the height limit is the lowest of the 120 m of the open category, the height limit of the flight zone chosen as mission area and the drone restrictions found by the checks; the parts of the path above it are given (from, to, how high) and the dashed line follows it
         - Profile: the path is compared with the outline of the flight zone chosen as mission area: parts out of the zone (from, to, how far), or inside, and a pass closer than 10 m to its edge
@@ -124,11 +126,17 @@ changelog=
         - the area of the Mission tab is outlined with a blue dashed line, without fill; in orange it was taken for the intervention zone of the third-party exclusion
         - in QGIS 4, no more warning "Received feature geometry has Z values" for the ZICAD, power lines, point and linear structures, buildings and aerodrome runways layers
         - in French, the direction of the wind in the hourly table reads SO, O, NO instead of SW, W, NW
+        - the Mission tab no longer forces a wide panel (the models to download are in two columns)
         - texts still naming the former Download page or the Layers "page" (settings, checks): they name the Data section of the Mission tab and the Layers tab
         - an answer of Open-Meteo arriving after the plugin was unloaded (wind forecast, wind map) is ignored instead of reaching a destroyed page
         - near an aerodrome, the heights of the drone restriction map are counted from the reference altitude of the aerodrome written in its remark, not from the ground (arrêté « espace »; DSAC guides, annex 4): the checks say so, and the Profile keeps the drone under that altitude along the path, which leaves less height above a ground higher than the aerodrome (warning: from where to where, and by how much); the heights without a reference altitude (control zones, military low flying areas) are still counted from the ground
         - procedure in an agglomeration: since 1 January 2026 (arrêté of 23 December 2025), the open category allows a flight for a professional activity there, declared to the prefect 10 to 30 working days before the first day of the flights (CERFA 15476, AlphaTango in the specific category); the procedure said such flights belonged to the specific category
         Changed:
+        - the Point tab is gone: a take-off point is now one of the places of the Mission tab, next to the drawn rectangle, the map view, the FlyPath mission and the flight zones; a single Checks section, and the weather at the point, at the take-off point of the flight zone or at the centre of the area
+        - another day chosen after a check updates the sun and the UAS zones at once, without asking the services again; the time of the checks shown stays the one of the services' answers
+        - Offline and Data are now the two pages of the Field section of the Mission tab; around a point, they take a square whose size is set (500 m on each side by default)
+        - the Drones tab is now Team (inventory, flight log, pilots)
+        - something to read in the checks is marked 🛈 (ℹ when no font of the computer has it)
         - the Wind section of the Point tab is now Weather, one block per source: the hourly forecast and its wind arrows (Open-Meteo), and the AROME maps (Météo-France), which have their own list of hours and no longer need the table; without a key of Météo-France, their block says what they give and opens the settings
         - the offline area of the Mission tab is a layer of the project while the Offline section is shown, listed and unticked like any other
         - the legend of the third-party exclusion lists only the kinds of ring there are

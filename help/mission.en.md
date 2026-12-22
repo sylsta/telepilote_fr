@@ -1,19 +1,23 @@
-# Mission area
+# Mission
 
-The **Mission** tab gathers what concerns the area of the mission. The area is
-chosen once, at the top of the tab, and used by its first three sections:
+The **Mission** tab prepares a flight. The place, the day, the category, the
+drone and the pilot are chosen once, at the top, and used by its four
+sections:
 
-- **Offline**: the visible layers of the project for the area, to
-  [work in the field without network](offline.md);
-- **Data**: the [data of the area](download.md) to keep and process:
-  LiDAR HD models and point clouds, RGE ALTI, BD TOPO;
-- **Checks**: [what the data say](verification.md) over the area, and the
-  procedures to plan, as for a take-off point;
+- **Checks**: [what the data say](verification.md) at the place, the
+  procedures to plan and the contacts;
+- **Weather**: the [forecast](weather.md) hour by hour, and the maps;
 - **Profile**: the [ground, the buildings and trees and the drone](profile.md)
   along the flight path of the FlyPath mission (it reads the mission
-  itself, not the area).
+  itself, not the place chosen);
+- **Field**: the [offline layers](offline.md), to work without network, and
+  the [data to keep](download.md): LiDAR HD models and point clouds, RGE
+  ALTI, BD TOPO.
 
-## Choosing the area
+Changing a choice asks nothing: each section has its own button, because each
+asks other services.
+
+## Choosing the place
 
 - *Drawn rectangle* (the default: click **Draw** and drag it on the map
   around the flight area);
@@ -21,17 +25,65 @@ chosen once, at the top of the tab, and used by its first three sections:
   area;
 - *FlyPath mission*: the mission shown by FlyPath in the project;
 - *Flight zone*: a [flight zone](zones.md) with an outline, chosen in a
-  second list. The checks look at its **polygon** (the objects meeting
-  it, the distances from its edge) and keep the zone, as for a take-off
-  point of a zone; the Offline and Data sections take its bounding
-  rectangle. Both are outlined: the polygon, and the rectangle.
+  second list;
+- *Point*: a take-off point (see [below](#a-take-off-point)).
 
-While the tab is shown, the area is **outlined with a blue dashed line on
-the map**. In the Offline section it is a layer of the project, **Offline
-area (margin of 1 km)**: it includes the margin, is unticked like any other
-and goes when the section is left (it is not taken offline and QGIS asks
-nothing about it when closing). In the Data and Checks sections, a mere
-outline of the area alone.
+Each section takes what it needs from the place:
 
-Each section keeps its own name, estimate, button and list: one prepares
-offline areas, the other downloads data.
+| Place | Checks | Weather | Field |
+| --- | --- | --- | --- |
+| Rectangle, view, FlyPath mission | the rectangle | its centre | the rectangle |
+| Flight zone | its polygon | its first take-off point, else the centre of its outline | its bounding rectangle |
+| Point | the point | the point | a square around the point |
+
+When the place is a flight zone, or a take-off point of a zone, the checks
+keep the zone: it is written on the PDF sheet, proposed with the flight
+logged, and their result becomes the last checks of the zone.
+
+While the tab is shown, the place is **outlined with a blue dashed line on
+the map** (the polygon and the rectangle for a flight zone). For the offline
+layers, it is a layer of the project, **Offline area (margin of 1 km)**: it
+includes the margin, is unticked like any other and goes when the page is
+left (it is not taken offline and QGIS asks nothing about it when closing).
+
+### A take-off point
+
+- **Map centre** (the default, until a point is chosen);
+- **Pick on map**: click the take-off point on the map;
+- **FlyPath mission**: the centre of the mission shown by FlyPath;
+- **Flight zone** (next to the point): a take-off point of a
+  [flight zone](zones.md), chosen in a menu (one entry per zone, a
+  sub-menu for a zone of several take-off points; the centre of its
+  outline for a zone without one). Any other point leaves the zone.
+
+The point is marked with an orange circle on the map. In the **Field**
+section, **Around the point** gives the distance taken on each side (500 m by
+default, from 50 m to 5 km).
+
+## The day, the category, the drone and the pilot
+
+| Field | What it is for |
+| --- | --- |
+| **Day** | times of the sun, cycle of the UAS zones of the SIA, certificates and papers valid that day, PDF sheet, flight logged |
+| **Category** | certificate the pilot needs, PDF sheet, flight logged |
+| **Drone** | [procedures to plan](verification.md#procedures-to-plan) (its class, its card), papers up to date, PDF sheet, flight logged |
+| **Pilot** | certificates, PDF sheet, flight logged |
+
+- The **category** follows the class of the drone until you choose it. *Not
+  said* lets it follow the drone again.
+- A **flight zone** chosen as the place gives its planned category and the
+  next day of its [flights planned](zones.md#procedures-and-deadlines); you
+  can change them afterwards.
+- Changing the **day** after a check works out the sun and the UAS zones
+  again at once (from the file imported), without a new request. The other
+  results stay those of the time given at the bottom.
+- The **pilot** is chosen among [those of the team](pilots.md), or typed.
+
+Below, an orange line says what is missing that day: certificate of the pilot
+missing or out of date for the category, insurance, registration or
+maintenance of the drone past. Nothing is shown when there is nothing to say,
+which is not an authorisation: only the papers typed in the **Team** tab are
+looked at.
+
+The drone, the pilot and the category chosen are remembered from one session
+to the next. The day is today again, and the place is to be chosen.

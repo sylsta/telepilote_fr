@@ -149,7 +149,7 @@ class ZoneProceduresDialog(QDialog):
         self.caveat_label = style.help_label(
             self.tr(
                 "Indicative deadlines, from the rules read in their sources "
-                "(Checks of the Point and Mission tabs): the authorities may "
+                "(Checks of the Mission tab): the authorities may "
                 "answer later or ask for more. Working days: every day but "
                 "Sunday and the public holidays of metropolitan France."
             )

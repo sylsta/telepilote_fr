@@ -33,42 +33,36 @@ bibliothèques : dessinés sur la carte, repris de la mission FlyPath ou d'un
 objet sélectionné (une parcelle, une forêt…), avec leur contour, leurs
 points de décollage, leur hauteur maximale et leur catégorie prévue,
 affichés sur la carte ; le contour se modifie avec l'outil de sommets de
-QGIS. Une zone sert ensuite aux onglets Point et Mission (son point de
+QGIS. Une zone sert ensuite de lieu à l'onglet Mission (son point de
 décollage, son polygone), ses vérifications sont gardées avec elle avec
 les démarches trouvées, la date limite de chacune découle des jours prévus
 pour ses vols, le périmètre sans personnes non impliquées autour d'elle est
 dessiné pour une catégorie, un drone et une hauteur (avec les routes et
 bâtiments qui le traversent), et les vols notés y renvoient.
 
-**Point** : le [point de décollage](point.md), choisi une fois (centre de
-la carte, point cliqué, mission FlyPath ou zone de vol), pour deux sections :
+**Mission** : un [vol à préparer](mission.md) : son lieu (rectangle tracé,
+vue de la carte, mission FlyPath, zone de vol ou point de décollage), son
+jour, sa catégorie, son drone et son télépilote, avec ce qui n'est plus
+valable ce jour-là, pour quatre sections :
 
-- **Vérifications** : [ce que disent les données](verification.md) en ce
-  point pour un jour donné (zones UAS, restrictions, ZICAD, espaces
-  protégés, forêts publiques, distances aux zones d'habitation, sites et
-  obstacles, base Centipède la plus proche, heures du soleil), les
-  **démarches à prévoir** avec leurs liens officiels, les **contacts** de
-  la mairie, de la gendarmerie et de la police, une **fiche PDF**, et le
-  vol noté dans le carnet ;
+- **Vérifications** : [ce que disent les données](verification.md) sur le
+  lieu (zones UAS, restrictions, ZICAD, espaces protégés, forêts publiques,
+  distances aux zones d'habitation, sites et obstacles, base Centipède la
+  plus proche, heures du soleil), les **démarches à prévoir** avec leurs
+  liens officiels, les **contacts** de la mairie, de la gendarmerie et de la
+  police, une **fiche PDF**, et le vol noté dans le carnet ;
 - **Météo** : la [prévision](weather.md) heure par heure (vent à 10, 80 et
   120 m, température, pluie), des **flèches du vent** autour du point et, avec
-  une clé de Météo-France, les **cartes AROME**.
-
-**Mission** : la [zone de la mission](mission.md), choisie une fois (rectangle
-tracé, vue de la carte, mission FlyPath ou polygone d'une zone de vol),
-pour quatre sections :
-
-- **Hors ligne** : ses couches téléchargées, et le projet basculé vers les
-  copies locales, pour [travailler sur le terrain sans réseau](offline.md) ;
-- **Données** : ses [données à garder et à traiter](download.md) : modèles
-  et nuages de points LiDAR HD, RGE ALTI, BD TOPO ;
-- **Vérifications** : les mêmes [vérifications](verification.md) sur
-  toute la zone ;
+  une clé de Météo-France, les **cartes AROME** ;
 - **Profil** : [le sol, les bâtiments et les arbres, et le
   drone](profile.md) le long du trajet de la mission FlyPath, avec les
-  obstacles et la limite de 120 m.
+  obstacles et la limite de 120 m ;
+- **Terrain** : les couches téléchargées, et le projet basculé vers les
+  copies locales, pour [travailler sans réseau](offline.md) ; les
+  [données à garder et à traiter](download.md) : modèles et nuages de points
+  LiDAR HD, RGE ALTI, BD TOPO.
 
-**Drones** : trois sections, sous une ligne qui liste ce qui expire bientôt :
+**Équipe** : trois sections, sous une ligne qui liste ce qui expire bientôt :
 
 - **Inventaire** : l'[inventaire des drones](drones.md) de l'équipe :
   modèle, classe, masse, numéro de série, numéro d'exploitant,
@@ -95,10 +89,9 @@ bibliothèques](settings.md).
 - [Le panneau](panel.md)
 - [Couches](layers.md)
 - [Zones de vol](zones.md)
-- [Point de décollage](point.md) : [vérifications](verification.md),
-  [météo](weather.md)
-- [Zone de mission](mission.md) : [hors ligne](offline.md),
-  [données](download.md), [profil](profile.md)
+- [Mission](mission.md) : [vérifications](verification.md),
+  [météo](weather.md), [profil](profile.md), [hors ligne](offline.md),
+  [données](download.md)
 - [Inventaire des drones](drones.md), [carnet de vol](flights.md),
   [télépilotes](pilots.md)
 - [Réglages et bibliothèques](settings.md)

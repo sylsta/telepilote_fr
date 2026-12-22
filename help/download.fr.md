@@ -1,10 +1,11 @@
 # Données de la zone
 
-La section **Données** de l'onglet [Mission](mission.md) récupère des données
+La page **Données à garder** de la section **Terrain** de l'onglet
+[Mission](mission.md) récupère des données
 sources de la zone à garder et à traiter pour votre propre travail, dans
 votre bibliothèque personnelle. (Les zones géographiques UAS du SIA
 s'importent dans l'onglet [Couches](layers.md#zones-geographiques-uas-du-sia).)
-Elle complète la section **Hors ligne**, qui emporte des couches de cartes
+Elle complète la page **Couches hors ligne**, qui emporte des couches de cartes
 sur le terrain.
 
 ## Modèles d'altitude : LiDAR HD et RGE ALTI

@@ -1,12 +1,16 @@
 # Météo
 
-La section **Météo** de l'onglet [Point](point.md) a deux blocs, un par
+La section **Météo** de l'onglet [Mission](mission.md) a deux blocs, un par
 source, indépendants l'un de l'autre :
 
 | Bloc | Source | Ce qu'il donne |
 | --- | --- | --- |
 | **Prévision au point** | Open-Meteo (sans clé) | heure par heure au point de décollage : vent à 10, 80 et 120 m, rafales, direction, température, pluie ; flèches du vent sur la carte |
 | **Cartes AROME** | Météo-France (clé gratuite) | cartes du modèle autour du point : vent, température, précipitations, visibilité |
+
+La météo est celle d'un point, écrit en haut de la section : le point choisi
+comme lieu, le premier point de décollage de la zone de vol, ou le centre de
+la zone.
 
 ## Prévision au point (Open-Meteo)
 
@@ -29,8 +33,7 @@ source, indépendants l'un de l'autre :
 
 ### Le tableau
 
-1. Choisissez le point en haut de l'onglet [Point](point.md) (centre de
-   la carte par défaut, point choisi sur la carte, ou mission FlyPath).
+1. Choisissez le [lieu](mission.md#choisir-le-lieu) en haut de l'onglet.
 2. Cliquez sur **Actualiser**. Une requête est envoyée à Open-Meteo :
    jamais d'elle-même, ni quand la carte bouge.
 
@@ -49,7 +52,8 @@ l'heure locale du point :
 Les vents au-delà de la limite indicative (36 km/h, soit 10 m/s, par
 défaut, réglable dans les [réglages](settings.md#meteo)) sont en
 gras sur fond orange. Sous le tableau : l'heure de réception de la
-prévision et l'altitude de la maille du modèle.
+prévision et l'altitude de la maille du modèle, avec un avertissement quand
+la prévision est celle d'un autre lieu (à plus de 10 km).
 
 ### Flèches du vent
 

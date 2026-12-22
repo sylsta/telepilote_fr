@@ -112,25 +112,27 @@ with your zones.
 
 ## Using a zone
 
-**Use** gives the zone selected to another tab:
+**Use** gives the zone selected to the [Mission](mission.md) tab, as its
+place:
 
-- **As take-off point (Point tab)**: its first take-off point (the centre
-  of its outline if it has none), for the checks and the wind;
-- **As mission area (Mission tab)**: its polygon, for the checks, the
-  offline areas and the data (a zone with an outline).
+- **Take-off point (Mission tab)**: its first take-off point (the centre of
+  its outline if it has none);
+- **Area (Mission tab)**: its polygon (a zone with an outline).
+
+The planned category of the zone and its next day of flight come with it.
 
 Other plugins may add their own entries after these two: with FlyPath
 Plus, **As survey area (FlyPath)** gives the outline of the zone to
 FlyPath.
 
-The zone can also be chosen in these tabs (**Flight zone**). The checks of
+The zone can also be chosen in that tab (**Flight zone**). The checks of
 a zone are kept with it: their result and their day are its *last
 checks*, the zone is named on the PDF sheet, and **Log this flight…**
 proposes it in the [flight log](flights.md), its name as place.
 
 ## Procedures and deadlines
 
-The checks of a zone (Point or Mission tab) add to it the procedures they
+The checks of a zone (Mission tab) add to it the procedures they
 found that are a request to someone: ZICAD derogation, authorisation in
 the core of a national park, agreement of the ONF in a public forest,
 conditions of a UAS zone, declaration to the prefect in an agglomeration,
@@ -221,7 +223,7 @@ it up. A feature type with many objects (more than 500 in the box) is
 said: some may be missing.
 
 The rings and what crosses them are printed in the **PDF sheet** of the
-checks of the zone (Point or Mission tab), and the layer is drawn on its
+checks of the zone (Mission tab), and the layer is drawn on its
 map extract when it is shown.
 
 ## Other actions

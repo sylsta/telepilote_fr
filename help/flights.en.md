@@ -1,6 +1,6 @@
 # Flight log
 
-The **Flight log** section of the **Drones** tab keeps the flights of the
+The **Flight log** section of the **Team** tab keeps the flights of the
 team: when, how long, with which drone, by whom, where, in which category,
 for what, and what the checks said before. Each flight is a small file of
 a [library](settings.md), like a drone card: in a team library, everyone
@@ -15,10 +15,11 @@ sees the same log.
 
 - **New flight…**: an empty form, at the current time, with your name as
   pilot.
-- **Log this flight…**, after the checks of the [Point](point.md) or
-  [Mission](mission.md) tab: the form filled in from them: the day of the
+- **Log this flight…**, after the checks of the [Mission](mission.md)
+  tab: the form filled in from them: the day of the
   flight, the point (or the area), the flight zone checked, if any, with
-  its name as place (else the first commune found), the drone chosen, the
+  its name as place (else the first commune found), the drone, the pilot
+  and the category chosen, the
   worst result of the checks and the PDF sheet if you saved one.
 - **Duplicate…** (⋯ menu): the same drone, place and pilot, starting now.
 

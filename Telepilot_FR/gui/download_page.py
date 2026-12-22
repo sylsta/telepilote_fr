@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Data* section of the Mission tab: data to keep and to process.
+"""The *Data to keep* page of the Mission tab (Field section): data to keep and
+to process.
 
-Unlike the Offline section, which takes map layers into the field, this one
+Unlike the Offline page, which takes map layers into the field, this one
 gets source data of an area: the LiDAR HD elevation models and point
 clouds, the RGE ALTI and the BD TOPO. (The UAS geographical zones of the
 SIA are imported on the Layers page.)
@@ -49,6 +50,7 @@ from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QCheckBox,
     QFormLayout,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLineEdit,
@@ -144,7 +146,7 @@ class DownloadPage(QWidget):
         intro.setToolTip(
             self.tr(
                 "Source data for your own work, kept in your personal library. "
-                "The map layers for the field are in the Offline section."
+                "The map layers for the field are in Offline layers."
             )
         )
 
@@ -168,21 +170,13 @@ class DownloadPage(QWidget):
             self.tr("LiDAR {}").format(date.today().isoformat())
         )
         self.product_checks: dict[str, QCheckBox] = {}
-        # Two rows: the LiDAR HD models, then the RGE ALTI.
-        products = QVBoxLayout()
-        lidar_row = QHBoxLayout()
-        alti_row = QHBoxLayout()
-        products.addLayout(lidar_row)
-        products.addLayout(alti_row)
-        for product in lidar.ALL_PRODUCTS:
+        # Two columns: a single row would widen the whole panel.
+        products = QGridLayout()
+        for index, product in enumerate(lidar.ALL_PRODUCTS):
             check = QCheckBox(product_title(product))
             check.setChecked(product == "mnt")
             self.product_checks[product] = check
-            if product in lidar.PRODUCTS:
-                lidar_row.addWidget(check)
-            else:
-                alti_row.addWidget(check)
-        alti_row.addStretch(1)
+            products.addWidget(check, index // 2, index % 2)
         self.product_checks[lidar.POINT_CLOUD].setToolTip(
             self.tr(
                 "The classified LiDAR HD point cloud (COPC LAZ): 500 MB to 2 GB "

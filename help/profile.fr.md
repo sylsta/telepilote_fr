@@ -31,7 +31,7 @@ avec les obstacles rencontrés.
 - **Sol** (brun) : l'altitude du sol tous les 10 m le long du trajet, par
   le service de calcul altimétrique de la Géoplateforme (RGE ALTI) ;
 - **Bâtiments et arbres** (vert) : le modèle de surface (MNS) du LiDAR HD,
-  quand un téléchargement de la section [Données](download.md) couvre le
+  quand un téléchargement de [données](download.md) couvre le
   trajet ; sinon c'est dit, et ils ne sont pas pris en compte ;
 - **Drone** (bleu, points de passage en pastilles) : l'altitude du point
   de décollage (le sol au premier point de passage, d'où FlyPath mesure

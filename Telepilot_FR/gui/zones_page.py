@@ -13,7 +13,7 @@ Layout (narrow panel)::
     days planned and procedures with their deadlines)
     Outline   [Edit] [Clear]                 QGIS's vertex tool
     Take-off  [list] [+ Add] [− Remove]      a click on the map
-    [Edit…] [Procedures…] [Use ▾] [Zoom] [⋯] Use: Point tab, Mission tab
+    [Edit…] [Procedures…] [Use ▾] [Zoom] [⋯] Use: Mission tab
 
 * the zones of every available library, by name, filtered;
 * a new zone is drawn on the map (gui/zone_map.py :class:`PolygonTool`),
@@ -33,8 +33,8 @@ Layout (narrow panel)::
   listed in a GeoPackage, GeoJSON or KML file;
 * the number of flights and hours of each zone come from the flight log.
 
-*Use* gives the zone to the Point tab (its first take-off point) or to the
-Mission tab (its polygon) through ``pointRequested`` and ``areaRequested``,
+*Use* gives the zone to the Mission tab as its place: its first take-off
+point or its polygon, through ``pointRequested`` and ``areaRequested``,
 or to the actions registered by other plugins (core/zone_actions.py);
 the checks made there come back through :meth:`ZonesPage.record_checks`,
 with the procedures they found that are requests to someone
@@ -101,7 +101,6 @@ from Telepilot_FR.core.zone import FlightZone, Takeoff
 from Telepilot_FR.gui import map_layers, messages, style, zone_map
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.exclusion_dialog import REMOVE, ExclusionDialog
-from Telepilot_FR.gui.flights_page import STATUS_MARKS, category_label
 from Telepilot_FR.gui.layer_feature_dialog import LayerFeatureDialog
 from Telepilot_FR.gui.library_watcher import LibraryWatcher
 from Telepilot_FR.gui.list_view import (
@@ -140,7 +139,7 @@ class ZoneDialog(QDialog):
         self.category_combo = QComboBox()
         self.category_combo.addItem("", "")
         for code in flight_log.CATEGORIES:
-            self.category_combo.addItem(category_label(code), code)
+            self.category_combo.addItem(messages.category_label(code), code)
         self.category_combo.setCurrentIndex(
             max(0, self.category_combo.findData(zone.category))
         )
@@ -209,7 +208,7 @@ class ZonesPage(QWidget):
 
     #: The zones changed (written, deleted, read again).
     zonesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
-    #: Use the zone at the Point tab (its take-off point).
+    #: Use the take-off point of the zone at the Mission tab.
     pointRequested = pyqtSignal(object)  # noqa: N815
     #: Use the zone at the Mission tab (its polygon).
     areaRequested = pyqtSignal(object)  # noqa: N815
@@ -397,8 +396,8 @@ class ZonesPage(QWidget):
         self.use_button.setPopupMode(
             qenum(QToolButton, "ToolButtonPopupMode.InstantPopup")
         )
-        self.use_point_action = QAction(self.tr("As take-off point (Point tab)"), self)
-        self.use_area_action = QAction(self.tr("As mission area (Mission tab)"), self)
+        self.use_point_action = QAction(self.tr("Take-off point (Mission tab)"), self)
+        self.use_area_action = QAction(self.tr("Area (Mission tab)"), self)
         # Filled each time it opens (_fill_use_menu): the actions of other
         # plugins (core/zone_actions.py) follow the two of the plugin.
         self.use_menu = QMenu(self)
@@ -591,7 +590,7 @@ class ZonesPage(QWidget):
             parts.append(self.tr("{:.0f} m").format(zone.max_height_m))
         if zone.category:
             parts.append(zone.category)
-        mark = STATUS_MARKS.get(zone.last_checks.get("status", ""), "")
+        mark = messages.status_mark(zone.last_checks.get("status", ""))
         if mark:
             parts.append(mark)
         worst = zone_plan.worst(zone_plan.steps(zone, self._today()))
@@ -622,13 +621,15 @@ class ZonesPage(QWidget):
         )
         if zone.category:
             lines.append(
-                self.tr("Planned category: {}").format(category_label(zone.category))
+                self.tr("Planned category: {}").format(
+                    messages.category_label(zone.category)
+                )
             )
         checks = zone.last_checks
         if checks.get("status"):
             lines.append(
                 self.tr("Last checks: {} on {}").format(
-                    STATUS_MARKS.get(checks["status"], ""),
+                    messages.status_mark(checks["status"]),
                     str(checks.get("date", ""))[:10],
                 )
             )
@@ -1389,7 +1390,7 @@ class ZonesPage(QWidget):
         return True
 
     def record_checks(self, zone_id: str, status: str, kind: str = "point", found=None):
-        """Keep the result of checks made on a zone (Point or Mission tab)
+        """Keep the result of checks made on a zone (Mission tab)
         as its last checks, and add the procedures they found that the
         zone does not have yet (to do).
 

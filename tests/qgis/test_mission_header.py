@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
+"""Day, category, drone and pilot of the Mission tab."""
+
+from datetime import date, timedelta
+
+import pytest
+from qgis.PyQt.QtCore import QDate
+from qt_helpers import destroy
+
+from Telepilot_FR.core.deadline import Deadline
+from Telepilot_FR.core.drone import Drone
+from Telepilot_FR.core.pilot import Pilot
+from Telepilot_FR.core.zone import FlightZone
+from Telepilot_FR.gui import messages
+from Telepilot_FR.gui.mission_header import MissionHeader, next_day
+
+TODAY = date.today()
+
+
+def _iso(days: int) -> str:
+    return (TODAY + timedelta(days=days)).isoformat()
+
+
+@pytest.fixture
+def team():
+    mavic = Drone(
+        name="Mavic",
+        class_mark="C2",
+        deadlines=[Deadline(kind="insurance", until=_iso(10))],
+    )
+    mini = Drone(name="Mini", class_mark="C0")
+    alice = Pilot(
+        name="Alice", certificates=[Deadline(kind="open_a2", until=_iso(400))]
+    )
+    return [(mini, None), (mavic, None)], [(alice, None)]
+
+
+@pytest.fixture
+def make(qgis_app, personal_root, team):
+    made = []
+
+    def build():
+        header = MissionHeader(drones=lambda: team[0], pilots=lambda: team[1])
+        made.append(header)
+        return header
+
+    yield build
+    for header in made:
+        destroy(header)
+
+
+def _choose(combo, text):
+    index = next(i for i in range(combo.count()) if combo.itemText(i).startswith(text))
+    combo.setCurrentIndex(index)
+
+
+def test_the_category_follows_the_drone_until_chosen(make):
+    header = make()
+    assert header.drone() is None and header.category() == ""
+    assert header.pilot_name() == ""  # the user is not one of the pilots
+    _choose(header.drone_combo, "Mavic")
+    assert header.category() == "A2"
+    _choose(header.drone_combo, "Mini")
+    assert header.category() == "A1"
+    header.category_combo.setCurrentIndex(header.category_combo.findData("A3"))
+    _choose(header.drone_combo, "Mavic")
+    assert header.category() == "A3"
+
+
+def test_papers_and_certificate_on_the_day(make):
+    header = make()
+    _choose(header.drone_combo, "Mavic")
+    header.pilot_combo.setEditText("Alice")
+    assert header.issues() == [] and header.team_label.isHidden()
+    # Later: the insurance is out of date.
+    header.day_edit.setDate(QDate(TODAY.year, TODAY.month, TODAY.day).addDays(30))
+    (issue,) = header.issues()
+    assert "Mavic is out of date on the day of the flight" in issue
+    assert not header.team_label.isHidden()
+    # Someone who is not in the team.
+    header.day_edit.setDate(QDate.currentDate())
+    header.pilot_combo.setEditText("Bob")
+    assert "Bob is not in the Pilots section" in header.team_label.text()
+
+
+def test_choices_are_remembered_but_not_the_day(make):
+    header = make()
+    _choose(header.drone_combo, "Mavic")
+    header.pilot_combo.setEditText("Alice")
+    header.day_edit.setDate(QDate.currentDate().addDays(5))
+    again = make()
+    assert again.drone().name == "Mavic" and again.pilot_name() == "Alice"
+    assert again.category() == "A2"
+    assert again.day() == TODAY
+
+
+def test_day_and_category_of_the_flight_zone(make):
+    header = make()
+    zone = FlightZone(
+        name="Vignes", category="STS", planned_from=_iso(3), planned_to=_iso(6)
+    )
+    header.use_zone(zone)
+    assert header.day() == TODAY + timedelta(days=3)
+    assert header.category() == "STS"
+    # The same zone again (its list read again): the choices stay.
+    header.day_edit.setDate(QDate.currentDate())
+    header.use_zone(zone)
+    assert header.day() == TODAY
+
+
+def test_next_day():
+    assert next_day("2026-12-20", "2026-12-24", date(2026, 12, 22)) == date(
+        2026, 12, 22
+    )
+    assert next_day("2026-12-30", "", date(2026, 12, 22)) == date(2026, 12, 30)
+    assert next_day("2026-12-20", "", date(2026, 12, 22)) is None
+    assert next_day("", "", date(2026, 12, 22)) is None
+
+
+def test_info_mark(qgis_app, monkeypatch):
+    messages.info_mark.cache_clear()
+    monkeypatch.setattr(messages, "_has_glyph", lambda _text: False)
+    assert messages.status_mark("note") == "ℹ"
+    messages.info_mark.cache_clear()
+    monkeypatch.setattr(messages, "_has_glyph", lambda _text: True)
+    assert messages.status_mark("note") == "🛈"
+    messages.info_mark.cache_clear()
+
+
+def test_a_missing_glyph_is_seen(qgis_app):
+    assert messages._has_glyph("A")
+    assert not messages._has_glyph("\U0010fffd")  # private use: in no font

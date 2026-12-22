@@ -432,8 +432,8 @@ def test_actions_of_other_plugins(qgis_app, personal_root, project):
         api.unregister_zone_action("other.survey")
         page._fill_use_menu()
         assert [a.text() for a in page.use_menu.actions()] == [
-            "As take-off point (Point tab)",
-            "As mission area (Mission tab)",
+            "Take-off point (Mission tab)",
+            "Area (Mission tab)",
         ]
     finally:
         zone_actions._ACTIONS.clear()

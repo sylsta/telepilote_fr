@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Flight log* section of the Drones tab (core/flight.py).
+"""The *Flight log* section of the Team tab (core/flight.py).
 
 Layout (narrow panel)::
 
@@ -78,15 +78,13 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
-from Telepilot_FR.core import checks, exclusion, map_files
-from Telepilot_FR.core import deadline as deadlines
+from Telepilot_FR.core import exclusion, map_files
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import library as library_kinds
 from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
-from Telepilot_FR.core.pilot import find_by_name
 from Telepilot_FR.gui import map_layers, messages, style
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.layer_loader import find_by_property, prepare_empty_project
@@ -101,6 +99,7 @@ from Telepilot_FR.gui.list_view import (
     setup_two_line_tree,
 )
 from Telepilot_FR.gui.map_notice import MapNotice
+from Telepilot_FR.gui.mission_header import team_issues
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.log_handler import CRITICAL, WARNING, PlgLogger
@@ -109,15 +108,6 @@ from Telepilot_FR.toolbelt.log_handler import CRITICAL, WARNING, PlgLogger
 
 #: Custom property of the layer of the take-off points of the log.
 LAYER_PROPERTY = "telepilote_fr_flight_log"
-
-#: Marks of the statuses of the checks, as in the Checks section.
-STATUS_MARKS = {
-    checks.FORBIDDEN: "⛔",
-    checks.LIMITED: "⚠",
-    checks.UNKNOWN: "?",
-    checks.NOTE: "ℹ",
-    checks.CLEAR: "○",
-}
 
 
 def _start_text(flight: Flight) -> str:
@@ -376,7 +366,7 @@ class FlightDialog(QDialog):
         self.category_combo = QComboBox()
         self.category_combo.addItem("", "")
         for code in flight_log.CATEGORIES:
-            self.category_combo.addItem(category_label(code), code)
+            self.category_combo.addItem(messages.category_label(code), code)
         self.category_combo.setCurrentIndex(
             max(0, self.category_combo.findData(flight.category))
         )
@@ -479,35 +469,13 @@ class FlightDialog(QDialog):
         """What the certificate of the pilot and the papers of the drone
         lack on the day of the flight (core/deadline.py)."""
         day = self.start_edit.date()
-        on = date(day.year(), day.month(), day.day())
-        issues = []
-        drone = self.drone()
-        category = self.category_combo.currentData() or ""
-        name = self.pilot_edit.text().strip()
-        pilot = find_by_name(self._pilots, name) if self._pilots else None
-        if pilot is not None and category:
-            mark = drone.class_mark if drone else ""
-            code = pilot.issue(category, on, mark)
-            if code:
-                issues.append(
-                    messages.pilot_issue_text(code, pilot.name, category, mark)
-                )
-        elif name and self._pilots and category in deadlines.COVERS:
-            issues.append(
-                self.tr(
-                    "{} is not in the Pilots section: their certificate is not checked."
-                ).format(name)
-            )
-        if drone is not None:
-            for item in deadlines.expired_on(drone.deadlines, on):
-                issues.append(
-                    self.tr(
-                        "{} of {} is out of date on the day of the flight ({})."
-                    ).format(
-                        messages.deadline_kind_label(item.kind), drone.name, item.until
-                    )
-                )
-        return issues
+        return team_issues(
+            self.drone(),
+            self.pilot_edit.text().strip(),
+            self.category_combo.currentData() or "",
+            date(day.year(), day.month(), day.day()),
+            self._pilots,
+        )
 
     def update_team(self) -> None:
         issues = self.team_issues()
@@ -565,22 +533,6 @@ class FlightDialog(QDialog):
         return flight
 
 
-def category_label(code: str) -> str:
-    labels = {
-        "A1": "A1",
-        "A2": "A2",
-        "A3": "A3",
-        "STS": QCoreApplication.translate(
-            "FlightDialog", "Specific: standard scenario (STS)"
-        ),
-        "PDRA": QCoreApplication.translate("FlightDialog", "Specific: PDRA"),
-        "specific": QCoreApplication.translate(
-            "FlightDialog", "Specific: authorisation"
-        ),
-    }
-    return labels.get(code, code)
-
-
 def purpose_label(code: str) -> str:
     labels = {
         "leisure": QCoreApplication.translate("FlightDialog", "Leisure"),
@@ -597,7 +549,7 @@ def checks_text(flight: Flight) -> str:
     """The result of the checks made before the flight, in words."""
     if not flight.checks_status:
         return QCoreApplication.translate("FlightDialog", "No checks recorded")
-    mark = STATUS_MARKS.get(flight.checks_status, "")
+    mark = messages.status_mark(flight.checks_status)
     return QCoreApplication.translate(
         "FlightDialog", "{} worst result of the checks of {}"
     ).format(mark, messages.local_time(flight.checks_date))
@@ -631,7 +583,7 @@ class FlightLogPage(QWidget):
         :param zones: returns the flight zones offered in the form
             (``api.zones`` by default).
         :param pilots: returns the remote pilots checked in the form (the
-            Pilots section of the Drones tab gives its own).
+            Pilots section of the Team tab gives its own).
         :param edit: ``edit(flight, libraries or None, library) ->
             (flight, library) or None``: the form (the tests give their
             own).
@@ -688,7 +640,7 @@ class FlightLogPage(QWidget):
         self.empty_label = style.help_label(
             self.tr(
                 "No flight yet. Add one with New flight…, or with Log this "
-                "flight… after the checks of the Point or Mission tab. In a team "
+                "flight… after the checks of the Mission tab. In a team "
                 "library, everyone sees the same log."
             )
         )
@@ -851,7 +803,7 @@ class FlightLogPage(QWidget):
             flight.pilot,
             item.text(COL_DURATION),
             flight.category,
-            STATUS_MARKS.get(flight.checks_status, ""),
+            messages.status_mark(flight.checks_status),
         ]
         if entry.is_conflict:
             subtitle = [self.tr("Synchronisation conflict: keep one of the files")]
@@ -1005,11 +957,16 @@ class FlightLogPage(QWidget):
         self.refresh(path)
         return path
 
-    def new_from_report(self, report, aircraft=None, sheet: str = ""):
-        """A new flight filled in from checks ("Log this flight")."""
-        return self.new_flight(
-            flight_log.from_report(report, aircraft, sheet, preferences.user_name())
+    def new_from_report(
+        self, report, aircraft=None, sheet: str = "", pilot: str = "", category=""
+    ):
+        """A new flight filled in from checks ("Log this flight"), with the
+        pilot and the category of the mission, if chosen."""
+        flight = flight_log.from_report(
+            report, aircraft, sheet, pilot or preferences.user_name()
         )
+        flight.category = category or flight.category
+        return self.new_flight(flight)
 
     def edit_selected(self):
         entry = self._selected_entry()

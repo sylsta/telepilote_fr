@@ -259,7 +259,7 @@ class SettingsPage(QgsOptionsPageWidget):
         download_form.addRow(self.tr("Refuse above"), self.download_max_spin)
         download_help = style.help_label(
             self.tr(
-                "Estimated volume of a download of the Data section (Mission tab). "
+                "Estimated volume of a download of data to keep (Mission tab). "
                 "A LiDAR HD tile of 1 km² weighs about 16 MB per model."
             )
         )
@@ -371,7 +371,7 @@ class SettingsPage(QgsOptionsPageWidget):
     # Weather
     # ------------------------------------------------------------------
     def _weather_box(self) -> QGroupBox:
-        """The *Weather* group: the Weather section of the Point tab, then one
+        """The *Weather* group: the Weather section of the Mission tab, then one
         sub-group per service, each with its key and what it is for.
 
         The keys are kept encrypted in QGIS's authentication database

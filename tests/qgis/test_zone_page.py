@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The Zone page: one area for the offline layers and the data."""
+"""The Mission page: one place for the checks, the weather and the data."""
 
 import pytest
 from qgis.core import (
@@ -33,6 +33,12 @@ def canvas():
     destroy(canvas)
 
 
+def _show(page, field_page):
+    """The Field section, on one of its two pages."""
+    page.sections.setCurrentWidget(page.field)
+    page.field.show_page(field_page)
+
+
 def _width(box):
     return box.xmax - box.xmin
 
@@ -46,7 +52,13 @@ def test_one_area_for_both_sections(qgis_app, personal_root, project, canvas):
         assert page.data.picker is page.picker
         assert not page.offline.isAncestorOf(page.picker)
         assert not page.data.isAncestorOf(page.picker)
-        assert [page.sections.tabText(i) for i in range(2)] == ["Offline", "Data"]
+        assert [page.sections.tabText(i) for i in range(4)] == [
+            "Checks",
+            "Weather",
+            "Profile",
+            "Field",
+        ]
+        _show(page, page.offline)
 
         page.picker.set_drawn_extent(
             QgsRectangle(432_000, 5_402_000, 434_000, 5_404_000),
@@ -65,10 +77,10 @@ def test_one_area_for_both_sections(qgis_app, personal_root, project, canvas):
         page.show()
         assert page.picker.rubber_band.isVisible()
         assert page.picker.margin_m == offline.DEFAULT_MARGIN_M
-        page.sections.setCurrentWidget(page.data)
+        _show(page, page.data)
         assert page.picker.margin_m == 0
         assert page.picker.rubber_band.isVisible()
-        page.sections.setCurrentWidget(page.offline)
+        _show(page, page.offline)
         assert page.picker.margin_m == offline.DEFAULT_MARGIN_M
         page.hide()
         assert not page.picker.rubber_band.isVisible()
@@ -91,9 +103,8 @@ def test_checks_of_the_area(qgis_app, personal_root, project, canvas):
     runner = _AreaRunner()
     page = ZonePage(project=project, canvas=canvas, task_manager=False, runner=runner)
     try:
-        assert page.checks.is_area and page.checks.picker is None
-        assert page.sections.tabText(2) == "Checks"
-        assert page.sections.tabText(3) == "Profile"
+        assert page.checks.is_area
+        assert "mission area" in page.checks.caveat_label.text()
         # Checks without margin, like the data.
         page.show()
         page.sections.setCurrentWidget(page.checks)
@@ -128,6 +139,7 @@ def test_the_offline_area_is_a_layer(qgis_app, personal_root, project, canvas):
             QgsRectangle(432_000, 5_402_000, 434_000, 5_404_000),
             QgsCoordinateReferenceSystem("EPSG:3857"),
         )
+        _show(page, page.offline)
         assert area_layer.find(project) is None  # the tab is not shown
         project.setDirty(False)
         page.show()
@@ -147,10 +159,10 @@ def test_the_offline_area_is_a_layer(qgis_app, personal_root, project, canvas):
         assert layer.featureCount() == 1
         assert next(layer.getFeatures()).geometry().boundingBox().width() > 8_000
         # Data: no margin, outlined only.
-        page.sections.setCurrentWidget(page.data)
+        _show(page, page.data)
         assert area_layer.find(project) is None
         assert page.picker.rubber_band.isVisible()
-        page.sections.setCurrentWidget(page.offline)
+        _show(page, page.offline)
         assert area_layer.find(project) is not None
         page.hide()
         assert area_layer.find(project) is None
@@ -158,3 +170,125 @@ def test_the_offline_area_is_a_layer(qgis_app, personal_root, project, canvas):
     finally:
         page.shutdown()
         destroy(page)
+
+
+LON, LAT = 3.8767, 43.6108
+
+
+class _FakeService:
+    """Records the forecasts asked, answers nothing."""
+
+    def __init__(self):
+        self.urls = []
+
+    def __call__(self, url, done):
+        self.urls.append(url)
+        done(None, "Host not found")
+
+
+@pytest.fixture
+def mission(qgis_app, personal_root, project, canvas):
+    x, y = offline.lonlat_to_mercator(LON, LAT)
+    canvas.setExtent(QgsRectangle(x - 1000, y - 1000, x + 1000, y + 1000))
+    runner, service = _AreaRunner(), _FakeService()
+    page = ZonePage(
+        project=project,
+        canvas=canvas,
+        task_manager=False,
+        runner=runner,
+        fetch=service,
+    )
+    yield page, runner, service
+    page.shutdown()
+    assert page.picker.points.marker is None
+    destroy(page)
+
+
+def test_a_point_as_place(mission):
+    page, runner, service = mission
+    picker = page.picker
+    assert not picker.points.isVisibleTo(picker)
+    picker.set_point(2.35, 48.85)
+    assert picker.is_point and picker.points.isVisibleTo(picker)
+    assert not picker.draw_button.isVisibleTo(picker)
+
+    # Checked and forecast at the point itself.
+    assert not page.checks.is_area
+    assert "at the point" in page.checks.caveat_label.text()
+    assert page.checks.check()
+    assert runner.areas[0].is_point
+    assert runner.areas[0].centre() == pytest.approx((2.35, 48.85))
+    assert page.wind.refresh()
+    assert "latitude=48.85" in service.urls[0]
+    assert "point chosen" in page.wind.place_label.text()
+
+    # One marker; the square around the point only for the sections taking it.
+    page.show()
+    page.sections.setCurrentWidget(page.checks)
+    assert picker.points.marker.isVisible()
+    assert not picker.rubber_band.isVisible()
+    assert not picker.radius_row.isVisible()
+    _show(page, page.data)
+    assert picker.rubber_band.isVisible() and picker.radius_row.isVisible()
+    width, height = picker.box().ground_size()
+    assert (width, height) == pytest.approx((1000, 1000), rel=0.01)
+    picker.radius_spin.setValue(200)
+    assert picker.box().ground_size()[0] == pytest.approx(400, rel=0.01)
+    page.hide()
+    assert not picker.points.marker.isVisible()
+
+
+def test_map_centre_until_a_point_is_chosen(mission):
+    page, runner, _service = mission
+    page.picker.combo.setCurrentIndex(page.picker.combo.findData("point"))
+    assert page.picker.points.point() is None
+    assert page.picker.box() is not None  # the centre of the map
+    assert page.checks.check()
+    assert page.picker.points.point() == pytest.approx((LON, LAT), abs=1e-4)
+    assert runner.areas[0].centre() == pytest.approx((LON, LAT), abs=1e-4)
+
+
+def test_weather_at_the_place(mission):
+    from Telepilot_FR.core.zone import FlightZone, Takeoff
+
+    page, runner, service = mission
+    # Nothing drawn: the centre of the map, the place stays an area.
+    assert page.wind.point() is None
+    assert page.wind.refresh()
+    assert page.wind.point() == pytest.approx((LON, LAT), abs=1e-4)
+    assert page.picker.choice() == "drawn"
+    # A rectangle: its centre.
+    x, y = offline.lonlat_to_mercator(2.35, 48.85)
+    page.picker.set_drawn_extent(
+        QgsRectangle(x - 500, y - 500, x + 500, y + 500),
+        QgsCoordinateReferenceSystem("EPSG:3857"),
+    )
+    assert page.wind.point() == pytest.approx((2.35, 48.85), abs=1e-4)
+    assert "centre of the area" in page.wind.place_label.text()
+    # A flight zone: its take-off point.
+    zone = FlightZone(
+        name="Vignes",
+        outline=[(LON - 0.002, LAT), (LON + 0.002, LAT), (LON, LAT + 0.002)],
+        takeoffs=[Takeoff(LON + 0.01, LAT, "Haut")],
+    )
+    page.picker.set_zones([zone])
+    assert page.picker.set_zone(zone)
+    assert page.wind.point() == (LON + 0.01, LAT)
+    assert "Haut" in page.wind.place_label.text()
+    assert page.checks.check() and runner.areas[-1].is_polygon
+    # The take-off point of the zone: a point that keeps its zone.
+    assert page.picker.set_takeoff(zone)
+    assert page.picker.is_point and page.checks.checked_zone() is zone
+    assert page.picker.zone_area() is None
+    assert page.checks.check() and runner.areas[-1].is_point
+
+
+def test_forecast_of_another_place_is_said(mission):
+    from Telepilot_FR.core import wind
+
+    page, _runner, _service = mission
+    page.picker.set_point(LON, LAT)
+    page.wind.show_forecast(wind.Forecast(LAT, LON, 27.0, "Europe/Paris", []))
+    assert "another place" not in page.wind.status_label.text()
+    page.picker.set_point(2.35, 48.85)
+    assert "Forecast of another place" in page.wind.status_label.text()

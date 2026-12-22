@@ -10,9 +10,12 @@ the list, the details and the dialogs always say the same thing.
 
 from __future__ import annotations
 
-from qgis.PyQt.QtCore import QCoreApplication, QLocale
+from functools import lru_cache
 
-from Telepilot_FR.core import dates
+from qgis.PyQt.QtCore import QCoreApplication, QLocale
+from qgis.PyQt.QtGui import QGuiApplication, QTextLayout
+
+from Telepilot_FR.core import checks, dates
 from Telepilot_FR.core import drone as drone_rules
 
 
@@ -553,3 +556,61 @@ def crossing_summary(found) -> str:
         )
     text = ", ".join(parts) or _translate("Messages", "nothing")
     return f"{text} ({found.date[:10]})"
+
+
+# ----------------------------------------------------------------------
+# Flights and checks
+# ----------------------------------------------------------------------
+def category_label(code: str) -> str:
+    """A category of flight (``flight.CATEGORIES``) in words."""
+    labels = {
+        "A1": "A1",
+        "A2": "A2",
+        "A3": "A3",
+        "STS": QCoreApplication.translate(
+            "FlightDialog", "Specific: standard scenario (STS)"
+        ),
+        "PDRA": QCoreApplication.translate("FlightDialog", "Specific: PDRA"),
+        "specific": QCoreApplication.translate(
+            "FlightDialog", "Specific: authorisation"
+        ),
+    }
+    return labels.get(code, code)
+
+
+#: Mark of each status of the checks: no tick for "nothing found", which
+#: must not read as "allowed".
+_STATUS_MARKS = {
+    checks.FORBIDDEN: "⛔",
+    checks.LIMITED: "⚠",
+    checks.UNKNOWN: "?",
+    checks.CLEAR: "○",
+}
+#: "Something to read": the circled i, and the one of the fonts without it.
+INFO_MARK, INFO_MARK_FALLBACK = "\U0001f6c8", "ℹ"
+
+
+@lru_cache(maxsize=1)
+def info_mark() -> str:
+    """🛈, or ℹ when no font of the computer has it (it would be an empty
+    box)."""
+    return INFO_MARK if _has_glyph(INFO_MARK) else INFO_MARK_FALLBACK
+
+
+def _has_glyph(text: str) -> bool:
+    """Whether Qt finds a glyph for ``text`` in the font of the application
+    or in the ones it falls back on (glyph 0: the empty box)."""
+    try:
+        layout = QTextLayout(text, QGuiApplication.font())
+        layout.beginLayout()
+        layout.createLine()
+        layout.endLayout()
+        glyphs = [i for run in layout.glyphRuns() for i in run.glyphIndexes()]
+    except Exception:  # noqa: BLE001 - never worth breaking a page
+        return False
+    return bool(glyphs) and 0 not in glyphs
+
+
+def status_mark(status: str) -> str:
+    """The mark of a status of the checks ("" for an unknown one)."""
+    return info_mark() if status == checks.NOTE else _STATUS_MARKS.get(status, "")

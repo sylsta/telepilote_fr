@@ -56,10 +56,10 @@ Telepilot_FR/
 ├── gui/
 │   ├── dock.py           the panel: one tab per feature (add_page), help
 │   │                     and settings buttons at the end of the tab bar
-│   ├── drones_tab.py     the Drones tab: Inventory and Flight log sections
+│   ├── drones_tab.py     the Team tab: Inventory and Flight log sections
 │   ├── drones_page.py    the drone inventory (list, details, actions)
 │   ├── flights_page.py   the flight log (list, form, totals, CSV, map)
-│   ├── pilots_page.py    the Pilots section of the Drones tab
+│   ├── pilots_page.py    the Pilots section of the Team tab
 │   ├── deadlines_editor.py  table of certificates or papers (pilot, drone)
 │   ├── zones_page.py     the Flight zones tab (list, details, form, actions)
 │   ├── zone_procedures.py  the days planned and procedures of a zone
@@ -81,15 +81,17 @@ Telepilot_FR/
 │   ├── layer_loader.py   adding catalogue layers to the project
 │   ├── layer_styles.py   styles of the vector layers
 │   ├── offline.py        offline areas: download task, switch, extents
-│   ├── offline_page.py   the Offline section (prepare, list, switch, delete)
-│   ├── download_page.py  the Data section (LiDAR HD, RGE ALTI, BD TOPO)
+│   ├── offline_page.py   the Offline page (prepare, list, switch, delete)
+│   ├── download_page.py  the Data page (LiDAR HD, RGE ALTI, BD TOPO)
 │   ├── lidar_download.py the download task of the Data section, VRTs
-│   ├── area_picker.py    the area of the mission (rectangle, map, FlyPath),
+│   ├── area_picker.py    the place of the mission (area or point),
 │   │                     shared by the sections of the Mission tab
-│   ├── point_page.py     the Point tab: the point, Checks and Weather sections
-│   ├── zone_page.py      the Mission tab: the area, Offline, Data, Checks and
-│   │                     Profile sections
-│   ├── point_picker.py   the take-off point (buttons, marker), shared
+│   ├── zone_page.py      the Mission tab: the place, the header, Checks,
+│   │                     Weather, Profile and Field sections
+│   ├── mission_header.py day, category, drone and pilot of the flight, and
+│   │                     what they lack that day (`team_issues`)
+│   ├── field_page.py     the Field section: offline layers or data to keep
+│   ├── point_picker.py   the take-off point (buttons, marker), in the place
 │   ├── wind_page.py      the Weather section (forecast table, wind arrows, AROME maps)
 │   ├── wind_map.py       the layer of arrows of the wind map
 │   ├── weather_map.py    the coloured AROME grids (temperature, rain, visibility)
@@ -258,7 +260,7 @@ tree; the online source is kept in the custom property
 new data (RGBA bands for MBTiles, one ARGB band for WMTS).
 `flypath_box` reads, without changing anything, the group of FlyPath's
 layers (custom property `flypath_group`). `gui/offline_page.py` is the
-Offline section of the Mission tab (`gui/zone_page.py`): extent chosen once
+Field section of the Mission tab (`gui/zone_page.py`): extent chosen once
 for the tab (`gui/area_picker.py`: rectangle drawn with `QgsMapToolExtent`,
 map view or FlyPath mission, shared with the Data section) outlined on the
 map by a `QgsRubberBand` while the tab is shown, margin included in this
@@ -288,9 +290,9 @@ exists, so that users without a key are never asked for the master
 password. `gui/wind_page.py` asks one forecast per click on Refresh,
 through `QgsNetworkAccessManager` (proxy, SSL), keeps the last answer in
 `<personal library>/wind/last.json` for use without network. The point is
-the one of the Point tab (`gui/point_picker.py`, shared with the
-checks), marked on the map with a `QgsRubberBand` while the tab is
-shown. The weekly service check (`tests/qgis/test_layer_services.py`)
+the one of the place of the Mission tab (`PlacePoint` of
+`gui/area_picker.py`: the point, the first take-off point of the flight
+zone, or the centre of the area). The weekly service check (`tests/qgis/test_layer_services.py`)
 calls the free service once.
 
 The wind arrows of the first block ask the forecast of a grid of 5 × 5 points around the point
@@ -381,6 +383,10 @@ whether the ceiling is what is passed).
 of the Mission tab adds `ProfilePage.sheet_part()` (title, chart drawn in
 an image, warnings, lines) to its PDF sheet through `extra_parts`.
 
+Another day chosen after a check asks nothing: `verification.with_day` gives
+the same report with the sun of that day and, when another cycle of the SIA
+is in force, its zones read in the imported file.
+
 ## Flight log and flight zones
 
 The remote pilots (`core/pilot.py`, `pilots` sub-folder) and the papers
@@ -388,7 +394,8 @@ of the drones (`Drone.deadlines`) are lists of `core/deadline.Deadline`:
 kind, number, dates, and a state on a day (expired, soon within 60 days,
 valid, no date). `pilot_issue` checks the certificate of a pilot for the
 category of a flight (`COVERS`), `expired_on` the papers of a drone; the
-flight form shows both (`FlightDialog.team_issues`), the Drones tab lists
+flight form shows both (`mission_header.team_issues`, also shown in
+the Mission tab), the Team tab lists
 what is urgent above its sections (`DronesTab.refresh_deadlines`,
 `pilots_page.urgent_lines`).
 

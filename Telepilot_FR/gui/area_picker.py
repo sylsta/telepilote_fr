@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""Choose an area on the map: a drawn rectangle, the map view, the
-FlyPath mission or a flight zone, outlined on the map while the widget is
-shown.
+"""Choose the place of the mission: a drawn rectangle, the map view, the
+FlyPath mission, a flight zone or a point, outlined on the map while the
+widget is shown.
 
 One row of the page::
 
     [Drawn rectangle ▾]  [Draw]
     [Flight zone ▾] [Vignes du Pic ▾]      the zones with an outline
+    [Point ▾]                              gui/point_picker.py below:
+    Point: 43.6108° N, 3.8767° E  [Flight zone ▾]
+    [Map centre] [Pick on map] [FlyPath mission]
+    Radius [500 m]                         offline areas and downloads only
 
 The area is kept in Web Mercator (core.offline.Box), as the Offline
 section does (gui/offline.py gives the helpers), and given back with a
@@ -24,6 +28,12 @@ not chosen by it.
 A flight zone (core/zone.py) gives its bounding rectangle to the sections
 that take a rectangle (offline areas, downloads) and its polygon to the
 checks (:meth:`AreaPicker.zone`); both are outlined.
+
+A point (the take-off point) is checked as it is; the sections that take a
+rectangle get the square of ``radius_m`` metres around it.
+
+The weather is always asked at a point: :class:`PlacePoint` gives the one of
+the place chosen, whatever its kind.
 """
 
 from __future__ import annotations
@@ -40,28 +50,41 @@ from qgis.core import (
     QgsRectangle,
 )
 from qgis.gui import QgsMapToolExtent, QgsRubberBand
-from qgis.PyQt.QtCore import Qt, pyqtSignal
+from qgis.PyQt.QtCore import QObject, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QColor
-from qgis.PyQt.QtWidgets import QComboBox, QHBoxLayout, QPushButton, QWidget
+from qgis.PyQt.QtWidgets import (
+    QComboBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
 
 from Telepilot_FR.core import offline, verification
 from Telepilot_FR.gui import area_layer
 from Telepilot_FR.gui import offline as offline_gui
+from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt.compat import qenum
 
 #: Choices of the area.
-EXTENT_DRAWN, EXTENT_MAP, EXTENT_FLYPATH, EXTENT_ZONE = (
+EXTENT_DRAWN, EXTENT_MAP, EXTENT_FLYPATH, EXTENT_ZONE, EXTENT_POINT = (
     "drawn",
     "map",
     "flypath",
     "zone",
+    "point",
 )
+#: Half side of the square taken around a point (offline areas, downloads).
+DEFAULT_RADIUS_M = 500
+MAX_RADIUS_M = 5_000
 
 LAMBERT_93 = "EPSG:2154"
 
 
 class AreaPicker(QWidget):
-    """Combo box of the kind of area, and the button to draw it."""
+    """Combo box of the kind of place, and what each kind needs."""
 
     changed = pyqtSignal()
 
@@ -73,6 +96,7 @@ class AreaPicker(QWidget):
         margin_m: float = 0,
         tooltip: str = "",
         parent=None,
+        label: str = "",
     ):
         """
         :param canvas: the map canvas (drawing, map view, outline).
@@ -84,6 +108,7 @@ class AreaPicker(QWidget):
         :param margin_m: margin added around the area on the ground (the
             default of :meth:`area_box` and :meth:`box_l93`, and outlined).
         :param tooltip: tooltip of the combo box (a generic one by default).
+        :param label: text before the combo box (none by default).
         """
         super().__init__(parent)
         self.margin_m = margin_m
@@ -96,6 +121,7 @@ class AreaPicker(QWidget):
         self._outline_wanted = False
         self._as_layer = False  # the area outlined is a layer
         self._has_layer = False  # a layer was asked for: to be removed
+        self._point_alone = False  # a point is used without its square
         self._zones: list = []  # flight zones with an outline (set_zones)
 
         self.combo = QComboBox()
@@ -103,6 +129,7 @@ class AreaPicker(QWidget):
         self.combo.addItem(self.tr("Map view"), EXTENT_MAP)
         self.combo.addItem(self.tr("FlyPath mission"), EXTENT_FLYPATH)
         self.combo.addItem(self.tr("Flight zone"), EXTENT_ZONE)
+        self.combo.addItem(self.tr("Point"), EXTENT_POINT)
         self.combo.setToolTip(
             tooltip
             or self.tr(
@@ -117,11 +144,35 @@ class AreaPicker(QWidget):
         self.zone_combo.setToolTip(
             self.tr("The flight zones with an outline (Flight zones tab)")
         )
-        row = QHBoxLayout(self)
-        row.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        if label:
+            row.addWidget(QLabel(label))
         row.addWidget(self.combo, 1)
         row.addWidget(self.zone_combo, 1)
         row.addWidget(self.draw_button)
+        #: The take-off point, shown when the place is a point.
+        self.points = PointPicker(self, project, canvas)
+        self.radius_spin = QSpinBox()
+        self.radius_spin.setRange(50, MAX_RADIUS_M)
+        self.radius_spin.setSingleStep(100)
+        self.radius_spin.setSuffix(" m")
+        self.radius_spin.setValue(DEFAULT_RADIUS_M)
+        self.radius_spin.setToolTip(
+            self.tr(
+                "Distance taken on each side of the point for the offline areas "
+                "and the downloads; the checks and the weather use the point"
+            )
+        )
+        self.radius_row = QWidget()
+        radius_layout = QHBoxLayout(self.radius_row)
+        radius_layout.setContentsMargins(0, 0, 0, 0)
+        radius_layout.addWidget(QLabel(self.tr("Around the point")))
+        radius_layout.addWidget(self.radius_spin, 1)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addLayout(row)
+        layout.addWidget(self.points)
+        layout.addWidget(self.radius_row)
 
         self.rubber_band = None
         self.zone_band = None
@@ -147,6 +198,8 @@ class AreaPicker(QWidget):
         self.combo.currentIndexChanged.connect(lambda *_: self._choice_changed())
         self.zone_combo.currentIndexChanged.connect(lambda *_: self._area_changed())
         self.draw_button.clicked.connect(lambda: self.start_drawing())
+        self.points.changed.connect(lambda: self._point_changed())
+        self.radius_spin.valueChanged.connect(lambda *_: self._point_changed())
         self._update_draw_button()
 
     def project(self):
@@ -155,25 +208,48 @@ class AreaPicker(QWidget):
     def choice(self) -> str:
         return self.combo.currentData()
 
+    @property
+    def is_point(self) -> bool:
+        """The place chosen is a point, not an area."""
+        return self.choice() == EXTENT_POINT
+
+    def _set_choice(self, choice: str) -> None:
+        """Another kind of place, without asking to draw it."""
+        self.combo.blockSignals(True)
+        self.combo.setCurrentIndex(self.combo.findData(choice))
+        self.combo.blockSignals(False)
+        self._update_draw_button()
+
     # ------------------------------------------------------------------
     # The area
     # ------------------------------------------------------------------
     def zone(self):
-        """The flight zone chosen (core/zone.py), or None."""
+        """The flight zone chosen (core/zone.py), or the one of the take-off
+        point chosen, or None."""
+        if self.is_point:
+            return self.points.zone()
         if self.choice() != EXTENT_ZONE:
             return None
         zone_id = self.zone_combo.currentData()
         return next((z for z in self._zones if z.id == zone_id), None)
 
     def zone_area(self) -> verification.Area | None:
-        """The polygon of the flight zone chosen (Web Mercator), or None."""
-        zone = self.zone()
+        """The polygon of the flight zone chosen (Web Mercator), or None
+        (none for a point, even a take-off point of a zone)."""
+        zone = None if self.is_point else self.zone()
         return zone.area() if zone is not None else None
 
     def box(self) -> offline.Box | None:
         """The chosen area in Web Mercator, without margin (None if none);
-        the bounding rectangle of a flight zone."""
+        the bounding rectangle of a flight zone, the square around a
+        point."""
         choice = self.choice()
+        if choice == EXTENT_POINT:
+            point = self.points.point_or_centre()
+            if point is None:
+                return None
+            x, y = offline.lonlat_to_mercator(*point)
+            return offline.Box(x, y, x, y).buffered(self.radius_spin.value())
         if choice == EXTENT_ZONE:
             area = self.zone_area()
             if area is None:
@@ -224,7 +300,14 @@ class AreaPicker(QWidget):
         self._area_changed()
 
     def _canvas_moved(self) -> None:
-        if self.choice() == EXTENT_MAP:
+        # A point not chosen yet is the centre of the map.
+        if self.choice() == EXTENT_MAP or (
+            self.is_point and self.points.point() is None
+        ):
+            self._area_changed()
+
+    def _point_changed(self) -> None:
+        if self.is_point:
             self._area_changed()
 
     def _update_draw_button(self) -> None:
@@ -233,14 +316,17 @@ class AreaPicker(QWidget):
         )
         is_zone = self.choice() == EXTENT_ZONE
         self.zone_combo.setVisible(is_zone)
-        self.draw_button.setVisible(not is_zone)
+        self.draw_button.setVisible(not is_zone and not self.is_point)
+        self.points.setVisible(self.is_point)
+        self.radius_row.setVisible(self.is_point and not self._point_alone)
 
     # ------------------------------------------------------------------
     # Flight zones
     # ------------------------------------------------------------------
     def set_zones(self, zones) -> None:
-        """The flight zones offered: those with an outline. The zone chosen
-        stays chosen if it is still there."""
+        """The flight zones offered: those with an outline, and the take-off
+        points of all. The zone chosen stays chosen if it is still there."""
+        self.points.set_zones(zones)
         current = self.zone_combo.currentData()
         self._zones = [z for z in zones if z.has_outline]
         self.zone_combo.blockSignals(True)
@@ -268,12 +354,22 @@ class AreaPicker(QWidget):
         self.zone_combo.blockSignals(True)
         self.zone_combo.setCurrentIndex(self.zone_combo.findData(zone.id))
         self.zone_combo.blockSignals(False)
-        self.combo.blockSignals(True)
-        self.combo.setCurrentIndex(self.combo.findData(EXTENT_ZONE))
-        self.combo.blockSignals(False)
-        self._update_draw_button()
+        self._set_choice(EXTENT_ZONE)
         self._area_changed()
         return True
+
+    def set_takeoff(self, zone, index: int = 0) -> bool:
+        """Choose the take-off point ``index`` of ``zone``; False if it has
+        neither a take-off point nor an outline."""
+        if zone.takeoff() is None:
+            return False
+        self._set_choice(EXTENT_POINT)
+        return self.points.use_zone(zone, index)
+
+    def set_point(self, lon: float, lat: float) -> None:
+        """Choose the point (lon, lat), WGS 84 degrees."""
+        self._set_choice(EXTENT_POINT)
+        self.points.set_point(lon, lat)
 
     def start_drawing(self) -> None:
         """Let the user drag the rectangle of the area on the map."""
@@ -298,22 +394,24 @@ class AreaPicker(QWidget):
     def set_drawn_extent(self, rect: QgsRectangle, crs) -> None:
         """Use ``rect`` (in ``crs``) as the drawn area."""
         self._drawn_box = offline_gui.to_box(rect, crs, self.project())
-        index = self.combo.findData(EXTENT_DRAWN)
-        self.combo.blockSignals(True)
-        self.combo.setCurrentIndex(index)
-        self.combo.blockSignals(False)
-        self._update_draw_button()
+        self._set_choice(EXTENT_DRAWN)
         self._area_changed()
 
     # ------------------------------------------------------------------
     # Outline on the map
     # ------------------------------------------------------------------
-    def set_margin(self, margin_m: float, as_layer: bool = False) -> None:
+    def set_margin(
+        self, margin_m: float, as_layer: bool = False, point_alone: bool = False
+    ) -> None:
         """Margin outlined and used by default (the Zone page sets the one
         of its section shown: offline areas have one, downloads none);
-        ``as_layer``: show the area outlined as a layer of the project."""
+        ``as_layer``: show the area outlined as a layer of the project;
+        ``point_alone``: a point is used as it is, its square is neither
+        outlined nor set."""
         self.margin_m = margin_m
         self._as_layer = as_layer
+        self._point_alone = point_alone
+        self._update_draw_button()
         self._show_outline()
 
     def set_outline_visible(self, visible: bool) -> None:
@@ -382,7 +480,8 @@ class AreaPicker(QWidget):
             self.zone_band.show()
         else:
             self.zone_band.hide()
-        box = self.area_box() if self._outline_wanted else None
+        wanted = self._outline_wanted and not (self.is_point and self._point_alone)
+        box = self.area_box() if wanted else None
         if box is None:
             self.rubber_band.hide()
             return
@@ -394,6 +493,7 @@ class AreaPicker(QWidget):
 
     def shutdown(self) -> None:
         """Remove the outline and give the map tool back."""
+        self.points.shutdown()
         if self.rubber_band is not None:  # connected with a canvas
             for signal, slot in (
                 ("readProject", self._project_read),
@@ -417,3 +517,82 @@ class AreaPicker(QWidget):
             and self._canvas.mapTool() is self._draw_tool
         ):
             self._canvas.unsetMapTool(self._draw_tool)
+
+
+class PlacePoint(QObject):
+    """The point of the place chosen in an :class:`AreaPicker`: the point
+    itself, the first take-off point of a flight zone, or else the centre of
+    the area. Used by the weather (gui/wind_page.py) in the place of a
+    :class:`PointPicker`, of which it has the methods it needs."""
+
+    changed = pyqtSignal()
+    failed = pyqtSignal(str)
+
+    def __init__(self, picker: AreaPicker):
+        super().__init__(picker)
+        self._picker = picker
+        self._centre: tuple[float, float] | None = None
+        picker.changed.connect(lambda: self._place_changed())
+        picker.points.failed.connect(self.failed)
+
+    def _place_changed(self) -> None:
+        self._centre = None
+        self.changed.emit()
+
+    @property
+    def marker(self):
+        return self._picker.points.marker
+
+    @property
+    def point_label(self):
+        return self._picker.points.point_label
+
+    def point(self) -> tuple[float, float] | None:
+        picker = self._picker
+        if picker.is_point:
+            return picker.points.point()
+        zone = picker.zone()
+        if zone is not None:
+            return zone.takeoff()
+        box = picker.box()
+        if box is None:
+            return self._centre
+        return offline.mercator_to_lonlat(
+            (box.xmin + box.xmax) / 2, (box.ymin + box.ymax) / 2
+        )
+
+    def describe(self) -> str:
+        """Where the point is, for the user."""
+        picker = self._picker
+        zone = picker.zone()
+        if zone is not None and zone.takeoffs and not picker.is_point:
+            name = zone.takeoffs[0].name
+            return (
+                self.tr("take-off point {} of the zone").format(name)
+                if name
+                else self.tr("take-off point of the zone")
+            )
+        if picker.is_point:
+            return (
+                self.tr("point chosen")
+                if picker.points.point() is not None
+                else self.tr("centre of the map")
+            )
+        if picker.box() is None:
+            return self.tr("centre of the map")
+        return self.tr("centre of the area")
+
+    def set_point(self, lon: float, lat: float) -> None:
+        self._picker.set_point(lon, lat)
+
+    def use_map_centre(self) -> bool:
+        """The centre of the map: the point chosen when the place is a
+        point, only used by the weather when no area is drawn."""
+        if self._picker.is_point:
+            return self._picker.points.use_map_centre()
+        self._centre = self._picker.points.point_or_centre(centre=True)
+        return self._centre is not None
+
+    def use_flypath(self) -> bool:
+        self._picker._set_choice(EXTENT_POINT)
+        return self._picker.points.use_flypath()

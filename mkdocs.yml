@@ -70,10 +70,9 @@ plugins:
             Flight zones: Zones de vol
             Layers: Couches
             Data: Données
-            Mission area: Zone de mission
+            Mission: Mission
             Mission profile: Profil de mission
             Weather: Météo
-            Take-off point: Point de décollage
             Checks: Vérifications
             Working offline: Travailler hors ligne
             Settings and libraries: Réglages et bibliothèques
@@ -97,10 +96,9 @@ nav:
   - Remote pilots: pilots.md
   - Layers: layers.md
   - Flight zones: zones.md
-  - Take-off point: point.md
+  - Mission: mission.md
   - Checks: verification.md
   - Weather: weather.md
-  - Mission area: mission.md
   - Mission profile: profile.md
   - Working offline: offline.md
   - Data: download.md

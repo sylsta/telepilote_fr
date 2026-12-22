@@ -39,9 +39,10 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   planned for its flights; the perimeter free of uninvolved persons
   around it (A2, A3, STS-01, STS-02, authorisation), drawn on the map with
   the roads and buildings that cross it.
-- **Take-off point** (map centre, point picked, FlyPath mission, flight
-  zone), chosen
-  once for:
+- **Mission**: a flight to prepare: its place (drawn rectangle, map view,
+  FlyPath mission, flight zone or take-off point), day, category, drone and
+  pilot, chosen once, with the certificates and papers out of date that day;
+  for:
   - **checks**: what the data say there, check by check (UAS zones,
     restrictions, ZICAD, protected areas, public forests, residential
     areas, sites and obstacles, Centipède base, sun), never an
@@ -55,17 +56,12 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
     models via Open-Meteo; free service for non-commercial use only, API key
     for a professional use); with a free Météo-France key, **AROME maps**
     straight from Météo-France: wind on every cell, **temperature,
-    precipitation and visibility**.
-- **Mission area** (drawn rectangle, map view, FlyPath mission, polygon
-  of a flight zone), chosen
-  once for:
-  - **offline areas**: the layers of the project downloaded for the area,
-    and the project switched to the local copies for the field;
-  - **data** to keep and process: LiDAR HD models and point clouds, RGE
-    ALTI at 1 m or 5 m, BD TOPO;
-  - the same **checks** over the whole area;
+    precipitation and visibility**;
   - the **profile** of the FlyPath mission: ground (RGE ALTI), buildings
-    and trees (LiDAR HD), drone, obstacles and the 120 m limit.
+    and trees (LiDAR HD), drone, obstacles and the 120 m limit;
+  - the **field**: the layers of the project downloaded and the project
+    switched to the local copies; **data** to keep and process: LiDAR HD
+    models and point clouds, RGE ALTI at 1 m or 5 m, BD TOPO.
 - **Libraries**: a personal library in the QGIS profile and team
   libraries, folders shared with Nextcloud (found automatically in the
   Nextcloud folders, same name for the whole team), set up in a page of

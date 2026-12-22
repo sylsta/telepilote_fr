@@ -30,41 +30,37 @@ layer links to the page of its source.
 libraries: drawn on the map, taken from the FlyPath mission or from an
 object selected (a parcel, a forest…), with their outline, take-off
 points, height limit and planned category, shown on the map; the outline
-is edited with QGIS's vertex tool. A zone is then used by the Point and
-Mission tabs (its take-off point, its polygon), its checks are kept with
+is edited with QGIS's vertex tool. A zone is then used as the
+place of the Mission tab (its take-off point, its polygon), its checks are kept with
 it with the procedures they found, by when to ask each one follows from
 the days planned for its flights, the perimeter free of uninvolved
 persons around it is drawn for a category, a drone and a height (with the
 roads and buildings that cross it), and the flights logged there point at
 it.
 
-**Point**: the [take-off point](point.md), chosen once (map centre, a
-point picked, the FlyPath mission or a flight zone), for two sections:
+**Mission**: a [flight to prepare](mission.md): its place (drawn rectangle,
+map view, FlyPath mission, flight zone or take-off point), its day, its
+category, its drone and its pilot, with what is out of date that day, for
+four sections:
 
-- **Checks**: [what the data say](verification.md) there for a day (UAS
-  zones, restrictions, ZICAD, protected areas, public forests, distances
-  to residential areas, sites and obstacles, nearest Centipède base, times
-  of the sun), the **procedures to plan** with their official links, the
+- **Checks**: [what the data say](verification.md) at the place (UAS zones,
+  restrictions, ZICAD, protected areas, public forests, distances to
+  residential areas, sites and obstacles, nearest Centipède base, times of
+  the sun), the **procedures to plan** with their official links, the
   **contacts** of the town hall, gendarmerie and police, a **PDF sheet**,
   and the flight noted in the log;
 - **Weather**: the [forecast](weather.md) hour by hour (wind at 10, 80 and
   120 m, temperature, rain), **wind arrows** around the point and, with a
-  Météo-France key, the **AROME maps**.
-
-**Mission**: the [area of the mission](mission.md), chosen once (drawn
-rectangle, map view, FlyPath mission or the polygon of a flight zone),
-for four sections:
-
-- **Offline**: its layers downloaded, and the project switched to the
-  local copies, to [work in the field without network](offline.md);
-- **Data**: its [data to keep and process](download.md): LiDAR HD models
-  and point clouds, RGE ALTI, BD TOPO;
-- **Checks**: the same [checks](verification.md) over the whole area;
+  Météo-France key, the **AROME maps**;
 - **Profile**: the [ground, the buildings and trees and the
   drone](profile.md) along the flight path of the FlyPath mission, with
-  the obstacles and the 120 m limit.
+  the obstacles and the 120 m limit;
+- **Field**: the layers downloaded, and the project switched to the local
+  copies, to [work without network](offline.md); the [data to keep and
+  process](download.md): LiDAR HD models and point clouds, RGE ALTI, BD
+  TOPO.
 
-**Drones**: three sections, under a line listing what expires soon:
+**Team**: three sections, under a line listing what expires soon:
 
 - **Inventory**: the team's [drone inventory](drones.md): model, class,
   mass, serial number, operator number, AlphaTango registration and
@@ -88,9 +84,8 @@ libraries, folders shared by your team (typically with Nextcloud). See
 - [The panel](panel.md)
 - [Layers](layers.md)
 - [Flight zones](zones.md)
-- [Take-off point](point.md): [checks](verification.md), [weather](weather.md)
-- [Mission area](mission.md): [offline](offline.md), [data](download.md),
-  [profile](profile.md)
+- [Mission](mission.md): [checks](verification.md), [weather](weather.md),
+  [profile](profile.md), [offline](offline.md), [data](download.md)
 - [Drone inventory](drones.md), [flight log](flights.md),
   [remote pilots](pilots.md)
 - [Settings and libraries](settings.md)

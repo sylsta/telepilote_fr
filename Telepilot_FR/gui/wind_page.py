@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Weather* section of the Point tab, one block per source.
+"""The *Weather* section of the Mission tab, one block per source.
 
 Layout (narrow panel, scrolled when it does not fit)::
 
@@ -30,8 +30,10 @@ holds a button to the settings.
   own hour and heights;
 * a forecast is asked only on **Refresh** (one request), never on its own
   nor when the map moves: the free service has fair-use limits;
-* the point is the take-off point of the Point page (gui/point_picker.py,
-  shared with the checks); used alone (tests), the page makes its own;
+* the point is the one of the place of the Mission tab
+  (gui/area_picker.py ``PlacePoint``: the point, the take-off point of the
+  flight zone, or the centre of the area), said at the top; used alone
+  (tests), the page makes its own point picker;
 * the last forecast is kept (personal library) and shown again without
   network, with its age, never as a fresh one;
 * the indicative limit and the keys are in the settings; the page can be
@@ -77,7 +79,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from Telepilot_FR.core import arome, offline, wind
+from Telepilot_FR.core import arome, offline, verification, wind
 from Telepilot_FR.gui import arome_loader, style, weather_map, wind_map
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.point_picker import PointPicker
@@ -86,6 +88,9 @@ from Telepilot_FR.toolbelt.compat import qenum
 
 #: A forecast older than this (hours) is shown with a warning.
 OLD_FORECAST_HOURS = 3
+#: A forecast whose model cell is farther than this from the point is the one
+#: of another place (the cells are 1.5 to 2.5 km wide, more beyond AROME).
+OTHER_PLACE_KM = 10
 
 #: Columns of the table.
 COLUMNS = ("hour", "10", "80", "120", "gusts", "direction", "temperature", "rain")
@@ -154,8 +159,9 @@ class WindPage(QWidget):
         :param canvas: the map canvas (its centre is the default point).
         :param fetch: ``fetch(url, done)`` (:func:`network_fetch`; the
             tests give their own).
-        :param picker: the shared :class:`PointPicker` of the Point page;
-            None: the page makes and shows its own.
+        :param picker: what gives the point (:class:`PointPicker`, or
+            ``area_picker.PlacePoint`` in the Mission tab); None: the page
+            makes and shows its own.
         :param arome_request: ``request(url, key, done)`` of Météo-France
             (:func:`arome_loader.fetch`; the tests give their own).
         :param settings_opener: opens the settings page (button offered
@@ -224,6 +230,9 @@ class WindPage(QWidget):
         self.off_label = style.help_label(
             self.tr("The weather section is turned off in the settings.")
         )
+        #: Which point the weather is asked at (Mission tab).
+        self.place_label = style.help_label("")
+        self.place_label.setVisible(hasattr(self.picker, "describe"))
         content = QWidget()
         blocks = QVBoxLayout(content)
         blocks.setContentsMargins(0, 0, 0, 0)
@@ -238,6 +247,7 @@ class WindPage(QWidget):
         layout.addWidget(self.off_label)
         if self._own_picker:
             layout.addWidget(self.picker)
+        layout.addWidget(self.place_label)
         layout.addWidget(scroll, 1)
 
         self.refresh_button.clicked.connect(lambda: self.refresh())
@@ -255,7 +265,23 @@ class WindPage(QWidget):
             combo.currentIndexChanged.connect(lambda *_: self.update_arome_map())
         self.picker.failed.connect(self.status_label.setText)
         # A point out of the AROME model: no map of Météo-France there.
-        self.picker.changed.connect(lambda: self._update_arome_controls())
+        self.picker.changed.connect(lambda: self._place_changed())
+
+    def _place_changed(self) -> None:
+        """Another point: the maps offered there, and a forecast shown for
+        another place said so (nothing is asked)."""
+        self._update_arome_controls()
+        self._show_place()
+        if self.forecast is not None and not self._busy:
+            self.status_label.setText(self._status(self.forecast))
+
+    def _show_place(self) -> None:
+        describe = getattr(self.picker, "describe", None)
+        if describe is None:
+            return
+        point = self.point()
+        where = f" ({point[1]:.4f}, {point[0]:.4f})" if point is not None else ""
+        self.place_label.setText(self.tr("Weather at: {}").format(describe()) + where)
 
     def _height_combo(self, heights, tooltip: str) -> QComboBox:
         """A list of heights, the highest chosen."""
@@ -454,6 +480,7 @@ class WindPage(QWidget):
             self.arome_area = None
             self.grid_areas.clear()
         self._offer_hours()
+        self._show_place()
         self._update_arome_controls()
         self.refresh_button.setEnabled(enabled and not self._busy)
         if self._own_picker:
@@ -597,6 +624,12 @@ class WindPage(QWidget):
             text = (
                 "⚠ " + self.tr("Old forecast: refresh it before flying.") + " " + text
             )
+        point = self.point()
+        if point is not None and (
+            verification.haversine_km(*point, forecast.lon, forecast.lat)
+            > OTHER_PLACE_KM
+        ):
+            text = "⚠ " + self.tr("Forecast of another place: refresh it.") + " " + text
         return text
 
     # ------------------------------------------------------------------
@@ -1056,7 +1089,7 @@ class WindPage(QWidget):
 
     def shutdown(self) -> None:
         """The plugin is unloaded: the page's own picker leaves the map
-        (a shared one is shut down by the Point page)."""
+        (a shared one is shut down by the Zone page)."""
         self._closed = True
         if self._own_picker:
             self.picker.shutdown()

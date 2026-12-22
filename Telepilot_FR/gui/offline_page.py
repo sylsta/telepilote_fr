@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Offline* section of the Mission tab: prepare areas, switch the project.
+"""The *Offline layers* page of the Mission tab (Field section): prepare areas,
+switch the project.
 
 Layout (narrow panel)::
 

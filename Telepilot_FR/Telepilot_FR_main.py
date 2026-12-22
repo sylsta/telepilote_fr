@@ -64,7 +64,6 @@ from Telepilot_FR.gui.drones_page import DronesPage
 from Telepilot_FR.gui.drones_tab import DronesTab
 from Telepilot_FR.gui.flights_page import FlightLogPage
 from Telepilot_FR.gui.layers_page import LayersPage
-from Telepilot_FR.gui.point_page import PointPage
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from Telepilot_FR.gui.source_indicators import SourceIndicators
 from Telepilot_FR.gui.zone_page import ZonePage
@@ -182,23 +181,17 @@ class TelepiloteFrPlugin:
             self.tr("Flight zones"),
             self.tr("The sites where the team flies: outline, take-off points"),
         )
-        # The take-off point: what the data say there, and the weather.
-        self.point_page = PointPage(
+        # The place of the mission, an area or a take-off point: what the data
+        # say there, its weather, its layers for the field, its data.
+        self.zone_page = ZonePage(
             canvas=self.iface.mapCanvas(), settings_opener=self.open_settings
         )
-        self.dock.add_page(
-            self.point_page,
-            self.tr("Point"),
-            self.tr("The take-off point: checks of the data and weather"),
-        )
-        # The area of the mission: taken offline for the field, or its data
-        # downloaded to keep and process.
-        self.zone_page = ZonePage(canvas=self.iface.mapCanvas())
         self.dock.add_page(
             self.zone_page,
             self.tr("Mission"),
             self.tr(
-                "The area of the mission: offline layers, data to download, checks"
+                "A flight to prepare: place, day, drone and pilot; checks, weather, "
+                "profile, layers and data for the field"
             ),
         )
         # Info icons next to the catalogue layers in the QGIS layer tree.
@@ -215,17 +208,16 @@ class TelepiloteFrPlugin:
         )
         self.dock.add_page(
             self.drones_tab,
-            self.tr("Drones"),
-            self.tr("The team's drone inventory, flight log and remote pilots"),
+            self.tr("Team"),
+            self.tr("The drones, the flight log and the remote pilots of the team"),
         )
-        # "Log this flight" of the checks (Point and Mission): the flight log,
-        # on a new flight filled in from them.
-        for checks_page in (self.point_page.checks, self.zone_page.checks):
-            checks_page.logFlightRequested.connect(self._log_flight)
-            # Checks of a flight zone: kept as its last checks.
-            checks_page.zoneChecked.connect(self.zones_page.record_checks)
-        # The flight zones offered by the point and area pickers, and "Use"
-        # of the Flight zones tab.
+        # "Log this flight" of the checks: the flight log, on a new flight
+        # filled in from them.
+        self.zone_page.checks.logFlightRequested.connect(self._log_flight)
+        # Checks of a flight zone: kept as its last checks.
+        self.zone_page.checks.zoneChecked.connect(self.zones_page.record_checks)
+        # The flight zones offered as places of the mission, and "Use" of the
+        # Flight zones tab.
         self.zones_page.zonesChanged.connect(self._zones_changed)
         self.zones_page.pointRequested.connect(self._use_zone_point)
         self.zones_page.areaRequested.connect(self._use_zone_area)
@@ -235,7 +227,7 @@ class TelepiloteFrPlugin:
         events().librariesChanged.connect(self.drones_tab.reload_libraries)
         events().librariesChanged.connect(self.zones_page.reload_libraries)
         # Keys and limit of the weather, set in the settings.
-        events().librariesChanged.connect(self.point_page.wind.refresh_state)
+        events().librariesChanged.connect(self.zone_page.wind.refresh_state)
         # A flight noted changes the totals of the zones.
         self.drones_tab.log.flightsChanged.connect(self.zones_page.flights_changed)
         annotators.set_error_handler(self._annotator_failed)
@@ -319,19 +311,15 @@ class TelepiloteFrPlugin:
             self.drones_tab.shutdown()
             self.drones_tab = None
         self.drones_page = None
-        if getattr(self, "point_page", None) is not None:
-            # Marker and map tool off the map; a check still running is
-            # cancelled and its end ignored.
-            with contextlib.suppress(TypeError, RuntimeError):
-                events().librariesChanged.disconnect(self.point_page.wind.refresh_state)
-            self.point_page.shutdown()
-            self.point_page = None
         if getattr(self, "source_indicators", None) is not None:
             self.source_indicators.unload()
             self.source_indicators = None
         if getattr(self, "zone_page", None) is not None:
-            # Downloads still running are cancelled: their end would call a
-            # page about to be destroyed.
+            # Outline, marker and map tools off the map; downloads and checks
+            # still running are cancelled: their end would call a page about
+            # to be destroyed.
+            with contextlib.suppress(TypeError, RuntimeError):
+                events().librariesChanged.disconnect(self.zone_page.wind.refresh_state)
             self.zone_page.shutdown()
             self.zone_page = None
         if self.settings_factory is not None:
@@ -485,20 +473,16 @@ class TelepiloteFrPlugin:
             self.drones_page.show_drone(drone_id)
 
     def _zones_changed(self) -> None:
-        """Give the flight zones to the pickers of the Point and Mission
-        tabs."""
+        """Give the flight zones to the place of the Mission tab."""
         if getattr(self, "zones_page", None) is None:
             return
-        zones = self.zones_page.zones()
-        for name in ("point_page", "zone_page"):
-            page = getattr(self, name, None)
-            if page is not None:
-                page.picker.set_zones(zones)
+        if getattr(self, "zone_page", None) is not None:
+            self.zone_page.picker.set_zones(self.zones_page.zones())
 
     def _use_zone_point(self, zone) -> None:
-        """The take-off point of a flight zone at the Point tab."""
-        if self.point_page.picker.use_zone(zone):
-            self.dock.show_page(self.point_page)
+        """The take-off point of a flight zone at the Mission tab."""
+        if self.zone_page.picker.set_takeoff(zone):
+            self.dock.show_page(self.zone_page)
 
     def _use_zone_area(self, zone) -> None:
         """The polygon of a flight zone at the Mission tab."""
@@ -513,7 +497,10 @@ class TelepiloteFrPlugin:
             return
         self.dock.show_page(self.drones_tab)
         self.drones_tab.show_log()
-        self.drones_tab.log.new_from_report(report, aircraft, sheet)
+        header = self.zone_page.header
+        self.drones_tab.log.new_from_report(
+            report, aircraft, sheet, header.pilot_name(), header.category()
+        )
 
     def _annotator_failed(self, key: str, error: Exception) -> None:
         """Report, once per plugin, an annotator raising an exception."""
