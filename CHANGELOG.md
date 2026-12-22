@@ -25,6 +25,8 @@ Added: the layers of the flight zones and of the flight log are read-only GeoPac
 Fixed: the layers of the flight zones are no longer added to the project when QGIS starts or when the settings are applied, only when a zone is selected, created or changed in the tab
 Fixed: an empty project is set to Lambert-93 (UTM outside metropolitan France) before the layers of the flight zones or of the flight log are added; it was given WGS 84, where the perimeter of the third-party exclusion looks stretched
 Fixed: the area of the Mission tab is outlined with a blue dashed line, without fill; in orange it was taken for the intervention zone of the third-party exclusion
+Changed: the offline area of the Mission tab is a layer of the project while the Offline section is shown, listed and unticked like any other
+Changed: the legend of the third-party exclusion lists only the kinds of ring there are
 Added: Export the zones… (⋯ menu of the Flight zones tab): the zones listed, with their take-off points and third-party exclusion, as GeoPackage, GeoJSON or KML
 Added: Profile: the height limit is the lowest of the 120 m of the open category, the height limit of the flight zone chosen as mission area and the drone restrictions found by the checks; the parts of the path above it are given (from, to, how high) and the dashed line follows it
 Added: Profile: the path is compared with the outline of the flight zone chosen as mission area: parts out of the zone (from, to, how far), or inside, and a pass closer than 10 m to its edge

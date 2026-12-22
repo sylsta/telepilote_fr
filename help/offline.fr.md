@@ -20,7 +20,8 @@ Dans **Préparer une zone** :
 1. **Zone** : choisie en haut de l'onglet [Mission](zone.md) (rectangle
    tracé, vue de la carte ou mission FlyPath). Une marge de 1 km est
    ajoutée autour. Tant que la section est affichée, la zone, marge
-   comprise, est **entourée de pointillés bleus sur la carte** : ce qui est entouré
+   comprise, est **entourée de pointillés bleus sur la carte** (couche *Zone hors ligne*,
+   que l'on peut décocher) : ce qui est entouré
    est ce qui est téléchargé.
 2. **Nommez** la zone (par défaut *Zone* et la date).
 3. Lisez l'estimation (taille de la zone, nombre de couches, tuiles,

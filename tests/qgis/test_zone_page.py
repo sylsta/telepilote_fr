@@ -3,11 +3,17 @@
 """The Zone page: one area for the offline layers and the data."""
 
 import pytest
-from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsRectangle
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsProject,
+    QgsRectangle,
+    QgsVectorLayer,
+)
 from qgis.gui import QgsMapCanvas
 from qt_helpers import destroy
 
 from Telepilot_FR.core import offline
+from Telepilot_FR.gui import area_layer
 from Telepilot_FR.gui.zone_page import ZonePage
 
 
@@ -107,6 +113,48 @@ def test_checks_of_the_area(qgis_app, personal_root, project, canvas):
         assert not page.checks.check()
         assert "10 km at most" in page.checks.status_label.text()
         assert len(runner.areas) == 1
+    finally:
+        page.shutdown()
+        destroy(page)
+
+
+def test_the_offline_area_is_a_layer(qgis_app, personal_root, project, canvas):
+    # A project with a layer (an empty one only gets the outline).
+    other = QgsVectorLayer("Point?crs=EPSG:2154", "x", "memory")
+    project.addMapLayer(other)
+    page = ZonePage(project=project, canvas=canvas, task_manager=False)
+    try:
+        page.picker.set_drawn_extent(
+            QgsRectangle(432_000, 5_402_000, 434_000, 5_404_000),
+            QgsCoordinateReferenceSystem("EPSG:3857"),
+        )
+        assert area_layer.find(project) is None  # the tab is not shown
+        project.setDirty(False)
+        page.show()
+        layer = area_layer.find(project)
+        assert layer.name() == "Offline area (margin of 1 km)"
+        assert project.layerTreeRoot().findLayer(layer.id()) is not None
+        assert layer.customProperty("skipMemoryLayersCheck") == 1
+        assert not project.isDirty()
+        assert not page.picker.rubber_band.isVisible()
+        # The margin included, and it follows the area.
+        assert next(layer.getFeatures()).geometry().boundingBox().width() > 4_000
+        page.picker.set_drawn_extent(
+            QgsRectangle(432_000, 5_402_000, 438_000, 5_404_000),
+            QgsCoordinateReferenceSystem("EPSG:3857"),
+        )
+        assert area_layer.find(project).id() == layer.id()
+        assert layer.featureCount() == 1
+        assert next(layer.getFeatures()).geometry().boundingBox().width() > 8_000
+        # Data: no margin, outlined only.
+        page.sections.setCurrentWidget(page.data)
+        assert area_layer.find(project) is None
+        assert page.picker.rubber_band.isVisible()
+        page.sections.setCurrentWidget(page.offline)
+        assert area_layer.find(project) is not None
+        page.hide()
+        assert area_layer.find(project) is None
+        assert list(project.mapLayers()) == [other.id()]
     finally:
         page.shutdown()
         destroy(page)

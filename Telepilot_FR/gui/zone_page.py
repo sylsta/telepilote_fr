@@ -139,9 +139,11 @@ class ZonePage(QWidget):
 
     def _section_changed(self) -> None:
         """The outline shows what the section shown takes: offline areas
-        with their margin, downloads and checks without."""
+        with their margin, as a layer; downloads and checks without."""
         offline_shown = self.sections.currentWidget() is self.offline
-        self.picker.set_margin(offline.DEFAULT_MARGIN_M if offline_shown else 0)
+        self.picker.set_margin(
+            offline.DEFAULT_MARGIN_M if offline_shown else 0, as_layer=offline_shown
+        )
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)

@@ -65,6 +65,9 @@ for its next flights and its procedures with their deadlines (see
 
 ## On the map
 
+The legend of the *Third-party exclusion* lists only the kinds of ring the
+zones shown have.
+
 A project still empty is set to Lambert-93 (UTM outside metropolitan France)
 before these layers, or the one of the flight log, go into it. A project that
 already has layers keeps its coordinate system: in degrees (EPSG:4326),

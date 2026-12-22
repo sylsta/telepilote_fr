@@ -71,6 +71,9 @@ ses démarches avec leurs échéances (voir
 
 ## Sur la carte
 
+La légende de l'*Exclusion des tiers* ne liste que les types d'anneaux
+présents dans les zones affichées.
+
 Un projet encore vide passe en Lambert-93 (UTM hors métropole) avant de
 recevoir ces couches, ou celle du carnet de vol. Un projet qui a déjà des
 couches garde son système de coordonnées : s'il est en degrés (EPSG:4326),

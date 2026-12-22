@@ -8,6 +8,7 @@ from qgis.core import (
     QgsExpressionContextUtils,
     QgsFeature,
     QgsGeometry,
+    QgsLayerTreeModel,
     QgsPointXY,
     QgsProject,
     QgsRectangle,
@@ -81,6 +82,12 @@ def _page(project, canvas=None, form=None, flights=list):
 
 def _layer(project, kind):
     return zone_map.find_layer(project, kind)
+
+
+def _legend(project, layer):
+    model = QgsLayerTreeModel(project.layerTreeRoot())
+    node = project.layerTreeRoot().findLayer(layer.id())
+    return [item.data(0) for item in model.layerLegendNodes(node)]  # text
 
 
 def test_create_list_and_map(qgis_app, personal_root, project, canvas):
@@ -564,11 +571,17 @@ def test_third_party_exclusion(qgis_app, personal_root, project):
         assert not ring.intersects(outline.buffer(-1, 4))  # nothing inside
         layer = zone_map.find_layer(project, zone_map.EXCLUSION)
         assert layer is not None and layer.featureCount() == 2
+        # The legend: only the rings there are (STS-01: not the A3 one).
+        assert _legend(project, layer) == [
+            "Intervention zone",
+            "Free of uninvolved persons",
+        ]
         # Removed.
         answers.append(REMOVE)
         assert page.edit_exclusion() is not None
         assert page.selected_zone().exclusion is None
         assert layer.featureCount() == 0
+        assert _legend(project, layer) == []
     finally:
         page.shutdown()
         destroy(page)

@@ -28,10 +28,11 @@ choisit une fois, en haut de l'onglet, et sert à ses trois premières sections 
   entourés : le polygone, et le rectangle.
 
 Tant que l'onglet est affiché, la zone est **entourée de pointillés bleus
-sur la carte** (ce n'est pas une couche : ce tracé disparaît quand on quitte
-l'onglet). Dans la section Hors ligne, le contour comprend la marge de 1 km
-prise autour de la zone ; dans les sections Données et Vérifications, la
-zone seule.
+sur la carte**. Dans la section Hors ligne, c'est une couche du projet,
+**Zone hors ligne (marge de 1 km)** : elle comprend la marge, se décoche
+comme les autres et disparaît quand on quitte la section (elle n'est pas
+emportée hors ligne et ne demande rien à la fermeture de QGIS). Dans les
+sections Données et Vérifications, un simple tracé de la zone seule.
 
 Chaque section garde son nom, son estimation, son bouton et sa liste :
 l'une prépare des zones hors ligne, l'autre télécharge des données.

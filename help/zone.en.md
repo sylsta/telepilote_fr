@@ -27,9 +27,11 @@ chosen once, at the top of the tab, and used by its first three sections:
   rectangle. Both are outlined: the polygon, and the rectangle.
 
 While the tab is shown, the area is **outlined with a blue dashed line on
-the map** (it is not a layer: the line goes when the tab is left).
-In the Offline section the outline includes the margin of 1 km taken
-around the area; in the Data and Checks sections, the area alone.
+the map**. In the Offline section it is a layer of the project, **Offline
+area (margin of 1 km)**: it includes the margin, is unticked like any other
+and goes when the section is left (it is not taken offline and QGIS asks
+nothing about it when closing). In the Data and Checks sections, a mere
+outline of the area alone.
 
 Each section keeps its own name, estimate, button and list: one prepares
 offline areas, the other downloads data.

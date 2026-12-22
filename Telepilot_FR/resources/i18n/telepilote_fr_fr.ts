@@ -3614,6 +3614,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>No flight zone with an outline</source>
         <translation>Aucune zone de vol avec contour</translation>
     </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="354"/>
+        <source>Offline area (margin of {} km)</source>
+        <translation>Zone hors ligne (marge de {} km)</translation>
+    </message>
 </context>
 <context>
     <name>LidarDownload</name>

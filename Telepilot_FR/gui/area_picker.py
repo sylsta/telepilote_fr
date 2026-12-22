@@ -16,7 +16,10 @@ margin (:meth:`AreaPicker.area_box`) or in Lambert-93
 have changed: another choice, a new rectangle, the map moved (for the map
 view). Shared by the sections of the Mission tab (gui/zone_page.py); the
 outline on the map includes the margin of the section shown
-(``margin_m``), the area that is really taken.
+(``margin_m``), the area that is really taken. For the offline section it is
+a layer of the project (gui/area_layer.py), listed and unticked like any
+other; a project with no layer yet only gets the outline, so that its CRS is
+not chosen by it.
 
 A flight zone (core/zone.py) gives its bounding rectangle to the sections
 that take a rectangle (offline areas, downloads) and its polygon to the
@@ -24,6 +27,8 @@ checks (:meth:`AreaPicker.zone`); both are outlined.
 """
 
 from __future__ import annotations
+
+import contextlib
 
 from qgis.core import (
     Qgis,
@@ -40,6 +45,7 @@ from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import QComboBox, QHBoxLayout, QPushButton, QWidget
 
 from Telepilot_FR.core import offline, verification
+from Telepilot_FR.gui import area_layer
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.toolbelt.compat import qenum
 
@@ -82,11 +88,14 @@ class AreaPicker(QWidget):
         super().__init__(parent)
         self.margin_m = margin_m
         self._canvas = canvas
+        self._colour = colour
         self._project = project
         self._drawn_box: offline.Box | None = None
         self._draw_tool = None
         self._previous_tool = None
         self._outline_wanted = False
+        self._as_layer = False  # the area outlined is a layer
+        self._has_layer = False  # a layer was asked for: to be removed
         self._zones: list = []  # flight zones with an outline (set_zones)
 
         self.combo = QComboBox()
@@ -132,6 +141,8 @@ class AreaPicker(QWidget):
             self.zone_band.hide()
             # Bound method of this widget: dropped by Qt with the widget.
             canvas.extentsChanged.connect(self._canvas_moved)
+            self.project().readProject.connect(self._project_read)
+            self.project().cleared.connect(self._project_cleared)
 
         self.combo.currentIndexChanged.connect(lambda *_: self._choice_changed())
         self.zone_combo.currentIndexChanged.connect(lambda *_: self._area_changed())
@@ -297,10 +308,12 @@ class AreaPicker(QWidget):
     # ------------------------------------------------------------------
     # Outline on the map
     # ------------------------------------------------------------------
-    def set_margin(self, margin_m: float) -> None:
+    def set_margin(self, margin_m: float, as_layer: bool = False) -> None:
         """Margin outlined and used by default (the Zone page sets the one
-        of its section shown: offline areas have one, downloads none)."""
+        of its section shown: offline areas have one, downloads none);
+        ``as_layer``: show the area outlined as a layer of the project."""
         self.margin_m = margin_m
+        self._as_layer = as_layer
         self._show_outline()
 
     def set_outline_visible(self, visible: bool) -> None:
@@ -312,8 +325,50 @@ class AreaPicker(QWidget):
         self._show_outline()
         self.changed.emit()
 
+    def _project_read(self, *_args) -> None:
+        # A project saved while the layer was shown holds it, empty.
+        area_layer.remove(self.project())
+        self._show_outline()
+
+    def _project_cleared(self) -> None:
+        self._show_outline()
+
+    def _show_layer(self) -> bool:
+        """The area as a layer if asked for and possible (True), no layer
+        otherwise."""
+        project = self.project()
+        box = self.area_box() if self._outline_wanted and self._as_layer else None
+        # Not the first layer of a project: QGIS would take its CRS.
+        possible = box is not None and any(
+            not layer.customProperty(area_layer.LAYER_PROPERTY)
+            for layer in project.mapLayers().values()
+        )
+        if not possible:
+            if self._has_layer:
+                area_layer.remove(project)
+                self._has_layer = False
+            return False
+        area_layer.show(
+            project,
+            QgsRectangle(box.xmin, box.ymin, box.xmax, box.ymax),
+            self.tr("Offline area (margin of {} km)").format(
+                f"{self.margin_m / 1000:g}"
+            ),
+            self._colour,
+        )
+        self._has_layer = True
+        return True
+
     def _show_outline(self) -> None:
         if self.rubber_band is None:
+            return
+        try:
+            shown = self._show_layer()
+        except RuntimeError:  # the project is being cleared
+            return
+        if shown:
+            self.rubber_band.hide()
+            self.zone_band.hide()
             return
         mercator = QgsCoordinateReferenceSystem(offline_gui.WEB_MERCATOR)
         area = self.zone_area() if self._outline_wanted else None
@@ -339,6 +394,15 @@ class AreaPicker(QWidget):
 
     def shutdown(self) -> None:
         """Remove the outline and give the map tool back."""
+        if self.rubber_band is not None:  # connected with a canvas
+            for signal, slot in (
+                ("readProject", self._project_read),
+                ("cleared", self._project_cleared),
+            ):
+                with contextlib.suppress(TypeError, RuntimeError):
+                    getattr(self.project(), signal).disconnect(slot)
+            with contextlib.suppress(RuntimeError):
+                area_layer.remove(self.project())
         if self.rubber_band is not None and self._canvas is not None:
             self.rubber_band.reset(Qgis.GeometryType.Polygon)
             self._canvas.scene().removeItem(self.rubber_band)

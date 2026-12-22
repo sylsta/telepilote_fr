@@ -44,6 +44,7 @@ from qgis.core import (
     QgsFeatureRequest,
     QgsGeometry,
     QgsLayerTreeLayer,
+    QgsMapLayerLegendUtils,
     QgsMarkerSymbol,
     QgsPalLayerSettings,
     QgsPointXY,
@@ -567,6 +568,7 @@ def show_zones(
         elif not map_layers.point_to(layer, path, table):
             _STYLES[kind](layer)
         map_layers.reload(layer)
+    _list_present_rings(project, layers[EXCLUSION], records)
     outlines = layers[OUTLINES]
     QgsExpressionContextUtils.setLayerVariable(outlines, SELECTED_VARIABLE, selected_id)
     outlines.triggerRepaint()
@@ -577,6 +579,33 @@ def show_zones(
         foreign,
         map_files.save_needed(preferences.map_location(), project.fileName()),
     )
+
+
+def _list_present_rings(project, layer, records: dict) -> None:
+    """In the legend of the third-party exclusion, only the kinds of ring
+    that a zone has (an A3 perimeter has no intervention zone): the style is
+    left as it is, only the list of the legend changes."""
+    node = project.layerTreeRoot().findLayer(layer.id())
+    renderer = layer.renderer()
+    if node is None or not isinstance(renderer, QgsRuleBasedRenderer):
+        return  # removed from the tree, or restyled by the user
+    present = {a["kind"] for _g, a in records.get(TABLES[EXCLUSION].name, [])}
+    items = renderer.legendSymbolItems()
+    order = []
+    for index, item in enumerate(items):
+        rule = renderer.rootRule().findRuleByKey(item.ruleKey())
+        expression = rule.filterExpression() if rule is not None else ""
+        kind = next((k for k in RING_COLOURS if f"'{k}'" in expression), None)
+        if kind is None or kind in present:  # a rule of the user: kept
+            order.append(index)
+    current = (
+        QgsMapLayerLegendUtils.legendNodeOrder(node)
+        if QgsMapLayerLegendUtils.hasLegendNodeOrder(node)
+        else list(range(len(items)))
+    )
+    if order != current:
+        QgsMapLayerLegendUtils.setLegendNodeOrder(node, order)
+        layer.legendChanged.emit()
 
 
 def _prepare_project(project, records: dict, canvas, bridge) -> None:
