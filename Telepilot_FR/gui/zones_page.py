@@ -12,7 +12,7 @@ Layout (narrow panel)::
     details of the zone selected (outline, take-offs, last checks, flights)
     Outline   [Edit] [Clear]                 QGIS's vertex tool
     Take-off  [list] [+ Add] [− Remove]      a click on the map
-    [   Edit…   ] [Zoom] [⋯]                 Duplicate, Copy to, Delete
+    [Edit…] [Use ▾] [Zoom] [⋯]               Use: Point tab, Mission tab
 
 * the zones of every available library, by name, filtered;
 * a new zone is drawn on the map (gui/zone_map.py :class:`PolygonTool`),
@@ -27,9 +27,11 @@ Layout (narrow panel)::
   outline;
 * the number of flights and hours of each zone come from the flight log.
 
-The Point and Mission tabs will work on the zone chosen (next step); the
-procedures of a zone (core/zone.py ``procedures``) get their interface with
-their deadlines.
+*Use* gives the zone to the Point tab (its first take-off point) or to the
+Mission tab (its polygon) through ``pointRequested`` and ``areaRequested``;
+the checks made there come back through :meth:`ZonesPage.record_checks`.
+The procedures of a zone (core/zone.py ``procedures``) get their interface
+with their deadlines next.
 """
 
 from __future__ import annotations
@@ -71,6 +73,7 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import zone as zones
+from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.zone import FlightZone, Takeoff
@@ -180,6 +183,10 @@ class ZonesPage(QWidget):
 
     #: The zones changed (written, deleted, read again).
     zonesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
+    #: Use the zone at the Point tab (its take-off point).
+    pointRequested = pyqtSignal(object)  # noqa: N815
+    #: Use the zone at the Mission tab (its polygon).
+    areaRequested = pyqtSignal(object)  # noqa: N815
 
     def __init__(
         self,
@@ -314,6 +321,20 @@ class ZonesPage(QWidget):
         self.edit_button.setSizePolicy(
             qenum(QSizePolicy, "Policy.Expanding"), qenum(QSizePolicy, "Policy.Fixed")
         )
+        self.use_button = QToolButton()
+        self.use_button.setText(self.tr("Use"))
+        self.use_button.setPopupMode(
+            qenum(QToolButton, "ToolButtonPopupMode.InstantPopup")
+        )
+        self.use_point_action = QAction(self.tr("As take-off point (Point tab)"), self)
+        self.use_area_action = QAction(self.tr("As mission area (Mission tab)"), self)
+        use_menu = QMenu(self)
+        use_menu.addAction(self.use_point_action)
+        use_menu.addAction(self.use_area_action)
+        self.use_button.setMenu(use_menu)
+        self.use_button.setToolTip(
+            self.tr("Check the zone, see its wind, take it offline, download its data")
+        )
         self.zoom_button = QPushButton(self.tr("Zoom"))
         self.zoom_button.setToolTip(self.tr("Zoom the map to the zone"))
         self.duplicate_action = QAction(self.tr("Duplicate…"), self)
@@ -329,6 +350,7 @@ class ZonesPage(QWidget):
         self.more_button.setMenu(more)
         actions = QHBoxLayout()
         actions.addWidget(self.edit_button, 1)
+        actions.addWidget(self.use_button)
         actions.addWidget(self.zoom_button)
         actions.addWidget(self.more_button)
         self.status_label = style.help_label("")
@@ -358,6 +380,8 @@ class ZonesPage(QWidget):
         self.remove_takeoff_button.clicked.connect(lambda: self.remove_takeoff())
         self.edit_button.clicked.connect(lambda: self.edit_selected())
         self.zoom_button.clicked.connect(lambda: self.zoom_to_selected())
+        self.use_point_action.triggered.connect(lambda *_: self.use_as_point())
+        self.use_area_action.triggered.connect(lambda *_: self.use_as_area())
         self.duplicate_action.triggered.connect(lambda *_: self.duplicate_selected())
         self.copy_action.triggered.connect(lambda *_: self.copy_selected())
         self.delete_action.triggered.connect(lambda *_: self.delete_selected())
@@ -553,8 +577,15 @@ class ZonesPage(QWidget):
         self.clear_outline_button.setEnabled(has and zone.has_outline)
         self.add_takeoff_button.setEnabled(has and self._canvas is not None)
         self.remove_takeoff_button.setEnabled(has and bool(zone.takeoffs))
-        for widget in (self.edit_button, self.zoom_button, self.more_button):
+        for widget in (
+            self.edit_button,
+            self.use_button,
+            self.zoom_button,
+            self.more_button,
+        ):
             widget.setEnabled(has)
+        self.use_point_action.setEnabled(has and zone.takeoff() is not None)
+        self.use_area_action.setEnabled(has and zone.has_outline)
         self.new_button.setEnabled(not editing)
         self.draw_action.setEnabled(self._canvas is not None)
 
@@ -914,6 +945,39 @@ class ZonesPage(QWidget):
             PlgLogger.log(str(exc), WARNING, push=True)
         self.refresh()
         return True
+
+    # Use at the other tabs ---------------------------------------------
+    def use_as_point(self) -> bool:
+        zone = self.selected_zone()
+        if zone is None or zone.takeoff() is None:
+            return False
+        self.pointRequested.emit(zone)
+        return True
+
+    def use_as_area(self) -> bool:
+        zone = self.selected_zone()
+        if zone is None or not zone.has_outline:
+            return False
+        self.areaRequested.emit(zone)
+        return True
+
+    def record_checks(self, zone_id: str, status: str, kind: str = "point"):
+        """Keep the result of checks made on a zone (Point or Mission tab)
+        as its last checks.
+
+        :param kind: ``point`` (its take-off point) or ``area`` (its
+            polygon).
+        :return: the path written, or None (zone not found or not saved).
+        """
+        for entry, library in self._entries.values():
+            if entry.ok and not entry.is_conflict and entry.item.id == zone_id:
+                zone = entry.item.copy()
+                zone.last_checks = {"status": status, "date": now_iso(), "kind": kind}
+                path = self._save(zone, library)
+                if path is not None:
+                    self.refresh()
+                return path
+        return None
 
     def shutdown(self) -> None:
         """The plugin is unloaded: tools left, outline editing cancelled."""

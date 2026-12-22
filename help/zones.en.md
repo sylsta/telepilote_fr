@@ -6,10 +6,9 @@ points, a height limit and the category of the flights planned there. Each
 zone is a small file of a [library](settings.md), like a drone card: in a
 team library, everyone works on the same sites.
 
-!!! note "Next steps"
-    The [Point](point.md) and [Mission](zone.md) tabs will soon work on the
-    zone chosen (its take-off point, its outline), and a zone will keep the
-    procedures it needs with their deadlines.
+!!! note "Next step"
+    A zone will keep the procedures it needs (requested, obtained) with
+    their deadlines.
 
 ## Creating a zone
 
@@ -64,6 +63,20 @@ The outlines and take-off points of all the zones are shown in the group
 **Flight zones** of the project (layers *Outlines* and *Take-off points*),
 labelled with their names; the zone selected has a thick outline. The
 group is made once and then updated. **Zoom** moves the map to the zone.
+
+## Using a zone
+
+**Use** gives the zone selected to another tab:
+
+- **As take-off point (Point tab)**: its first take-off point (the centre
+  of its outline if it has none), for the checks and the wind;
+- **As mission area (Mission tab)**: its polygon, for the checks, the
+  offline areas and the data (a zone with an outline).
+
+The zone can also be chosen in these tabs (**Flight zone**). The checks of
+a zone are kept with it: their result and their day are its *last
+checks*, the zone is named on the PDF sheet, and **Log this flight…**
+proposes it in the [flight log](flights.md), its name as place.
 
 ## Other actions
 

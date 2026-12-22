@@ -4,11 +4,13 @@
 
 Layout (narrow panel)::
 
-    Point: 43.6108° N, 3.8767° E                           marked on
+    Point: 43.6108° N, 3.8767° E          [Flight zone ▾]  marked on
     [Map centre] [Pick on map] [FlyPath mission]           the map
 
 * the point: the centre of the map, a point clicked on the map (**Pick on
-  map**), or the centre of the FlyPath mission shown in the project;
+  map**), the centre of the FlyPath mission shown in the project, or a
+  take-off point of a flight zone (gui/zones_page.py), whose zone is then
+  kept with the checks and the flight logged (:meth:`PointPicker.zone`);
 * it is marked on the map (an orange circle) while the picker is shown;
 * :class:`PointPicker` is shared by the two sections of the Point tab
   (gui/point_page.py); the Wind and Checks sections also make their own
@@ -28,7 +30,15 @@ from qgis.core import (
 from qgis.gui import QgsMapToolEmitPoint, QgsRubberBand
 from qgis.PyQt.QtCore import pyqtSignal
 from qgis.PyQt.QtGui import QColor
-from qgis.PyQt.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from qgis.PyQt.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QMenu,
+    QPushButton,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from Telepilot_FR.core import offline
 from Telepilot_FR.gui import offline as offline_gui
@@ -55,6 +65,11 @@ class PointPicker(QWidget):
         self._project = project
         self._canvas = canvas
         self._point: tuple[float, float] | None = None  # (lon, lat) WGS 84
+        #: The flight zones offered (set_zones), and the one whose take-off
+        #: point is used, with the name of that take-off point.
+        self._zones: list = []
+        self._zone = None
+        self._takeoff_name = ""
         self._pick_tool = None
         self._previous_tool = None
         self.marker = None
@@ -75,18 +90,29 @@ class PointPicker(QWidget):
         self.flypath_button.setToolTip(
             self.tr("The centre of the mission shown by FlyPath")
         )
+        self.zone_button = QToolButton()
+        self.zone_button.setText(self.tr("Flight zone"))
+        self.zone_button.setPopupMode(
+            qenum(QToolButton, "ToolButtonPopupMode.InstantPopup")
+        )
+        self.zone_menu = QMenu(self)
+        self.zone_button.setMenu(self.zone_menu)
+        top = QHBoxLayout()
+        top.addWidget(self.point_label, 1)
+        top.addWidget(self.zone_button)
         row = QHBoxLayout()
         row.addWidget(self.centre_button)
         row.addWidget(self.pick_button)
         row.addWidget(self.flypath_button)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.point_label)
+        layout.addLayout(top)
         layout.addLayout(row)
 
         self.centre_button.clicked.connect(lambda: self.use_map_centre())
         self.pick_button.clicked.connect(lambda: self.start_picking())
         self.flypath_button.clicked.connect(lambda: self.use_flypath())
+        self.zone_menu.aboutToShow.connect(lambda: self._fill_zone_menu())
         self.set_enabled(True)
         self._show_point()
 
@@ -107,19 +133,89 @@ class PointPicker(QWidget):
         self.centre_button.setEnabled(enabled)
         self.flypath_button.setEnabled(enabled)
         self.pick_button.setEnabled(enabled and self._canvas is not None)
+        self.zone_button.setEnabled(enabled and bool(self._zones))
+        self.zone_button.setToolTip(
+            self.tr("A take-off point of a flight zone")
+            if self._zones
+            else self.tr("No flight zone yet: create one in the Flight zones tab")
+        )
 
     # ------------------------------------------------------------------
     # The point
     # ------------------------------------------------------------------
-    def set_point(self, lon: float, lat: float) -> None:
-        """Use (lon, lat), WGS 84 degrees, as the take-off point."""
+    def set_point(self, lon: float, lat: float, zone=None, takeoff_name="") -> None:
+        """Use (lon, lat), WGS 84 degrees, as the take-off point.
+
+        :param zone: the flight zone of this point (:meth:`use_zone`); any
+            other point leaves the zone.
+        """
         self._point = (lon, lat)
+        self._zone = zone
+        self._takeoff_name = takeoff_name if zone is not None else ""
         self._show_point()
         self._show_marker()
         self.changed.emit()
 
     def point(self) -> tuple[float, float] | None:
         return self._point
+
+    def zone(self):
+        """The flight zone of the point, or None (core/zone.py)."""
+        return self._zone
+
+    # ------------------------------------------------------------------
+    # Flight zones
+    # ------------------------------------------------------------------
+    def set_zones(self, zones) -> None:
+        """The flight zones offered by the Flight zone button (those with a
+        take-off point or an outline). The zone in use is replaced by its
+        new version, or left if it is gone (the point stays)."""
+        self._zones = [z for z in zones if z.takeoff() is not None]
+        if self._zone is not None:
+            found = next((z for z in self._zones if z.id == self._zone.id), None)
+            self._zone = found
+            if found is None:
+                self._takeoff_name = ""
+            self._show_point()
+        self.set_enabled(self.centre_button.isEnabled())
+
+    def zones(self) -> list:
+        return list(self._zones)
+
+    def use_zone(self, zone, index: int = 0) -> bool:
+        """Take-off point ``index`` of ``zone`` (the centre of its outline
+        if it has none)."""
+        if index < len(zone.takeoffs):
+            takeoff = zone.takeoffs[index]
+            self.set_point(takeoff.lon, takeoff.lat, zone, takeoff.name)
+            return True
+        found = zone.takeoff()
+        if found is None:
+            return False
+        self.set_point(*found, zone, self.tr("centre"))
+        return True
+
+    def _fill_zone_menu(self) -> None:
+        """One entry per zone; a sub-menu for a zone of several take-off
+        points."""
+        self.zone_menu.clear()
+        # clear() leaves the sub-menus made by addMenu (children of the
+        # menu): removed too, or they would pile up at each opening.
+        for sub in self.zone_menu.findChildren(QMenu):
+            sub.deleteLater()
+        for zone in self._zones:
+            if len(zone.takeoffs) > 1:
+                sub = self.zone_menu.addMenu(zone.name)
+                for index, takeoff in enumerate(zone.takeoffs):
+                    action = sub.addAction(
+                        takeoff.name or self.tr("Take-off {}").format(index + 1)
+                    )
+                    action.triggered.connect(
+                        lambda *_, z=zone, i=index: self.use_zone(z, i)
+                    )
+            else:
+                action = self.zone_menu.addAction(zone.name)
+                action.triggered.connect(lambda *_, z=zone: self.use_zone(z))
 
     def _to_wgs84(self, x: float, y: float, crs) -> tuple[float, float]:
         transform = QgsCoordinateTransform(
@@ -174,14 +270,17 @@ class PointPicker(QWidget):
             self.point_label.setText(self.tr("Point: centre of the map"))
             return
         lon, lat = self._point
-        self.point_label.setText(
-            self.tr("Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}").format(
-                lat=abs(lat),
-                ns=self.tr("N") if lat >= 0 else self.tr("S"),
-                lon=abs(lon),
-                ew=self.tr("E") if lon >= 0 else self.tr("W"),
-            )
+        text = self.tr("Point: {lat:.4f}° {ns}, {lon:.4f}° {ew}").format(
+            lat=abs(lat),
+            ns=self.tr("N") if lat >= 0 else self.tr("S"),
+            lon=abs(lon),
+            ew=self.tr("E") if lon >= 0 else self.tr("W"),
         )
+        if self._zone is not None:
+            text += "\n" + self.tr("Flight zone: {} ({})").format(
+                self._zone.name, self._takeoff_name
+            )
+        self.point_label.setText(text)
 
     def _show_marker(self) -> None:
         if self.marker is None:

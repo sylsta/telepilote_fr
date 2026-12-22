@@ -9,6 +9,7 @@ import pytest
 from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsRectangle
 from qgis.gui import QgsMapCanvas
 from qgis.PyQt.QtCore import QDate
+from qgis.PyQt.QtWidgets import QMenu
 from qt_helpers import destroy
 
 from Telepilot_FR.core import checks, offline, verification
@@ -388,3 +389,83 @@ def test_contacts_cards_and_sheet(qgis_app, personal_root, project, canvas):
     finally:
         page.shutdown()
         destroy(page)
+
+
+def test_flight_zone_at_the_point_and_over_its_polygon(
+    qgis_app, personal_root, project, canvas, tmp_path
+):
+    from Telepilot_FR.core.zone import FlightZone, Takeoff
+    from Telepilot_FR.gui import check_sheet
+    from Telepilot_FR.gui.area_picker import AreaPicker
+
+    vignes = FlightZone(
+        name="Vignes",
+        outline=[
+            (LON - 0.002, LAT - 0.002),
+            (LON + 0.002, LAT - 0.002),
+            (LON, LAT + 0.002),
+        ],
+        takeoffs=[Takeoff(LON, LAT, "Haut"), Takeoff(LON + 0.001, LAT, "Bas")],
+    )
+    # At its take-off point (Point tab).
+    runner = SyncRunner()
+    page = VerificationPage(project=project, canvas=canvas, runner=runner)
+    checked = []
+    page.zoneChecked.connect(lambda *args: checked.append(args))
+    try:
+        page.picker.set_zones([vignes, FlightZone(name="Empty")])
+        assert page.picker.zones() == [vignes]  # a zone without geometry left
+        assert page.picker.zone_button.isEnabled()
+        page.picker._fill_zone_menu()
+        assert [a.text() for a in page.picker.zone_menu.actions()] == ["Vignes"]
+        # The sub-menu of its two take-off points (a child of the menu;
+        # QAction.menu() is not offered by PyQt6).
+        (sub,) = page.picker.zone_menu.findChildren(QMenu)
+        assert [a.text() for a in sub.actions()] == ["Haut", "Bas"]
+        sub.actions()[1].trigger()
+        assert page.picker.point() == (LON + 0.001, LAT)
+        assert "Flight zone: Vignes (Bas)" in page.picker.point_label.text()
+        assert page.check()
+        assert (page.report.zone_id, page.report.zone_name) == (vignes.id, "Vignes")
+        assert checked == [(vignes.id, page.report.worst(), "point")]
+        assert "Flight zone: Vignes" in check_sheet.sheet_html(page, page.report)
+        # Another point leaves the zone.
+        page.picker.use_map_centre()
+        assert page.picker.zone() is None
+        assert "Flight zone" not in page.picker.point_label.text()
+    finally:
+        page.shutdown()
+        destroy(page)
+
+    # Over its polygon (Mission tab).
+    runner = SyncRunner()
+    picker = AreaPicker(canvas=canvas, project=project)
+    page = VerificationPage(
+        project=project, canvas=canvas, runner=runner, area_picker=picker
+    )
+    try:
+        picker.set_zones([vignes, FlightZone(name="Point", takeoffs=[Takeoff(1, 2)])])
+        assert picker.zone_combo.count() == 1  # the zones with an outline
+        assert picker.set_zone(vignes)
+        assert picker.zone() is vignes and not picker.draw_button.isVisibleTo(picker)
+        box = picker.box()
+        assert box.xmin == pytest.approx(
+            offline.lonlat_to_mercator(LON - 0.002, LAT)[0]
+        )
+        assert page.check()
+        area = runner.calls[0][4]
+        assert area.is_polygon and len(area.outline) == 3
+        report = page.report
+        assert report.is_area and report.zone_name == "Vignes"
+        text = check_sheet.sheet_html(page, report)
+        assert "polygon of 3 vertices" in text
+        image = check_sheet.render_map(report, project, layers=[])
+        assert not image.isNull()
+        # The polygon outlined on the map.
+        picker.set_outline_visible(True)
+        assert picker.zone_band.isVisible()
+    finally:
+        page.shutdown()
+        picker.shutdown()
+        destroy(page)
+        destroy(picker)

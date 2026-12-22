@@ -197,15 +197,18 @@ class FlightDialog(QDialog):
         libraries: list[tuple[str, Library]] | None = None,
         default_library: Library | None = None,
         parent=None,
+        zones: list | None = None,
     ):
         """
         :param drones: ``[(drone, library), ...]`` of the inventory.
         :param libraries: ``[(label, library), ...]`` for a new flight
             (None: editing, the flight stays in its library).
+        :param zones: the flight zones offered, ``[zone, ...]``.
         """
         super().__init__(parent)
         self.flight = flight
         self._drones = drones
+        self._zones = list(zones or [])
         self.setWindowTitle(self.tr("Flight"))
         self.start_edit = QDateTimeEdit()
         self.start_edit.setCalendarPopup(True)
@@ -233,6 +236,19 @@ class FlightDialog(QDialog):
             self.drone_combo.addItem(flight.drone_name or "?", flight.drone_id)
         self.drone_combo.setCurrentIndex(
             max(0, self.drone_combo.findData(flight.drone_id))
+        )
+        self.zone_combo = QComboBox()
+        self.zone_combo.addItem(self.tr("No flight zone"), "")
+        for zone in self._zones:
+            self.zone_combo.addItem(zone.name, zone.id)
+        if flight.zone_id and self.zone_combo.findData(flight.zone_id) < 0:
+            # A zone deleted or in an unavailable library: its name kept.
+            self.zone_combo.addItem(flight.zone_name or "?", flight.zone_id)
+        self.zone_combo.setCurrentIndex(
+            max(0, self.zone_combo.findData(flight.zone_id))
+        )
+        self.zone_combo.setToolTip(
+            self.tr("The flight zone of the flight (Flight zones tab)")
         )
         self.pilot_edit = QLineEdit(flight.pilot)
         self.place_edit = QLineEdit(flight.place)
@@ -281,6 +297,7 @@ class FlightDialog(QDialog):
         form.addRow(self.tr("Duration"), self.duration_spin)
         form.addRow(self.tr("Drone"), self.drone_combo)
         form.addRow(self.tr("Pilot"), self.pilot_edit)
+        form.addRow(self.tr("Flight zone"), self.zone_combo)
         form.addRow(self.tr("Place"), self.place_edit)
         form.addRow(self.tr("Take-off point"), self.point_label)
         form.addRow(self.tr("Category"), self.category_combo)
@@ -302,6 +319,7 @@ class FlightDialog(QDialog):
         buttons.rejected.connect(self.reject)
         self.sheet_button.clicked.connect(self._choose_sheet)
         self.drone_combo.currentIndexChanged.connect(lambda *_: self._drone_changed())
+        self.zone_combo.currentIndexChanged.connect(lambda *_: self._zone_changed())
 
     def _choose_sheet(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -318,6 +336,23 @@ class FlightDialog(QDialog):
             self.category_combo.setCurrentIndex(
                 max(0, self.category_combo.findData(code))
             )
+
+    def _zone_changed(self) -> None:
+        """A zone chosen: its name as place, its category and its first
+        take-off point when none was set."""
+        zone = self.zone()
+        if zone is None:
+            return
+        if not self.place_edit.text().strip():
+            self.place_edit.setText(zone.name)
+        if zone.category and not self.category_combo.currentData():
+            self.category_combo.setCurrentIndex(
+                max(0, self.category_combo.findData(zone.category))
+            )
+
+    def zone(self):
+        zone_id = self.zone_combo.currentData()
+        return next((z for z in self._zones if z.id == zone_id), None)
 
     def drone(self):
         drone_id = self.drone_combo.currentData()
@@ -350,6 +385,15 @@ class FlightDialog(QDialog):
             drone = self.drone()
             flight.drone_id = drone_id
             flight.drone_name = drone.name if drone else ""
+        zone_id = self.zone_combo.currentData() or ""
+        if zone_id != flight.zone_id:
+            zone = self.zone()
+            flight.zone_id = zone_id
+            flight.zone_name = zone.name if zone else ""
+            if zone is not None and flight.lat is None:
+                found = zone.takeoff()
+                if found is not None:
+                    flight.lon, flight.lat = (round(v, 6) for v in found)
         flight.pilot = self.pilot_edit.text().strip()
         flight.place = self.place_edit.text().strip()
         flight.category = self.category_combo.currentData() or ""
@@ -415,10 +459,13 @@ class FlightLogPage(QWidget):
         edit: Callable | None = None,
         ask: Callable | None = None,
         project=None,
+        zones: Callable | None = None,
     ):
         """
         :param drones: returns ``[(drone, library), ...]`` (``api.drones``
             by default).
+        :param zones: returns the flight zones offered in the form
+            (``api.zones`` by default).
         :param edit: ``edit(flight, libraries or None, library) ->
             (flight, library) or None``: the form (the tests give their
             own).
@@ -426,6 +473,7 @@ class FlightLogPage(QWidget):
         """
         super().__init__(parent)
         self._drones = drones or _inventory
+        self._zones = zones or _zone_list
         self._edit = edit or self._run_dialog
         self._ask = ask or (lambda title, text: ask_yes_no(self, title, text))
         self._project = project
@@ -725,6 +773,7 @@ class FlightLogPage(QWidget):
             else None,
             library,
             self,
+            zones=self._zones(),
         )
         if dialog.exec() != qenum(QDialog, "DialogCode.Accepted"):
             return None
@@ -884,3 +933,9 @@ def _inventory():
     from Telepilot_FR import api
 
     return api.drones()
+
+
+def _zone_list():
+    from Telepilot_FR import api
+
+    return [zone for zone, _library in api.zones()]

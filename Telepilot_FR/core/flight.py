@@ -354,8 +354,9 @@ def from_report(
 ) -> Flight:
     """A new flight filled in from checks (core/verification.py
     ``Report``): the day of the flight (at the current time), the point or
-    the area, the first commune of the contacts as place, the worst
-    status, the PDF sheet; the drone chosen and the pilot.
+    the area, the flight zone checked (its name as place) or else the
+    first commune of the contacts, the worst status, the PDF sheet; the
+    drone chosen and the pilot.
 
     :param now: the current local time (tests).
     """
@@ -363,12 +364,16 @@ def from_report(
     start = datetime.combine(report.day, now.timetz()).isoformat()
     communes = getattr(report.contacts, "communes", ()) or ()
     place = communes[0][1] if communes else ""
+    zone_id = getattr(report, "zone_id", "") or ""
+    zone_name = getattr(report, "zone_name", "") or ""
     area = report.area.lonlat() if getattr(report, "area", None) else None
     return Flight.new(
         start,
-        place,
+        zone_name or place,
         aircraft,
         pilot=pilot,
+        zone_id=zone_id,
+        zone_name=zone_name,
         lon=round(report.lon, 6),
         lat=round(report.lat, 6),
         area=tuple(round(v, 6) for v in area) if area else None,

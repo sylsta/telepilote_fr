@@ -272,3 +272,28 @@ def test_dialog(qgis_app, personal_root):
         assert dialog.library() is library
     finally:
         destroy(dialog)
+
+
+def test_use_and_last_checks(qgis_app, personal_root, project):
+    page = _page(project)
+    points, areas = [], []
+    page.pointRequested.connect(points.append)
+    page.areaRequested.connect(areas.append)
+    try:
+        page.create([], [Takeoff(LON, LAT, "Seul")], "drawn")
+        assert page.use_point_action.isEnabled()
+        assert not page.use_area_action.isEnabled()  # no outline
+        assert page.use_as_point() and points[0].name == "Vignes"
+        assert not page.use_as_area()
+        page.create(SQUARE, [], "drawn")
+        assert page.use_as_area() and areas[0].has_outline
+        zone = page.selected_zone()
+        assert page.record_checks(zone.id, "limited", "area") is not None
+        zone = page.selected_zone()
+        assert zone.last_checks["status"] == "limited"
+        assert zone.last_checks["kind"] == "area"
+        assert "Last checks" in page.details_label.text()
+        assert page.record_checks("unknown-id", "clear") is None
+    finally:
+        page.shutdown()
+        destroy(page)

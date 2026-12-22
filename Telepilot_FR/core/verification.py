@@ -218,6 +218,8 @@ class Report:
     :ivar sia_cycle: effective date of the SIA cycle read, if any.
     :ivar sia_status: :data:`sia.CURRENT`, :data:`sia.FUTURE`,
         :data:`sia.OUTDATED`, or "" if no SIA data.
+    :ivar zone_id: the flight zone checked (its take-off point or its
+        polygon), "" if none.
     """
 
     lon: float
@@ -231,6 +233,10 @@ class Report:
     area: Area | None = None
     #: Contacts of the communes (core/contacts.py), added by the caller.
     contacts: Any = None
+    #: The flight zone checked (core/zone.py), if any, set by the caller:
+    #: its identifier and name, kept with the flight logged from the report.
+    zone_id: str = ""
+    zone_name: str = ""
 
     @property
     def is_area(self) -> bool:

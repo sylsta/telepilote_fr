@@ -19,7 +19,13 @@ choisit une fois, en haut de l'onglet, et sert à ses trois premières sections 
   la carte autour de la zone de vol) ;
 - *Vue de la carte* : toute la fenêtre de la carte, souvent bien plus
   grande que la zone de vol ;
-- *Mission FlyPath* : la mission affichée par FlyPath dans le projet.
+- *Mission FlyPath* : la mission affichée par FlyPath dans le projet ;
+- *Zone de vol* : une [zone de vol](zones.md) avec contour, choisie dans
+  une seconde liste. Les vérifications portent sur son **polygone** (les
+  objets qui le touchent, les distances depuis son bord) et gardent la
+  zone, comme pour un point de décollage d'une zone ; les sections Hors
+  ligne et Données prennent son rectangle englobant. Les deux sont
+  entourés : le polygone, et le rectangle.
 
 Tant que l'onglet est affiché, la zone est **entourée en orange sur la
 carte**. Dans la section Hors ligne, le contour comprend la marge de 1 km

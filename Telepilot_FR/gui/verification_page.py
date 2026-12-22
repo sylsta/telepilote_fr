@@ -30,7 +30,10 @@ Layout (narrow panel)::
   data it was read in, in its tooltip, and a detail with a page (INPN,
   authority of a UAS zone) is a link;
 * the point is the take-off point of the Point page (gui/point_picker.py,
-  shared with the wind); used alone (tests), the page makes its own.
+  shared with the wind); used alone (tests), the page makes its own;
+* a flight zone chosen (its take-off point, or its polygon in the Mission
+  tab) is kept with the report (``zone_id``, ``zone_name``) and its result
+  is sent with ``zoneChecked`` to be written in the zone.
 """
 
 from __future__ import annotations
@@ -236,6 +239,9 @@ class VerificationPage(QWidget):
     #: "")``; the plugin opens the flight log on a new flight filled in
     #: from them (gui/flights_page.py).
     logFlightRequested = pyqtSignal(object, object, str)  # noqa: N815
+    #: Checks of a flight zone done: (zone id, worst status, "point" or
+    #: "area"), to be kept as the last checks of the zone.
+    zoneChecked = pyqtSignal(str, str, str)  # noqa: N815
 
     def __init__(
         self,
@@ -269,6 +275,7 @@ class VerificationPage(QWidget):
             self.picker = picker or PointPicker(self, project, canvas)
         self._busy = False
         self._closed = False
+        self._zone = None  # the flight zone of the checks running
         self.report: verification.Report | None = None
         self._build_ui()
         self.refresh_state()
@@ -499,13 +506,16 @@ class VerificationPage(QWidget):
             if box is None:
                 self.status_label.setText(self.tr("Choose the mission area first."))
                 return None
-            area = verification.Area(box.xmin, box.ymin, box.xmax, box.ymax)
+            # A flight zone: its polygon, the objects meeting it.
+            area = self.area_picker.zone_area() or verification.Area(
+                box.xmin, box.ymin, box.xmax, box.ymax
+            )
             side = max(area.sides_m())
             if side > verification.AREA_MAX_SIDE_M:
                 self.status_label.setText(
                     self.tr(
                         "The area is {:.1f} km a side: {} km at most can be "
-                        "checked. Draw a smaller rectangle."
+                        "checked. Draw a smaller rectangle or zone."
                     ).format(side / 1000, verification.AREA_MAX_SIDE_M // 1000)
                 )
                 return None
@@ -526,6 +536,7 @@ class VerificationPage(QWidget):
         area = self.target()
         if area is None:
             return False
+        self._zone = self.checked_zone()
         self._busy = True
         self.refresh_state()
         self.status_label.setText(self.tr("Asking the services…"))
@@ -544,7 +555,20 @@ class VerificationPage(QWidget):
             )
             return
         self.last_sheet = ""  # a new report: no sheet of it yet
+        zone = self._zone
+        if zone is not None:
+            report = replace(report, zone_id=zone.id, zone_name=zone.name)
         self.show_report(report)
+        if zone is not None:
+            self.zoneChecked.emit(
+                zone.id, report.worst(), "area" if self.is_area else "point"
+            )
+
+    def checked_zone(self):
+        """The flight zone of the point or of the area, or None."""
+        if self.is_area:
+            return self.area_picker.zone()
+        return self.picker.zone() if self.picker is not None else None
 
     def clear_cards(self) -> None:
         for card in self.cards + self.procedure_cards + self.contact_cards:

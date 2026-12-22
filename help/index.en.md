@@ -30,10 +30,12 @@ layer links to the page of its source.
 libraries: drawn on the map, taken from the FlyPath mission or from an
 object selected (a parcel, a forest…), with their outline, take-off
 points, height limit and planned category, shown on the map; the outline
-is edited with QGIS's vertex tool.
+is edited with QGIS's vertex tool. A zone is then used by the Point and
+Mission tabs (its take-off point, its polygon), its checks are kept with
+it, and the flights logged there point at it.
 
 **Point**: the [take-off point](point.md), chosen once (map centre, a
-point picked, or the FlyPath mission), for two sections:
+point picked, the FlyPath mission or a flight zone), for two sections:
 
 - **Checks**: [what the data say](verification.md) there for a day (UAS
   zones, restrictions, ZICAD, protected areas, public forests, distances
@@ -45,7 +47,8 @@ point picked, or the FlyPath mission), for two sections:
   a **wind map** of arrows around the point.
 
 **Mission**: the [area of the mission](zone.md), chosen once (drawn
-rectangle, map view or FlyPath mission), for four sections:
+rectangle, map view, FlyPath mission or the polygon of a flight zone),
+for four sections:
 
 - **Offline**: its layers downloaded, and the project switched to the
   local copies, to [work in the field without network](offline.md);

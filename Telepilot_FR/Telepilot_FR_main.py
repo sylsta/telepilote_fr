@@ -211,6 +211,14 @@ class TelepiloteFrPlugin:
         # on a new flight filled in from them.
         for checks_page in (self.point_page.checks, self.zone_page.checks):
             checks_page.logFlightRequested.connect(self._log_flight)
+            # Checks of a flight zone: kept as its last checks.
+            checks_page.zoneChecked.connect(self.zones_page.record_checks)
+        # The flight zones offered by the point and area pickers, and "Use"
+        # of the Flight zones tab.
+        self.zones_page.zonesChanged.connect(self._zones_changed)
+        self.zones_page.pointRequested.connect(self._use_zone_point)
+        self.zones_page.areaRequested.connect(self._use_zone_area)
+        self._zones_changed()
         # The pages follow the settings page; other plugins connect to the
         # same signal through Telepilot_FR.api.
         events().librariesChanged.connect(self.drones_tab.reload_libraries)
@@ -458,6 +466,27 @@ class TelepiloteFrPlugin:
         if drone_id:
             self.drones_page.refresh()
             self.drones_page.show_drone(drone_id)
+
+    def _zones_changed(self) -> None:
+        """Give the flight zones to the pickers of the Point and Mission
+        tabs."""
+        if getattr(self, "zones_page", None) is None:
+            return
+        zones = self.zones_page.zones()
+        for name in ("point_page", "zone_page"):
+            page = getattr(self, name, None)
+            if page is not None:
+                page.picker.set_zones(zones)
+
+    def _use_zone_point(self, zone) -> None:
+        """The take-off point of a flight zone at the Point tab."""
+        if self.point_page.picker.use_zone(zone):
+            self.dock.show_page(self.point_page)
+
+    def _use_zone_area(self, zone) -> None:
+        """The polygon of a flight zone at the Mission tab."""
+        if self.zone_page.picker.set_zone(zone):
+            self.dock.show_page(self.zone_page)
 
     def _log_flight(self, report, aircraft, sheet: str) -> None:
         """Show the flight log, on a new flight filled in from checks."""

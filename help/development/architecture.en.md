@@ -342,3 +342,15 @@ rule-based renderer on a `selected` field) and then only truncated and
 filled again, so that no Python reference to a renderer that QGIS may
 replace is kept. The flights and hours of each zone come from the flight
 log (`flight.totals_by_zone`).
+
+The plugin gives the zones (`ZonesPage.zonesChanged`) to the two pickers:
+`PointPicker.set_zones` (a menu of take-off points; `zone()` is the zone
+of the point, dropped by any other point) and `AreaPicker.set_zones` (the
+zones with an outline: `box()` is their bounding rectangle for the
+sections that take a rectangle, `zone_area()` their polygon for the
+checks). *Use* of the Flight zones tab goes through `pointRequested` and
+`areaRequested`. The checks page adds the zone to the report
+(`Report.zone_id`, `zone_name`), from which the PDF sheet names it and
+draws its polygon and `flight.from_report` fills the flight; its
+`zoneChecked` signal brings the result back to `ZonesPage.record_checks`,
+written as the zone's `last_checks`.

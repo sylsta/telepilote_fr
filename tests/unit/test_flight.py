@@ -171,3 +171,8 @@ def test_flight_from_checks():
 
     over = flights.from_report(replace(report, area=area, contacts=None), now=now)
     assert over.place == "" and over.drone_id == "" and len(over.area) == 4
+    # A flight zone checked: its name as place, its identifier kept.
+    zoned = flights.from_report(
+        replace(report, zone_id="z1", zone_name="Vignes"), now=now
+    )
+    assert (zoned.place, zoned.zone_id, zoned.zone_name) == ("Vignes", "z1", "Vignes")

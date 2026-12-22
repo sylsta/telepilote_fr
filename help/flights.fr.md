@@ -19,9 +19,10 @@ même carnet.
   nom comme télépilote.
 - **Noter ce vol…**, après les vérifications de l'onglet [Point](point.md)
   ou [Mission](zone.md) : le formulaire rempli à partir d'elles : le jour du
-  vol, le point (ou la zone), la première commune trouvée comme lieu, le
-  drone choisi, le résultat le plus grave des vérifications et la fiche
-  PDF si vous l'avez enregistrée.
+  vol, le point (ou la zone), la zone de vol vérifiée s'il y en a une,
+  avec son nom comme lieu (sinon la première commune trouvée), le drone
+  choisi, le résultat le plus grave des vérifications et la fiche PDF si
+  vous l'avez enregistrée.
 - **Dupliquer…** (menu ⋯) : même drone, même lieu, même télépilote, à
   partir de maintenant.
 
@@ -31,6 +32,7 @@ même carnet.
 | Durée | en minutes ; « inconnue » la laisse vide |
 | Drone | un drone de l'inventaire ; son nom est gardé avec le vol, même si sa fiche est supprimée ensuite |
 | Télépilote | votre nom par défaut (réglages) |
+| Zone de vol | une [zone de vol](zones.md) : choisie, elle donne son nom comme lieu, sa catégorie et son point de décollage s'ils ne sont pas renseignés ; son nom est gardé avec le vol, même si la zone est supprimée ensuite |
 | Lieu | commune ou nom du site ; le point de décollage, quand le vol vient des vérifications, est affiché dessous |
 | Catégorie | A1, A2, A3, ou la catégorie Spécifique (scénario standard, PDRA, autorisation) ; proposée d'après la classe du drone |
 | Objet | loisir, prises de vue, inspection, cartographie, formation, autre |

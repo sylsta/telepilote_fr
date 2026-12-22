@@ -33,10 +33,12 @@ bibliothèques : dessinés sur la carte, repris de la mission FlyPath ou d'un
 objet sélectionné (une parcelle, une forêt…), avec leur contour, leurs
 points de décollage, leur hauteur maximale et leur catégorie prévue,
 affichés sur la carte ; le contour se modifie avec l'outil de sommets de
-QGIS.
+QGIS. Une zone sert ensuite aux onglets Point et Mission (son point de
+décollage, son polygone), ses vérifications sont gardées avec elle, et les
+vols notés y renvoient.
 
 **Point** : le [point de décollage](point.md), choisi une fois (centre de
-la carte, point cliqué ou mission FlyPath), pour deux sections :
+la carte, point cliqué, mission FlyPath ou zone de vol), pour deux sections :
 
 - **Vérifications** : [ce que disent les données](verification.md) en ce
   point pour un jour donné (zones UAS, restrictions, ZICAD, espaces
@@ -49,7 +51,8 @@ la carte, point cliqué ou mission FlyPath), pour deux sections :
   une **carte du vent** en flèches autour du point.
 
 **Mission** : la [zone de la mission](zone.md), choisie une fois (rectangle
-tracé, vue de la carte ou mission FlyPath), pour quatre sections :
+tracé, vue de la carte, mission FlyPath ou polygone d'une zone de vol),
+pour quatre sections :
 
 - **Hors ligne** : ses couches téléchargées, et le projet basculé vers les
   copies locales, pour [travailler sur le terrain sans réseau](offline.md) ;

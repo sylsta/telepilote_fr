@@ -35,7 +35,8 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   taken from the FlyPath mission or from an object selected, with their
   outline (edited with QGIS's vertex tool), take-off points, height limit
   and planned category, shown on the map with their flights from the log.
-- **Take-off point** (map centre, point picked, FlyPath mission), chosen
+- **Take-off point** (map centre, point picked, FlyPath mission, flight
+  zone), chosen
   once for:
   - **checks**: what the data say there, check by check (UAS zones,
     restrictions, ZICAD, protected areas, public forests, residential
@@ -49,7 +50,8 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
     map** of arrows around the point (Météo-France models via Open-Meteo;
     free service for non-commercial use only, API key for a professional
     use).
-- **Mission area** (drawn rectangle, map view, FlyPath mission), chosen
+- **Mission area** (drawn rectangle, map view, FlyPath mission, polygon
+  of a flight zone), chosen
   once for:
   - **offline areas**: the layers of the project downloaded for the area,
     and the project switched to the local copies for the field;

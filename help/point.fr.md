@@ -15,7 +15,14 @@ se choisit une fois, en haut de l'onglet, et sert à ses deux sections :
 - **Centre de la carte** (par défaut : pris quand une section est lancée
   avant qu'un point soit choisi) ;
 - **Choisir sur la carte** : cliquez le point de décollage sur la carte ;
-- **Mission FlyPath** : le centre de la mission affichée par FlyPath.
+- **Mission FlyPath** : le centre de la mission affichée par FlyPath ;
+- **Zone de vol** (à côté du point) : un point de décollage d'une
+  [zone de vol](zones.md), choisi dans un menu (une entrée par zone, un
+  sous-menu pour une zone à plusieurs points de décollage ; le centre de
+  son contour pour une zone qui n'en a pas). La zone est nommée sous le
+  point ; les vérifications la gardent alors : elle est écrite sur la fiche
+  PDF, proposée avec le vol noté, et leur résultat devient les dernières
+  vérifications de la zone. Tout autre point quitte la zone.
 
 Le point est marqué d'un cercle orange sur la carte tant que l'onglet est
 affiché. Le changer ne déclenche aucune requête : chaque section a son

@@ -19,7 +19,12 @@ chosen once, at the top of the tab, and used by its first three sections:
   around the flight area);
 - *Map view*: the whole map window, often much larger than the flight
   area;
-- *FlyPath mission*: the mission shown by FlyPath in the project.
+- *FlyPath mission*: the mission shown by FlyPath in the project;
+- *Flight zone*: a [flight zone](zones.md) with an outline, chosen in a
+  second list. The checks look at its **polygon** (the objects meeting
+  it, the distances from its edge) and keep the zone, as for a take-off
+  point of a zone; the Offline and Data sections take its bounding
+  rectangle. Both are outlined: the polygon, and the rectangle.
 
 While the tab is shown, the area is **outlined in orange on the map**.
 In the Offline section the outline includes the margin of 1 km taken

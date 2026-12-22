@@ -7,10 +7,9 @@ vols qui y sont prévus. Chaque zone est un petit fichier d'une
 [bibliothèque](settings.md), comme une fiche drone : dans une bibliothèque
 d'équipe, tout le monde travaille sur les mêmes sites.
 
-!!! note "Prochaines étapes"
-    Les onglets [Point](point.md) et [Mission](zone.md) travailleront
-    bientôt sur la zone choisie (son point de décollage, son contour), et
-    une zone gardera les démarches qu'elle demande avec leurs échéances.
+!!! note "Prochaine étape"
+    Une zone gardera les démarches qu'elle demande (demandées, obtenues)
+    avec leurs échéances.
 
 ## Créer une zone
 
@@ -71,6 +70,23 @@ dans le groupe **Zones de vol** du projet (couches *Contours* et *Points de
 décollage*), étiquetés avec leur nom ; la zone sélectionnée a un contour
 épais. Le groupe est créé une fois, puis mis à jour. **Zoomer** amène la
 carte sur la zone.
+
+## Utiliser une zone
+
+**Utiliser** donne la zone sélectionnée à un autre onglet :
+
+- **Comme point de décollage (onglet Point)** : son premier point de
+  décollage (le centre de son contour s'il n'en a pas), pour les
+  vérifications et le vent ;
+- **Comme zone de mission (onglet Mission)** : son polygone, pour les
+  vérifications, les zones hors ligne et les données (une zone avec
+  contour).
+
+La zone peut aussi être choisie dans ces onglets (**Zone de vol**). Les
+vérifications d'une zone sont gardées avec elle : leur résultat et leur
+jour sont ses *dernières vérifications*, la zone est nommée sur la fiche
+PDF, et **Noter ce vol…** la propose dans le [carnet de vol](flights.md),
+son nom comme lieu.
 
 ## Autres actions
 

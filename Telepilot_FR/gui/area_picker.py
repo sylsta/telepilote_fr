@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""Choose an area on the map: a drawn rectangle, the map view or the
-FlyPath mission, outlined on the map while the widget is shown.
+"""Choose an area on the map: a drawn rectangle, the map view, the
+FlyPath mission or a flight zone, outlined on the map while the widget is
+shown.
 
 One row of the page::
 
     [Drawn rectangle ▾]  [Draw]
+    [Flight zone ▾] [Vignes du Pic ▾]      the zones with an outline
 
 The area is kept in Web Mercator (core.offline.Box), as the Offline
 section does (gui/offline.py gives the helpers), and given back with a
@@ -15,6 +17,10 @@ have changed: another choice, a new rectangle, the map moved (for the map
 view). Shared by the sections of the Mission tab (gui/zone_page.py); the
 outline on the map includes the margin of the section shown
 (``margin_m``), the area that is really taken.
+
+A flight zone (core/zone.py) gives its bounding rectangle to the sections
+that take a rectangle (offline areas, downloads) and its polygon to the
+checks (:meth:`AreaPicker.zone`); both are outlined.
 """
 
 from __future__ import annotations
@@ -24,6 +30,7 @@ from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsGeometry,
+    QgsPointXY,
     QgsProject,
     QgsRectangle,
 )
@@ -32,11 +39,16 @@ from qgis.PyQt.QtCore import pyqtSignal
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import QComboBox, QHBoxLayout, QPushButton, QWidget
 
-from Telepilot_FR.core import offline
+from Telepilot_FR.core import offline, verification
 from Telepilot_FR.gui import offline as offline_gui
 
 #: Choices of the area.
-EXTENT_DRAWN, EXTENT_MAP, EXTENT_FLYPATH = "drawn", "map", "flypath"
+EXTENT_DRAWN, EXTENT_MAP, EXTENT_FLYPATH, EXTENT_ZONE = (
+    "drawn",
+    "map",
+    "flypath",
+    "zone",
+)
 
 LAMBERT_93 = "EPSG:2154"
 
@@ -71,11 +83,13 @@ class AreaPicker(QWidget):
         self._draw_tool = None
         self._previous_tool = None
         self._outline_wanted = False
+        self._zones: list = []  # flight zones with an outline (set_zones)
 
         self.combo = QComboBox()
         self.combo.addItem(self.tr("Drawn rectangle"), EXTENT_DRAWN)
         self.combo.addItem(self.tr("Map view"), EXTENT_MAP)
         self.combo.addItem(self.tr("FlyPath mission"), EXTENT_FLYPATH)
+        self.combo.addItem(self.tr("Flight zone"), EXTENT_ZONE)
         self.combo.setToolTip(
             tooltip
             or self.tr(
@@ -86,22 +100,35 @@ class AreaPicker(QWidget):
         )
         self.draw_button = QPushButton(self.tr("Draw"))
         self.draw_button.setToolTip(self.tr("Drag a rectangle on the map"))
+        self.zone_combo = QComboBox()
+        self.zone_combo.setToolTip(
+            self.tr("The flight zones with an outline (Flight zones tab)")
+        )
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(self.combo, 1)
+        row.addWidget(self.zone_combo, 1)
         row.addWidget(self.draw_button)
 
         self.rubber_band = None
+        self.zone_band = None
         if canvas is not None:
             self.rubber_band = QgsRubberBand(canvas, Qgis.GeometryType.Polygon)
             self.rubber_band.setStrokeColor(QColor(*colour))
             self.rubber_band.setFillColor(QColor(*colour, 30))
             self.rubber_band.setWidth(2)
             self.rubber_band.hide()
+            # The polygon of a flight zone, inside its rectangle.
+            self.zone_band = QgsRubberBand(canvas, Qgis.GeometryType.Polygon)
+            self.zone_band.setStrokeColor(QColor(*colour))
+            self.zone_band.setFillColor(QColor(*colour, 50))
+            self.zone_band.setWidth(3)
+            self.zone_band.hide()
             # Bound method of this widget: dropped by Qt with the widget.
             canvas.extentsChanged.connect(self._canvas_moved)
 
         self.combo.currentIndexChanged.connect(lambda *_: self._choice_changed())
+        self.zone_combo.currentIndexChanged.connect(lambda *_: self._area_changed())
         self.draw_button.clicked.connect(lambda: self.start_drawing())
         self._update_draw_button()
 
@@ -114,9 +141,27 @@ class AreaPicker(QWidget):
     # ------------------------------------------------------------------
     # The area
     # ------------------------------------------------------------------
+    def zone(self):
+        """The flight zone chosen (core/zone.py), or None."""
+        if self.choice() != EXTENT_ZONE:
+            return None
+        zone_id = self.zone_combo.currentData()
+        return next((z for z in self._zones if z.id == zone_id), None)
+
+    def zone_area(self) -> verification.Area | None:
+        """The polygon of the flight zone chosen (Web Mercator), or None."""
+        zone = self.zone()
+        return zone.area() if zone is not None else None
+
     def box(self) -> offline.Box | None:
-        """The chosen area in Web Mercator, without margin (None if none)."""
+        """The chosen area in Web Mercator, without margin (None if none);
+        the bounding rectangle of a flight zone."""
         choice = self.choice()
+        if choice == EXTENT_ZONE:
+            area = self.zone_area()
+            if area is None:
+                return None
+            return offline.Box(area.xmin, area.ymin, area.xmax, area.ymax)
         if choice == EXTENT_FLYPATH:
             return offline_gui.flypath_box(self.project())
         if choice == EXTENT_DRAWN:
@@ -169,6 +214,49 @@ class AreaPicker(QWidget):
         self.draw_button.setEnabled(
             self._canvas is not None and self.choice() == EXTENT_DRAWN
         )
+        is_zone = self.choice() == EXTENT_ZONE
+        self.zone_combo.setVisible(is_zone)
+        self.draw_button.setVisible(not is_zone)
+
+    # ------------------------------------------------------------------
+    # Flight zones
+    # ------------------------------------------------------------------
+    def set_zones(self, zones) -> None:
+        """The flight zones offered: those with an outline. The zone chosen
+        stays chosen if it is still there."""
+        current = self.zone_combo.currentData()
+        self._zones = [z for z in zones if z.has_outline]
+        self.zone_combo.blockSignals(True)
+        self.zone_combo.clear()
+        for zone in self._zones:
+            self.zone_combo.addItem(zone.name, zone.id)
+        if not self._zones:
+            self.zone_combo.addItem(self.tr("No flight zone with an outline"), "")
+        index = self.zone_combo.findData(current) if current else -1
+        self.zone_combo.setCurrentIndex(max(0, index))
+        self.zone_combo.blockSignals(False)
+        if self.choice() == EXTENT_ZONE:
+            self._area_changed()
+
+    def set_zone(self, zone) -> bool:
+        """Choose the flight zone ``zone`` (added to the list if missing);
+        False if it has no outline."""
+        if not zone.has_outline:
+            return False
+        if all(z.id != zone.id for z in self._zones):
+            self.set_zones([*self._zones, zone])
+        else:
+            # Its latest version.
+            self._zones = [zone if z.id == zone.id else z for z in self._zones]
+        self.zone_combo.blockSignals(True)
+        self.zone_combo.setCurrentIndex(self.zone_combo.findData(zone.id))
+        self.zone_combo.blockSignals(False)
+        self.combo.blockSignals(True)
+        self.combo.setCurrentIndex(self.combo.findData(EXTENT_ZONE))
+        self.combo.blockSignals(False)
+        self._update_draw_button()
+        self._area_changed()
+        return True
 
     def start_drawing(self) -> None:
         """Let the user drag the rectangle of the area on the map."""
@@ -221,13 +309,25 @@ class AreaPicker(QWidget):
     def _show_outline(self) -> None:
         if self.rubber_band is None:
             return
+        mercator = QgsCoordinateReferenceSystem(offline_gui.WEB_MERCATOR)
+        area = self.zone_area() if self._outline_wanted else None
+        if area is not None and area.is_polygon:
+            self.zone_band.setToGeometry(
+                QgsGeometry.fromPolygonXY(
+                    [[QgsPointXY(x, y) for x, y in area.outline]]
+                ),
+                mercator,
+            )
+            self.zone_band.show()
+        else:
+            self.zone_band.hide()
         box = self.area_box() if self._outline_wanted else None
         if box is None:
             self.rubber_band.hide()
             return
         self.rubber_band.setToGeometry(
             QgsGeometry.fromRect(QgsRectangle(box.xmin, box.ymin, box.xmax, box.ymax)),
-            QgsCoordinateReferenceSystem(offline_gui.WEB_MERCATOR),
+            mercator,
         )
         self.rubber_band.show()
 
@@ -237,6 +337,10 @@ class AreaPicker(QWidget):
             self.rubber_band.reset(Qgis.GeometryType.Polygon)
             self._canvas.scene().removeItem(self.rubber_band)
             self.rubber_band = None
+        if self.zone_band is not None and self._canvas is not None:
+            self.zone_band.reset(Qgis.GeometryType.Polygon)
+            self._canvas.scene().removeItem(self.zone_band)
+            self.zone_band = None
         if (
             self._canvas is not None
             and self._draw_tool is not None

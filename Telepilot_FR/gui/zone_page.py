@@ -71,7 +71,9 @@ class ZonePage(QWidget):
                 "Area of the mission. Drawn rectangle: drag it on the map "
                 "(Draw). Map view: the whole map window, often much larger "
                 "than the flight area. FlyPath mission: the mission shown by "
-                "FlyPath. Taken offline with a margin of {} m around it."
+                "FlyPath. Flight zone: a zone of the Flight zones tab, its "
+                "polygon for the checks. Taken offline with a margin of {} m "
+                "around it."
             ).format(offline.DEFAULT_MARGIN_M),
             parent=self,
         )

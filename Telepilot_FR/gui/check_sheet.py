@@ -34,8 +34,16 @@ from qgis.core import (
     QgsProject,
     QgsRectangle,
 )
-from qgis.PyQt.QtCore import QBuffer, QByteArray, QCoreApplication, QSize
-from qgis.PyQt.QtGui import QColor, QImage, QPageSize, QPainter, QPen, QTextDocument
+from qgis.PyQt.QtCore import QBuffer, QByteArray, QCoreApplication, QPointF, QSize
+from qgis.PyQt.QtGui import (
+    QColor,
+    QImage,
+    QPageSize,
+    QPainter,
+    QPen,
+    QPolygonF,
+    QTextDocument,
+)
 from qgis.PyQt.QtPrintSupport import QPrinter
 
 from Telepilot_FR.__about__ import __title__, __version__
@@ -142,7 +150,12 @@ def render_map(report: verification.Report, project=None, layers=None) -> QImage
     pen = QPen(QColor(230, 120, 0))
     pen.setWidth(4)
     painter.setPen(pen)
-    if report.is_area:
+    if report.is_area and report.area.is_polygon:
+        # A flight zone: its polygon, not its bounding rectangle.
+        painter.drawPolygon(
+            QPolygonF([QPointF(*pixel(x, y)) for x, y in report.area.outline])
+        )
+    elif report.is_area:
         area = report.area
         left, top = pixel(area.xmin, area.ymax)
         right, bottom = pixel(area.xmax, area.ymin)
@@ -214,6 +227,10 @@ def sheet_html(page, report: verification.Report, map_uri: str = "") -> str:
             "Area from {:.5f}° E, {:.5f}° N to {:.5f}° E, {:.5f}° N "
             "({:.1f} × {:.1f} km)",
         ).format(west, south, east, north, width / 1000, height / 1000)
+        if report.area.is_polygon:
+            where += " " + QCoreApplication.translate(
+                "CheckSheet", "(polygon of {} vertices, drawn on the map)"
+            ).format(len(report.area.outline))
     else:
         title = QCoreApplication.translate("CheckSheet", "Checks at the take-off point")
         where = QCoreApplication.translate(
@@ -230,6 +247,15 @@ def sheet_html(page, report: verification.Report, map_uri: str = "") -> str:
         + "<br/>"
         + _e(where),
     ]
+    if report.zone_id:
+        parts.append(
+            "<br/>"
+            + _e(
+                QCoreApplication.translate("CheckSheet", "Flight zone: {}").format(
+                    report.zone_name
+                )
+            )
+        )
     aircraft = page.drone()
     if aircraft is not None:
         # Drone.full_model is a property (a string), not a method: calling

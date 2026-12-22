@@ -17,9 +17,9 @@ sees the same log.
   pilot.
 - **Log this flight…**, after the checks of the [Point](point.md) or
   [Mission](zone.md) tab: the form filled in from them: the day of the
-  flight, the point (or the area), the first commune found as place, the
-  drone chosen, the worst result of the checks and the PDF sheet if you
-  saved one.
+  flight, the point (or the area), the flight zone checked, if any, with
+  its name as place (else the first commune found), the drone chosen, the
+  worst result of the checks and the PDF sheet if you saved one.
 - **Duplicate…** (⋯ menu): the same drone, place and pilot, starting now.
 
 | Field | Notes |
@@ -28,6 +28,7 @@ sees the same log.
 | Duration | in minutes; "unknown" leaves it empty |
 | Drone | a drone of the inventory; its name is kept with the flight, even if its card is deleted later |
 | Pilot | your name by default (settings) |
+| Flight zone | a [flight zone](zones.md): chosen, it gives its name as place, its category and its take-off point when none is set; its name is kept with the flight, even if the zone is deleted later |
 | Place | commune or name of the site; the take-off point, when the flight comes from the checks, is shown below |
 | Category | A1, A2, A3, or the specific category (standard scenario, PDRA, authorisation); proposed from the class of the drone |
 | Purpose | leisure, pictures, inspection, mapping, training, other |

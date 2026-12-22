@@ -13,12 +13,10 @@ Done features are listed in the [changelog](CHANGELOG.md), not here.
 - **Feedback on the first versions** (experimental): fixes, and checks of
   every layer and service against the real data, with remote pilots.
 - **Flight zones**: sites used again and again, kept in the libraries
-  (the core and the **Flight zones** tab are done: drawn, taken from a
-  FlyPath mission or a layer, outline edited, take-off points); next, the
-  Point and Mission tabs working on the zone chosen; the procedures of
-  each zone followed (to do, requested, obtained) with their deadlines
-  from the day of the flight; the flights of the log linked to their
-  zone.
+  (the core, the **Flight zones** tab and its use by the Point and
+  Mission tabs, the checks and the flight log are done); next, the
+  procedures of each zone followed (to do, requested, obtained) with
+  their deadlines from the day of the flight.
 - **FlyPath bridge** (through FlyPath Plus): a flight zone sent to
   FlyPath as its survey area, and a FlyPath mission brought back as a
   zone.

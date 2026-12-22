@@ -2924,6 +2924,21 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Drag a rectangle on the map</source>
         <translation>Tracez un rectangle sur la carte</translation>
     </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="92"/>
+        <source>Flight zone</source>
+        <translation>Zone de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="105"/>
+        <source>The flight zones with an outline (Flight zones tab)</source>
+        <translation>Les zones de vol avec contour (onglet Zones de vol)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="234"/>
+        <source>No flight zone with an outline</source>
+        <translation>Aucune zone de vol avec contour</translation>
+    </message>
 </context>
 <context>
     <name>LidarDownload</name>
@@ -3299,11 +3314,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="446"/>
         <source>Choose the mission area first.</source>
         <translation>Choisissez d&apos;abord la zone de mission.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="452"/>
-        <source>The area is {:.1f} km a side: {} km at most can be checked. Draw a smaller rectangle.</source>
-        <translation>La zone fait {:.1f} km de côté : {} km au plus peuvent être vérifiés. Tracez un rectangle plus petit.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="564"/>
@@ -3790,6 +3800,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>No UAS zones of the SIA imported: import them in the Layers tab.</source>
         <translation>Aucune zone UAS du SIA importée : importez-les dans l&apos;onglet Couches.</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="516"/>
+        <source>The area is {:.1f} km a side: {} km at most can be checked. Draw a smaller rectangle or zone.</source>
+        <translation>La zone fait {:.1f} km de côté : {} km au plus peuvent être vérifiés. Tracez un rectangle ou une zone plus petits.</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -3881,14 +3896,39 @@ Cette version : modifiée le {} par {}.</translation>
         <source>W</source>
         <translation>O</translation>
     </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="94"/>
+        <source>Flight zone</source>
+        <translation>Zone de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="138"/>
+        <source>A take-off point of a flight zone</source>
+        <translation>Un point de décollage d&apos;une zone de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="140"/>
+        <source>No flight zone yet: create one in the Flight zones tab</source>
+        <translation>Pas encore de zone de vol : créez-en une dans l&apos;onglet Zones de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="195"/>
+        <source>centre</source>
+        <translation>centre</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="207"/>
+        <source>Take-off {}</source>
+        <translation>Décollage {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="276"/>
+        <source>Flight zone: {} ({})</source>
+        <translation>Zone de vol : {} ({})</translation>
+    </message>
 </context>
 <context>
     <name>ZonePage</name>
-    <message>
-        <location filename="../../gui/zone_page.py" line="51"/>
-        <source>Area of the mission. Drawn rectangle: drag it on the map (Draw). Map view: the whole map window, often much larger than the flight area. FlyPath mission: the mission shown by FlyPath. Taken offline with a margin of {} m around it.</source>
-        <translation>Zone de la mission. Rectangle tracé : tracez-le sur la carte (Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : la mission affichée par FlyPath. Emportée hors ligne avec une marge de {} m autour.</translation>
-    </message>
     <message>
         <location filename="../../gui/zone_page.py" line="72"/>
         <source>Offline</source>
@@ -3933,6 +3973,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/zone_page.py" line="112"/>
         <source>Ground, buildings and trees, and the drone along the flight path of the FlyPath mission</source>
         <translation>Sol, bâtiments et arbres, et drone le long du trajet de la mission FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="70"/>
+        <source>Area of the mission. Drawn rectangle: drag it on the map (Draw). Map view: the whole map window, often much larger than the flight area. FlyPath mission: the mission shown by FlyPath. Flight zone: a zone of the Flight zones tab, its polygon for the checks. Taken offline with a margin of {} m around it.</source>
+        <translation>Zone de la mission. Rectangle tracé : tracez-le sur la carte (Tracer). Vue de la carte : toute la fenêtre de la carte, souvent bien plus grande que la zone de vol. Mission FlyPath : la mission affichée par FlyPath. Zone de vol : une zone de l&apos;onglet Zones de vol, son polygone pour les vérifications. Emportée hors ligne avec une marge de {} m autour.</translation>
     </message>
 </context>
 <context>
@@ -4026,6 +4071,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/check_sheet.py" line="305"/>
         <source>Annuaire de l&apos;administration, {} (Licence Ouverte 2.0)</source>
         <translation>Annuaire de l&apos;administration, {} (Licence Ouverte 2.0)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="231"/>
+        <source>(polygon of {} vertices, drawn on the map)</source>
+        <translation>(polygone de {} sommets, dessiné sur la carte)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="254"/>
+        <source>Flight zone: {}</source>
+        <translation>Zone de vol : {}</translation>
     </message>
 </context>
 <context>
@@ -4426,6 +4481,21 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/flights_page.py" line="397"/>
         <source>{} worst result of the checks of {}</source>
         <translation>{} résultat le plus grave des vérifications du {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="241"/>
+        <source>No flight zone</source>
+        <translation>Aucune zone de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="251"/>
+        <source>The flight zone of the flight (Flight zones tab)</source>
+        <translation>La zone de vol du vol (onglet Zones de vol)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="300"/>
+        <source>Flight zone</source>
+        <translation>Zone de vol</translation>
     </message>
 </context>
 <context>
@@ -5033,6 +5103,26 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/zones_page.py" line="909"/>
         <source>Delete zone</source>
         <translation>Supprimer la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="325"/>
+        <source>Use</source>
+        <translation>Utiliser</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="329"/>
+        <source>As take-off point (Point tab)</source>
+        <translation>Comme point de décollage (onglet Point)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="330"/>
+        <source>As mission area (Mission tab)</source>
+        <translation>Comme zone de mission (onglet Mission)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="336"/>
+        <source>Check the zone, see its wind, take it offline, download its data</source>
+        <translation>Vérifier la zone, voir son vent, l&apos;emporter hors ligne, télécharger ses données</translation>
     </message>
 </context>
 </TS>

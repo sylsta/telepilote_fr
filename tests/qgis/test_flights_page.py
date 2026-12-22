@@ -206,3 +206,32 @@ def test_drones_tab_totals_in_the_inventory(qgis_app, personal_root):
         tab.shutdown()
         assert ANNOTATOR_KEY not in annotators._ANNOTATORS
         destroy(tab)
+
+
+def test_dialog_flight_zone(qgis_app, personal_root):
+    from Telepilot_FR.core.zone import FlightZone, Takeoff
+
+    vignes = FlightZone(
+        name="Vignes", category="A3", takeoffs=[Takeoff(3.85, 43.62, "Haut")]
+    )
+    flight = Flight.new("2026-12-21T14:30:00+01:00")
+    dialog = FlightDialog(flight, [], zones=[vignes])
+    try:
+        assert dialog.zone_combo.currentData() == ""  # no zone
+        dialog.zone_combo.setCurrentIndex(dialog.zone_combo.findData(vignes.id))
+        # Its name as place and its category, when none was set.
+        assert dialog.place_edit.text() == "Vignes"
+        assert dialog.category_combo.currentData() == "A3"
+        result = dialog.apply()
+        assert (result.zone_id, result.zone_name) == (vignes.id, "Vignes")
+        assert (result.lon, result.lat) == (3.85, 43.62)  # its take-off point
+    finally:
+        destroy(dialog)
+    # A zone no longer offered keeps its name.
+    gone = Flight.new(zone_id="z-gone", zone_name="Ancienne")
+    dialog = FlightDialog(gone, [], zones=[vignes])
+    try:
+        assert dialog.zone_combo.currentText() == "Ancienne"
+        assert dialog.apply().zone_id == "z-gone"
+    finally:
+        destroy(dialog)
