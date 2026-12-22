@@ -7,11 +7,15 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QDockWidget
 
 from Telepilot_FR.__about__ import __title__
+from Telepilot_FR.core.drone import Drone
+from Telepilot_FR.core.mission import Mission
+from Telepilot_FR.core.pilot import Pilot
 from Telepilot_FR.Telepilot_FR_main import (
     FLYPATH_DOCK,
     KEY_DOCK_PLACED,
     TelepiloteFrPlugin,
 )
+from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
 
 
@@ -47,6 +51,48 @@ def test_without_flypath_the_panel_goes_right(iface):
     assert plugin.action_about in submenu.actions()
     assert plugin.dock.tabs.currentWidget() is plugin.layers_page
     plugin.unload()
+
+
+def test_new_drone_and_pilot_from_the_mission(iface, personal_root):
+    """The forms of the Team tab, then the new ones chosen; titles follow."""
+    library = preferences.personal_library()
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    header, team = plugin.zone_page.header, plugin.drones_tab
+    try:
+
+        def drone(name="Neo"):
+            card = Drone(name=name)
+            library.drone_store().save(card)
+            team.inventory._changed(card.path)
+            return card
+
+        def pilot(name="Carol"):
+            path = library.pilot_store().save(Pilot(name=name))
+            team.pilots.refresh(path)
+            return path
+
+        team.inventory.new_drone, team.pilots.new_pilot = drone, pilot
+        header.newDroneRequested.emit()
+        header.newPilotRequested.emit()
+        assert header.drone().name == "Neo" and header.pilot_name() == "Carol"
+        assert plugin.dock.tabs.currentWidget() is plugin.layers_page
+        assert [team.sections.tabText(i) for i in (0, 1)] == ["Pilot", "Drone"]
+        drone("Mini")
+        pilot("Dan")
+        assert [team.sections.tabText(i) for i in (0, 1)] == ["Pilots", "Drones"]
+        # Cancelled: the choice stays.
+        team.pilots.new_pilot = lambda: None
+        header.newPilotRequested.emit()
+        assert header.pilot_name() == "Carol"
+        # The tab of the missions.
+        index = plugin.dock.tabs.indexOf(plugin.zone_page)
+        for name, title in (("One", "Mission"), ("Two", "Missions")):
+            library.mission_store().save(Mission(name=name))
+            plugin.zone_page.missions.refresh()
+            assert plugin.dock.tabs.tabText(index) == title
+    finally:
+        plugin.unload()
 
 
 def test_with_flypath_the_panel_is_tabified_once(iface):

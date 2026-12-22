@@ -23,7 +23,10 @@ panel automatically again.
 | Layers | the [layers](layers.md) useful to prepare a flight, added to the project in one click, and the import of the UAS geographical zones of the SIA |
 | Flight zones | the [flight zones](zones.md) of the team: sites used again and again, with their outline, take-off points and height limit, shown on the map; their procedures with their deadlines, and the perimeter free of uninvolved persons around them |
 | Mission | a [flight to prepare](mission.md): place (area or take-off point), day, category, drone and pilot, chosen once and saved as a mission if needed, for four sections: Checks ([what the data say](verification.md) at the place), Weather ([forecast](weather.md) hour by hour, wind arrows, AROME maps), Profile (the [profile](profile.md) of the FlyPath mission) and Field ([offline layers](offline.md), [data to keep](download.md)) |
-| Team | three sections: Pilot(s) (the [remote pilots](pilots.md) and their certificates), Drone(s) (the team's [drone inventory](drones.md)) and Flight log (the [flights](flights.md) of the team, with their totals by drone); above them, what expires soon |
+| Team | three sections: Pilots (the [remote pilots](pilots.md) and their certificates), Drones (the team's [drone inventory](drones.md)) and Flight log (the [flights](flights.md) of the team, with their totals by drone); above them, what expires soon |
+
+The tabs **Mission**, **Pilots** and **Drones** are named in the singular or in
+the plural after what your libraries hold: one at most, or several.
 
 At the right end of the tab bar, two small buttons: **?** (this
 documentation, and *About Télépilote FR*: purpose of the plugin, its

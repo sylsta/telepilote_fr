@@ -81,7 +81,7 @@ def test_papers_and_certificate_on_the_day(make):
     # Someone who is not in the team.
     header.day_edit.setDate(QDate.currentDate())
     header.pilot_combo.setEditText("Bob")
-    assert "Bob is not in the Pilot(s) section" in header.team_label.text()
+    assert "Bob is not one of the pilots of the Team tab" in header.team_label.text()
 
 
 def test_choices_are_remembered_but_not_the_day(make):
@@ -93,6 +93,52 @@ def test_choices_are_remembered_but_not_the_day(make):
     assert again.drone().name == "Mavic" and again.pilot_name() == "Alice"
     assert again.category() == "A2"
     assert again.day() == TODAY
+
+
+def _pick(combo):
+    """The user picks the last choice of the list, "<New …>"."""
+    combo.setCurrentIndex(combo.count() - 1)
+    combo.activated.emit(combo.currentIndex())
+
+
+def test_new_drone_and_new_pilot_are_not_choices(make, team):
+    header = make()
+    _choose(header.drone_combo, "Mavic")
+    header.pilot_combo.setEditText("Bob")
+    asked, changes = [], []
+    header.newDroneRequested.connect(lambda: asked.append("drone"))
+    header.newPilotRequested.connect(lambda: asked.append("pilot"))
+    header.changed.connect(lambda: changes.append(1))
+    header.droneChanged.connect(lambda: changes.append(1))
+    _pick(header.drone_combo)
+    _pick(header.pilot_combo)
+    assert asked == ["drone", "pilot"]
+    # Form cancelled: the choices are those before, nothing changed.
+    assert header.drone().name == "Mavic" and header.pilot_name() == "Bob"
+    assert header.drone_combo.currentText() == "Mavic (C2)"
+    assert header.pilot_combo.currentText() == "Bob"
+    assert changes == []
+    assert make().pilot_name() == "Bob"  # what is remembered
+    # Form saved: the new ones are chosen.
+    team[0].append((Drone(name="Neo", class_mark="C0"), None))
+    team[1].append((Pilot(name="Carol"), None))
+    header.choose_drone(team[0][-1][0].id)
+    header.choose_pilot("Carol")
+    assert header.drone().name == "Neo" and header.pilot_name() == "Carol"
+    assert changes
+
+
+def test_no_pilot_and_nothing_chosen(qgis_app, personal_root):
+    header = MissionHeader(drones=lambda: [], pilots=lambda: [])
+    try:
+        assert header.pilot_combo.count() == 1  # <New pilot> alone
+        assert header.pilot_name() == "" and header.pilot_combo.currentText() == ""
+        _pick(header.pilot_combo)
+        _pick(header.drone_combo)
+        assert header.pilot_name() == "" and header.drone() is None
+        assert header.drone_combo.currentText() == "No drone chosen"
+    finally:
+        destroy(header)
 
 
 def test_day_and_category_of_the_flight_zone(make):

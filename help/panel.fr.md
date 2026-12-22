@@ -25,7 +25,10 @@ replace plus jamais son panneau automatiquement.
 | Couches | les [couches](layers.md) utiles pour préparer un vol, ajoutées au projet en un clic, et l'import des zones géographiques UAS du SIA |
 | Zones de vol | les [zones de vol](zones.md) de l'équipe : sites utilisés régulièrement, avec leur contour, leurs points de décollage et leur hauteur maximale, affichés sur la carte ; leurs démarches avec leurs échéances, et le périmètre sans personnes non impliquées autour d'elles |
 | Mission | un [vol à préparer](mission.md) : lieu (zone ou point de décollage), jour, catégorie, drone et télépilote, choisis une fois et enregistrés comme mission si besoin, pour quatre sections : Vérifications ([ce que disent les données](verification.md) sur le lieu), Météo ([prévision](weather.md) heure par heure, flèches du vent, cartes AROME), Profil (le [profil](profile.md) de la mission FlyPath) et Terrain ([couches hors ligne](offline.md), [données à garder](download.md)) |
-| Équipe | trois sections : Télépilote(s) (les [télépilotes](pilots.md) et leurs certificats), Drone(s) (l'[inventaire des drones](drones.md) de l'équipe) et Carnet de vol (les [vols](flights.md) de l'équipe, avec leurs totaux par drone) ; au-dessus, ce qui expire bientôt |
+| Équipe | trois sections : Télépilotes (les [télépilotes](pilots.md) et leurs certificats), Drones (l'[inventaire des drones](drones.md) de l'équipe) et Carnet de vol (les [vols](flights.md) de l'équipe, avec leurs totaux par drone) ; au-dessus, ce qui expire bientôt |
+
+Les onglets **Mission**, **Télépilotes** et **Drones** sont au singulier ou au
+pluriel selon ce que contiennent vos bibliothèques : un au plus, ou plusieurs.
 
 Au bout de la barre d'onglets, deux petits boutons : **?** (cette
 documentation, et *À propos de Télépilote FR* : objet de l'extension, ses

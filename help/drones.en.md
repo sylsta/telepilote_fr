@@ -1,6 +1,6 @@
 # Drone inventory
 
-The **Drone(s)** section of the **Team** tab lists your team's drones, with what a
+The **Drones** section of the **Team** tab lists your team's drones, with what a
 remote pilot needs in France: model, class marking, mass, serial number,
 operator number, AlphaTango registration and electronic signalling device.
 The drones are kept in the [libraries](settings.md): those of a team

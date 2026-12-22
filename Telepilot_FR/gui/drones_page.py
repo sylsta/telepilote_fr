@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Drone(s)* section of the Team tab: the team's drone inventory.
+"""The *Drones* section of the Team tab: the team's drone inventory.
 
 Layout (for a narrow panel, often tabified next to FlyPath's)::
 
@@ -110,6 +110,8 @@ class DronesPage(QWidget):
 
     #: Emitted after any change of the inventory made from this page.
     dronesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
+    #: The list was read again, whoever changed the libraries.
+    listed = pyqtSignal()
 
     def __init__(self, parent=None, settings_opener=None, models_provider=None):
         """
@@ -423,6 +425,7 @@ class DronesPage(QWidget):
             self.tree.setCurrentItem(selected_item)
         self._apply_filter(self.filter_edit.text())
         self._on_selection_changed()
+        self.listed.emit()
 
     def _make_item(
         self, entry: ItemEntry, library: Library, library_label: str
@@ -712,7 +715,10 @@ class DronesPage(QWidget):
     # Actions
     # ------------------------------------------------------------------
     def new_drone(self):
-        """Create a drone card, in the chosen library."""
+        """Create a drone card, in the chosen library.
+
+        :return: the drone, or None when the form was cancelled.
+        """
         libraries = self._available_libraries()
         _, current_model = self._flypath_models()
         dialog = DroneDialog(
@@ -724,7 +730,7 @@ class DronesPage(QWidget):
             parent=self,
         )
         if not dialog.exec():
-            return
+            return None
         library = next(
             (lib for lib in libraries if lib.key == dialog.library_key()),
             preferences.personal_library(),
@@ -735,7 +741,7 @@ class DronesPage(QWidget):
         store = library.drone_store()
         path = self._write(drone, lambda force: store.save(drone))
         if path is None:
-            return
+            return None
         PlgLogger.log(
             self.tr("Drone '{}' added to library {}.").format(
                 drone.name, self.library_label(library)
@@ -744,6 +750,7 @@ class DronesPage(QWidget):
             push=True,
         )
         self._changed(path)
+        return drone
 
     def edit_selected(self):
         """Edit the selected drone card."""

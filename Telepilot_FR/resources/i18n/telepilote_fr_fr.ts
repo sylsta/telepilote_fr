@@ -1964,13 +1964,13 @@ Cette version : modifiée le {} par {}.</translation>
     </message>
     <message>
         <location filename="../../gui/messages.py" line="258"/>
-        <source>No practical training certificate {} for {} (Pilot(s) section): a standard scenario needs it besides the CATS.</source>
-        <translation>Aucune attestation de formation pratique {} pour {} (section Télépilote(s)) : un scénario standard l&apos;exige en plus du CATS.</translation>
+        <source>No practical training certificate {} for {} (pilots of the Team tab): a standard scenario needs it besides the CATS.</source>
+        <translation>Aucune attestation de formation pratique {} pour {} (télépilotes de l&apos;onglet Équipe) : un scénario standard l&apos;exige en plus du CATS.</translation>
     </message>
     <message>
         <location filename="../../gui/messages.py" line="268"/>
-        <source>No certificate of {} covers the category {} (Pilot(s) section).</source>
-        <translation>Aucun certificat de {} ne couvre la catégorie {} (section Télépilote(s)).</translation>
+        <source>No certificate of {} covers the category {} (pilots of the Team tab).</source>
+        <translation>Aucun certificat de {} ne couvre la catégorie {} (télépilotes de l&apos;onglet Équipe).</translation>
     </message>
 </context>
 <context>
@@ -2943,6 +2943,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../Telepilot_FR_main.py" line="212"/>
         <source>The drones, the flight log and the remote pilots of the team</source>
         <translation>Les drones, le carnet de vol et les télépilotes de l&apos;équipe</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="550"/>
+        <source>Missions</source>
+        <translation>Missions</translation>
     </message>
 </context>
 <context>
@@ -5390,14 +5395,19 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>{} échéance(s) à surveiller :</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_tab.py" line="70"/>
-        <source>Pilot(s)</source>
-        <translation>Télépilote(s)</translation>
+        <location filename="../../gui/drones_tab.py" line="73"/>
+        <source>Pilot</source>
+        <translation>Télépilote</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_tab.py" line="75"/>
-        <source>Drone(s)</source>
-        <translation>Drone(s)</translation>
+        <location filename="../../gui/drones_tab.py" line="78"/>
+        <source>Drone</source>
+        <translation>Drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="120"/>
+        <source>Drones</source>
+        <translation>Drones</translation>
     </message>
 </context>
 <context>
@@ -6998,9 +7008,19 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Aucun drone choisi</translation>
     </message>
     <message>
-        <location filename="../../gui/mission_header.py" line="66"/>
-        <source>{} is not in the Pilot(s) section: their certificate is not checked.</source>
-        <translation>{} n&apos;est pas dans la section Télépilote(s) : son certificat n&apos;est pas vérifié.</translation>
+        <location filename="../../gui/mission_header.py" line="80"/>
+        <source>{} is not one of the pilots of the Team tab: their certificate is not checked.</source>
+        <translation>{} n&apos;est pas parmi les télépilotes de l&apos;onglet Équipe : son certificat n&apos;est pas vérifié.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_header.py" line="267"/>
+        <source>&lt;New drone&gt;</source>
+        <translation>&lt;Nouveau Drone&gt;</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_header.py" line="281"/>
+        <source>&lt;New pilot&gt;</source>
+        <translation>&lt;Nouveau télépilote&gt;</translation>
     </message>
 </context>
 <context>

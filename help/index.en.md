@@ -62,11 +62,11 @@ saved as a mission if needed, for four sections:
 
 **Team**: three sections, under a line listing what expires soon:
 
-- **Pilot(s)**: the [remote pilots](pilots.md) of the team and their
+- **Pilots**: the [remote pilots](pilots.md) of the team and their
   certificates (OPEN A1/A3, OPEN A2, CATS…) with their ends of validity,
   checked when a flight is logged, as the papers of the drones
   (insurance, registration, maintenance);
-- **Drone(s)**: the team's [drone inventory](drones.md): model, class,
+- **Drones**: the team's [drone inventory](drones.md): model, class,
   mass, serial number, operator number, AlphaTango registration and
   electronic signalling device, with reminders of the French rules and
   the flights and hours of each drone;

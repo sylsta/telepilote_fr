@@ -6,9 +6,12 @@ Layout (narrow panel)::
 
     ⚠ 2 deadlines: Mavic 3E – Liability insurance: ⚠ until … (shown when
       a certificate or a paper is out of date or soon, core/deadline.py)
-    ┌ Pilot(s) ┬ Drone(s) ┬ Flight log ┐
+    ┌ Pilots ┬ Drones ┬ Flight log ────┐
     │ (gui/pilots_page.py, gui/drones_page.py, gui/flights_page.py) │
     └───────────────────────────────────────────────────────────────┘
+
+The titles of the first two are singular while the libraries hold one pilot
+or one drone at most.
 
 Both read the same libraries. The flight log gives the inventory the
 totals of each drone (flights, hours), through the annotators of the
@@ -67,12 +70,12 @@ class DronesTab(QWidget):
         for page, title, tooltip in (
             (
                 self.pilots,
-                self.tr("Pilot(s)"),
+                self.tr("Pilot"),
                 self.tr("The remote pilots of the team and their certificates"),
             ),
             (
                 self.inventory,
-                self.tr("Drone(s)"),
+                self.tr("Drone"),
                 self.tr("The drones of the libraries"),
             ),
             (
@@ -95,8 +98,31 @@ class DronesTab(QWidget):
         # The overview follows the pilots and the drones.
         self.pilots.pilotsChanged.connect(self.refresh_deadlines)
         self.inventory.dronesChanged.connect(self.refresh_deadlines)
+        self.pilots.pilotsChanged.connect(self.update_titles)
+        self.inventory.listed.connect(self.update_titles)
         self.inventory.refresh_annotations()
         self.refresh_deadlines()
+        self.update_titles()
+
+    def update_titles(self) -> None:
+        """Singular or plural, after what the libraries hold."""
+        for page, count, one, several in (
+            (
+                self.pilots,
+                len(self.pilots.pilots()),
+                self.tr("Pilot"),
+                self.tr("Pilots"),
+            ),
+            (
+                self.inventory,
+                len(self.inventory.drones()),
+                self.tr("Drone"),
+                self.tr("Drones"),
+            ),
+        ):
+            self.sections.setTabText(
+                self.sections.indexOf(page), several if count > 1 else one
+            )
 
     def refresh_deadlines(self) -> None:
         """The certificates and papers out of date or soon (core/deadline.py),

@@ -52,7 +52,7 @@ then drone, pilot, duration, category and the mark of the checks. Filter
 them by drone and by pilot; the line below gives the number of flights
 shown and their hours. Double click (or **Edit…**) to edit a flight.
 
-In the **Drone(s)** section, each drone shows its number of flights and
+In the **Drones** section, each drone shows its number of flights and
 its hours; deleting a drone with flights warns that they keep its name.
 
 ## Export and map

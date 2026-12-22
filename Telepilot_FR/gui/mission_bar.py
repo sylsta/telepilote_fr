@@ -300,6 +300,8 @@ class MissionBar(QWidget):
 
     #: Another mission is open, or none (New mission).
     opened = pyqtSignal()
+    #: The missions were read again (:meth:`count`).
+    missionsListed = pyqtSignal()  # noqa: N815 - Qt naming
 
     def __init__(
         self,
@@ -441,6 +443,11 @@ class MissionBar(QWidget):
         self._fill()
         self._watcher.watch(self._available())
         self.update_state()
+        self.missionsListed.emit()
+
+    def count(self) -> int:
+        """How many missions the libraries hold, flown and past ones too."""
+        return sum(1 for e, _lib in self._entries if e.ok and not e.is_conflict)
 
     def _find(self, path):
         return next(

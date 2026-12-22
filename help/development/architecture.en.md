@@ -60,10 +60,10 @@ Telepilot_FR/
 ├── gui/
 │   ├── dock.py           the panel: one tab per feature (add_page), help
 │   │                     and settings buttons at the end of the tab bar
-│   ├── drones_tab.py     the Team tab: Pilot(s), Drone(s), Flight log
+│   ├── drones_tab.py     the Team tab: Pilots, Drones, Flight log
 │   ├── drones_page.py    the drone inventory (list, details, actions)
 │   ├── flights_page.py   the flight log (list, form, totals, CSV, map)
-│   ├── pilots_page.py    the Pilot(s) section of the Team tab
+│   ├── pilots_page.py    the Pilots section of the Team tab
 │   ├── deadlines_editor.py  table of certificates or papers (pilot, drone)
 │   ├── zones_page.py     the Flight zones tab (list, details, form, actions)
 │   ├── zone_procedures.py  the days planned and procedures of a zone

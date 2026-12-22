@@ -223,6 +223,13 @@ class TelepiloteFrPlugin:
         self.zones_page.pointRequested.connect(self._use_zone_point)
         self.zones_page.areaRequested.connect(self._use_zone_area)
         self._zones_changed()
+        # "<New drone>" and "<New pilot>" of the mission: the forms of the Team
+        # tab, the mission staying in view.
+        self.zone_page.header.newDroneRequested.connect(self._new_drone)
+        self.zone_page.header.newPilotRequested.connect(self._new_pilot)
+        # "Mission" or "Missions", after those saved.
+        self.zone_page.missions.missionsListed.connect(self._update_mission_title)
+        self._update_mission_title()
         # The pages follow the settings page; other plugins connect to the
         # same signal through Telepilot_FR.api.
         events().librariesChanged.connect(self.drones_tab.reload_libraries)
@@ -519,6 +526,28 @@ class TelepiloteFrPlugin:
             header.pilot_name(),
             header.category(),
             self.zone_page.missions.mission_id(),
+        )
+
+    def _new_drone(self) -> None:
+        """The form of a new drone, then chosen for the mission."""
+        drone = self.drones_page.new_drone()
+        if drone is not None:
+            self.zone_page.header.choose_drone(drone.id)
+
+    def _new_pilot(self) -> None:
+        """The form of a new pilot, then chosen for the mission."""
+        pilots = self.drones_tab.pilots
+        path = pilots.new_pilot()
+        pilot = next((p for p in pilots.pilots() if p.path == path), None)
+        if path is not None and pilot is not None:
+            self.zone_page.header.choose_pilot(pilot.name)
+
+    def _update_mission_title(self) -> None:
+        """Plural when the libraries hold several missions."""
+        several = self.zone_page.missions.count() > 1
+        self.dock.tabs.setTabText(
+            self.dock.tabs.indexOf(self.zone_page),
+            self.tr("Missions") if several else self.tr("Mission"),
         )
 
     def _annotator_failed(self, key: str, error: Exception) -> None:

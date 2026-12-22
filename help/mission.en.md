@@ -131,6 +131,9 @@ default, from 50 m to 5 km).
   again at once (from the file imported), without a new request. The other
   results stay those of the time given at the bottom.
 - The **pilot** is chosen among [those of the team](pilots.md), or typed.
+- **<New drone\>** and **<New pilot\>**, at the end of the lists, open the
+  form of a new [drone](drones.md) or [pilot](pilots.md). Once saved, it is
+  chosen for the mission; if you cancel, the previous choice stays.
 
 Below, an orange line says what is missing that day: certificate of the pilot
 missing or out of date for the category, insurance, registration or

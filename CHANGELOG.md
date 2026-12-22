@@ -38,7 +38,9 @@ Changed: the Point tab is gone: a take-off point is now one of the places of the
 Added: day, category, drone and pilot of the flight at the top of the Mission tab, chosen once for the checks, the PDF sheet and the flight logged; what the pilot and the drone lack that day (certificate, insurance, registration, maintenance) is said before the flight; a flight zone gives its planned category and its next day of flight; the drone, the pilot and the category are remembered
 Changed: another day chosen after a check updates the sun and the UAS zones at once, without asking the services again; the time of the checks shown stays the one of the services' answers
 Changed: Offline and Data are now the two pages of the Field section of the Mission tab; around a point, they take a square whose size is set (500 m on each side by default)
-Changed: the Drones tab is now Team, with the sections Pilot(s), Drone(s) (formerly Inventory) and Flight log
+Changed: the Drones tab is now Team, with the sections Pilots, Drones (formerly Inventory) and Flight log
+Added: <New drone> and <New pilot> in the lists of the Mission tab: they open the form of a new one, then chosen for the mission
+Changed: the Mission tab and the Pilot and Drone sections of the Team tab are named in the singular or in the plural after what the libraries hold
 Changed: Log this flight… of the checks is now Debrief 🙂 (RETEX 🙂 in French)
 Changed: something to read in the checks is marked 🛈 (ℹ when no font of the computer has it)
 Added: a warning when the forecast shown is the one of another place

@@ -56,7 +56,7 @@ la marque des vérifications. Filtrez-les par drone et par télépilote ; la
 ligne du dessous donne le nombre de vols affichés et leurs heures. Double
 clic (ou **Modifier…**) pour modifier un vol.
 
-Dans la section **Drone(s)**, chaque drone affiche son nombre de vols et
+Dans la section **Drones**, chaque drone affiche son nombre de vols et
 ses heures ; supprimer un drone qui a des vols prévient qu'ils gardent son
 nom.
 

@@ -1,6 +1,6 @@
 # Inventaire des drones
 
-La section **Drone(s)** de l'onglet **Équipe** liste les drones de votre équipe, avec ce
+La section **Drones** de l'onglet **Équipe** liste les drones de votre équipe, avec ce
 dont un télépilote a besoin en France : modèle, classe, masse, numéro de
 série, numéro d'exploitant, enregistrement AlphaTango et dispositif de
 signalement électronique. Les drones sont rangés dans les

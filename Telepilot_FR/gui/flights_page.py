@@ -583,7 +583,7 @@ class FlightLogPage(QWidget):
         :param zones: returns the flight zones offered in the form
             (``api.zones`` by default).
         :param pilots: returns the remote pilots checked in the form (the
-            Pilot(s) section of the Team tab gives its own).
+            Pilots section of the Team tab gives its own).
         :param edit: ``edit(flight, libraries or None, library) ->
             (flight, library) or None``: the form (the tests give their
             own).

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Pilot(s)* section of the Team tab: the remote pilots of the team
+"""The *Pilots* section of the Team tab: the remote pilots of the team
 and their certificates (core/pilot.py, core/deadline.py).
 
 Layout (narrow panel)::

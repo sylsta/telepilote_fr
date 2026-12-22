@@ -1,6 +1,6 @@
 # Télépilotes
 
-La section **Télépilote(s)** de l'onglet **Équipe** garde les télépilotes de
+La section **Télépilotes** de l'onglet **Équipe** garde les télépilotes de
 l'équipe et leurs certificats, avec leurs dates de fin de validité, pour
 renouveler un certificat ou un document avant qu'il n'expire. Chaque
 télépilote est un petit fichier d'une [bibliothèque](settings.md) : dans
@@ -69,5 +69,5 @@ télépilotes, et prévient, sans empêcher d'enregistrer le vol :
   dit rien ; rien n'est vérifié pour les PDRA et les autorisations, ni
   pour un drone C0 en A1, pour lequel la formation est seulement
   recommandée) ;
-- quand le télépilote n'est pas dans la section Télépilote(s) ;
+- quand le télépilote n'est pas dans la section Télépilotes ;
 - quand un document du drone est périmé le jour du vol.

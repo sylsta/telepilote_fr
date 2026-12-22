@@ -65,11 +65,11 @@ sections :
 
 **Équipe** : trois sections, sous une ligne qui liste ce qui expire bientôt :
 
-- **Télépilote(s)** : les [télépilotes](pilots.md) de l'équipe et leurs
+- **Télépilotes** : les [télépilotes](pilots.md) de l'équipe et leurs
   certificats (OPEN A1/A3, OPEN A2, CATS…) avec leurs dates de fin de
   validité, vérifiés quand un vol est noté, comme les documents des drones
   (assurance, enregistrement, entretien) ;
-- **Drone(s)** : l'[inventaire des drones](drones.md) de l'équipe :
+- **Drones** : l'[inventaire des drones](drones.md) de l'équipe :
   modèle, classe, masse, numéro de série, numéro d'exploitant,
   enregistrement AlphaTango et dispositif de signalement électronique,
   avec des rappels des règles françaises et les vols et heures de chaque

@@ -1,6 +1,6 @@
 # Remote pilots
 
-The **Pilot(s)** section of the **Team** tab keeps the remote pilots of
+The **Pilots** section of the **Team** tab keeps the remote pilots of
 the team and their certificates, with their ends of validity, so that a
 certificate or a paper is renewed before it expires. Each pilot is a small
 file of a [library](settings.md): in a team library, everyone sees the
@@ -63,5 +63,5 @@ pilots, and warns, without preventing the flight from being saved:
   STS-01 with a C5 drone, STS-02 with a C6 drone, either one when the
   class says nothing; nothing is checked for PDRA and authorisations, nor
   for a C0 drone in A1, for which the training is only recommended);
-- when the pilot is not in the Pilot(s) section;
+- when the pilot is not in the Pilots section;
 - when a paper of the drone is out of date on the day of the flight.

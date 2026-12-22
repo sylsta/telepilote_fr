@@ -136,6 +136,10 @@ Le point est marqué d'un cercle orange sur la carte. Dans la section
   autres résultats restent ceux de l'heure indiquée en bas.
 - Le **télépilote** se choisit parmi [ceux de l'équipe](pilots.md), ou se
   saisit.
+- **<Nouveau Drone\>** et **<Nouveau télépilote\>**, à la fin des listes,
+  ouvrent la fiche d'un nouveau [drone](drones.md) ou
+  [télépilote](pilots.md). Une fois enregistré, il est choisi pour la
+  mission ; si vous annulez, le choix précédent reste.
 
 En dessous, une ligne orange dit ce qui manque ce jour-là : certificat du
 télépilote absent ou périmé pour la catégorie, assurance, enregistrement ou

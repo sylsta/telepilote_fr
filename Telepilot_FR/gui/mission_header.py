@@ -16,6 +16,9 @@ Layout (narrow panel)::
 * the line below says what the certificates of the pilot and the papers of
   the drone lack that day (:func:`team_issues`, also used by the form of a
   flight, gui/flights_page.py); hidden when there is nothing to say;
+* the last choice of the drones and of the pilots, "<New drone>" and "<New
+  pilot>", asks for the form of a new one (:attr:`MissionHeader.newDroneRequested`,
+  the forms belong to the Team tab), then chosen; it is never the choice itself;
 * the drone, the pilot and the category are remembered
   (toolbelt/preferences.py), the day is today again when QGIS starts.
 """
@@ -45,6 +48,17 @@ from Telepilot_FR.gui import messages, style
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
 
+#: Data of the "<New drone>" and "<New pilot>" choices.
+NEW = "__new__"
+
+
+class ChoiceCombo(QComboBox):
+    """A list the mouse wheel does not change: scrolling over it would
+    otherwise reach its last choice, which opens a form."""
+
+    def wheelEvent(self, event):  # noqa: N802 - Qt override
+        event.ignore()
+
 
 def team_issues(drone, pilot_name: str, category: str, on: date, pilots) -> list[str]:
     """What the certificate of the pilot and the papers of the drone lack on
@@ -65,7 +79,8 @@ def team_issues(drone, pilot_name: str, category: str, on: date, pilots) -> list
         issues.append(
             QCoreApplication.translate(
                 "MissionHeader",
-                "{} is not in the Pilot(s) section: their certificate is not checked.",
+                "{} is not one of the pilots of the Team tab: their certificate is "
+                "not checked.",
             ).format(pilot_name)
         )
     if drone is not None:
@@ -90,6 +105,10 @@ class MissionHeader(QWidget):
     droneChanged = pyqtSignal()  # noqa: N815 - Qt naming
     #: Any of the four changed.
     changed = pyqtSignal()
+    #: "<New drone>" or "<New pilot>" was picked: open the form, then call
+    #: :meth:`choose_drone` or :meth:`choose_pilot`.
+    newDroneRequested = pyqtSignal()  # noqa: N815 - Qt naming
+    newPilotRequested = pyqtSignal()  # noqa: N815 - Qt naming
 
     def __init__(
         self,
@@ -106,6 +125,10 @@ class MissionHeader(QWidget):
         self._pilots = pilots or api.pilots
         self._drone_by_id: dict = {}
         self._pilot_list: list = []
+        # The choices themselves: the lists show "<New …>" for a moment when
+        # it is picked, while Qt tells the change.
+        self._drone_id: str | None = None
+        self._pilot_name = ""
         self._zone_id = ""  # the flight zone the day and category come from
         self._category_chosen = False  # by hand, or by the flight zone
 
@@ -129,14 +152,14 @@ class MissionHeader(QWidget):
                 "pilot is checked for it"
             )
         )
-        self.drone_combo = QComboBox()
+        self.drone_combo = ChoiceCombo()
         self.drone_combo.setToolTip(
             self.tr(
                 "Drone of the flight, from the inventory: the procedures follow "
                 "its class and its card"
             )
         )
-        self.pilot_combo = QComboBox()
+        self.pilot_combo = ChoiceCombo()
         self.pilot_combo.setEditable(True)
         self.pilot_combo.setInsertPolicy(qenum(QComboBox, "InsertPolicy.NoInsert"))
         self.pilot_combo.setToolTip(
@@ -191,7 +214,10 @@ class MissionHeader(QWidget):
             lambda *_: self._category_picked()
         )
         self.drone_combo.currentIndexChanged.connect(lambda *_: self._drone_changed())
-        self.pilot_combo.currentTextChanged.connect(lambda *_: self._team_changed())
+        self.pilot_combo.currentTextChanged.connect(lambda *_: self._pilot_changed())
+        # Picked by the user only, not set by the code.
+        self.drone_combo.activated.connect(lambda *_: self._drone_picked())
+        self.pilot_combo.activated.connect(lambda *_: self._pilot_picked())
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
@@ -206,10 +232,10 @@ class MissionHeader(QWidget):
 
     def drone(self):
         """The drone chosen, or None."""
-        return self._drone_by_id.get(self.drone_combo.currentData())
+        return self._drone_by_id.get(self._drone_id)
 
     def pilot_name(self) -> str:
-        return self.pilot_combo.currentText().strip()
+        return self._pilot_name
 
     def category(self) -> str:
         """One of ``flight.CATEGORIES``, or ""."""
@@ -222,7 +248,7 @@ class MissionHeader(QWidget):
         """Fill the drones and the pilots from the libraries, keeping the
         choices (or taking those given)."""
         before = self.drone()
-        wanted = drone_id or self.drone_combo.currentData()
+        wanted = drone_id or self._drone_id
         self.drone_combo.blockSignals(True)
         self.drone_combo.clear()
         self.drone_combo.addItem(self.tr("No drone chosen"), None)
@@ -237,7 +263,9 @@ class MissionHeader(QWidget):
             if aircraft.class_mark:
                 label += f" ({aircraft.class_mark})"
             self.drone_combo.addItem(label, aircraft.id)
-        self.drone_combo.setCurrentIndex(max(0, self.drone_combo.findData(wanted)))
+        self.drone_combo.insertSeparator(self.drone_combo.count())
+        self.drone_combo.addItem(self.tr("<New drone>"), NEW)
+        self._show_drone(wanted)
         self.drone_combo.blockSignals(False)
 
         name = self.pilot_name() if pilot is None else pilot
@@ -248,14 +276,43 @@ class MissionHeader(QWidget):
         self.pilot_combo.blockSignals(True)
         self.pilot_combo.clear()
         self.pilot_combo.addItems([person.name for person in self._pilot_list])
-        self.pilot_combo.setCurrentIndex(self.pilot_combo.findText(name))
-        self.pilot_combo.setEditText(name)
+        if self._pilot_list:
+            self.pilot_combo.insertSeparator(self.pilot_combo.count())
+        self.pilot_combo.addItem(self.tr("<New pilot>"), NEW)
+        self._show_pilot(name)
         self.pilot_combo.blockSignals(False)
         self._follow_class()
         self.update_team()
         if before is not None and before != self.drone():
             self.droneChanged.emit()  # removed, or its card edited
             self.changed.emit()
+
+    def _show_drone(self, drone_id) -> None:
+        """Select a drone, "No drone chosen" when it is not in the list."""
+        self.drone_combo.setCurrentIndex(max(0, self.drone_combo.findData(drone_id)))
+        self._drone_id = self.drone_combo.currentData()
+
+    def _show_pilot(self, name: str) -> None:
+        """Show a name, of the list or typed."""
+        # An empty name would be found: it is the text of the separator.
+        index = self.pilot_combo.findText(name) if name else -1
+        self.pilot_combo.setCurrentIndex(index)
+        self.pilot_combo.setEditText(name)
+        self._pilot_name = name.strip()
+
+    def choose_drone(self, drone_id: str) -> None:
+        """Read the lists again and choose this drone (just created)."""
+        self.refresh()
+        index = self.drone_combo.findData(drone_id)
+        if index >= 0:
+            self.drone_combo.setCurrentIndex(index)
+
+    def choose_pilot(self, name: str) -> None:
+        """Read the lists again and choose this pilot (just created)."""
+        self.refresh()
+        index = self.pilot_combo.findText(name)
+        if index >= 0:
+            self.pilot_combo.setCurrentIndex(index)
 
     def set_choices(self, day: date, category: str, drone_id: str, pilot: str) -> bool:
         """The choices of a mission opened, the place already chosen.
@@ -265,9 +322,8 @@ class MissionHeader(QWidget):
         for widget in (self.day_edit, self.drone_combo, self.pilot_combo):
             widget.blockSignals(True)
         self.day_edit.setDate(QDate(day.year, day.month, day.day))
-        self.drone_combo.setCurrentIndex(max(0, self.drone_combo.findData(drone_id)))
-        self.pilot_combo.setCurrentIndex(self.pilot_combo.findText(pilot))
-        self.pilot_combo.setEditText(pilot)
+        self._show_drone(drone_id)
+        self._show_pilot(pilot)
         for widget in (self.day_edit, self.drone_combo, self.pilot_combo):
             widget.blockSignals(False)
         self._select_category(category)
@@ -320,7 +376,33 @@ class MissionHeader(QWidget):
         self._category_chosen = bool(self.category())
         self._team_changed()
 
+    def _drone_picked(self) -> None:
+        if self.drone_combo.currentData() != NEW:
+            return
+        self.drone_combo.blockSignals(True)
+        self._show_drone(self._drone_id)
+        self.drone_combo.blockSignals(False)
+        self.newDroneRequested.emit()
+
+    def _pilot_picked(self) -> None:
+        if self.pilot_combo.currentData() != NEW:
+            return
+        self.pilot_combo.blockSignals(True)
+        self._show_pilot(self._pilot_name)
+        self.pilot_combo.blockSignals(False)
+        self.newPilotRequested.emit()
+
+    def _pilot_changed(self) -> None:
+        text = self.pilot_combo.currentText()
+        if text == self.tr("<New pilot>"):
+            return  # not a name: _pilot_picked follows
+        self._pilot_name = text.strip()
+        self._team_changed()
+
     def _drone_changed(self) -> None:
+        if self.drone_combo.currentData() == NEW:
+            return  # not a drone: _drone_picked follows
+        self._drone_id = self.drone_combo.currentData()
         self._follow_class()
         self._team_changed()
         self.droneChanged.emit()
@@ -332,7 +414,7 @@ class MissionHeader(QWidget):
 
     def _team_changed(self) -> None:
         preferences.set_mission_team(
-            self.drone_combo.currentData() or "",
+            self._drone_id or "",
             self.pilot_name(),
             self.category() if self._category_chosen else "",
         )
