@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """The missions saved, at the top of the Mission tab."""
 
+from dataclasses import replace
 from datetime import date, timedelta
 from types import SimpleNamespace
 
@@ -479,3 +480,118 @@ def test_fly_again(world):
     flight = Flight(name="h", drone_id="gone", drone_name="Old")
     missing = page.repeat_flight(flight)
     assert len(missing) == 2 and "Old" in missing[0] and "place" in missing[1]
+
+
+def _limited(report, height):
+    """``report`` with a drone restriction of ``height`` metres."""
+    finding = checks.Finding(checks.LIMITED, facts={"ground_height_m": height})
+    results = tuple(
+        replace(r, finding=finding) if r.check == verification.RESTRICTIONS else r
+        for r in report.results
+    )
+    return replace(report, results=results)
+
+
+def test_results_of_another_place_are_not_used(world):
+    """The checks of a place stay readable, greyed, but nothing takes them for
+    those of the place chosen since."""
+    other = FlightZone(name="Lake", outline=[(4.0, 43.0), (4.1, 43.0), (4.1, 43.1)])
+    page = world.make(zones=(world.zone, other))
+    page_checks = page.checks
+    page.picker.set_zone(world.zone)
+    assert page_checks.check()
+    page_checks.show_report(_limited(page_checks.report, 30.0))
+    assert page_checks.stale_label.isHidden() and page_checks.pdf_button.isEnabled()
+    assert page.mission_context().height_limit_m == 30
+
+    page.picker.set_zone(other)
+    assert page_checks.is_stale() and page_checks.current_report() is None
+    assert "another place (Vignes)" in page_checks.stale_label.text()
+    assert not page_checks.stale_label.isHidden() and page_checks.cards
+    assert not page_checks.pdf_button.isEnabled()
+    assert page_checks.export_pdf("never.pdf") is None
+    assert page.mission_context().height_limit_m == 120  # not the 30 m of Vignes
+    # Another drone draws the cards again: still those of another place.
+    page.header.drone_combo.setCurrentIndex(1)
+    assert not page_checks.pdf_button.isEnabled()
+
+    # Back to the place checked: used again, without asking.
+    page.picker.set_zone(world.zone)
+    assert page_checks.stale_label.isHidden() and page_checks.pdf_button.isEnabled()
+    assert page.mission_context().height_limit_m == 30
+    # The outline edited since is another place too.
+    moved = world.zone.copy()
+    moved.outline = [(x + 0.001, y) for x, y in moved.outline]
+    page.picker.set_zones([moved, other])
+    assert page_checks.is_stale()
+    # Another mission: nothing left.
+    page_checks.reset()
+    assert page_checks.stale_label.isHidden() and not page_checks.cards
+
+
+def test_place_changed_while_the_services_answer(world):
+    """The answer is the one of the place asked, not of the mission open."""
+    page = world.make()
+    waiting = []
+    page.checks._runner = lambda *args: waiting.append(args)
+    page.picker.set_zone(world.zone)
+    page.missions.save()
+    done = []
+    page.checks.checksDone.connect(done.append)
+    page.checks.check()
+    page.picker.set_point(LON + 1, LAT)
+    area, day, folder, on_done = waiting[0]
+    _runner(area, day, folder, on_done)
+    assert page.checks.is_stale() and done == []
+    assert page.missions.current.last_checks == {}
+
+
+def test_checks_without_network_replace_nothing(world):
+    """In the field: the last result stays with the mission and the zone."""
+
+    def offline_runner(area, day, _folder, on_done):
+        def fail(_url):
+            raise OSError("no network")
+
+        on_done(verification.run_area(area, fail, None, day), "")
+
+    page = world.make()
+    zones = []
+    page.checks.zoneChecked.connect(lambda *args: zones.append(args))
+    page.picker.set_zone(world.zone)
+    page.missions.save()
+    page.checks._runner = offline_runner
+    page.checks.check()  # never checked before: shown, not kept
+    assert page.checks.report.unanswered and page.checks.cards
+    assert "No service answered" in page.checks.status_label.text()
+    assert page.missions.current.last_checks == {} and zones == []
+
+    page.checks._runner = _runner
+    page.checks.check()
+    kept = dict(page.missions.current.last_checks)
+    report = page.checks.report
+    assert kept and len(zones) == 1 and not report.unanswered
+    page.checks._runner = offline_runner
+    page.checks.check()
+    assert page.checks.report is report  # those shown say more
+    assert "the checks shown are those made at" in page.checks.status_label.text()
+    assert page.missions.current.last_checks == kept and len(zones) == 1
+    assert page.checks.check_button.isEnabled()
+
+
+def test_the_profile_follows_the_limits_of_the_place(world):
+    from Telepilot_FR.core import profile
+
+    page = world.make()
+    zone = world.zone.copy()
+    zone.max_height_m = 50
+    page.picker.set_zones([zone])
+    page.picker.set_zone(zone)
+    samples = [
+        profile.Sample(0.0, LON, LAT, 60.0),
+        profile.Sample(80.0, LON + 0.001, LAT, 60.0),
+    ]
+    page.profile.show_profile(profile.Profile(samples, [10.0, 10.0]))
+    assert page.profile.limit.height_m == 50
+    page.picker.set_point(LON + 1, LAT)
+    assert page.profile.limit.height_m == 120 and page.profile.fit is None

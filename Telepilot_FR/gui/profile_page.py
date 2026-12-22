@@ -612,6 +612,7 @@ class ProfilePage(QWidget):
         #: The flight shown (1, 2…), for the PDF sheet.
         self.flight_number = 0
         self._computing = 0
+        self._limits: tuple | None = None  # of the profile shown
         self._build_ui()
         self.read_mission()
 
@@ -759,6 +760,7 @@ class ProfilePage(QWidget):
         self.flight_number = self._computing
         zone = self._zone()
         self.zone = zone
+        self._limits = self._limits_now()
         self.limit = profile.height_limit(
             zone.max_height_m if zone is not None else None,
             self._restriction_height(),
@@ -782,6 +784,21 @@ class ProfilePage(QWidget):
                 )
             )
         )
+
+    def _limits_now(self) -> tuple:
+        """What the limits of the profile depend on, besides its path."""
+        zone = self._zone()
+        return (
+            None if zone is None else (zone.id, zone.max_height_m, tuple(zone.outline)),
+            self._restriction_height(),
+            self._restriction_ceiling(),
+        )
+
+    def refresh_limits(self) -> None:
+        """The place or its checks changed: the profile shown is compared with
+        the limits of the place chosen now (nothing is asked)."""
+        if self.profile is not None and self._limits != self._limits_now():
+            self.show_profile(self.profile)
 
     # Texts ----------------------------------------------------------------
     def texts(self, result: profile.Profile) -> tuple[list[str], list[str]]:

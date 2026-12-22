@@ -54,6 +54,7 @@ from qgis.PyQt.QtWidgets import (
     QApplication,
     QFileDialog,
     QFrame,
+    QGraphicsOpacityEffect,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -282,6 +283,10 @@ class VerificationPage(QWidget):
         self._closed = False
         self._zone = None  # the flight zone of the checks running
         self._checked_area = False  # they are over an area, not at a point
+        self._asked_place: tuple | None = None  # the place of the checks running
+        #: The place of the report shown (:meth:`place_key`); None: not known,
+        #: taken for the place chosen.
+        self._report_place: tuple | None = None
         self._checked_at: datetime | None = None  # when the services answered
         self._run = 0  # an answer to checks given up (reset) is not shown
         #: Returns what is added to the PDF sheet after the checks, or None:
@@ -347,6 +352,11 @@ class VerificationPage(QWidget):
             ).replace(messages.INFO_MARK_FALLBACK, messages.info_mark())
         )
         self.summary_label.setVisible(False)
+        # The place chosen is no longer the one of the results shown.
+        self.stale_label = QLabel()
+        self.stale_label.setWordWrap(True)
+        self.stale_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+        self.stale_label.hide()
         # The PDF sheet of the checks shown (gui/check_sheet.py).
         self.pdf_button = QPushButton(self.tr("PDF sheet…"))
         self.pdf_button.setToolTip(
@@ -374,7 +384,7 @@ class VerificationPage(QWidget):
         # The cards, stacked in a scroll area as wide as the panel: their
         # text wraps instead of being cut.
         self.cards: list[CheckCard] = []
-        holder = QWidget()
+        holder = self.cards_holder = QWidget()
         self.cards_layout = QVBoxLayout(holder)
         self.cards_layout.setContentsMargins(0, 0, 0, 0)
         self.cards_layout.setSpacing(4)
@@ -424,6 +434,7 @@ class VerificationPage(QWidget):
             layout.addWidget(self.header)
         layout.addWidget(self.check_button)
         layout.addLayout(summary_row)
+        layout.addWidget(self.stale_label)
         layout.addWidget(self.cards_area, 1)
         layout.addWidget(self.status_label)
 
@@ -438,7 +449,9 @@ class VerificationPage(QWidget):
         self.header.dayChanged.connect(lambda: self._day_changed())
         self.picker.failed.connect(self.status_label.setText)
         if self.area_picker is not None:
-            self.area_picker.changed.connect(lambda: self._update_texts())
+            self.area_picker.changed.connect(lambda: self._place_changed())
+        else:
+            self.picker.changed.connect(lambda: self._place_changed())
         self._update_texts()
 
     def showEvent(self, event):  # noqa: N802 - Qt override
@@ -535,6 +548,7 @@ class VerificationPage(QWidget):
         area = self.target()
         if area is None:
             return False
+        self._asked_place = self.place_key()
         self._zone = self.checked_zone()
         self._checked_area = not area.is_point
         self._busy = True
@@ -550,14 +564,84 @@ class VerificationPage(QWidget):
         )
         return True
 
+    # ------------------------------------------------------------------
+    # Results of another place
+    # ------------------------------------------------------------------
+    def place_key(self) -> tuple | None:
+        """What tells the place chosen from another one: its flight zone and
+        its shape, to the decimetre; None without a place."""
+        if self.is_area:
+            area = self.target_area()
+        else:
+            point = self.point()
+            area = verification.Area.point(*point) if point is not None else None
+        if area is None:
+            return None
+        zone = self.checked_zone()
+        corners = (area.xmin, area.ymin, area.xmax, area.ymax)
+        return (
+            zone.id if zone is not None else "",
+            tuple(round(value, 1) for value in corners),
+            tuple((round(x, 1), round(y, 1)) for x, y in area.outline),
+        )
+
+    def is_stale(self) -> bool:
+        """The results shown are those of another place than the one chosen
+        now: they must not be used for it."""
+        return (
+            self.report is not None
+            and self._report_place is not None
+            and self._report_place != self.place_key()
+        )
+
+    def current_report(self) -> verification.Report | None:
+        """The report shown, if it is the one of the place chosen."""
+        return None if self.is_stale() else self.report
+
+    def _place_changed(self) -> None:
+        self._update_texts()
+        self._show_stale()
+
+    def _show_stale(self) -> None:
+        """Grey the results of another place, and say so; the PDF sheet and
+        the debrief wait for new checks. Back to that place, they are used
+        again."""
+        stale = self.is_stale()
+        if stale:
+            name = self.report.zone_name
+            self.stale_label.setText(
+                "⚠ "
+                + (
+                    self.tr("Results of another place ({}): check again.").format(name)
+                    if name
+                    else self.tr("Results of another place: check again.")
+                )
+            )
+            self.stale_label.setStyleSheet(
+                f"color: {style.css(style.warning_color(self))}; font-weight: bold;"
+            )
+            if self.cards_holder.graphicsEffect() is None:
+                effect = QGraphicsOpacityEffect(self.cards_holder)
+                effect.setOpacity(0.4)
+                self.cards_holder.setGraphicsEffect(effect)
+        else:
+            self.cards_holder.setGraphicsEffect(None)
+        self.stale_label.setVisible(stale)
+        self.summary_label.setEnabled(not stale)
+        usable = self.report is not None and not stale
+        self.pdf_button.setEnabled(usable)
+        self.log_button.setEnabled(usable)
+
     def reset(self) -> None:
         """Another mission: the checks shown, or still running, are those of
         another place."""
         self._run += 1
         self._busy = False
         self.report = None
+        self._report_place = None
         self.last_sheet = ""
         self.clear_cards()
+        self._show_stale()
         self.refresh_state()
 
     def _received(self, report, error: str, run: int | None = None) -> None:
@@ -571,14 +655,39 @@ class VerificationPage(QWidget):
                 self.tr("The checks failed: {}.").format(error or self.tr("no answer"))
             )
             return
+        if report.unanswered and self.report is not None:
+            asked, shown = self._asked_place, self._report_place
+            if shown is None or asked == shown:
+                # Without network, the results already there say more.
+                self.status_label.setText(
+                    self.tr(
+                        "No service answered at {} (no network?): the checks shown "
+                        "are those made at {}."
+                    ).format(
+                        datetime.now().strftime("%H:%M"),
+                        (self._checked_at or datetime.now()).strftime("%H:%M"),
+                    )
+                )
+                return
         self.last_sheet = ""  # a new report: no sheet of it yet
         self._checked_at = datetime.now()
+        self._report_place = self._asked_place
         if report.day != self.day():  # changed while the services answered
             report = verification.with_day(report, sia_files.sia_folder(), self.day())
         zone = self._zone
         if zone is not None:
             report = replace(report, zone_id=zone.id, zone_name=zone.name)
         self.show_report(report)
+        if report.unanswered:
+            # The last checks of the mission and of the zone are kept: these
+            # ones say nothing.
+            self.status_label.setText(
+                self.tr(
+                    "No service answered (no network?): nothing could be checked. "
+                    "The result kept with the mission and the zone is not changed."
+                )
+            )
+            return
         if zone is not None:
             found = zone_plan.found_procedures(
                 procedures.procedures(report, self.drone())
@@ -589,7 +698,8 @@ class VerificationPage(QWidget):
                 "area" if self._checked_area else "point",
                 found,
             )
-        self.checksDone.emit(report)
+        if not self.is_stale():  # else another place was chosen meanwhile
+            self.checksDone.emit(report)
 
     def checked_zone(self):
         """The flight zone of the point or of the area, or None."""
@@ -653,6 +763,7 @@ class VerificationPage(QWidget):
                 "Hover a card for its source."
             ).format((self._checked_at or datetime.now()).strftime("%H:%M"))
         )
+        self._show_stale()
 
     def show_procedures(self, report: verification.Report) -> None:
         """The procedures to plan, after the checks (the drone chosen
@@ -770,7 +881,7 @@ class VerificationPage(QWidget):
         :param open_it: open the file once written.
         :return: the file written, or None.
         """
-        if self.report is None:
+        if self.current_report() is None:
             return None
         if path is None:
             kind = "zone" if self.report.is_area else "point"

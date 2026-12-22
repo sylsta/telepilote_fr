@@ -232,6 +232,9 @@ class ZonePage(QWidget):
         )
         self.checks.sheetSaved.connect(self.missions.record_sheet)
         self.checks.checksDone.connect(lambda *_: self.actions_row.refresh())
+        # The limits of a profile computed are those of the place chosen.
+        self.checks.checksDone.connect(lambda *_: self.profile.refresh_limits())
+        self.picker.changed.connect(lambda: self.profile.refresh_limits())
         self.missions.opened.connect(lambda: self.actions_row.refresh())
         self._applying = False
         self.actions_row.refresh()
@@ -474,9 +477,9 @@ class ZonePage(QWidget):
         self.picker.set_outline_visible(False)
 
     def _restriction_facts(self) -> dict:
-        """The facts of the drone restrictions found by the checks shown
-        (over the area), or an empty dict."""
-        report = self.checks.report
+        """The facts of the drone restrictions found by the checks of the
+        place chosen, or an empty dict."""
+        report = self.checks.current_report()  # never those of another place
         if report is None:
             return {}
         found = next(

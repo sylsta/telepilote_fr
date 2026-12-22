@@ -248,6 +248,16 @@ class Report:
     def worst(self) -> str:
         return checks.worst(r.finding.status for r in self.results)
 
+    @property
+    def unanswered(self) -> bool:
+        """No online service answered (no network in the field): what the file
+        of the SIA and the sun say is all there is."""
+        return all(
+            r.finding.status == checks.UNKNOWN
+            for r in self.results
+            if r.check not in (SIA, SUN)
+        )
+
 
 # ----------------------------------------------------------------------
 # Requests

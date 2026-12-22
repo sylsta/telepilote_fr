@@ -75,8 +75,26 @@ of the BD TOPO are looked for, the other kinds of areas are to be checked
 on the map. The distances are measured from the point to the outline of
 the objects.
 
-The checks need a network; in the field without network, the UAS zones
-and the sun are still given, the other cards are marked ?.
+### Another place chosen after a check
+
+The results are those of the place checked. When you choose another place (or
+edit the outline of the zone), they stay readable but **greyed**, below the line
+"Results of another place: check again". Nothing uses them then: neither the
+PDF sheet, nor the height limits of the [profile](profile.md) and of FlyPath
+Plus. Going back to the first place makes them usable again, without a new
+request.
+
+### Without network
+
+The checks need a network. In the field without network:
+
+- if the place was already checked since the mission was opened, these results
+  stay shown, with their time;
+- otherwise, the UAS zones and the sun are still given, the other cards are
+  marked ?.
+
+In both cases, the last result kept with the mission and the flight zone is not
+replaced.
 
 ## Contacts
 

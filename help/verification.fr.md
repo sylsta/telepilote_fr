@@ -79,9 +79,26 @@ seules les zones d'habitation de la BD TOPO sont cherchées, les autres
 types de zones sont à vérifier sur la carte. Les distances sont mesurées
 du point au contour des objets.
 
-Les vérifications demandent du réseau ; sur le terrain sans réseau, les
-zones UAS et le soleil sont toujours donnés, les autres cartes sont
-marquées ?.
+### Changer de lieu après une vérification
+
+Les résultats sont ceux du lieu vérifié. Quand vous choisissez un autre lieu
+(ou modifiez le contour de la zone), ils restent lisibles mais **grisés**, sous
+la ligne « Résultats d'un autre lieu : vérifier de nouveau ». Rien ne les
+utilise alors : ni la fiche PDF, ni les hauteurs limites du
+[profil](profile.md) et de FlyPath Plus. Revenir au premier lieu les rend de
+nouveau utilisables, sans nouvelle requête.
+
+### Sans réseau
+
+Les vérifications demandent du réseau. Sur le terrain sans réseau :
+
+- si le lieu a déjà été vérifié depuis l'ouverture de la mission, ces résultats
+  restent affichés, avec leur heure ;
+- sinon, les zones UAS et le soleil sont toujours donnés, les autres cartes sont
+  marquées ?.
+
+Dans les deux cas, le dernier résultat gardé avec la mission et la zone de vol
+n'est pas remplacé.
 
 ## Contacts
 

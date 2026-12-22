@@ -4775,6 +4775,26 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The regulations in force and the decision stay with the remote pilot.</source>
         <translation>La réglementation en vigueur et la décision restent au télépilote.</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="615"/>
+        <source>Results of another place ({}): check again.</source>
+        <translation>Résultats d&apos;un autre lieu ({}) : vérifier de nouveau.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="617"/>
+        <source>Results of another place: check again.</source>
+        <translation>Résultats d&apos;un autre lieu : vérifier de nouveau.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="663"/>
+        <source>No service answered at {} (no network?): the checks shown are those made at {}.</source>
+        <translation>Aucun service n&apos;a répondu à {} (pas de réseau ?) : les vérifications affichées sont celles de {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="685"/>
+        <source>No service answered (no network?): nothing could be checked. The result kept with the mission and the zone is not changed.</source>
+        <translation>Aucun service n&apos;a répondu (pas de réseau ?) : rien n&apos;a pu être vérifié. Le résultat gardé avec la mission et la zone n&apos;est pas changé.</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>

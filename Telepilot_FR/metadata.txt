@@ -136,6 +136,8 @@ changelog=
         - the area of the Mission tab is outlined with a blue dashed line, without fill; in orange it was taken for the intervention zone of the third-party exclusion
         - in QGIS 4, no more warning "Received feature geometry has Z values" for the ZICAD, power lines, point and linear structures, buildings and aerodrome runways layers
         - in French, the direction of the wind in the hourly table reads SO, O, NO instead of SW, W, NW
+        - checks were still used after another place was chosen: they are greyed and said to be those of another place, and neither the PDF sheet, the height limits of the profile nor the other plugins use them until the place is checked again
+        - checks made without network replaced the last result kept with the mission and the flight zone by "could not be read"
         - the Mission tab no longer forces a wide panel (the models to download are in two columns)
         - the Mission tab no longer forces a tall panel: the Profile and Field sections scroll
         - texts still naming the former Download page or the Layers "page" (settings, checks): they name the Data section of the Mission tab and the Layers tab
