@@ -69,9 +69,11 @@ The outlines and take-off points of all the zones are shown in the group
 **Flight zones** of the project (layers *Outlines* and *Take-off points*),
 labelled with their names; the zone selected has a thick outline. A third
 layer, *Third-party exclusion*, draws the rings of the zones that have
-them, under the outlines. The group is made as soon as a zone has something
-to show, then updated: the style you give its layers is kept. **Zoom**
-moves the map to the zone.
+them, under the outlines. The group is made when you work in the tab (a
+zone selected, created or changed), never when QGIS starts or when the
+settings are applied, then updated: the style you give its layers is kept.
+**Zoom** moves the map to the zone and puts the group back if it is not
+there.
 
 ### The file of the layers
 

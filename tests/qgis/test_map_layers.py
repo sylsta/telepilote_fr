@@ -9,6 +9,7 @@ import shutil
 
 import pytest
 from qgis.core import QgsProject
+from qgis.gui import QgsMapCanvas
 from qt_helpers import destroy
 
 from Telepilot_FR.core import map_files
@@ -86,6 +87,34 @@ def test_nothing_added_without_zone(qgis_app, personal_root, projects):
         assert not page.export_action.isEnabled()
     finally:
         _close(page)
+
+
+def test_nothing_added_at_start(qgis_app, personal_root, projects):
+    project = projects()
+    page = _page(project)
+    try:
+        _create(page)
+    finally:
+        _close(page)
+    # QGIS starts again: the zones are listed, the project is left empty.
+    project = projects()
+    canvas = QgsMapCanvas()
+    page = _page(project, canvas=canvas)
+    try:
+        assert page.tree.topLevelItemCount() == 1
+        assert not project.mapLayers()
+        page.reload_libraries()  # the settings applied
+        assert not project.mapLayers()
+        # A zone selected by the user: its layers.
+        page.tree.setCurrentItem(page.tree.topLevelItem(0))
+        assert len(project.mapLayers()) == 3
+        # Removed, the zone still selected: Zoom puts them back.
+        project.removeAllMapLayers()
+        assert page.zoom_to_selected()
+        assert len(project.mapLayers()) == 3
+    finally:
+        _close(page)
+        destroy(canvas)
 
 
 def test_layers_stay_with_the_project(qgis_app, personal_root, projects, tmp_path):

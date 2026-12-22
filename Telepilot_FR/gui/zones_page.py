@@ -266,8 +266,8 @@ class ZonesPage(QWidget):
         self._edit_exclusion = edit_exclusion or self._run_exclusion_dialog
         self._ask_export = ask_export or self._run_export_dialog
         # The layers of the zones are added to a project by the actions of
-        # the tab, only updated after an event (project opened or saved, file
-        # changed by a colleague).
+        # the tab, only updated after an event (QGIS starting, settings
+        # applied, project opened or saved, file changed by a colleague).
         self._add_layers = True
         self._relocate = False
         self._location = preferences.map_location()
@@ -493,12 +493,14 @@ class ZonesPage(QWidget):
     # Reading
     # ------------------------------------------------------------------
     def reload_libraries(self) -> None:
+        """At start and when the settings are applied: the layers already in
+        the project are updated, none is added."""
         self.libraries = preferences.libraries()
         # A location just changed in the settings moves the files.
         location = preferences.map_location()
         self._relocate, self._location = location != self._location, location
         try:
-            self.refresh()
+            self._without_adding(self.refresh)
         finally:
             self._relocate = False
 
@@ -1258,6 +1260,9 @@ class ZonesPage(QWidget):
         bounds = zone.bounds() if zone else None
         if bounds is None or self._canvas is None:
             return False
+        # Asked for by the user: the layers come back if they were removed, or
+        # are added when the zone was selected before the project was opened.
+        self.show_on_map()
         west, south, east, north = bounds
         rect = QgsRectangle(west, south, east, north)
         transform = QgsCoordinateTransform(
