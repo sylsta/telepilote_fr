@@ -229,6 +229,7 @@ class ZonesPage(QWidget):
         edit_procedures: Callable | None = None,
         today: Callable | None = None,
         edit_exclusion: Callable | None = None,
+        bridge=None,
         ask_export: Callable | None = None,
     ):
         """
@@ -254,6 +255,7 @@ class ZonesPage(QWidget):
         super().__init__(parent)
         self._canvas = canvas
         self._iface = iface
+        self._bridge = bridge
         self._project = project
         self._edit = edit or self._run_dialog
         self._ask = ask or (lambda title, text: ask_yes_no(self, title, text))
@@ -758,6 +760,7 @@ class ZonesPage(QWidget):
             for library in self.libraries
             if library.available()
         }
+        empty = not self.project().mapLayers()
         try:
             shown = zone_map.show_zones(
                 self.zones(),
@@ -768,6 +771,8 @@ class ZonesPage(QWidget):
                 create=self._add_layers,
                 relocate=self._relocate,
                 force=force,
+                canvas=self._canvas,
+                bridge=self._bridge,
             )
         except RuntimeError:  # the project is being cleared
             return
@@ -784,6 +789,8 @@ class ZonesPage(QWidget):
             self.notice.clear()
         else:
             self.notice.show_state(shown.foreign, shown.pending_save)
+            if empty:  # first layers of the project: the zone on the map
+                self._frame_selected()
 
     # Events -------------------------------------------------------------
     def _connect_project(self) -> None:
@@ -1256,25 +1263,32 @@ class ZonesPage(QWidget):
 
     # Others ---------------------------------------------------------------
     def zoom_to_selected(self) -> bool:
-        zone = self.selected_zone()
-        bounds = zone.bounds() if zone else None
-        if bounds is None or self._canvas is None:
+        if self.selected_zone() is None or self._canvas is None:
             return False
         # Asked for by the user: the layers come back if they were removed, or
         # are added when the zone was selected before the project was opened.
         self.show_on_map()
+        return self._frame_selected()
+
+    def _frame_selected(self) -> bool:
+        """Move the map to the selected zone, its perimeter included."""
+        zone = self.selected_zone()
+        bounds = zone.bounds() if zone else None
+        if bounds is None or self._canvas is None:
+            return False
         west, south, east, north = bounds
         rect = QgsRectangle(west, south, east, north)
+        crs = self._canvas.mapSettings().destinationCrs()
         transform = QgsCoordinateTransform(
-            QgsCoordinateReferenceSystem("EPSG:4326"),
-            self._canvas.mapSettings().destinationCrs(),
-            self.project(),
+            QgsCoordinateReferenceSystem("EPSG:4326"), crs, self.project()
         )
         rect = transform.transformBoundingBox(rect)
         if rect.width() == 0 or rect.height() == 0:
             rect.grow(250 if rect.width() > 1 else 0.003)  # a point: some room
         else:
             rect.scale(1.3)
+        if zone.exclusion is not None and not crs.isGeographic():
+            rect.grow(zone.exclusion.total_m())
         self._canvas.setExtent(rect)
         self._canvas.refresh()
         return True

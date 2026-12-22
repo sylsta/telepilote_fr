@@ -35,6 +35,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
     QgsGeometry,
     QgsMarkerSymbol,
     QgsPalLayerSettings,
@@ -76,7 +78,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
-from Telepilot_FR.core import checks, map_files
+from Telepilot_FR.core import checks, exclusion, map_files
 from Telepilot_FR.core import deadline as deadlines
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import library as library_kinds
@@ -87,7 +89,7 @@ from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.pilot import find_by_name
 from Telepilot_FR.gui import map_layers, messages, style
 from Telepilot_FR.gui.dialogs import ask_yes_no
-from Telepilot_FR.gui.layer_loader import find_by_property
+from Telepilot_FR.gui.layer_loader import find_by_property, prepare_empty_project
 from Telepilot_FR.gui.layer_styles import halo
 from Telepilot_FR.gui.library_watcher import LibraryWatcher
 from Telepilot_FR.gui.list_view import (
@@ -171,6 +173,31 @@ def _style(layer) -> None:
     layer.setLabelsEnabled(True)
 
 
+def _prepare_project(project, records: list, canvas, bridge) -> bool:
+    """A project in metres for its first layer, the flights."""
+    if not records:
+        return False
+    place = records[0][0].asPoint()  # WGS 84
+    crs_id = exclusion.metric_crs(place.x(), place.y())
+    return prepare_empty_project(project, crs_id, canvas, bridge)
+
+
+def _frame(canvas, project, records: list) -> None:
+    """Show all the flights on ``canvas``."""
+    rect = records[0][0].boundingBox()
+    for geometry, _attributes in records[1:]:
+        rect.combineExtentWith(geometry.boundingBox())
+    rect = QgsCoordinateTransform(
+        QgsCoordinateReferenceSystem("EPSG:4326"),
+        canvas.mapSettings().destinationCrs(),
+        project,
+    ).transformBoundingBox(rect)
+    rect.scale(1.3)
+    rect.grow(250)  # a single place: some room around it
+    canvas.setExtent(rect)
+    canvas.refresh()
+
+
 def show_on_map(
     flights,
     project=None,
@@ -181,6 +208,8 @@ def show_on_map(
     create: bool = True,
     relocate: bool = False,
     force: bool = False,
+    canvas=None,
+    bridge=None,
 ) -> LogShown | None:
     """Put the take-off points of ``flights`` in the GeoPackage of the flight
     log and show it in its layer (made once, then updated: its style is never
@@ -190,6 +219,9 @@ def show_on_map(
         and ``force``: see :func:`~Telepilot_FR.gui.map_layers.put`.
     :param create: add the layer to a project that has none (only when a
         flight has a point).
+    :param canvas: map canvas, and ``bridge``
+        (``iface.layerTreeCanvasBridge()``): a project with no layer yet is
+        set to a CRS in metres and framed on the flights.
     :return: None when the project has no layer and gets none.
     :raises map_layers.MapFileError: when the file cannot be written.
     """
@@ -232,11 +264,14 @@ def show_on_map(
         force=force,
     )
     if layer is None:
+        empty = _prepare_project(project, records, canvas, bridge)
         layer = map_layers.new_layer(path, TABLE, name or "Flight log")
         layer.setCustomProperty(LAYER_PROPERTY, True)
         _style(layer)
         project.addMapLayer(layer, False)
         project.layerTreeRoot().insertLayer(0, layer)
+        if empty and canvas is not None:
+            _frame(canvas, project, records)
     elif not map_layers.point_to(layer, path, TABLE):
         _style(layer)
     map_layers.reload(layer)
@@ -587,6 +622,8 @@ class FlightLogPage(QWidget):
         zones: Callable | None = None,
         pilots: Callable | None = None,
         iface=None,
+        canvas=None,
+        bridge=None,
     ):
         """
         :param drones: returns ``[(drone, library), ...]`` (``api.drones``
@@ -600,9 +637,13 @@ class FlightLogPage(QWidget):
             own).
         :param ask: ``ask(title, text) -> bool`` (a Yes/No box by default).
         :param iface: ``QgisInterface`` (saving the project).
+        :param canvas: map canvas, and ``bridge``
+            (``iface.layerTreeCanvasBridge()``), for a layer going into an
+            empty project (:func:`show_on_map`).
         """
         super().__init__(parent)
         self._iface = iface
+        self._canvas, self._bridge = canvas, bridge
         self._drones = drones or api.drones
         self._zones = zones or _zone_list
         self._pilots = pilots or _pilot_list
@@ -1100,6 +1141,8 @@ class FlightLogPage(QWidget):
                 create=create,
                 relocate=self._relocate,
                 force=force,
+                canvas=self._canvas,
+                bridge=self._bridge,
             )
         except RuntimeError:  # the project is being cleared
             return None

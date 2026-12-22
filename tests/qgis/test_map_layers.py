@@ -8,8 +8,8 @@ import json
 import shutil
 
 import pytest
-from qgis.core import QgsProject
-from qgis.gui import QgsMapCanvas
+from qgis.core import QgsCoordinateReferenceSystem, QgsProject
+from qgis.gui import QgsLayerTreeMapCanvasBridge, QgsMapCanvas
 from qt_helpers import destroy
 
 from Telepilot_FR.core import map_files
@@ -114,6 +114,58 @@ def test_nothing_added_at_start(qgis_app, personal_root, projects):
         assert len(project.mapLayers()) == 3
     finally:
         _close(page)
+        destroy(canvas)
+
+
+def test_an_empty_project_gets_metres(qgis_app, personal_root, projects):
+    from Telepilot_FR.core.flight import Flight
+    from Telepilot_FR.gui import flights_page
+
+    project = QgsProject.instance()  # the one the bridge of QGIS sets up
+    project.clear()
+    canvas = QgsMapCanvas()
+    bridge = QgsLayerTreeMapCanvasBridge(project.layerTreeRoot(), canvas)
+    page = _page(project, canvas=canvas, bridge=bridge)
+    log = flights_page.FlightLogPage(
+        drones=list,
+        zones=list,
+        pilots=list,
+        edit=lambda flight, libraries, library: (flight, library),
+        ask=lambda *_: True,
+        canvas=canvas,
+        bridge=bridge,
+    )
+    try:
+        _create(page)
+        for _ in range(3):
+            qgis_app.processEvents()  # the bridge works a moment later
+        assert project.crs().authid() == "EPSG:2154"
+        assert canvas.mapSettings().destinationCrs().authid() == "EPSG:2154"
+        assert bridge.autoSetupOnFirstLayer()  # switched on again
+        # The canvas shows the zone.
+        x, y = canvas.extent().center().x(), canvas.extent().center().y()
+        assert 700_000 < x < 800_000 and 6_200_000 < y < 6_300_000
+
+        # The flight log in an empty project too.
+        project.clear()
+        flight = Flight.new("2026-12-21T14:30:00+01:00", "Lattes", None)
+        flight.lon, flight.lat = LON, LAT
+        log.new_flight(flight)
+        assert log.show_map() is not None
+        for _ in range(3):
+            qgis_app.processEvents()
+        assert project.crs().authid() == "EPSG:2154"
+
+        # A project with a layer keeps its CRS.
+        project.setCrs(QgsCoordinateReferenceSystem("EPSG:3857"))
+        page.tree.clearSelection()
+        page.tree.setCurrentItem(page.tree.topLevelItem(0))
+        assert page.zoom_to_selected()
+        assert project.crs().authid() == "EPSG:3857"
+    finally:
+        _close(log)
+        _close(page)
+        project.clear()
         destroy(canvas)
 
 

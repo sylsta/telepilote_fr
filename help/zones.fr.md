@@ -71,6 +71,13 @@ ses démarches avec leurs échéances (voir
 
 ## Sur la carte
 
+Un projet encore vide passe en Lambert-93 (UTM hors métropole) avant de
+recevoir ces couches, ou celle du carnet de vol. Un projet qui a déjà des
+couches garde son système de coordonnées : s'il est en degrés (EPSG:4326),
+les distances y sont étirées d'est en ouest, et les arrondis de l'exclusion
+des tiers ressemblent à des ellipses. Changez alors le SCR du projet (en bas
+à droite de QGIS) pour Lambert-93 (EPSG:2154).
+
 Les contours et les points de décollage de toutes les zones sont affichés
 dans le groupe **Zones de vol** du projet (couches *Contours* et *Points de
 décollage*), étiquetés avec leur nom ; la zone sélectionnée a un contour

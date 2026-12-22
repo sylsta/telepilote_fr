@@ -61,7 +61,7 @@ from Telepilot_FR.core import exclusion, map_files, zone_export
 from Telepilot_FR.core.zone import FlightZone, Takeoff
 from Telepilot_FR.gui import map_layers
 from Telepilot_FR.gui import offline as offline_gui
-from Telepilot_FR.gui.layer_loader import find_by_property
+from Telepilot_FR.gui.layer_loader import find_by_property, prepare_empty_project
 from Telepilot_FR.gui.layer_styles import fill_symbol, halo
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
@@ -498,6 +498,8 @@ def show_zones(
     create: bool = True,
     relocate: bool = False,
     force: bool = False,
+    canvas=None,
+    bridge=None,
 ) -> Shown | None:
     """Put ``zones`` in the GeoPackage of the flight zones and show it in the
     layers of the group (made once, then updated).
@@ -509,6 +511,9 @@ def show_zones(
     :param relocate: the location of the file was just changed in the
         settings.
     :param force: rewrite a file holding zones of other libraries.
+    :param canvas: map canvas, and ``bridge``
+        (``iface.layerTreeCanvasBridge()``): a project with no layer yet is
+        set to a CRS in metres before the layers are added.
     :return: None when the project has no layers and gets none.
     :raises map_layers.MapFileError: when the file cannot be written.
     """
@@ -546,6 +551,8 @@ def show_zones(
         force=force,
     )
 
+    if not project.mapLayers():
+        _prepare_project(project, records, canvas, bridge)
     group = None
     for kind, table in TABLES.items():
         layer = layers[kind]
@@ -570,6 +577,16 @@ def show_zones(
         foreign,
         map_files.save_needed(preferences.map_location(), project.fileName()),
     )
+
+
+def _prepare_project(project, records: dict, canvas, bridge) -> None:
+    """A project in metres for the first layers, around the zones."""
+    for found in records.values():
+        for geometry, _attributes in found:
+            centre = geometry.boundingBox().center()  # WGS 84
+            crs_id = exclusion.metric_crs(centre.x(), centre.y())
+            prepare_empty_project(project, crs_id, canvas, bridge)
+            return
 
 
 # ----------------------------------------------------------------------

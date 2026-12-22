@@ -65,6 +65,13 @@ for its next flights and its procedures with their deadlines (see
 
 ## On the map
 
+A project still empty is set to Lambert-93 (UTM outside metropolitan France)
+before these layers, or the one of the flight log, go into it. A project that
+already has layers keeps its coordinate system: in degrees (EPSG:4326),
+distances are stretched east-west there, and the rounded corners of the
+third-party exclusion look like ellipses. Set the project CRS (bottom right
+of QGIS) to Lambert-93 (EPSG:2154) then.
+
 The outlines and take-off points of all the zones are shown in the group
 **Flight zones** of the project (layers *Outlines* and *Take-off points*),
 labelled with their names; the zone selected has a thick outline. A third

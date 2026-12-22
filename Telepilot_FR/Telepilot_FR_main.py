@@ -172,7 +172,11 @@ class TelepiloteFrPlugin:
             self.tr("Layers useful to prepare a flight"),
         )
         # The flight zones: the sites where the team flies (libraries).
-        self.zones_page = ZonesPage(canvas=self.iface.mapCanvas(), iface=self.iface)
+        self.zones_page = ZonesPage(
+            canvas=self.iface.mapCanvas(),
+            iface=self.iface,
+            bridge=self.iface.layerTreeCanvasBridge(),
+        )
         self.dock.add_page(
             self.zones_page,
             self.tr("Flight zones"),
@@ -201,7 +205,11 @@ class TelepiloteFrPlugin:
         self.drones_page = DronesPage(settings_opener=self.open_settings)
         self.drones_tab = DronesTab(
             inventory=self.drones_page,
-            log=FlightLogPage(iface=self.iface),
+            log=FlightLogPage(
+                iface=self.iface,
+                canvas=self.iface.mapCanvas(),
+                bridge=self.iface.layerTreeCanvasBridge(),
+            ),
         )
         self.dock.add_page(
             self.drones_tab,

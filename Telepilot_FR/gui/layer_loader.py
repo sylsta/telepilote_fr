@@ -390,6 +390,30 @@ def add_layers(
     return report
 
 
+def prepare_empty_project(project, crs_id: str, canvas=None, bridge=None) -> bool:
+    """Give a project with no layer yet the CRS ``crs_id``, in metres, before
+    the first layers of the plugin go into it.
+
+    QGIS would otherwise give it the CRS of those layers: data stored in
+    longitude and latitude (the GeoPackages of the flight zones and of the
+    flight log) would then be drawn in degrees, stretched east-west (by 1.4
+    at the latitude of France: the rounded corners of a 150 m perimeter look
+    like ellipses). The automatic setup of the map is paused until the layers
+    are on the canvas, see :class:`_FirstLayerSetupPause`; the caller frames
+    the map. The layers must be added right after.
+
+    :return: True when the project was empty and got the CRS.
+    """
+    if project.mapLayers():
+        return False
+    _FirstLayerSetupPause(bridge)  # switches itself on again
+    crs = QgsCoordinateReferenceSystem(crs_id)
+    project.setCrs(crs)
+    if canvas is not None:
+        canvas.setDestinationCrs(crs)  # without waiting for the project
+    return True
+
+
 def france_extent() -> QgsRectangle:
     """Metropolitan France in Lambert-93 (:data:`FRANCE_EXTENT`)."""
     return QgsRectangle(*FRANCE_EXTENT)
