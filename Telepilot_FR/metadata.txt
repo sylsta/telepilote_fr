@@ -20,7 +20,7 @@ server=False
 
 tags=drone,verification,vérification,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning,télépilote,drone pilot,uas zones,zones géographiques uas,restrictions drones,flight preparation,préparation de vol,protected areas,espaces protégés,offline,hors ligne,zicad,sia,géoplateforme,flypath,ed-269,natura 2000,airspace,gnss,drone inventory,nextcloud,géovigilance,wind,vent,lidar,lidar hd,rge alti,bd topo,download,téléchargement
 
-description=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, vent et vérifications au point de décollage, inventaire des drones de l'équipe
+description=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, vent et vérifications au point de décollage, zones de vol avec leurs démarches et l'exclusion des tiers, inventaire des drones, carnet de vol et télépilotes de l'équipe
 about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en France avec QGIS. Il ajoute au projet, en un clic, les couches utiles pour préparer un vol : zones géographiques UAS du SIA, restrictions drones, ZICAD, espaces protégés, zones d'habitation et sites sensibles, obstacles, bases RTK Centipède et leur portée, géodésie, cadastre, relief et fonds de carte, chacune avec un lien vers la page de sa source.
 
 	Il télécharge les données d'une zone à garder et à traiter (modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO) et les couches d'une zone pour travailler sur le terrain sans réseau.
@@ -29,7 +29,9 @@ about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en
 
 	Son onglet Point dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
-	Il tient l'inventaire des drones de l'équipe dans une bibliothèque personnelle ou dans des dossiers d'équipe partagés avec Nextcloud. Il fonctionne seul, et à côté du planificateur de missions FlyPath quand il est installé.
+	Son onglet Zones de vol garde les sites où l'équipe vole : contour, points de décollage, hauteur maximale, les démarches de chacun avec leur date limite d'après les jours de vol prévus, et le périmètre sans personnes non impliquées (A2, A3, STS-01, STS-02) avec les routes et bâtiments qui le traversent. Son onglet Mission vérifie la zone de mission et dessine le profil de la mission FlyPath (sol, bâtiments et arbres, hauteurs maximales, aérodromes).
+
+	Il tient l'inventaire des drones de l'équipe, le carnet de vol et les télépilotes avec leurs certificats et échéances, dans une bibliothèque personnelle ou dans des dossiers d'équipe partagés avec Nextcloud. Il fonctionne seul, et à côté du planificateur de missions FlyPath quand il est installé.
 
 	Outil non officiel : il utilise des données ouvertes officielles mais ne donne aucune autorisation. Vérifier la réglementation en vigueur reste de la responsabilité du télépilote.
 
@@ -41,12 +43,14 @@ about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en
 
 	Its Point tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
 
-	It keeps the team's drone inventory in a personal library or in team folders shared with Nextcloud. It works on its own, and next to the FlyPath mission planner when it is installed.
+	Its Flight zones tab keeps the sites where the team flies: outline, take-off points, height limit, the procedures each one needs with by when to ask them from the days planned for the flights, and the perimeter kept free of uninvolved persons (A2, A3, STS-01, STS-02) with the roads and buildings that cross it. Its Mission tab checks the mission area and draws the profile of the FlyPath mission (ground, buildings and trees, height limits, aerodromes).
+
+	It keeps the team's drone inventory, flight log and remote pilots with their certificates and deadlines, in a personal library or in team folders shared with Nextcloud. It works on its own, and next to the FlyPath mission planner when it is installed.
 
 	Unofficial tool: it uses official open data but grants no authorisation. Checking the regulations in force remains the remote pilot's responsibility.
 
 
-description[en]=Prepare drone flights in France: regulatory and field layers in one click, data downloads, offline areas, wind and checks at the take-off point, team drone inventory
+description[en]=Prepare drone flights in France: regulatory and field layers in one click, data downloads, offline areas, wind and checks at the take-off point, flight zones with their procedures and third-party exclusion, team drone inventory, flight log and remote pilots
 about[en]=Télépilote FR helps remote pilots prepare drone flights in France with QGIS. It adds to the project, in one click, the layers useful to prepare a flight: UAS geographical zones of the SIA, drone restrictions, ZICAD, protected areas, residential areas and sensitive sites, obstacles, Centipède RTK bases and their range, geodesy, cadastre, relief and base maps, each with a link to the page of its source.
 
 	It downloads data of an area to keep and process (LiDAR HD models and point clouds, RGE ALTI, BD TOPO) and the layers of an area for use in the field without network.
@@ -55,11 +59,13 @@ about[en]=Télépilote FR helps remote pilots prepare drone flights in France wi
 
 	Its Point tab says what the data say at the take-off point, check by check: UAS zones of the SIA, drone restrictions, ZICAD, protected areas, distance to residential areas, sites and obstacles around, nearest Centipède base, times of the sun. Nothing found is never presented as an authorisation.
 
-	It keeps the team's drone inventory in a personal library or in team folders shared with Nextcloud. It works on its own, and next to the FlyPath mission planner when it is installed.
+	Its Flight zones tab keeps the sites where the team flies: outline, take-off points, height limit, the procedures each one needs with by when to ask them from the days planned for the flights, and the perimeter kept free of uninvolved persons (A2, A3, STS-01, STS-02) with the roads and buildings that cross it. Its Mission tab checks the mission area and draws the profile of the FlyPath mission (ground, buildings and trees, height limits, aerodromes).
+
+	It keeps the team's drone inventory, flight log and remote pilots with their certificates and deadlines, in a personal library or in team folders shared with Nextcloud. It works on its own, and next to the FlyPath mission planner when it is installed.
 
 	Unofficial tool: it uses official open data but grants no authorisation. Checking the regulations in force remains the remote pilot's responsibility.
 
-description[fr]=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, vent et vérifications au point de décollage, inventaire des drones de l'équipe
+description[fr]=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, vent et vérifications au point de décollage, zones de vol avec leurs démarches et l'exclusion des tiers, inventaire des drones, carnet de vol et télépilotes de l'équipe
 about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de drone en France avec QGIS. Il ajoute au projet, en un clic, les couches utiles pour préparer un vol : zones géographiques UAS du SIA, restrictions drones, ZICAD, espaces protégés, zones d'habitation et sites sensibles, obstacles, bases RTK Centipède et leur portée, géodésie, cadastre, relief et fonds de carte, chacune avec un lien vers la page de sa source.
 
 	Il télécharge les données d'une zone à garder et à traiter (modèles et nuages de points LiDAR HD, RGE ALTI, BD TOPO) et les couches d'une zone pour travailler sur le terrain sans réseau.
@@ -68,7 +74,9 @@ about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de dron
 
 	Son onglet Point dit ce que disent les données au point de décollage, vérification par vérification : zones UAS du SIA, restrictions drones, ZICAD, espaces protégés, distance aux zones d'habitation, sites et obstacles alentour, base Centipède la plus proche, heures du soleil. Rien trouvé n'est jamais présenté comme une autorisation.
 
-	Il tient l'inventaire des drones de l'équipe dans une bibliothèque personnelle ou dans des dossiers d'équipe partagés avec Nextcloud. Il fonctionne seul, et à côté du planificateur de missions FlyPath quand il est installé.
+	Son onglet Zones de vol garde les sites où l'équipe vole : contour, points de décollage, hauteur maximale, les démarches de chacun avec leur date limite d'après les jours de vol prévus, et le périmètre sans personnes non impliquées (A2, A3, STS-01, STS-02) avec les routes et bâtiments qui le traversent. Son onglet Mission vérifie la zone de mission et dessine le profil de la mission FlyPath (sol, bâtiments et arbres, hauteurs maximales, aérodromes).
+
+	Il tient l'inventaire des drones de l'équipe, le carnet de vol et les télépilotes avec leurs certificats et échéances, dans une bibliothèque personnelle ou dans des dossiers d'équipe partagés avec Nextcloud. Il fonctionne seul, et à côté du planificateur de missions FlyPath quand il est installé.
 
 	Outil non officiel : il utilise des données ouvertes officielles mais ne donne aucune autorisation. Vérifier la réglementation en vigueur reste de la responsabilité du télépilote.
 

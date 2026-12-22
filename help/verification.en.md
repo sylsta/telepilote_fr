@@ -32,6 +32,11 @@ the area, and the distances are measured from the edge of the area (0
 inside it); the nearest Centipède base and the sun are those of the
 centre of the area. An area of 10 km a side at most can be checked.
 
+When the point or the area is a [flight zone](zones.md), its checks are
+kept with it (result and day), and the procedures found that are a
+request to someone are added to its
+[procedures](zones.md#procedures-and-deadlines).
+
 Each check is a card, marked by its status; the cards are stacked, the
 most serious first, the sun last, under a line counting each status:
 
@@ -95,11 +100,11 @@ point or the area, the drone chosen, the warning, an extract of the map
 of the project (its visible layers) with the point or the area drawn on
 it, each check with its status in words and its source, and the
 procedures to plan with their links and sources; in the Mission tab, the
-[profile](profile.md) of the FlyPath flight when it was computed. Nothing
-is asked to the
-services again: run the checks again first to have a fresh sheet. The
-map is drawn when the sheet is made, from the layers shown: online
-layers may take a moment.
+[profile](profile.md) of the FlyPath flight when it was computed; for a
+flight zone, its [third-party exclusion](zones.md#third-party-exclusion)
+and what crosses it. Nothing is asked to the services again: run the
+checks again first to have a fresh sheet. The map is drawn when the sheet
+is made, from the layers shown: online layers may take a moment.
 
 ## Log this flight
 
@@ -112,8 +117,10 @@ commune found, drone chosen, worst result, and the PDF sheet if saved.
 Under the checks, **Procedures to plan** lists what follows from what was
 found and from the drone chosen, each with the link to the official page
 and, in its tooltip, the source it was read in and the day (21 December
-2026; 22 December for the agglomeration). They are reminders for the open category, never an authorisation:
-the regulations change, and only the official texts count.
+2026; 22 December for the agglomeration and the military low flying
+areas). They are reminders for the open category, never an
+authorisation: the regulations change, and only the official texts
+count.
 
 | Found | Procedure | Source |
 | --- | --- | --- |

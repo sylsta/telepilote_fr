@@ -51,10 +51,11 @@ Filtrez-les par nom, description ou notes ; double-clic (ou
 Sous la liste, la zone sélectionnée : sa description, sa surface (ha) et
 la longueur de son contour, sa hauteur maximale, sa catégorie, ses
 dernières vérifications, ses vols et heures d'après le
-[carnet de vol](flights.md), les jours prévus pour ses prochains vols et
+[carnet de vol](flights.md), les jours prévus pour ses prochains vols,
 ses démarches avec leurs échéances (voir
-[plus bas](#demarches-et-echeances)). **Démarches…**, à côté de
-**Modifier…**, les ouvre.
+[plus bas](#demarches-et-echeances)), et son
+[exclusion des tiers](#exclusion-des-tiers) avec ce qui la traverse.
+**Démarches…**, à côté de **Modifier…**, ouvre les démarches.
 
 ## Contour et points de décollage
 
@@ -73,8 +74,9 @@ ses démarches avec leurs échéances (voir
 Les contours et les points de décollage de toutes les zones sont affichés
 dans le groupe **Zones de vol** du projet (couches *Contours* et *Points de
 décollage*), étiquetés avec leur nom ; la zone sélectionnée a un contour
-épais. Le groupe est créé une fois, puis mis à jour. **Zoomer** amène la
-carte sur la zone.
+épais. Une troisième couche, *Exclusion des tiers*, dessine les anneaux
+des zones qui en ont, sous les contours. Le groupe est créé une fois, puis
+mis à jour. **Zoomer** amène la carte sur la zone.
 
 ## Utiliser une zone
 
@@ -194,8 +196,10 @@ dessinée sur son extrait de carte quand elle est affichée.
 
 Dans le menu ⋯ :
 
-- **Dupliquer…** : une copie, sans ses démarches ni ses vérifications, à
-  adapter ;
+- **Exclusion des tiers…** : le périmètre sans personnes non impliquées
+  (voir [plus haut](#exclusion-des-tiers)) ;
+- **Dupliquer…** : une copie, sans ses démarches, ses jours prévus ni ses
+  vérifications (son exclusion des tiers est gardée), à adapter ;
 - **Copier dans une autre bibliothèque…** : la même zone dans une autre
   bibliothèque (de votre bibliothèque personnelle vers celle de l'équipe,
   par exemple) ;

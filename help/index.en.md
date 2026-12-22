@@ -33,7 +33,9 @@ points, height limit and planned category, shown on the map; the outline
 is edited with QGIS's vertex tool. A zone is then used by the Point and
 Mission tabs (its take-off point, its polygon), its checks are kept with
 it with the procedures they found, by when to ask each one follows from
-the days planned for its flights, and the flights logged there point at
+the days planned for its flights, the perimeter free of uninvolved
+persons around it is drawn for a category, a drone and a height (with the
+roads and buildings that cross it), and the flights logged there point at
 it.
 
 **Point**: the [take-off point](point.md), chosen once (map centre, a

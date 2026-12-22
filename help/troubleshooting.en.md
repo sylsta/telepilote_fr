@@ -71,6 +71,21 @@ The wind map uses the hours of the table: click **Refresh** first. It is
 also greyed while a map is being asked, and when the wind forecast is
 turned off in the settings.
 
+## The procedures of a zone have no deadline
+
+The deadlines are counted from the first day of the flights: in
+**Procedures…**, tick **Flights planned** and give the days. Some
+procedures have no lead time known (the conditions of a UAS zone, a
+procedure typed by hand): their *When* says "to do", ask the authority.
+
+## What crosses the perimeter says "some may be missing"
+
+The search asks the BD TOPO for the objects in the rectangle around the
+rings, 500 at most of each kind: in a town, the buildings are often more.
+Narrow the rings or the zone, or look at the BD TOPO layers of the
+[Layers](layers.md) tab on the map. "Could not be read" means the
+Géoplateforme did not answer: search again later.
+
 ## A flight or a drone shows "conflict"
 
 Two people changed the same file of a team library at the same time, and

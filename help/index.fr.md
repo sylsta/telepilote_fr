@@ -36,7 +36,9 @@ affichés sur la carte ; le contour se modifie avec l'outil de sommets de
 QGIS. Une zone sert ensuite aux onglets Point et Mission (son point de
 décollage, son polygone), ses vérifications sont gardées avec elle avec
 les démarches trouvées, la date limite de chacune découle des jours prévus
-pour ses vols, et les vols notés y renvoient.
+pour ses vols, le périmètre sans personnes non impliquées autour d'elle est
+dessiné pour une catégorie, un drone et une hauteur (avec les routes et
+bâtiments qui le traversent), et les vols notés y renvoient.
 
 **Point** : le [point de décollage](point.md), choisi une fois (centre de
 la carte, point cliqué, mission FlyPath ou zone de vol), pour deux sections :

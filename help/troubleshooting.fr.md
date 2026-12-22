@@ -76,6 +76,23 @@ La carte du vent utilise les heures du tableau : cliquez d'abord sur
 **Actualiser**. Il est aussi grisé pendant la demande d'une carte, et
 quand la prévision du vent est désactivée dans les réglages.
 
+## Les démarches d'une zone n'ont pas d'échéance
+
+Les échéances se comptent depuis le premier jour des vols : dans
+**Démarches…**, cochez **Vols prévus** et donnez les jours. Certaines
+démarches n'ont pas de délai connu (les conditions d'une zone UAS, une
+démarche saisie à la main) : leur *Quand* indique « à faire », voyez
+avec l'autorité.
+
+## Ce qui traverse le périmètre indique « certains peuvent manquer »
+
+La recherche demande à la BD TOPO les objets du rectangle autour des
+anneaux, 500 au plus de chaque type : en ville, les bâtiments sont souvent
+plus nombreux. Resserrez les anneaux ou la zone, ou regardez sur la carte
+les couches BD TOPO de l'onglet [Couches](layers.md). « Lecture
+impossible » signifie que la Géoplateforme n'a pas répondu : recherchez à
+nouveau plus tard.
+
 ## Un vol ou un drone affiche « conflit »
 
 Deux personnes ont modifié en même temps le même fichier d'une

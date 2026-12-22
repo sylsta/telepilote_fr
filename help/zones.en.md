@@ -49,8 +49,9 @@ Under the list, the zone selected: its description, its area (ha) and the
 length of its outline, its height limit, its category, its last checks,
 its flights and hours from the [flight log](flights.md), the days planned
 for its next flights and its procedures with their deadlines (see
-[below](#procedures-and-deadlines)). **Procedures…**, next to **Edit…**,
-opens them.
+[below](#procedures-and-deadlines)), and its
+[third-party exclusion](#third-party-exclusion) with what crosses it.
+**Procedures…**, next to **Edit…**, opens the procedures.
 
 ## Outline and take-off points
 
@@ -66,8 +67,10 @@ opens them.
 
 The outlines and take-off points of all the zones are shown in the group
 **Flight zones** of the project (layers *Outlines* and *Take-off points*),
-labelled with their names; the zone selected has a thick outline. The
-group is made once and then updated. **Zoom** moves the map to the zone.
+labelled with their names; the zone selected has a thick outline. A third
+layer, *Third-party exclusion*, draws the rings of the zones that have
+them, under the outlines. The group is made once and then updated.
+**Zoom** moves the map to the zone.
 
 ## Using a zone
 
@@ -181,7 +184,10 @@ map extract when it is shown.
 
 In the ⋯ menu:
 
-- **Duplicate…**: a copy, without its procedures and checks, to adapt;
+- **Third-party exclusion…**: the perimeter free of uninvolved persons
+  (see [above](#third-party-exclusion));
+- **Duplicate…**: a copy, without its procedures, days planned and checks
+  (its third-party exclusion is kept), to adapt;
 - **Copy to another library…**: the same zone in another library (your
   personal one to a team one, for instance);
 - **Delete…**: after a confirmation; in a team library, the zone is

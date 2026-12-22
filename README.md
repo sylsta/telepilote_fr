@@ -36,7 +36,9 @@ QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
   outline (edited with QGIS's vertex tool), take-off points, height limit
   and planned category, shown on the map with their flights from the log;
   the procedures each zone needs, with by when to ask them from the days
-  planned for its flights.
+  planned for its flights; the perimeter free of uninvolved persons
+  around it (A2, A3, STS-01, STS-02, authorisation), drawn on the map with
+  the roads and buildings that cross it.
 - **Take-off point** (map centre, point picked, FlyPath mission, flight
   zone), chosen
   once for:

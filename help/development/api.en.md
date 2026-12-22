@@ -58,7 +58,8 @@ Refer to a drone by its `id`: names and files change. `api.drones()` reads
 the folders: call it once per refresh. The fields of a drone are described
 in the docstring of `Telepilot_FR.core.drone` (`name`, `manufacturer`,
 `model`, `class_mark`, `mass_g`, `serial`, `operator_number`,
-`registration`, `signalling`, `signalling_id`, `notes`...).
+`registration`, `signalling`, `signalling_id`, `notes`, `deadlines`,
+`fts_distance_m`...).
 
 ## Flight log
 
@@ -90,7 +91,11 @@ procedures it needs and where they stand (`procedures`: `code`, `status`
 todo, requested, obtained or not_needed, dates, reference) and the days
 planned for its next flights (`planned_from`, `planned_to`, ISO dates or
 ""; `Telepilot_FR.core.zone_plan.steps(zone, day)` gives by when to ask
-each procedure and its state on a day). It is a JSON
+each procedure and its state on a day), and the perimeter free of
+uninvolved persons around it (`exclusion`, a
+`Telepilot_FR.core.exclusion.Plan` or None: its `rings` with their kind
+and width, the category, the drone and the height they were computed
+for, and what crosses them, `crossing`). It is a JSON
 file of the `zones` sub-folder of a library; its format is described in
 the docstring of `Telepilot_FR.core.zone`. A flight of the log points at
 its zone by `zone_id`.

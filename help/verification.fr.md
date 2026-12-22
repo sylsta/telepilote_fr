@@ -36,6 +36,11 @@ touche la zone, et les distances se mesurent depuis le bord de la zone
 ceux du centre de la zone. Une zone de 10 km de côté au plus peut être
 vérifiée.
 
+Quand le point ou la zone est une [zone de vol](zones.md), ses
+vérifications sont gardées avec elle (résultat et jour), et les démarches
+trouvées qui sont une demande à quelqu'un sont ajoutées à ses
+[démarches](zones.md#demarches-et-echeances).
+
 Chaque vérification est une carte, marquée par son statut ; les cartes
 sont empilées, les plus graves d'abord, le soleil en dernier, sous une
 ligne qui compte chaque statut :
@@ -102,7 +107,9 @@ extrait de la carte du projet (ses couches visibles) avec le point ou la
 zone dessinés dessus, chaque vérification avec son statut en toutes
 lettres et sa source, et les démarches à prévoir avec leurs liens et
 leurs sources ; dans l'onglet Mission, le [profil](profile.md) du vol
-FlyPath quand il a été calculé. Rien n'est redemandé aux services : relancez d'abord les
+FlyPath quand il a été calculé ; pour une zone de vol, son
+[exclusion des tiers](zones.md#exclusion-des-tiers) et ce qui la
+traverse. Rien n'est redemandé aux services : relancez d'abord les
 vérifications pour une fiche à jour. La carte est dessinée au moment de
 la fiche, à partir des couches affichées : les couches en ligne peuvent
 prendre un moment.
@@ -119,9 +126,10 @@ fiche PDF si elle a été enregistrée.
 Sous les vérifications, **Démarches à prévoir** liste ce qui découle de ce
 qui a été trouvé et du drone choisi, chacune avec le lien vers la page
 officielle et, dans son infobulle, la source où elle a été lue et le jour
-(21 décembre 2026 ; 22 décembre pour l'agglomération). Ce sont des
-rappels pour la catégorie Ouverte, jamais une autorisation : la
-réglementation change, et seuls les textes officiels font foi.
+(21 décembre 2026 ; 22 décembre pour l'agglomération et les zones de vol
+à basse hauteur militaires). Ce sont des rappels pour la catégorie
+Ouverte, jamais une autorisation : la réglementation change, et seuls les
+textes officiels font foi.
 
 | Constat | Démarche | Source |
 | --- | --- | --- |
