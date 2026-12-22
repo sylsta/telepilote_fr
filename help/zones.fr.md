@@ -207,6 +207,12 @@ STS-02 sans la distance du fabricant…) et les sources. **Retirer** enlève
 les anneaux. Le détail de la zone donne le scénario, la hauteur, le drone
 et la distance du bord extérieur.
 
+Un anneau réunit les points situés à la distance voulue du contour : il
+n'en reprend pas exactement la forme, ses angles sont arrondis. Des angles
+vifs iraient au-delà de la distance à chaque sommet.
+
+![Tampon exact autour d'une zone de vol, comparé à des angles vifs](img/tampon_exclusion_tiers_fr.svg)
+
 !!! note "Indicatif"
     Ce sont les minimums réglementaires, lus le 22 décembre 2026 dans le
     règlement (UE) 2019/947 (UAS.OPEN.030 et 040), le guide de la DSAC sur

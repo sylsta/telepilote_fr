@@ -195,6 +195,12 @@ manufacturer…) and the sources. **Remove** takes the rings away. The
 details of the zone give the scenario, the height, the drone and the
 distance of the outer edge.
 
+A ring gathers the points within the distance of the outline: it does not
+take its exact shape, its corners are rounded. Sharp corners would go beyond
+the distance at every vertex.
+
+![Exact buffer around a flight zone, compared with sharp corners](img/third_party_exclusion_buffer_en.svg)
+
 !!! note "Indicative"
     These are the regulatory minimums, read on 22 December 2026 in
     Regulation (EU) 2019/947 (UAS.OPEN.030 and 040), the DSAC guide of the
