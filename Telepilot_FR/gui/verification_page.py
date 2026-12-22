@@ -270,6 +270,10 @@ class VerificationPage(QWidget):
         self._busy = False
         self._closed = False
         self._zone = None  # the flight zone of the checks running
+        #: Returns what is added to the PDF sheet after the checks, or None:
+        #: ``(title, image, warnings, lines)`` (the profile, in the Mission
+        #: tab).
+        self.extra_parts = lambda: None
         self.report: verification.Report | None = None
         self._build_ui()
         self.refresh_state()
@@ -755,7 +759,10 @@ class VerificationPage(QWidget):
             # from the layers shown (online layers may take a moment).
             image = check_sheet.render_map(self.report, self._project)
             text = check_sheet.sheet_html(
-                self, self.report, check_sheet.image_data_uri(image)
+                self,
+                self.report,
+                check_sheet.image_data_uri(image),
+                extra=self.extra_parts(),
             )
             written = check_sheet.write_pdf(Path(path), text)
         except Exception as exc:  # noqa: BLE001 - reported, never raised

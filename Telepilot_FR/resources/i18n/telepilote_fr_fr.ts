@@ -4191,11 +4191,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Drone de {:.0f} à {:.0f} m au-dessus du sol.</translation>
     </message>
     <message>
-        <location filename="../../gui/profile_page.py" line="732"/>
-        <source>Up to {:.0f} m above the ground, at {:.0f} m from the start: above the 120 m of the open category.</source>
-        <translation>Jusqu&apos;à {:.0f} m au-dessus du sol, à {:.0f} m du départ : au-delà des 120 m de la catégorie Ouverte.</translation>
-    </message>
-    <message>
         <location filename="../../gui/profile_page.py" line="739"/>
         <source>The ground is above the drone at {:.0f} m from the start: the path goes into the ground (terrain follow off?).</source>
         <translation>Le sol est au-dessus du drone à {:.0f} m du départ : le trajet entre dans le relief (suivi de terrain désactivé ?).</translation>
@@ -4239,6 +4234,51 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/profile_page.py" line="793"/>
         <source>{}, {:.0f} m from the path at {:.0f} m from the start.</source>
         <translation>{}, à {:.0f} m du trajet, à {:.0f} m du départ.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="776"/>
+        <source>Height limit: {:.0f} m above the ground ({}).</source>
+        <translation>Hauteur maximale : {:.0f} m au-dessus du sol ({}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="782"/>
+        <source>Above the limit of {:.0f} m ({}) from {:.0f} to {:.0f} m from the start, up to {:.0f} m above the ground.</source>
+        <translation>Au-dessus de la limite de {:.0f} m ({}) de {:.0f} à {:.0f} m du départ, jusqu&apos;à {:.0f} m au-dessus du sol.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="821"/>
+        <source>The path leaves the flight zone &apos;{}&apos; from {:.0f} to {:.0f} m from the start, up to {:.0f} m out.</source>
+        <translation>Le trajet sort de la zone de vol « {} » de {:.0f} à {:.0f} m du départ, jusqu&apos;à {:.0f} m hors de la zone.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="828"/>
+        <source>The path stays inside the flight zone &apos;{}&apos;.</source>
+        <translation>Le trajet reste dans la zone de vol « {} ».</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="832"/>
+        <source>It passes {:.0f} m from the edge of the zone, at {:.0f} m from the start: keep a margin for the positioning and the wind.</source>
+        <translation>Il passe à {:.0f} m du bord de la zone, à {:.0f} m du départ : gardez une marge pour le positionnement et le vent.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="852"/>
+        <source>flight zone &apos;{}&apos;</source>
+        <translation>zone de vol « {} »</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="854"/>
+        <source>drone restriction found by the checks</source>
+        <translation>restriction drones trouvée par les vérifications</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="855"/>
+        <source>open category</source>
+        <translation>catégorie Ouverte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="878"/>
+        <source>Profile of flight {} of the FlyPath mission</source>
+        <translation>Profil du vol {} de la mission FlyPath</translation>
     </message>
 </context>
 <context>

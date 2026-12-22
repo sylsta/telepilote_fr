@@ -43,7 +43,15 @@ from qgis.core import (
     QgsTask,
 )
 from qgis.PyQt.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt
-from qgis.PyQt.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QPolygonF
+from qgis.PyQt.QtGui import (
+    QBrush,
+    QColor,
+    QImage,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPolygonF,
+)
 from qgis.PyQt.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
@@ -284,6 +292,9 @@ class ProfileChart(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.profile: profile.Profile | None = None
+        #: Height limit above the ground drawn as a dashed line (the 120 m
+        #: of the open category, or the lower limit that applies).
+        self.limit_m: float = profile.OPEN_MAX_HEIGHT_M
         self.setMinimumHeight(180)
         self.setSizePolicy(
             qenum(QSizePolicy, "Policy.Expanding"),
@@ -294,8 +305,11 @@ class ProfileChart(QWidget):
     def sizeHint(self):  # noqa: N802 - Qt override
         return QSize(320, 220)
 
-    def set_profile(self, value: profile.Profile | None) -> None:
+    def set_profile(
+        self, value: profile.Profile | None, limit_m: float | None = None
+    ) -> None:
         self.profile = value
+        self.limit_m = limit_m or profile.OPEN_MAX_HEIGHT_M
         self.update()
 
     # Ranges -------------------------------------------------------------
@@ -314,10 +328,10 @@ class ProfileChart(QWidget):
             return None
         ymin, ymax = min(values), max(values)
         highest = p.max_above_ground()
-        # The 120 m line only when the drone comes near it.
-        show_limit = highest is not None and highest >= profile.OPEN_MAX_HEIGHT_M - 30
+        # The limit line only when the drone comes near it.
+        show_limit = highest is not None and highest >= self.limit_m - 30
         if show_limit:
-            ymax = max(ymax, max(g for g in p.ground if g is not None) + 120)
+            ymax = max(ymax, max(g for g in p.ground if g is not None) + self.limit_m)
         pad = max(5.0, (ymax - ymin) * 0.08)
         return max(p.length_m, 1.0), ymin - pad, ymax + pad, float(show_limit)
 
@@ -444,15 +458,12 @@ class ProfileChart(QWidget):
             painter.setPen(QPen(SURFACE, 1.2))
             for run in polyline(p.surface):
                 painter.drawPolyline(run)
-        # 120 m above the ground.
+        # The height limit above the ground.
         if show_limit:
             pen = QPen(LIMIT, 1.2)
             pen.setStyle(qenum(Qt, "PenStyle.DashLine"))
             painter.setPen(pen)
-            limit = [
-                g + profile.OPEN_MAX_HEIGHT_M if g is not None else None
-                for g in p.ground
-            ]
+            limit = [g + self.limit_m if g is not None else None for g in p.ground]
             for run in polyline(limit):
                 painter.drawPolyline(run)
         # Obstacles: a line crossed from the ground up, a structure as a bar
@@ -533,6 +544,8 @@ class ProfilePage(QWidget):
         runner: Callable | None = None,
         flights: Callable | None = None,
         altitude: Callable | None = None,
+        zone: Callable | None = None,
+        restriction_height: Callable | None = None,
     ):
         """
         :param runner: ``runner(waypoints, height_m, on_done)``
@@ -541,17 +554,33 @@ class ProfilePage(QWidget):
             (:func:`flypath_flights` of the project by default).
         :param altitude: returns the flight altitude set in FlyPath, or
             None (:func:`Telepilot_FR.core.flypath.altitude` by default).
+        :param zone: returns the flight zone of the mission area, or None
+            (the Mission tab gives the zone chosen in its area picker):
+            its height limit applies, and the path is compared with its
+            outline.
+        :param restriction_height: returns the lowest height limit of the
+            drone restrictions found by the checks of the area, or None.
         """
         super().__init__(parent)
         self._project = project
         self._runner = runner or task_runner
         self._flights_of = flights or (lambda: flypath_flights(self._project))
         self._altitude = altitude or flypath.altitude
+        self._zone = zone or (lambda: None)
+        self._restriction_height = restriction_height or (lambda: None)
         self._flights: list[list[profile.Waypoint]] = []
         self._flypath_altitude: float | None = None
         self._busy = False
         self._closed = False
         self.profile: profile.Profile | None = None
+        #: The limit and the zone of the profile shown, and how its path
+        #: fits in the zone (None without zone).
+        self.limit = profile.height_limit()
+        self.zone = None
+        self.fit: profile.ZoneFit | None = None
+        #: The flight shown (1, 2…), for the PDF sheet.
+        self.flight_number = 0
+        self._computing = 0
         self._build_ui()
         self.read_mission()
 
@@ -676,6 +705,7 @@ class ProfilePage(QWidget):
         if self._busy or flight is None:
             return False
         self._busy = True
+        self._computing = self.flight_combo.currentIndex() + 1
         self.refresh_state()
         self.status_label.setText(self.tr("Asking the services…"))
         self._runner(flight, self.height_spin.value(), self._received)
@@ -695,7 +725,16 @@ class ProfilePage(QWidget):
 
     def show_profile(self, result: profile.Profile) -> None:
         self.profile = result
-        self.chart.set_profile(result)
+        self.flight_number = self._computing
+        zone = self._zone()
+        self.zone = zone
+        self.limit = profile.height_limit(
+            zone.max_height_m if zone is not None else None, self._restriction_height()
+        )
+        self.fit = (
+            profile.zone_fit(result.samples, zone.outline) if zone is not None else None
+        )
+        self.chart.set_profile(result, self.limit.height_m)
         warnings, lines = self.texts(result)
         self.warning_label.setText("\n".join(warnings))
         self.warning_label.setVisible(bool(warnings))
@@ -732,12 +771,18 @@ class ProfilePage(QWidget):
                     lowest, highest
                 )
             )
-            if result.above_open_limit():
+            limit = self.limit
+            lines.append(
+                self.tr("Height limit: {:.0f} m above the ground ({}).").format(
+                    limit.height_m, self.limit_source(limit)
+                )
+            )
+            for start, end, top in result.spans_above(limit.height_m):
                 warnings.append(
                     self.tr(
-                        "Up to {:.0f} m above the ground, at {:.0f} m from the "
-                        "start: above the 120 m of the open category."
-                    ).format(highest, result.where(result.above_ground(), max))
+                        "Above the limit of {:.0f} m ({}) from {:.0f} to {:.0f} m "
+                        "from the start, up to {:.0f} m above the ground."
+                    ).format(limit.height_m, self.limit_source(limit), start, end, top)
                 )
             if lowest < 0:
                 warnings.append(
@@ -768,6 +813,28 @@ class ProfilePage(QWidget):
                         "the start."
                     ).format(result.where(result.above_surface(), min))
                 )
+        fit = self.fit
+        if fit is not None:
+            name = self.zone.name
+            for start, end, farthest in fit.outside:
+                warnings.append(
+                    self.tr(
+                        "The path leaves the flight zone '{}' from {:.0f} to {:.0f} m "
+                        "from the start, up to {:.0f} m out."
+                    ).format(name, start, end, farthest)
+                )
+            if fit.inside:
+                lines.append(
+                    self.tr("The path stays inside the flight zone '{}'.").format(name)
+                )
+            if fit.near_edge():
+                lines.append(
+                    self.tr(
+                        "It passes {:.0f} m from the edge of the zone, at {:.0f} m "
+                        "from the start: keep a margin for the positioning and "
+                        "the wind."
+                    ).format(fit.closest_m, fit.closest_at_m)
+                )
         if not result.obstacles:
             lines.append(
                 self.tr(
@@ -778,6 +845,40 @@ class ProfilePage(QWidget):
         for obstacle in result.obstacles:
             lines.append(self.obstacle_text(obstacle))
         return warnings, lines
+
+    def limit_source(self, limit: profile.HeightLimit) -> str:
+        """Where a height limit comes from, in words."""
+        if limit.source == profile.LIMIT_ZONE and self.zone is not None:
+            return self.tr("flight zone '{}'").format(self.zone.name)
+        if limit.source == profile.LIMIT_RESTRICTION:
+            return self.tr("drone restriction found by the checks")
+        return self.tr("open category")
+
+    def sheet_part(self):
+        """The profile shown, for the PDF sheet of the checks:
+        ``(title, image, warnings, lines)``, or None if none was computed."""
+        if self.profile is None:
+            return None
+        image = QImage(1200, 480, qenum(QImage, "Format.Format_ARGB32"))
+        image.fill(QColor("white"))
+        chart = ProfileChart()
+        chart.set_profile(self.profile, self.limit.height_m)
+        # Black texts on the white page, whatever the theme of QGIS.
+        palette = chart.palette()
+        palette.setColor(style.palette_role("WindowText"), QColor("black"))
+        chart.setPalette(palette)
+        painter = QPainter(image)
+        try:
+            painter.scale(2, 2)  # sharper: drawn at half size, twice
+            chart.paint(painter, QRectF(0, 0, 600, 240))
+        finally:
+            painter.end()
+        chart.deleteLater()
+        warnings, lines = self.texts(self.profile)
+        title = self.tr("Profile of flight {} of the FlyPath mission").format(
+            self.flight_number or 1
+        )
+        return title, image, warnings, lines
 
     def obstacle_text(self, obstacle: profile.Obstacle) -> str:
         if obstacle.kind == profile.POWER_LINE:

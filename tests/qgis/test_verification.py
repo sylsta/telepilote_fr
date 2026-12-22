@@ -459,6 +459,17 @@ def test_flight_zone_at_the_point_and_over_its_polygon(
         assert report.is_area and report.zone_name == "Vignes"
         text = check_sheet.sheet_html(page, report)
         assert "polygon of 3 vertices" in text
+        # The profile of the Mission tab, after the checks.
+        from qgis.PyQt.QtGui import QImage
+
+        from Telepilot_FR.toolbelt.compat import qenum
+
+        picture = QImage(20, 10, qenum(QImage, "Format.Format_ARGB32"))
+        picture.fill(0)
+        extra = ("Profile of flight 1", picture, ["Too high"], ["Path of 800 m."])
+        text = check_sheet.sheet_html(page, report, extra=extra)
+        assert "Profile of flight 1" in text and "Too high" in text
+        assert "data:image/png;base64," in text
         image = check_sheet.render_map(report, project, layers=[])
         assert not image.isNull()
         # The polygon outlined on the map.

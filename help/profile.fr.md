@@ -39,8 +39,11 @@ avec les obstacles rencontrés.
 - **Obstacles** (rouge) : les lignes électriques croisées (en tirets) et
   les constructions ponctuelles (pylônes, antennes, éoliennes…) à moins de
   50 m du trajet, en barre de leur hauteur quand la BD TOPO la donne ;
-- **120 m au-dessus du sol** (orange, en tirets), quand le drone s'en
-  approche : la limite de la catégorie Ouverte.
+- **La hauteur maximale au-dessus du sol** (orange, en tirets), quand le
+  drone s'en approche : la plus basse des 120 m de la catégorie Ouverte,
+  de la hauteur maximale de la [zone de vol](zones.md) choisie comme zone
+  de la mission, et de la plus basse des restrictions drones trouvées par
+  les [vérifications](verification.md) de la zone.
 
 Survolez le graphique pour lire les valeurs en un point du trajet.
 
@@ -49,9 +52,28 @@ Survolez le graphique pour lire les valeurs en un point du trajet.
 Sous le graphique : la longueur du trajet et l'altitude du point de
 décollage, les hauteurs du drone au-dessus du sol, la plus basse et la
 plus haute, la plus petite marge au-dessus des bâtiments et des arbres, et
-chaque obstacle avec sa distance au départ. Un avertissement, en rouge,
-signale quand le drone dépasse 120 m au-dessus du sol, quand le sol ou la
-surface passe au-dessus de lui (un trajet qui entre dans une pente : suivi
-de terrain désactivé), et une ligne dit ce qui n'a pas pu être lu.
+chaque obstacle avec sa distance au départ ; la hauteur maximale et sa
+provenance. Un avertissement, en rouge, signale où le drone dépasse la
+hauteur maximale (de quel point à quel point du trajet, et jusqu'à quelle
+hauteur), quand le sol ou la surface passe au-dessus de lui (un trajet qui
+entre dans une pente : suivi de terrain désactivé), et une ligne dit ce
+qui n'a pas pu être lu.
+
+## Dans la zone de vol
+
+Quand la zone de l'onglet Mission est une [zone de vol](zones.md), le
+trajet est comparé à son contour :
+
+- un avertissement, en rouge, pour chaque partie du trajet hors de la
+  zone (de quel point à quel point, et jusqu'à quelle distance) ;
+- sinon une ligne indique que le trajet reste dans la zone, et une autre
+  quand il passe à moins de 10 m de son bord, pour garder une marge pour
+  le positionnement et le vent.
+
+## Dans la fiche PDF
+
+Le profil calculé figure dans la **fiche PDF** des vérifications de
+l'onglet Mission, après les vérifications : le graphique, les
+avertissements et le résumé.
 
 Rien n'est modifié dans FlyPath : la mission est seulement lue.

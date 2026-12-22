@@ -317,7 +317,15 @@ request), reads the LiDAR HD surface models downloaded in the Data section
 (segment intersections in Web Mercator) and the point structures within
 50 m. The take-off point is the first waypoint of the flight, from which
 FlyPath measures its heights. The chart is drawn with QPainter (no
-plotting library).
+plotting library). The height limit (`height_limit`) is the lowest of the
+open category, the flight zone chosen in the area picker of the Mission
+tab and the drone restrictions of the checks shown there
+(`facts["max_height_m"]`), given to `ProfilePage` as callables by
+`ZonePage`; `spans_above` gives the parts of the path above it.
+`zone_fit` compares the samples with the outline of the zone
+(`verification.inside_outline`, `outline_edge_distance`). The checks page
+of the Mission tab adds `ProfilePage.sheet_part()` (title, chart drawn in
+an image, warnings, lines) to its PDF sheet through `extra_parts`.
 
 ## Flight log and flight zones
 

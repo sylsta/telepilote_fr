@@ -160,7 +160,7 @@ def test_page_computes_and_describes(qgis_app):
         # The second flight climbs to 250 m above the take-off point.
         page.flight_combo.setCurrentIndex(1)
         page.compute()
-        assert "above the 120 m of the open category" in page.warning_label.text()
+        assert "Above the limit of 120 m (open category)" in page.warning_label.text()
         assert page.chart.ranges()[3]  # the 120 m line is drawn
 
         # The chart draws itself in an image.
@@ -231,3 +231,61 @@ def test_surface_from_downloaded_mns(qgis_app, personal_root, tmp_path):
     assert values[-1] is None  # beyond the model
     # No download: no surface at all.
     assert profile_page.mns_sampler(tmp_path / "empty")(samples) is None
+
+
+def test_height_limit_and_flight_zone(qgis_app):
+    """The limit of the flight zone or of a drone restriction, the path
+    compared with the outline of the zone, and the part of the PDF sheet."""
+    from Telepilot_FR.core.zone import FlightZone
+
+    flights = [[profile.Waypoint(LON, LAT), profile.Waypoint(EAST, LAT)]]
+    half = 0.0002
+    zone = FlightZone(
+        name="Vignes",
+        max_height_m=40,
+        outline=[
+            (LON - 0.0003, LAT - half),
+            ((LON + EAST) / 2, LAT - half),
+            ((LON + EAST) / 2, LAT + half),
+            (LON - 0.0003, LAT + half),
+        ],
+    )
+    restriction = []
+    page = ProfilePage(
+        runner=SyncRunner(),
+        flights=lambda: flights,
+        altitude=lambda: 50,
+        zone=lambda: zone,
+        restriction_height=lambda: restriction[0] if restriction else None,
+    )
+    try:
+        assert page.sheet_part() is None  # nothing computed yet
+        page.compute()
+        warnings = page.warning_label.text()
+        assert "Above the limit of 40 m (flight zone 'Vignes') from 0 to" in warnings
+        assert "The path leaves the flight zone 'Vignes' from" in warnings
+        assert "Height limit: 40 m above the ground (flight zone 'Vignes')" in (
+            page.summary_label.text()
+        )
+        assert page.chart.limit_m == 40
+        title, image, part_warnings, lines = page.sheet_part()
+        assert title == "Profile of flight 1 of the FlyPath mission"
+        assert image.width() == 1200 and not image.isNull()
+        assert part_warnings and lines
+
+        # A lower restriction found by the checks; a larger zone, inside.
+        restriction.append(30)
+        zone.outline = [
+            (LON - 0.0003, LAT - half),
+            (EAST + 0.001, LAT - half),
+            (EAST + 0.001, LAT + half),
+            (LON - 0.0003, LAT + half),
+        ]
+        page.compute()
+        assert "drone restriction found by the checks" in page.warning_label.text()
+        summary = page.summary_label.text()
+        assert "The path stays inside the flight zone 'Vignes'." in summary
+        assert "from the edge of the zone" not in summary  # 22 m away
+    finally:
+        page.shutdown()
+        destroy(page)

@@ -13,6 +13,9 @@ Content, on A4 pages:
 * each check: its status in words, its title, what was found, its details
   and its source; then the procedures to plan, with their links, their
   sources and the day they were read;
+* in the Mission tab, the profile of the FlyPath flight computed in the
+  Profile section: its chart, its warnings (height limit, path out of the
+  flight zone, ground or obstacles above the drone) and its summary;
 * the version of Télépilote FR.
 
 Built as HTML (:func:`sheet_html`, the texts of the Checks section,
@@ -214,9 +217,13 @@ def _card(status: str, title: str, text: str, details, source: str) -> str:
     )
 
 
-def sheet_html(page, report: verification.Report, map_uri: str = "") -> str:
+def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None) -> str:
     """The HTML of the sheet, with the texts of the Verification ``page``
-    (its descriptions of the checks and procedures, its drone)."""
+    (its descriptions of the checks and procedures, its drone).
+
+    :param extra: ``(title, image, warnings, lines)`` added after the
+        checks: the profile of the FlyPath mission (Mission tab), or None.
+    """
     when = datetime.now().strftime("%Y-%m-%d %H:%M")
     if report.is_area:
         title = QCoreApplication.translate("CheckSheet", "Checks over the mission area")
@@ -328,6 +335,17 @@ def sheet_html(page, report: verification.Report, map_uri: str = "") -> str:
                     ).format(source_title, procedures.CHECKED.isoformat()),
                 )
             )
+    if extra is not None:
+        title_text, image, warnings, lines = extra
+        parts.append(f"<h3>{_e(title_text)}</h3>")
+        parts.append(f'<p><img src="{image_data_uri(image)}" width="640"/></p>')
+        if warnings:
+            parts.append(
+                '<p style="color: #b00020"><b>'
+                + "<br/>".join(_e(w) for w in warnings)
+                + "</b></p>"
+            )
+        parts.append("<p>" + "<br/>".join(_e(line) for line in lines) + "</p>")
     contact_texts = page.contact_texts(report)
     if contact_texts:
         heading = QCoreApplication.translate("CheckSheet", "Contacts")

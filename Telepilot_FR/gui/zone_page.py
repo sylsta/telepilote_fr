@@ -34,7 +34,7 @@ from __future__ import annotations
 
 from qgis.PyQt.QtWidgets import QFormLayout, QTabWidget, QVBoxLayout, QWidget
 
-from Telepilot_FR.core import offline
+from Telepilot_FR.core import offline, verification
 from Telepilot_FR.gui.area_picker import AreaPicker
 from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.offline_page import OfflinePage
@@ -92,7 +92,16 @@ class ZonePage(QWidget):
         self.checks = VerificationPage(
             project=project, canvas=canvas, runner=runner, area_picker=self.picker
         )
-        self.profile = ProfilePage(project=project, runner=profile_runner)
+        # The profile knows the flight zone of the area (its height limit,
+        # its outline) and the drone restrictions found by the checks; the
+        # PDF sheet of the checks shows the profile computed.
+        self.profile = ProfilePage(
+            project=project,
+            runner=profile_runner,
+            zone=lambda: self.picker.zone(),
+            restriction_height=lambda: self._restriction_height(),
+        )
+        self.checks.extra_parts = lambda: self.profile.sheet_part()
         self.sections = QTabWidget()
         self.sections.addTab(self.offline, self.tr("Offline"))
         self.sections.setTabToolTip(
@@ -137,6 +146,17 @@ class ZonePage(QWidget):
     def hideEvent(self, event):  # noqa: N802 - Qt override
         super().hideEvent(event)
         self.picker.set_outline_visible(False)
+
+    def _restriction_height(self):
+        """The lowest height limit of the drone restrictions found by the
+        checks shown (over the area), or None."""
+        report = self.checks.report
+        if report is None:
+            return None
+        found = next(
+            (r for r in report.results if r.check == verification.RESTRICTIONS), None
+        )
+        return found.finding.facts.get("max_height_m") if found else None
 
     def shutdown(self) -> None:
         """The plugin is unloaded: downloads cancelled, outline and drawing

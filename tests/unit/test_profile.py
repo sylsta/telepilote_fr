@@ -175,3 +175,44 @@ def test_failures_are_reported_not_raised():
     assert result.surface is None and any("MNS" in e for e in result.errors)
     with pytest.raises(ValueError):
         profile.run(_flight()[:1], 50, Services())
+
+
+def test_height_limits():
+    assert profile.height_limit() == profile.HeightLimit(120, profile.LIMIT_OPEN)
+    assert profile.height_limit(150) == profile.HeightLimit(120, profile.LIMIT_OPEN)
+    assert profile.height_limit(80, 50) == profile.HeightLimit(
+        50, profile.LIMIT_RESTRICTION
+    )
+    assert profile.height_limit(60, None).source == profile.LIMIT_ZONE
+    # The drone climbs from 50 to 90 m above the take-off point while the
+    # ground rises 80 m (Services): from 50 m above the ground to 10 m.
+    result = profile.run(_flight((50, 90)), 50, Services())
+    assert result.above(40) and not result.above(60)
+    ((start, end, highest),) = result.spans_above(45)
+    assert start == 0 and 90 < end < 110
+    assert highest == pytest.approx(50)
+    assert result.spans_above(60) == []
+
+
+def test_zone_fit():
+    samples = profile.sample_path(_flight(), 50)
+    # A zone around the first 600 m of the path, its long sides 20 m away
+    # (about 0.00018° of latitude).
+    half = 0.00018
+    west, east = LON - 0.0003, LON + 0.0075
+    zone = [(west, LAT - half), (east, LAT - half), (east, LAT + half)]
+    zone.append((west, LAT + half))
+    fit = profile.zone_fit(samples, zone)
+    ((start, end, farthest),) = fit.outside
+    assert 590 < start < 620 and end == pytest.approx(samples[-1].distance_m)
+    assert 180 < farthest < 210  # the last waypoint, about 195 m out
+    # Inside, the last sample before leaving is close to the edge.
+    assert not fit.inside and fit.near_edge(10)
+    # A larger zone: inside, 20 m from its long sides at the closest.
+    far = EAST + 0.001
+    bigger = [(west, LAT - half), (far, LAT - half), (far, LAT + half)]
+    bigger.append((west, LAT + half))
+    inside = profile.zone_fit(samples, bigger)
+    assert inside.inside and inside.closest_m == pytest.approx(20, abs=1)
+    assert not inside.near_edge(10) and inside.near_edge(25)
+    assert profile.zone_fit(samples, zone[:2]) is None

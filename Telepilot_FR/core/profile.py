@@ -25,9 +25,16 @@ What is computed, along the path of one flight of the mission:
   distance from the start.
 
 The summary (:class:`Profile`) gives the highest and lowest height of the
-drone above the ground, its lowest clearance above the surface and whether
-it goes above the :data:`OPEN_MAX_HEIGHT_M` of the open category (120 m
-from the closest point of the surface of the earth). These figures come
+drone above the ground, its lowest clearance above the surface and where
+it goes above a height limit (:func:`height_limit`: the
+:data:`OPEN_MAX_HEIGHT_M` of the open category, 120 m from the closest
+point of the surface of the earth, or less: the height limit of the
+flight zone, or of a drone restriction found by the checks).
+
+:func:`zone_fit` tells whether the path stays inside the outline of a
+flight zone: where it leaves it, and how close to its edge it passes
+(:data:`ZONE_EDGE_MARGIN_M`). It needs no service: it is computed on the
+samples of the path. These figures come
 from data of a few metres of accuracy: they help to prepare a flight,
 they do not replace looking at the place.
 
@@ -79,6 +86,13 @@ OBSTACLE_BUFFER_M = 50.0
 OPEN_MAX_HEIGHT_M = 120.0
 
 #: Kinds of obstacle.
+#: Distance to the edge of a flight zone under which the path is said to
+#: pass close to it (accuracy of the positioning, drift in the wind).
+ZONE_EDGE_MARGIN_M = 10.0
+
+#: Where a height limit comes from (:class:`HeightLimit`).
+LIMIT_OPEN, LIMIT_ZONE, LIMIT_RESTRICTION = "open", "zone", "restriction"
+
 POWER_LINE = "power_line"
 STRUCTURE = "structure"
 
@@ -195,8 +209,114 @@ class Profile:
 
     def above_open_limit(self) -> bool:
         """True if the drone goes higher than the open category allows."""
+        return self.above(OPEN_MAX_HEIGHT_M)
+
+    def above(self, limit_m: float) -> bool:
+        """True if the drone goes higher than ``limit_m`` above the ground."""
         highest = self.max_above_ground()
-        return highest is not None and highest > OPEN_MAX_HEIGHT_M
+        return highest is not None and highest > limit_m
+
+    def spans_above(self, limit_m: float) -> list[tuple[float, float, float]]:
+        """``(from, to, highest)`` of each part of the path where the drone
+        is higher than ``limit_m`` above the ground (distances from the
+        start, height above the ground)."""
+        heights = self.above_ground()
+        return _spans(
+            self.samples,
+            [h if h is not None and h > limit_m else None for h in heights],
+        )
+
+
+@dataclass(frozen=True)
+class HeightLimit:
+    """The height limit of a flight above the ground, and where it comes
+    from (:data:`LIMIT_OPEN`, :data:`LIMIT_ZONE`, :data:`LIMIT_RESTRICTION`)."""
+
+    height_m: float
+    source: str = LIMIT_OPEN
+
+
+def height_limit(
+    zone_m: float | None = None, restriction_m: float | None = None
+) -> HeightLimit:
+    """The lowest of the limits that apply: the 120 m of the open category,
+    the height limit of the flight zone, and the lowest limit of the drone
+    restrictions found by the checks (an equal limit keeps the first)."""
+    found = [HeightLimit(OPEN_MAX_HEIGHT_M, LIMIT_OPEN)]
+    if zone_m:
+        found.append(HeightLimit(float(zone_m), LIMIT_ZONE))
+    if restriction_m:
+        found.append(HeightLimit(float(restriction_m), LIMIT_RESTRICTION))
+    return min(found, key=lambda limit: limit.height_m)
+
+
+@dataclass
+class ZoneFit:
+    """How the path fits in the outline of a flight zone.
+
+    :ivar outside: ``(from, to, farthest)`` of each part of the path out of
+        the zone (distances from the start; farthest from the edge, m).
+    :ivar closest_m: closest distance to the edge of the samples inside.
+    :ivar closest_at_m: where (distance from the start), or None.
+    """
+
+    outside: list[tuple[float, float, float]] = field(default_factory=list)
+    closest_m: float | None = None
+    closest_at_m: float | None = None
+
+    @property
+    def inside(self) -> bool:
+        return not self.outside
+
+    def near_edge(self, margin_m: float = ZONE_EDGE_MARGIN_M) -> bool:
+        """True if the path, inside, passes closer than ``margin_m`` to the
+        edge."""
+        return self.closest_m is not None and self.closest_m < margin_m
+
+
+def zone_fit(samples: Sequence[Sample], outline) -> ZoneFit | None:
+    """How the path of ``samples`` fits in ``outline`` (WGS 84 ``(lon,
+    lat)`` vertices of a flight zone); None if the outline has fewer than
+    three vertices."""
+    if len(outline) < 3 or not samples:
+        return None
+    ring = [lonlat_to_mercator(lon, lat) for lon, lat in outline]
+    out_values: list[float | None] = []
+    fit = ZoneFit()
+    for sample in samples:
+        x, y = lonlat_to_mercator(sample.lon, sample.lat)
+        edge = verification.outline_edge_distance(
+            x, y, ring
+        ) * verification.ground_scale(sample.lat)
+        if verification.inside_outline(x, y, ring):
+            out_values.append(None)
+            if fit.closest_m is None or edge < fit.closest_m:
+                fit.closest_m, fit.closest_at_m = edge, sample.distance_m
+        else:
+            out_values.append(edge)
+    fit.outside = _spans(samples, out_values)
+    return fit
+
+
+def _spans(samples, values) -> list[tuple[float, float, float]]:
+    """``(from, to, largest)`` of each run of samples whose value is not
+    None (distances from the start)."""
+    spans: list[tuple[float, float, float]] = []
+    start = largest = None
+    end = 0.0
+    for sample, value in zip(samples, values):
+        if value is None:
+            if start is not None:
+                spans.append((start, end, largest))
+                start = None
+            continue
+        if start is None:
+            start, largest = sample.distance_m, value
+        largest = max(largest, value)
+        end = sample.distance_m
+    if start is not None:
+        spans.append((start, end, largest))
+    return spans
 
 
 def _differences(a, b) -> list[float | None]:

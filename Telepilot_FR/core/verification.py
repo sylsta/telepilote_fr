@@ -497,6 +497,22 @@ def _outline_edges(outline):
     return list(zip(vertices, vertices[1:] + vertices[:1]))
 
 
+def inside_outline(x: float, y: float, outline) -> bool:
+    """True if the Web Mercator point (x, y) is inside ``outline``
+    (Web Mercator vertices, not closed)."""
+    return _in_outline(x, y, outline)
+
+
+def outline_edge_distance(x: float, y: float, outline) -> float:
+    """Distance from the Web Mercator point (x, y) to the edge of
+    ``outline``, in Web Mercator metres (times :func:`ground_scale` for
+    metres on the ground)."""
+    return min(
+        _segment_distance(x, y, ax, ay, bx, by)
+        for (ax, ay), (bx, by) in _outline_edges(outline)
+    )
+
+
 def meets_outline(geometry: Mapping[str, Any] | None, outline) -> bool:
     """True if the geometry meets the polygon of ``outline`` (vertices in
     the same coordinates): a vertex of it inside the polygon, a vertex of

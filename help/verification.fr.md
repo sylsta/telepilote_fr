@@ -101,7 +101,8 @@ jour du vol, le point ou la zone, le drone choisi, l'avertissement, un
 extrait de la carte du projet (ses couches visibles) avec le point ou la
 zone dessinés dessus, chaque vérification avec son statut en toutes
 lettres et sa source, et les démarches à prévoir avec leurs liens et
-leurs sources. Rien n'est redemandé aux services : relancez d'abord les
+leurs sources ; dans l'onglet Mission, le [profil](profile.md) du vol
+FlyPath quand il a été calculé. Rien n'est redemandé aux services : relancez d'abord les
 vérifications pour une fiche à jour. La carte est dessinée au moment de
 la fiche, à partir des couches affichées : les couches en ligne peuvent
 prendre un moment.

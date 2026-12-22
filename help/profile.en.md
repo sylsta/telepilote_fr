@@ -37,8 +37,11 @@ drone, with the obstacles met on the way.
 - **Obstacles** (red): the power lines crossed (dashed) and the point
   structures (pylons, antennas, wind turbines…) within 50 m of the path, as
   a bar of their height when the BD TOPO gives it;
-- **120 m above the ground** (orange, dashed), when the drone comes near
-  it: the limit of the open category.
+- **The height limit above the ground** (orange, dashed), when the drone
+  comes near it: the lowest of the 120 m of the open category, the height
+  limit of the [flight zone](zones.md) chosen as mission area, and the
+  lowest limit of the drone restrictions found by the
+  [checks](verification.md) of the area.
 
 Hover the chart to read the values at a point of the path.
 
@@ -47,9 +50,26 @@ Hover the chart to read the values at a point of the path.
 Under the chart: the length of the path and the altitude of the take-off
 point, the lowest and highest heights of the drone above the ground, the
 lowest clearance above the buildings and trees, and each obstacle with its
-distance from the start. A warning, in red, says when the drone goes
-higher than 120 m above the ground, when the ground or the surface is above
-it (a path that goes into a slope: terrain follow off), and a line says
-what could not be read.
+distance from the start; the height limit and where it comes from. A
+warning, in red, says where the drone goes higher than the limit (from
+where to where along the path, and how high), when the ground or the
+surface is above it (a path that goes into a slope: terrain follow off),
+and a line says what could not be read.
+
+## In the flight zone
+
+When the area of the Mission tab is a [flight zone](zones.md), the path
+is compared with its outline:
+
+- a warning, in red, for each part of the path out of the zone (from
+  where to where, and how far out);
+- otherwise a line says that the path stays inside the zone, and another
+  one when it passes closer than 10 m to its edge, to keep a margin for
+  the positioning and the wind.
+
+## In the PDF sheet
+
+The profile computed goes into the **PDF sheet** of the checks of the
+Mission tab, after the checks: the chart, the warnings and the summary.
 
 Nothing of FlyPath is changed: the mission is only read.

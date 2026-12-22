@@ -94,7 +94,9 @@ to attach to a file: day and time of the checks, day of the flight, the
 point or the area, the drone chosen, the warning, an extract of the map
 of the project (its visible layers) with the point or the area drawn on
 it, each check with its status in words and its source, and the
-procedures to plan with their links and sources. Nothing is asked to the
+procedures to plan with their links and sources; in the Mission tab, the
+[profile](profile.md) of the FlyPath flight when it was computed. Nothing
+is asked to the
 services again: run the checks again first to have a fresh sheet. The
 map is drawn when the sheet is made, from the layers shown: online
 layers may take a moment.
