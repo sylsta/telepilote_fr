@@ -127,7 +127,10 @@ is made, from the layers shown: online layers may take a moment.
 
 **Debrief 🙂** opens the [flight log](flights.md) on a new flight
 filled in from the checks shown: day of the flight, point or area, first
-commune found, drone chosen, worst result, and the PDF sheet if saved.
+commune found, drone chosen, worst result, and the PDF sheet if saved. For a
+[saved mission](mission.md#saving-a-mission), it is available without making
+the checks again: the result and the sheet are those kept with the mission, if
+the place has not changed.
 
 ## Procedures to plan
 

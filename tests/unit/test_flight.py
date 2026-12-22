@@ -176,3 +176,25 @@ def test_flight_from_checks():
         replace(report, zone_id="z1", zone_name="Vignes"), now=now
     )
     assert (zoned.place, zoned.zone_id, zoned.zone_name) == ("Vignes", "z1", "Vignes")
+
+
+def test_new_flight_from_a_mission():
+    """Without the checks: what the mission kept."""
+    from datetime import date, datetime, timedelta, timezone
+
+    from Telepilot_FR.core import checks
+    from Telepilot_FR.core.mission import POINT, ZONE, Place
+
+    now = datetime(2026, 12, 22, 9, 30, tzinfo=timezone(timedelta(hours=1)))
+    box = (3.86, 43.6, 3.88, 43.62)
+    place = Place(ZONE, 3.87, 43.61, box, "z", "Vignes")
+    kept = {"status": checks.LIMITED, "date": "2026-12-20T10:00:00", "day": "x"}
+    day = date(2026, 12, 21)
+    flight = flights.from_mission(day, place, MAVIC, "Alice", kept, "/x.pdf", now)
+    assert flight.start == "2026-12-21T09:30:00+01:00"
+    assert flight.place == flight.zone_name == "Vignes" and flight.area == box
+    assert (flight.lon, flight.lat, flight.pilot) == (3.87, 43.61, "Alice")
+    assert flight.checks_status == checks.LIMITED and flight.sheet == "/x.pdf"
+    point = flights.from_mission(day, Place(POINT, 3.8, 43.6), now=now)
+    assert point.area is None and point.lon == 3.8 and point.checks_status == ""
+    assert flights.from_mission(day, None, now=now).lon is None

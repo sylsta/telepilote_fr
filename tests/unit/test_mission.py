@@ -89,6 +89,15 @@ def test_order_and_flown():
     assert Flight.from_dict(flights[0].to_dict()).mission_id == "a"
 
 
+def test_to_debrief():
+    def of(day):
+        return Mission(name="x", day=day).is_to_debrief(TODAY)
+
+    assert of("2026-12-21") and of("2026-12-15")
+    assert not of("2026-12-22") and not of("2026-12-23")  # not over
+    assert not of("2026-12-14") and not of("")
+
+
 def test_procedures_of_the_zone_for_the_day():
     zone = FlightZone(name="Vignes", planned_from="2027-06-01")
     zone.add_procedure(rules.ZICAD, "Prison")

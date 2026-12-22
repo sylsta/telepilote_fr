@@ -513,21 +513,27 @@ class TelepiloteFrPlugin:
             self.zones_page.edit_procedures()
 
     def _log_flight(self, report, aircraft, sheet: str) -> None:
-        """Show the flight log, on a new flight filled in from checks."""
+        """Show the flight log, on a new flight filled in from checks, or from
+        the mission open."""
         if self.dock is None or getattr(self, "drones_tab", None) is None:
             return
-        if report is None:
+        header, missions = self.zone_page.header, self.zone_page.missions
+        if report is None and missions.current is None:
             return
         self.dock.show_page(self.drones_tab)
         self.drones_tab.show_log()
-        header = self.zone_page.header
+        if report is None:
+            self.drones_tab.log.new_from_mission(
+                self.zone_page.debrief(), header.category(), missions.mission_id()
+            )
+            return
         self.drones_tab.log.new_from_report(
             report,
             aircraft,
             sheet,
             header.pilot_name(),
             header.category(),
-            self.zone_page.missions.mission_id(),
+            missions.mission_id(),
         )
 
     def _repeat_flight(self, flight) -> None:

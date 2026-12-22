@@ -992,6 +992,11 @@ class FlightLogPage(QWidget):
         flight = flight_log.from_report(
             report, aircraft, sheet, pilot or preferences.user_name()
         )
+        return self.new_from_mission(flight, category, mission_id)
+
+    def new_from_mission(self, flight, category: str = "", mission_id: str = ""):
+        """A new flight filled in from the mission open."""
+        flight.pilot = flight.pilot or preferences.user_name()
         flight.category = category or flight.category
         flight.mission_id = mission_id
         return self.new_flight(flight)

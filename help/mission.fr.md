@@ -26,8 +26,11 @@ En haut de l'onglet, la liste **Mission** contient :
 
 - **Nouvelle mission** : rien n'est enregistré, l'onglet s'utilise tel quel ;
 - les missions **à venir** et pas encore volées, la plus proche d'abord ;
+- celles des 7 derniers jours sans vol dans le carnet, marquées
+  **(à débriefer)** ;
 - **Toutes les missions…** : une fenêtre avec aussi les missions passées ou
-  volées, un filtre, l'état des vérifications et le nombre de vols.
+  volées, un filtre (dont *Passées, sans vol noté*), l'état des vérifications
+  et le nombre de vols.
 
 **Enregistrer** garde le lieu, le jour, la catégorie, le drone et le
 télépilote. Une nouvelle mission demande son nom (proposé d'après le jour, la
@@ -38,7 +41,8 @@ grisé quand il n'y a rien à enregistrer. Changer de mission avec des
 changements non enregistrés propose de les garder.
 
 Le menu **⋯** : **Nom et notes…**, **Dupliquer pour un autre jour** (mêmes
-choix, et le même plan FlyPath s'il y en a un, dans une nouvelle mission), **Copier vers une autre bibliothèque…**,
+choix, et le même plan FlyPath s'il y en a un, dans une nouvelle mission ; tant
+qu'elle n'est pas enregistrée, changer de mission le demande), **Copier vers une autre bibliothèque…**,
 **Supprimer…** (les vols restent dans le carnet).
 
 !!! note "Les vérifications sont à refaire"
@@ -52,8 +56,11 @@ choix, et le même plan FlyPath s'il y en a un, dans une nouvelle mission), **Co
 - Une zone de vol ou un drone absents de vos bibliothèques (ceux de la
   bibliothèque personnelle d'un collègue) sont signalés : le lieu est alors
   celui gardé avec la mission.
-- **RETEX 🙂** rattache le vol à la mission ouverte. Une mission dont
-  un vol est noté quitte la liste ; elle reste dans **Toutes les missions…**.
+- **RETEX 🙂** rattache le vol à la mission ouverte. Au retour, ouvrez la
+  mission et cliquez dessus : le vol est rempli avec son jour, son lieu, son
+  drone, son télépilote et le résultat gardé, sans refaire les vérifications.
+  Une mission dont un vol est noté quitte la liste ; elle reste dans **Toutes
+  les missions…**.
 
 ### Les démarches de la zone de vol
 

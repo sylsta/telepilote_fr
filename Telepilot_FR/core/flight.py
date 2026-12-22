@@ -57,7 +57,7 @@ import csv
 import io
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -385,6 +385,44 @@ def from_report(
         area=tuple(round(v, 6) for v in area) if area else None,
         checks_status=report.worst(),
         checks_date=now_iso(),
+        sheet=sheet,
+    )
+
+
+def from_mission(
+    day: date,
+    place: Any,
+    aircraft: drone_rules.Drone | None = None,
+    pilot: str = "",
+    checks: dict[str, Any] | None = None,
+    sheet: str = "",
+    now: datetime | None = None,
+) -> Flight:
+    """A new flight filled in from a mission saved, whose checks are no longer
+    shown (it was opened again after the flight).
+
+    :param place: its place (core/mission.py ``Place``), or None.
+    :param checks: the last checks it keeps (``status``, ``date``).
+    """
+    now = (now or datetime.now().astimezone()).replace(second=0, microsecond=0)
+    checks = checks or {}
+    known = place is not None and place.lon is not None and place.lat is not None
+    return Flight.new(
+        datetime.combine(day, now.timetz()).isoformat(),
+        place.zone_name if place is not None else "",
+        aircraft,
+        pilot=pilot,
+        zone_id=place.zone_id if place is not None else "",
+        zone_name=place.zone_name if place is not None else "",
+        lon=round(place.lon, 6) if known else None,
+        lat=round(place.lat, 6) if known else None,
+        area=(
+            tuple(round(v, 6) for v in place.box)
+            if place is not None and place.box
+            else None
+        ),
+        checks_status=str(checks.get("status") or ""),
+        checks_date=str(checks.get("date") or ""),
         sheet=sheet,
     )
 

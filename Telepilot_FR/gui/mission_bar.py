@@ -8,13 +8,13 @@ Layout (narrow panel)::
     Checked on 2026-12-20: ⚠. Check again before the flight.
 
 * the list holds *New mission* (nothing saved: the tab works as well without
-  saving), then the missions to come and not flown yet, the nearest first;
-  the others are in **All missions…** (:class:`MissionsDialog`), with a
-  filter;
+  saving), then the missions to come and not flown yet, the nearest first,
+  then those of the last week without a flight in the log, *to debrief*; the
+  others are in **All missions…** (:class:`MissionsDialog`), with a filter;
 * **Save** writes the choices of the tab (place, day, category, drone,
   pilot) in the mission open, or asks the name and the library of a new one;
   it is greyed when nothing changed. Opening another mission with changes not
-  saved asks what to do with them;
+  saved, or a copy not saved yet, asks what to do with them;
 * ⋯: name and notes, duplicate for another day, copy to another library,
   delete, all missions;
 * the missions are files of the libraries (core/mission.py): a colleague's
@@ -147,7 +147,7 @@ class MissionDialog(QDialog):
 class MissionsDialog(QDialog):
     """Every mission of the libraries: to come, past, flown."""
 
-    COMING, PAST, EVERY = "coming", "past", "every"
+    COMING, PAST, DEBRIEF, EVERY = "coming", "past", "debrief", "every"
 
     def __init__(self, entries, flown, today: date, delete, parent=None):
         """
@@ -171,6 +171,7 @@ class MissionsDialog(QDialog):
         self.period_combo.addItem(self.tr("All"), self.EVERY)
         self.period_combo.addItem(self.tr("To come"), self.COMING)
         self.period_combo.addItem(self.tr("Past"), self.PAST)
+        self.period_combo.addItem(self.tr("Past, no flight logged"), self.DEBRIEF)
         row = QHBoxLayout()
         row.addWidget(self.search_edit, 1)
         row.addWidget(self.period_combo)
@@ -266,6 +267,9 @@ class MissionsDialog(QDialog):
                 entry = self._entry(row)[0]
                 coming = entry.ok and entry.item.is_upcoming(self._today)
                 hidden = hidden or coming != (period == self.COMING)
+                if period == self.DEBRIEF:
+                    done = not entry.ok or self._flown.get(entry.item.id)
+                    hidden = hidden or bool(done)
             row.setHidden(hidden)
 
     def _entry(self, row):
@@ -340,6 +344,7 @@ class MissionBar(QWidget):
         self._checks_place: tuple | None = None
         self._sheet = ""
         self._data: dict = {}  # data of other plugins to write (save_data)
+        self._copy_of = ""  # what the new mission is a copy of, not saved yet
         self._stale = ""  # who changed the mission open meanwhile
 
         self.combo = QComboBox()
@@ -352,9 +357,10 @@ class MissionBar(QWidget):
         )
         self.combo.setToolTip(
             self.tr(
-                "The missions to come, not flown yet, of your libraries. New "
-                "mission: nothing is saved until you click Save"
-            )
+                "The missions to come, not flown yet, of your libraries, then "
+                "those of the last {} days to debrief. New mission: nothing is "
+                "saved until you click Save"
+            ).format(missions.DEBRIEF_DAYS)
         )
         self.save_button = QPushButton(self.tr("Save"))
         self.save_button.setToolTip(
@@ -455,27 +461,34 @@ class MissionBar(QWidget):
         )
 
     def listed(self) -> list[Mission]:
-        """The missions of the list: to come and not flown, and the one
-        open."""
+        """The missions of the list: to come and not flown, those of the last
+        days to debrief, and the one open."""
         today = self._today()
         found = [
             e.item
             for e, _lib in self._entries
             if e.ok
             and not e.is_conflict
-            and e.item.is_upcoming(today)
+            and (e.item.is_upcoming(today) or self._to_debrief(e.item))
             and not self._flown.get(e.item.id)
         ]
         if self.current is not None and all(m.path != self.current.path for m in found):
             found.append(self.current)
         return missions.sort_missions(found, today)
 
+    def _to_debrief(self, mission: Mission) -> bool:
+        """Past for a few days, without a flight in the log."""
+        return mission.is_to_debrief(self._today()) and not self._flown.get(mission.id)
+
     def _fill(self) -> None:
         self.combo.blockSignals(True)
         self.combo.clear()
         self.combo.addItem(self.tr("New mission"), NEW)
         for mission in self.listed():
-            self.combo.addItem(mission.name, str(mission.path))
+            name = mission.name
+            if self._to_debrief(mission):
+                name = self.tr("{} (to debrief)").format(name)
+            self.combo.addItem(name, str(mission.path))
         self.combo.insertSeparator(self.combo.count())
         self.combo.addItem(self.tr("All missions…"), ALL)
         self._select_current()
@@ -556,6 +569,19 @@ class MissionBar(QWidget):
             count = self._flown.get(self.current.id, 0)
             if count:
                 lines.append(self.tr("{} flight(s) logged.").format(count))
+            elif self._to_debrief(self.current):
+                lines.append(
+                    self.tr(
+                        "Its day is over: add the flight with Debrief, or choose "
+                        "another day."
+                    )
+                )
+        elif self._copy_of:
+            lines.append(
+                self.tr("Copy of '{}': choose its day, then save it.").format(
+                    self._copy_of
+                )
+            )
         self.status_label.setText("\n".join(lines))
         self.status_label.setVisible(bool(lines))
         self.status_label.setToolTip(self.current.notes if saved else "")
@@ -580,6 +606,14 @@ class MissionBar(QWidget):
     def _leave(self) -> bool:
         """Before another mission: save the changes if the user wants to.
         False when they could not be saved."""
+        if self.current is None and self._copy_of:
+            # What it holds (a FlyPath plan) is nowhere in the tab.
+            if self._ask(
+                self.tr("Copy not saved"),
+                self.tr("Save the copy of '{}' first?").format(self._copy_of),
+            ):
+                return self.save() is not None
+            return True
         if not self.is_changed():
             return True
         if self._ask(
@@ -599,17 +633,23 @@ class MissionBar(QWidget):
         self._checks_place = None
         self._sheet = ""
         self._data = {}
+        self._copy_of = ""
 
     # ------------------------------------------------------------------
     # Open, new
     # ------------------------------------------------------------------
-    def new(self) -> None:
-        """No mission open: the choices of the tab stay, nothing is saved."""
+    def new(self, copy_of: str = "") -> None:
+        """No mission open: the choices of the tab stay, nothing is saved.
+
+        :param copy_of: the mission or flight they come from: they are not
+            left without asking.
+        """
         self.current = None
         self._library = None
         self._missing = []
         self._stale = ""
         self._forget_pending()
+        self._copy_of = copy_of
         self._set_baseline()
         self._fill()
         self.opened.emit()
@@ -703,10 +743,11 @@ class MissionBar(QWidget):
 
         :return: False if it was not saved (cancelled, or refused).
         """
+        before = dict(self._data)  # of a copy not saved yet
         self._data[key] = value
         if self.save() is not None:
             return True
-        self._data.pop(key, None)
+        self._data = before
         self.update_state()
         return False
 
@@ -716,6 +757,17 @@ class MissionBar(QWidget):
         data = dict(self.current.plugins) if self.current is not None else {}
         data.update(self._data)
         return {key: value for key, value in data.items() if value is not None}
+
+    def debrief_data(self) -> tuple[dict, str]:
+        """What the flight of the mission open takes of its last checks:
+        ``(status and date, PDF sheet)``, empty if they are those of another
+        place."""
+        if self.current is None or not self._same_place():
+            return {}, ""
+        return (
+            dict(self._checks or self.current.last_checks),
+            self._sheet or self.current.sheet,
+        )
 
     def _run_dialog(self, mission, libraries, default):
         """Name, notes and library asked; None when cancelled."""
@@ -838,13 +890,9 @@ class MissionBar(QWidget):
         if self.current is None or not self._leave():
             return
         name, kept = self.current.name, dict(self.current.plugins)
-        self.new()
+        self.new(copy_of=name)
         self._data = kept  # written when the copy is saved
         self.opened.emit()  # the data are shown
-        self.status_label.setText(
-            self.tr("Copy of '{}': choose its day, then save it.").format(name)
-        )
-        self.status_label.setVisible(True)
 
     def repeat(self, mission_id: str) -> list[str] | None:
         """Prepare again a mission already flown: a copy of it.

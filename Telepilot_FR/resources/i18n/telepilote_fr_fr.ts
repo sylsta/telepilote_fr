@@ -4795,6 +4795,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>No service answered (no network?): nothing could be checked. The result kept with the mission and the zone is not changed.</source>
         <translation>Aucun service n&apos;a répondu (pas de réseau ?) : rien n&apos;a pu être vérifié. Le résultat gardé avec la mission et la zone n&apos;est pas changé.</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="373"/>
+        <source>Add a flight to the flight log, filled in from these checks: point or area, drone, result, PDF sheet. For a saved mission, the checks need not be made again</source>
+        <translation>Ajouter un vol au carnet de vol, rempli à partir de ces vérifications : point ou zone, drone, résultat, fiche PDF. Pour une mission enregistrée, les vérifications ne sont pas à refaire</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>
@@ -7280,6 +7285,31 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Delete mission</source>
         <translation>Supprimer la mission</translation>
     </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="359"/>
+        <source>The missions to come, not flown yet, of your libraries, then those of the last {} days to debrief. New mission: nothing is saved until you click Save</source>
+        <translation>Les missions à venir, pas encore volées, de vos bibliothèques, puis celles des {} derniers jours à débriefer. Nouvelle mission : rien n&apos;est enregistré avant de cliquer sur Enregistrer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="490"/>
+        <source>{} (to debrief)</source>
+        <translation>{} (à débriefer)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="574"/>
+        <source>Its day is over: add the flight with Debrief, or choose another day.</source>
+        <translation>Son jour est passé : ajouter le vol avec RETEX, ou choisir un autre jour.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="612"/>
+        <source>Copy not saved</source>
+        <translation>Copie non enregistrée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="613"/>
+        <source>Save the copy of &apos;{}&apos; first?</source>
+        <translation>Enregistrer d&apos;abord la copie de « {} » ?</translation>
+    </message>
 </context>
 <context>
     <name>MissionDialog</name>
@@ -7390,6 +7420,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/mission_bar.py" line="236"/>
         <source>{} (conflict copy)</source>
         <translation>{} (copie en conflit)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="174"/>
+        <source>Past, no flight logged</source>
+        <translation>Passées, sans vol noté</translation>
     </message>
 </context>
 </TS>

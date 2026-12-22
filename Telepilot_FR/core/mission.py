@@ -99,6 +99,11 @@ _KNOWN_KEYS = {
 }
 
 
+#: Days during which a mission past and not flown stays in the list, to note
+#: its flight.
+DEBRIEF_DAYS = 7
+
+
 class MissionFormatError(ItemFormatError):
     """Raised when a dictionary (or a file) is not a valid mission."""
 
@@ -250,6 +255,12 @@ class Mission:
         """Today or later (a mission without a day too)."""
         day = self.date
         return day is None or day >= today
+
+    def is_to_debrief(self, today: date, days: int = DEBRIEF_DAYS) -> bool:
+        """Its day is over, since ``days`` at most: if no flight is logged for
+        it, there is one to note, or another day to give."""
+        day = self.date
+        return day is not None and 0 < (today - day).days <= days
 
     def forget_checks(self) -> None:
         self.last_checks = {}

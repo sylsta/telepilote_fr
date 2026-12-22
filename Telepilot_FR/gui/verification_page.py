@@ -227,9 +227,10 @@ def task_runner(area, day, sia_folder, on_done) -> None:
 class VerificationPage(QWidget):
     """Checks of the data at a take-off point, or over a mission area."""
 
-    #: "Debrief" clicked: ``(report, drone or None, sheet path or
+    #: "Debrief" clicked: ``(report or None, drone or None, sheet path or
     #: "")``; the plugin opens the flight log on a new flight filled in
-    #: from them (gui/flights_page.py).
+    #: from them, or from the mission open (:attr:`can_log`) without checks
+    #: of its place (gui/flights_page.py).
     logFlightRequested = pyqtSignal(object, object, str)  # noqa: N815
     #: Checks of a flight zone done: (zone id, worst status, "point" or
     #: "area", [(procedure code, label)…] of the procedures the zone keeps),
@@ -371,10 +372,14 @@ class VerificationPage(QWidget):
         self.log_button.setToolTip(
             self.tr(
                 "Add a flight to the flight log, filled in from these checks: "
-                "point or area, drone, result, PDF sheet"
+                "point or area, drone, result, PDF sheet. For a saved mission, "
+                "the checks need not be made again"
             )
         )
         self.log_button.setEnabled(False)
+        #: Whether a flight can be noted without checks shown (a mission is
+        #: open); set by the page.
+        self.can_log: Callable[[], bool] = lambda: False
         #: The last PDF sheet saved for the report shown ("" if none).
         self.last_sheet = ""
         summary_row = QHBoxLayout()
@@ -442,7 +447,9 @@ class VerificationPage(QWidget):
         self.pdf_button.clicked.connect(lambda: self.export_pdf())
         self.log_button.clicked.connect(
             lambda: self.logFlightRequested.emit(
-                self.report, self.drone(), self.last_sheet
+                self.current_report(),
+                self.drone(),
+                self.last_sheet if self.current_report() is not None else "",
             )
         )
         self.header.droneChanged.connect(lambda: self._drone_changed())
@@ -603,9 +610,8 @@ class VerificationPage(QWidget):
         self._show_stale()
 
     def _show_stale(self) -> None:
-        """Grey the results of another place, and say so; the PDF sheet and
-        the debrief wait for new checks. Back to that place, they are used
-        again."""
+        """Grey the results of another place, and say so; the PDF sheet waits
+        for new checks. Back to that place, they are used again."""
         stale = self.is_stale()
         if stale:
             name = self.report.zone_name
@@ -628,9 +634,11 @@ class VerificationPage(QWidget):
             self.cards_holder.setGraphicsEffect(None)
         self.stale_label.setVisible(stale)
         self.summary_label.setEnabled(not stale)
-        usable = self.report is not None and not stale
-        self.pdf_button.setEnabled(usable)
-        self.log_button.setEnabled(usable)
+        self.pdf_button.setEnabled(self.current_report() is not None)
+        self.update_log_button()
+
+    def update_log_button(self) -> None:
+        self.log_button.setEnabled(self.current_report() is not None or self.can_log())
 
     def reset(self) -> None:
         """Another mission: the checks shown, or still running, are those of
@@ -718,7 +726,7 @@ class VerificationPage(QWidget):
         self.contacts_label.setVisible(False)
         self.summary_label.setVisible(False)
         self.pdf_button.setEnabled(False)
-        self.log_button.setEnabled(False)
+        self.log_button.setEnabled(self.can_log())
 
     def show_report(self, report: verification.Report) -> None:
         """Stack one card per check, the most serious first, the sun last;
@@ -755,8 +763,6 @@ class VerificationPage(QWidget):
         self.summary_label.setVisible(bool(counts))
         self.show_procedures(report)
         self.show_contacts(report)
-        self.pdf_button.setEnabled(True)
-        self.log_button.setEnabled(True)
         self.status_label.setText(
             self.tr(
                 "Checked at {}, with the data of the services at that time. "

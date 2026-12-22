@@ -51,6 +51,7 @@ from qgis.PyQt.QtCore import QDate, pyqtSignal
 from qgis.PyQt.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 
 from Telepilot_FR.core import offline, profile, verification, zone_plan
+from Telepilot_FR.core.flight import Flight, from_mission
 from Telepilot_FR.core.mission import (
     AREA,
     LINE,
@@ -224,7 +225,10 @@ class ZonePage(QWidget):
         # Another flight zone: its day planned and its category.
         self.picker.changed.connect(lambda: self._place_changed())
         self.header.changed.connect(lambda: self._choices_changed())
+        # The flight of a mission saved can be noted without new checks.
+        self.checks.can_log = lambda: self.missions.current is not None
         self.missions.opened.connect(lambda: self.checks.reset())
+        self.missions.missionsListed.connect(lambda: self.checks.update_log_button())
         self.checks.checksDone.connect(
             lambda report: self.missions.record_checks(
                 report.worst(), report.day.isoformat()
@@ -368,8 +372,20 @@ class ZonePage(QWidget):
         missing = self.apply_mission(mission)
         if mission.place is None:
             missing.append(self.tr("The place of this flight is not known: choose it."))
-        self.missions.new()
+        self.missions.new(copy_of=flight.name)
         return missing
+
+    def debrief(self) -> Flight:
+        """The flight to note for the mission open, without checks shown."""
+        checked, sheet = self.missions.debrief_data()
+        return from_mission(
+            self.header.day(),
+            self._place(),
+            self.header.drone(),
+            self.header.pilot_name(),
+            checked,
+            sheet,
+        )
 
     @staticmethod
     def _place_of(flight) -> Place | None:

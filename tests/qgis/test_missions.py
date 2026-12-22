@@ -165,7 +165,8 @@ def test_checks_are_kept_but_not_their_results(world):
     # Another mission: the cards of the first are removed.
     assert page.checks.report is not None
     page.missions.new()
-    assert page.checks.report is None and not page.checks.log_button.isEnabled()
+    assert page.checks.report is None and not page.checks.pdf_button.isEnabled()
+    assert not page.checks.log_button.isEnabled()
 
 
 def test_leaving_with_changes(world):
@@ -250,6 +251,101 @@ def test_flown_and_past_missions_leave_the_list(world):
         assert page.missions.open(dialog.chosen)
     finally:
         destroy(dialog)
+
+
+def test_missions_of_the_last_days_are_to_debrief(world):
+    """The day after the flight: still in the list, and noted without making
+    the checks again."""
+    page = world.make()
+    bar = page.missions
+    page.picker.set_zone(world.zone)
+    page.checks.check()
+    paths = {}
+    for days in (1, 7, 8):
+        page.header.set_choices(
+            TODAY - timedelta(days=days), "A3", world.mavic.id, "Alice"
+        )
+        if days == 1:
+            page.checks.check()
+        paths[days] = bar.save()
+        bar.new()
+    names = _names(page)
+    assert len(names) == 4 and all(n.endswith("(to debrief)") for n in names[1:3])
+    assert str(TODAY - timedelta(days=1)) in names[1]
+
+    # A computer started again: no check shown.
+    page = world.make()
+    bar = page.missions
+    logged = []
+    page.checks.logFlightRequested.connect(lambda *args: logged.append(args))
+    assert not page.checks.log_button.isEnabled()
+    bar.open(paths[1])
+    assert "Its day is over" in bar.status_label.text()
+    assert page.checks.log_button.isEnabled() and page.checks.report is None
+    page.checks.log_button.click()
+    assert logged == [(None, world.mavic, "")]
+    flight = page.debrief()
+    assert flight.start[:10] == str(TODAY - timedelta(days=1))
+    assert flight.zone_id == world.zone.id and flight.place == "Vignes"
+    assert flight.pilot == "Alice" and flight.drone_id == world.mavic.id
+    assert flight.area and flight.lon is not None
+    assert flight.checks_status and flight.checks_date
+    # Elsewhere in the end: the checks of the mission are not its own.
+    page.picker.set_point(LON + 1, LAT)
+    flight = page.debrief()
+    assert flight.checks_status == "" and flight.area is None
+    assert flight.lon == pytest.approx(LON + 1) and flight.zone_id == ""
+
+    # Noted: no longer to debrief.
+    bar._leave = lambda: True
+    world.flights.append(SimpleNamespace(mission_id=bar.mission_id()))
+    bar.new()
+    bar.refresh()
+    assert len(_names(page)) == 3
+    dialog = MissionsDialog(bar._entries, bar._flown, TODAY, lambda *_: True)
+    try:
+        dialog.period_combo.setCurrentIndex(
+            dialog.period_combo.findData(MissionsDialog.DEBRIEF)
+        )
+        rows = [dialog.tree.topLevelItem(i) for i in range(3)]
+        assert [r.isHidden() for r in rows].count(False) == 2
+    finally:
+        destroy(dialog)
+
+
+def test_a_copy_not_saved_is_not_lost(world):
+    page = world.make()
+    bar = page.missions
+    asked = []
+    bar._ask = lambda title, text: asked.append(text) or world.answer
+    page.picker.set_zone(world.zone)
+    assert bar.save_data("other", {"plan": 1})
+    path = bar.current.path
+    bar.duplicate()
+    assert asked == [] and "choose its day" in bar.status_label.text()
+    page.header.day_edit.setDate(QDate.currentDate().addDays(5))
+    assert "choose its day" in bar.status_label.text()
+    # Another plugin keeps something else, then the user cancels.
+    dialog, bar._run_dialog = bar._run_dialog, lambda *_: None
+    assert not bar.save_data("other", {"plan": 2})
+    assert bar.plugin_data() == {"other": {"plan": 1}}
+    # Another mission chosen: asked; the name not given: it stays.
+    bar.combo.setCurrentIndex(bar.combo.findData(str(path)))
+    bar._picked()
+    assert len(asked) == 1 and "Save the copy of" in asked[0]
+    assert bar.current is None and bar.plugin_data() == {"other": {"plan": 1}}
+    bar._run_dialog = dialog
+    bar.combo.setCurrentIndex(bar.combo.findData(str(path)))
+    bar._picked()
+    assert bar.current.path == path and bar.count() == 2
+    # Refused: the other mission is opened, nothing more is asked.
+    bar.duplicate()
+    world.answer = False
+    bar.combo.setCurrentIndex(0)
+    bar._picked()
+    assert len(asked) == 3 and bar.plugin_data() == {}
+    bar._picked()
+    assert len(asked) == 3
 
 
 def test_duplicate_copy_delete(world):

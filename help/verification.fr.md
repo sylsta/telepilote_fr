@@ -134,7 +134,10 @@ prendre un moment.
 **RETEX 🙂** ouvre le [carnet de vol](flights.md) sur un nouveau vol
 rempli à partir des vérifications affichées : jour du vol, point ou zone,
 première commune trouvée, drone choisi, résultat le plus grave, et la
-fiche PDF si elle a été enregistrée.
+fiche PDF si elle a été enregistrée. Pour une
+[mission enregistrée](mission.md#enregistrer-une-mission), il est disponible
+sans refaire les vérifications : le résultat et la fiche sont ceux gardés avec
+la mission, si le lieu n'a pas changé.
 
 ## Démarches à prévoir
 

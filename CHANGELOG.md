@@ -33,6 +33,9 @@ Added: missions saved in the libraries, at the top of the Mission tab: place, da
 Added: other plugins can add a button to the Mission tab and keep their data in the mission: register_mission_action(), current_mission() and save_mission_data() (API version 7), for FlyPath Plus among others
 Fixed: checks were still used after another place was chosen: they are greyed and said to be those of another place, and neither the PDF sheet, the height limits of the profile nor the other plugins use them until the place is checked again
 Fixed: checks made without network replaced the last result kept with the mission and the flight zone by "could not be read"
+Added: missions of the last 7 days without a flight in the log stay in the list, marked (to debrief); All missions has a filter for the past ones without a flight
+Fixed: Debrief of a saved mission opened again no longer needs the checks to be made again
+Fixed: a copy of a mission (Duplicate, Fly it again) not saved yet was lost, with its FlyPath plan, when another mission was chosen: it is now asked
 Changed: in French, the texts of the interface use the infinitive instead of the imperative
 Changed: the themes of the Layers tab are folded when it opens; the box of each one tells whether some or all of its layers are ticked
 Added: Fly it again, in the flight log: the same flight prepared for another day in the Mission tab, with what other plugins keep in its mission (its FlyPath plan)

@@ -26,8 +26,11 @@ At the top of the tab, the **Mission** list holds:
 
 - **New mission**: nothing is saved, the tab works as it is;
 - the missions **to come** and not flown yet, the nearest first;
-- **All missions…**: a window with the past and flown ones too, a filter, the
-  state of the checks and the number of flights.
+- those of the last 7 days without a flight in the log, marked
+  **(to debrief)**;
+- **All missions…**: a window with the past and flown ones too, a filter
+  (*Past, no flight logged* among others), the state of the checks and the
+  number of flights.
 
 **Save** keeps the place, the day, the category, the drone and the pilot. A
 new mission asks its name (proposed from the day, the flight zone and the
@@ -37,7 +40,8 @@ sees the mission. The button is greyed when there is nothing to save. Opening
 another mission with changes not saved offers to keep them.
 
 The **⋯** menu: **Name and notes…**, **Duplicate for another day** (the same
-choices, and the same FlyPath plan if any, in a new mission), **Copy to another library…**, **Delete…** (the
+choices, and the same FlyPath plan if any, in a new mission; until it is saved,
+opening another mission asks what to do with it), **Copy to another library…**, **Delete…** (the
 flights stay in the log).
 
 !!! note "The checks are to be made again"
@@ -51,8 +55,10 @@ flights stay in the log).
 - A flight zone or a drone that is not in your libraries (those of the
   personal library of a colleague) is said: the place is then the one kept
   with the mission.
-- **Debrief 🙂** links the flight to the mission open. A mission with a
-  flight logged leaves the list; it stays in **All missions…**.
+- **Debrief 🙂** links the flight to the mission open. Back from the field,
+  open the mission and click it: the flight is filled in with its day, place,
+  drone, pilot and the result kept, without making the checks again. A mission
+  with a flight logged leaves the list; it stays in **All missions…**.
 
 ### The procedures of the flight zone
 
