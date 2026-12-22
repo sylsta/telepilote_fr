@@ -46,6 +46,7 @@ Fixed: texts still naming the former Download page or the Layers "page" (setting
 Fixed: an answer of Open-Meteo arriving after the plugin was unloaded (wind forecast, wind map) is ignored instead of reaching a destroyed page
 Changed: the Zone tab is renamed Mission, to tell the area of a mission from the flight zones to come
 Fixed: near an aerodrome, the heights of the drone restriction map are counted from the reference altitude of the aerodrome written in its remark, not from the ground (arrêté « espace »; DSAC guides, annex 4): the checks say so, and the Profile keeps the drone under that altitude along the path, which leaves less height above a ground higher than the aerodrome (warning: from where to where, and by how much); the heights without a reference altitude (control zones, military low flying areas) are still counted from the ground
+Fixed: procedure in an agglomeration: since 1 January 2026 (arrêté of 23 December 2025), the open category allows a flight for a professional activity there, declared to the prefect 10 to 30 working days before the first day of the flights (CERFA 15476, AlphaTango in the specific category); the procedure said such flights belonged to the specific category
 
 ## 0.1.2 - 2026-12-19
 

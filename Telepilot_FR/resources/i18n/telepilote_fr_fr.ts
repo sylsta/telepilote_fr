@@ -3611,16 +3611,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Agglomération</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="1033"/>
-        <source>In the open category, flying in public space in an agglomeration is forbidden: such flights belong to the specific category.</source>
-        <translation>En catégorie Ouverte, le vol en espace public en agglomération est interdit : ces vols relèvent de la catégorie Spécifique.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="1038"/>
-        <source>Questions and answers of the DGAC</source>
-        <translation>Questions-réponses de la DGAC</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="1042"/>
         <source>Distance to residential areas</source>
         <translation>Distance aux zones d&apos;habitation</translation>
@@ -3929,6 +3919,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/verification_page.py" line="937"/>
         <source>Near an aerodrome, {:.0f} m above its reference altitude of {:.0f} m: at most {:.0f} m of altitude, whatever the ground (less above a ground higher than the aerodrome).</source>
         <translation>Près d&apos;un aérodrome, {:.0f} m au-dessus de son altitude de référence de {:.0f} m : au plus {:.0f} m d&apos;altitude, quel que soit le sol (moins au-dessus d&apos;un sol plus haut que l&apos;aérodrome).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1287"/>
+        <source>In an agglomeration, or less than 50 m from it, the open category allows only a flight for a professional activity, declared to the prefect: from {} to {} working days before the first day of the flights (Sundays and public holidays not counted), with the CERFA 15476 form (on AlphaTango in the specific category). The prefect may forbid it or set conditions. For leisure, never in public space there.</source>
+        <translation>En agglomération, ou à moins de 50 m, la catégorie Ouverte ne permet qu&apos;un vol pour une activité professionnelle, déclaré au préfet : de {} à {} jours ouvrables avant le premier jour des vols (sans compter les dimanches et jours fériés), avec le formulaire CERFA 15476 (sur AlphaTango en catégorie spécifique). Le préfet peut l&apos;interdire ou l&apos;encadrer. En loisir, jamais en espace public.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1296"/>
+        <source>Declaration in a populated area (CERFA 15476)</source>
+        <translation>Déclaration en zone peuplée (CERFA 15476)</translation>
     </message>
 </context>
 <context>

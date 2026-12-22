@@ -30,9 +30,18 @@ Rules (December 2026):
   the dataset;
 * **flight prohibited** on the restriction map of the open category:
   outside the open category only (specific category, DGAC);
-* **agglomeration**: in the open category, flying in public space in an
-  agglomeration is forbidden; such flights belong to the specific
-  category;
+* **agglomeration** (read on 22 December 2026): in the open category, a
+  flight in an agglomeration, or less than 50 m from it, is only for a
+  professional activity (open category reflex sheet), declared to the
+  prefect beforehand: since 1 January 2026 (arrêté of 23 December 2025
+  amending the arrêté « espace »), the flights in a populated area or an
+  agglomeration are declared for a first day of flights at least 10 and
+  at most 30 working days after the declaration (Sundays and public
+  holidays not counted), with the CERFA 15476 form in the open category
+  or on AlphaTango in the specific category; without an answer the flight
+  may take place, but the prefect may forbid or restrict it (DSAC guide
+  of the specific category, § 19.5; page of the prefecture of the
+  Alpes-Maritimes). For leisure, never in public space there;
 * **150 m of residential areas** (A3): with a C0 or C1 drone, the A1
   subcategory (no overflight of gatherings; overflight of people
   tolerated in C0, accidental only in C1); with a C2 drone and the A2
@@ -88,9 +97,12 @@ SOURCES: dict[str, tuple[str, str]] = {
         "transports)",
         "https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-specifique",
     ),
-    "faq": (
-        "FAQ Transition européenne UAS (DGAC)",
-        "https://www.ecologie.gouv.fr/sites/default/files/documents/FAQ_Transition_europeenne_UAS.pdf",
+    "populated": (
+        "Déclaration préalable au vol en zone peuplée (CERFA 15476, "
+        "Service-Public.fr) ; guide DSAC catégorie spécifique du 9 mars 2026, "
+        "§ 19.5 ; arrêté du 23 décembre 2025 modifiant l'arrêté « espace », "
+        "lu le 22 décembre 2026",
+        "https://entreprendre.service-public.fr/vosdroits/R42699",
     ),
     "zicad": (
         "Demande d'autorisation dérogatoire ZICAD (démarche numérique, Haut "
@@ -177,6 +189,13 @@ ZICAD_NOTICE_DAYS = 60
 NIGHT_NOTICE_DAYS = 30
 #: Notice of a request to the ONF (days).
 ONF_NOTICE_DAYS = 60
+#: Declaration to the prefect of the flights in a populated area or an
+#: agglomeration: the first day of the flights comes at least
+#: PREFECT_NOTICE_WORKING_DAYS and at most PREFECT_NOTICE_MAX_WORKING_DAYS
+#: working days after the declaration (Sundays and public holidays not
+#: counted).
+PREFECT_NOTICE_WORKING_DAYS = 10
+PREFECT_NOTICE_MAX_WORKING_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -287,7 +306,16 @@ def procedures(
             "agglom" in _text(item.get("remark")).lower() for item in restrictions.items
         ):
             out.append(
-                Procedure(AGGLOMERATION, checks.LIMITED, {}, SOURCES["faq"][1], "faq")
+                Procedure(
+                    AGGLOMERATION,
+                    checks.LIMITED,
+                    {
+                        "days_min": PREFECT_NOTICE_WORKING_DAYS,
+                        "days_max": PREFECT_NOTICE_MAX_WORKING_DAYS,
+                    },
+                    SOURCES["populated"][1],
+                    "populated",
+                )
             )
 
     residential = found.get(verification.RESIDENTIAL)

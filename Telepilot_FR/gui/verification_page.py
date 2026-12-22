@@ -1285,11 +1285,21 @@ class VerificationPage(QWidget):
             return (
                 self.tr("Agglomeration"),
                 self.tr(
-                    "In the open category, flying in public space in an "
-                    "agglomeration is forbidden: such flights belong to the "
-                    "specific category."
-                ),
-                [(self.tr("Questions and answers of the DGAC"), link, link)],
+                    "In an agglomeration, or less than 50 m from it, the open "
+                    "category allows only a flight for a professional activity, "
+                    "declared to the prefect: from {} to {} working days before "
+                    "the first day of the flights (Sundays and public holidays "
+                    "not counted), with the CERFA 15476 form (on AlphaTango in "
+                    "the specific category). The prefect may forbid it or set "
+                    "conditions. For leisure, never in public space there."
+                ).format(facts.get("days_min"), facts.get("days_max")),
+                [
+                    (
+                        self.tr("Declaration in a populated area (CERFA 15476)"),
+                        link,
+                        link,
+                    )
+                ],
             )
         if code == procedures.A3_DISTANCE:
             return (

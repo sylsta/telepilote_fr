@@ -112,7 +112,7 @@ commune found, drone chosen, worst result, and the PDF sheet if saved.
 Under the checks, **Procedures to plan** lists what follows from what was
 found and from the drone chosen, each with the link to the official page
 and, in its tooltip, the source it was read in and the day (21 December
-2026). They are reminders for the open category, never an authorisation:
+2026; 22 December for the agglomeration). They are reminders for the open category, never an authorisation:
 the regulations change, and only the official texts count.
 
 | Found | Procedure | Source |
@@ -123,7 +123,7 @@ the regulations change, and only the official texts count.
 | Public forest | pictures for broadcast or commercial use (or any communication): written agreement of the ONF, obtained before any other request, asked at least two months before; private pictures exempt; local rules may forbid take-off or flight (reserves, Natura 2000) | [ONF procedure, forests of eastern Île-de-France](https://demarche.numerique.gouv.fr/commencer/gestiondesautorisationsenforet); elsewhere, the ONF agency of the forest |
 | UAS zone with conditions or prohibited | its conditions and its authority, from the dataset | SIA |
 | Flight prohibited on the restriction map | only outside the open category (specific category) | [specific category](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-specifique) |
-| Agglomeration (remark of the map) | flying in public space in an agglomeration is forbidden in the open category | [DGAC questions and answers](https://www.ecologie.gouv.fr/sites/default/files/documents/FAQ_Transition_europeenne_UAS.pdf) |
+| Agglomeration (remark of the map) | in an agglomeration or less than 50 m from it, the open category allows only a flight for a professional activity, declared to the prefect from 10 to 30 working days before the first day of the flights (Sundays and public holidays not counted; CERFA 15476, AlphaTango in the specific category; arrêté of 23 December 2025); the prefect may forbid it or set conditions; for leisure, never in public space there | [CERFA 15476](https://entreprendre.service-public.fr/vosdroits/R42699), [DSAC guide of the specific category, § 19.5](https://www.ecologie.gouv.fr/sites/default/files/documents/Guide_categorie_Specifique_0.pdf) |
 | Residential area closer than 150 m | by class: A1 with C0 or C1; A2 with C2 and the A2 certificate (30 m from uninvolved people, 5 m in low speed mode); otherwise A3 needs the 150 m | [open category](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-ouverte) |
 | Always | no flight at night in the open category; derogation of the prefect at least 30 days before | [open category sheet](https://www.ecologie.gouv.fr/sites/default/files/documents/Fiche_Reflexe_categorie_Ouverte.pdf) |
 | Always | orders of the prefect: some departments make take-off and flight in natural areas subject to authorisation (for example the [order of the Ariège of 28 July 2026](https://www.parc-pyrenees-ariegeoises.fr/wp-content/uploads/2026/08/2026_AP_ARIEGE_reglementation-survol-drones-espaces-nat.pdf): massifs above 1,000 m, reserves, Natura 2000), and temporary bans are taken (prisons, events), published in the collection of administrative acts of the prefecture and in no dataset; the departments of the communes and forests found are named | [the prefectures](https://www.interieur.gouv.fr/prefectures) |

@@ -87,6 +87,10 @@ def test_every_procedure_has_a_dated_source():
         assert procedure.source in procedures.SOURCES
     by_code = {p.code: p for p in found}
     assert by_code["zicad"].facts == {"sites": ["Prison"], "days": 60}
+    # In an agglomeration: a professional flight declared to the prefect 10
+    # to 30 working days before (arrêté of 23 December 2025).
+    assert by_code["agglomeration"].facts == {"days_min": 10, "days_max": 30}
+    assert by_code["agglomeration"].source == "populated"
     assert by_code["park_core"].facts["name"] == "Cévennes"
     assert by_code["park_core"].link == "u"
     assert by_code["sia_zone"].link == "https://x"
