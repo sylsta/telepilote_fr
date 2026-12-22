@@ -340,7 +340,11 @@ def procedures(
                 )
             )
 
-        military = _military_notice(restrictions.items, aircraft)
+        military = _military_notice(
+            restrictions.items,
+            aircraft,
+            forbidden=restrictions.status == checks.FORBIDDEN,
+        )
         if military is not None:
             out.append(military)
 
@@ -394,10 +398,20 @@ def procedures(
     return out
 
 
-def _military_notice(items, aircraft: drone.Drone | None) -> Procedure | None:
+def _military_notice(
+    items, aircraft: drone.Drone | None, forbidden: bool = False
+) -> Procedure | None:
     """The notification to the armed forces, when a restriction of the map
     asks for it (its remark) and the drone is heavier than
-    :data:`MILITARY_MASS_G` or not known."""
+    :data:`MILITARY_MASS_G` or not known.
+
+    The map is one layer of polygons, each with one limit and one remark: a
+    place forbidden for another reason (aerodrome, sensitive site, low
+    altitude network) may also lie in a military low flying area, so this
+    procedure and :data:`OPEN_FORBIDDEN` can both be listed. ``forbidden``
+    (the flight is prohibited here, or over a part of the area) makes the
+    page say that the notification does not lift the prohibition.
+    """
     if not any(
         "notification préalable" in _text(item.get("remark")).lower() for item in items
     ):
@@ -413,6 +427,7 @@ def _military_notice(items, aircraft: drone.Drone | None) -> Procedure | None:
             "days": MILITARY_NOTICE_DAYS,
             "hour": MILITARY_NOTICE_HOUR,
             "hours": MILITARY_NOTICE_HOURS,
+            "forbidden": forbidden,
         },
         SOURCES["military"][1],
         "military",

@@ -4270,6 +4270,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>A drone of more than {} g is notified beforehand to the armed forces on AlphaTango: at the earliest {} days before the flight at {}:00, at the latest on its day at {}:00 (Paris time), {} hours at most per notification. The areas are active Monday to Friday; the other restrictions still apply.</source>
         <translation>Un drone de plus de {} g est notifié au préalable au ministère des Armées sur AlphaTango : au plus tôt {} jours avant le vol à {} h, au plus tard le jour même à {} h (heure de Paris), {} heures au plus par notification. Les zones sont actives du lundi au vendredi ; les autres restrictions restent applicables.</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1295"/>
+        <source>If the prohibition comes from the military very low altitude network (RTBA), it applies only during its hours of activity, published the day before (AZBA maps of the SIA, or 0800 24 54 66).</source>
+        <translation>Si l&apos;interdiction vient du réseau militaire à très basse altitude (RTBA), elle ne vaut que pendant ses horaires d&apos;activité, publiés la veille (cartes AZBA du SIA, ou 0800 24 54 66).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1338"/>
+        <source>This notification does not lift a prohibition of the restriction map: it comes on top of what the specific category requires there.</source>
+        <translation>Cette notification ne lève pas une interdiction de la carte des restrictions : elle s&apos;ajoute à ce que la catégorie Spécifique exige à cet endroit.</translation>
+    </message>
 </context>
 <context>
     <name>PointPage</name>

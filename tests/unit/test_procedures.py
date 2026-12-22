@@ -193,7 +193,13 @@ def test_military_low_flying_area():
     )
     found = procedures.procedures(report)
     military = next(p for p in found if p.code == procedures.MILITARY_NOTICE)
-    assert military.facts == {"mass_g": 900, "days": 2, "hour": 4, "hours": 12}
+    assert military.facts == {
+        "mass_g": 900,
+        "days": 2,
+        "hour": 4,
+        "hours": 12,
+        "forbidden": False,
+    }
     assert military.source == "military"
     heavy = Drone(name="Matrice", mass_g=3800)
     light = Drone(name="Mini", mass_g=249)
@@ -202,3 +208,24 @@ def test_military_low_flying_area():
         procedures.procedures(report, light)
     )
     assert procedures.MILITARY_NOTICE not in _codes(procedures.procedures(_report()))
+
+
+def test_military_area_where_the_map_prohibits_the_flight():
+    """Both procedures are listed: the map is one layer, so a place forbidden
+    for another reason may lie in a military low flying area."""
+    report = _report(
+        restrictions=checks.drone_restrictions(
+            [
+                {
+                    "limite": "Vol interdit *",
+                    "remarque": "Notification préalable obligatoire pour les "
+                    "aéronefs de masse supérieure à 900g",
+                }
+            ]
+        )
+    )
+    found = procedures.procedures(report)
+    codes = _codes(found)
+    assert procedures.OPEN_FORBIDDEN in codes
+    military = next(p for p in found if p.code == procedures.MILITARY_NOTICE)
+    assert military.facts["forbidden"]

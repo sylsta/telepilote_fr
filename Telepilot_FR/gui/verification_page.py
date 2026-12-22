@@ -1290,6 +1290,13 @@ class VerificationPage(QWidget):
                     "Flight prohibited here in the open category (restriction "
                     "map): only possible in the specific category, with a "
                     "declaration or an authorisation of the DGAC."
+                )
+                + " "
+                + self.tr(
+                    "If the prohibition comes from the military very low "
+                    "altitude network (RTBA), it applies only during its hours "
+                    "of activity, published the day before (AZBA maps of the "
+                    "SIA, or 0800 24 54 66)."
                 ),
                 [(self.tr("Specific category"), link, link)],
             )
@@ -1314,21 +1321,28 @@ class VerificationPage(QWidget):
                 ],
             )
         if code == procedures.MILITARY_NOTICE:
+            text = self.tr(
+                "A drone of more than {} g is notified beforehand to the armed "
+                "forces on AlphaTango: at the earliest {} days before the "
+                "flight at {}:00, at the latest on its day at {}:00 (Paris "
+                "time), {} hours at most per notification. The areas are "
+                "active Monday to Friday; the other restrictions still apply."
+            ).format(
+                facts.get("mass_g"),
+                facts.get("days"),
+                facts.get("hour"),
+                facts.get("hour"),
+                facts.get("hours"),
+            )
+            if facts.get("forbidden"):
+                text += " " + self.tr(
+                    "This notification does not lift a prohibition of the "
+                    "restriction map: it comes on top of what the specific "
+                    "category requires there."
+                )
             return (
                 self.tr("Military low flying area"),
-                self.tr(
-                    "A drone of more than {} g is notified beforehand to the armed "
-                    "forces on AlphaTango: at the earliest {} days before the "
-                    "flight at {}:00, at the latest on its day at {}:00 (Paris "
-                    "time), {} hours at most per notification. The areas are "
-                    "active Monday to Friday; the other restrictions still apply."
-                ).format(
-                    facts.get("mass_g"),
-                    facts.get("days"),
-                    facts.get("hour"),
-                    facts.get("hour"),
-                    facts.get("hours"),
-                ),
+                text,
                 [(self.tr("AlphaTango"), link, link)],
             )
         if code == procedures.A3_DISTANCE:
