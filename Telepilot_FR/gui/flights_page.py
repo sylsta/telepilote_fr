@@ -397,9 +397,12 @@ class FlightDialog(QDialog):
         name = self.pilot_edit.text().strip()
         pilot = find_by_name(self._pilots, name) if self._pilots else None
         if pilot is not None and category:
-            code = pilot.issue(category, on, drone.class_mark if drone else "")
+            mark = drone.class_mark if drone else ""
+            code = pilot.issue(category, on, mark)
             if code:
-                issues.append(messages.pilot_issue_text(code, pilot.name, category))
+                issues.append(
+                    messages.pilot_issue_text(code, pilot.name, category, mark)
+                )
         elif name and self._pilots and category in deadlines.COVERS:
             issues.append(
                 self.tr(

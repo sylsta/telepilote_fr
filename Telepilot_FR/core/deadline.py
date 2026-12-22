@@ -9,7 +9,8 @@ state`) is *expired*, *soon* (within :data:`WARN_DAYS`), *valid*, or
 *no date* when its end of validity is not known.
 
 Kinds of the remote pilots (France, read on 22 December 2026 in the map of
-the theoretical exams of the DGAC, :data:`SOURCES`):
+the theoretical exams of the DGAC and in the DSAC guide of the specific
+category, :data:`SOURCES`):
 
 * **OPEN A1/A3**: certificate of the online training and exam on
   AlphaTango, for the subcategories A1 and A3, valid 5 years;
@@ -17,13 +18,22 @@ the theoretical exams of the DGAC, :data:`SOURCES`):
   practical self-training and the additional exam), for A2 and, by
   equivalence, A1 and A3, valid 5 years;
 * **CATS**, theoretical certificate of the standard scenarios (STS) of the
-  specific category, valid 5 years;
-* **CATT**, the former national theoretical certificate, and a
-  *practical training* certificate, with no validity known here;
-* *other*.
+  specific category, valid 5 years (guide, § 13.2);
+* **practical training STS-01** and **STS-02**: the certificate of
+  practical training given by a training centre declared to the DSAC,
+  which names the scenario (the programmes differ, guide § 13.3). A
+  flight in a standard scenario needs the CATS *and* the practical
+  training of its scenario (§ 15.1): STS-01 with a C5 drone, STS-02 with a
+  C6 drone; no validity is given;
+* **CATT**, the former national theoretical certificate: no longer valid
+  since 1 January 2026, with the national scenarios S-1 to S-3 and their
+  practical trainings (§ 2.2 and § 13.2; New Caledonia apart); kept for
+  the record, it covers nothing here;
+* *practical training* of another kind, and *other*: no validity known.
 
-Kinds of the drones: liability **insurance**, AlphaTango
-**registration**, **maintenance**, *other*: their dates are the team's.
+Kinds of the drones: liability **insurance**, AlphaTango **registration**
+(valid 5 years, guide § 9.2), **maintenance**, *other*: their dates are
+the team's.
 
 :func:`pilot_issue` says whether a pilot holds a valid certificate for the
 category of a flight on its day, and :func:`expired_on` which papers of a
@@ -50,25 +60,44 @@ OPEN_A1_A3, OPEN_A2, CATS, CATT, PRACTICAL = (
     "catt",
     "practical",
 )
+#: Practical training of the standard scenarios, one kind per scenario.
+PRACTICAL_STS01, PRACTICAL_STS02 = "practical_sts01", "practical_sts02"
 # Kinds of the papers of the drones.
 INSURANCE, REGISTRATION, MAINTENANCE = "insurance", "registration", "maintenance"
 OTHER = "other"
 
-PILOT_KINDS = (OPEN_A1_A3, OPEN_A2, CATS, CATT, PRACTICAL, OTHER)
+PILOT_KINDS = (
+    OPEN_A1_A3,
+    OPEN_A2,
+    CATS,
+    PRACTICAL_STS01,
+    PRACTICAL_STS02,
+    CATT,
+    PRACTICAL,
+    OTHER,
+)
 DRONE_KINDS = (INSURANCE, REGISTRATION, MAINTENANCE, OTHER)
 
-#: Validity of a certificate, in years from the day it was obtained (an
-#: end of validity is proposed from it, the user can change it).
-VALIDITY_YEARS = {OPEN_A1_A3: 5, OPEN_A2: 5, CATS: 5}
+#: Validity of a certificate or paper, in years from the day it was
+#: obtained (an end of validity is proposed from it, the user can change
+#: it).
+VALIDITY_YEARS = {OPEN_A1_A3: 5, OPEN_A2: 5, CATS: 5, REGISTRATION: 5}
 
-#: Certificates covering each category of operation of the flight log
-#: (core/flight.py CATEGORIES); the others have no rule here.
+#: Theoretical certificates covering each category of operation of the
+#: flight log (core/flight.py CATEGORIES); the others have no rule here.
 COVERS = {
     "A1": (OPEN_A1_A3, OPEN_A2),
     "A3": (OPEN_A1_A3, OPEN_A2),
     "A2": (OPEN_A2,),
     "STS": (CATS,),
 }
+
+#: Standard scenario of a flight in the STS category, by the class of its
+#: drone: STS-01 with a C5 drone, STS-02 with a C6 drone (guide § 4).
+STS_BY_CLASS = {"C5": "STS-01", "C6": "STS-02"}
+
+#: Practical training needed by each standard scenario, besides the CATS.
+PRACTICAL_FOR = {"STS-01": (PRACTICAL_STS01,), "STS-02": (PRACTICAL_STS02,)}
 
 #: Days before the end of validity from which a deadline is *soon*.
 WARN_DAYS = 60
@@ -80,6 +109,7 @@ STATES = (EXPIRED, SOON, NO_DATE, VALID)
 
 # Issues of a pilot for a flight (pilot_issue).
 NO_CERTIFICATE, CERTIFICATE_EXPIRED = "no_certificate", "certificate_expired"
+NO_PRACTICAL, PRACTICAL_EXPIRED = "no_practical", "practical_expired"
 
 #: Where the validity of the certificates was read, and when.
 SOURCES = {
@@ -87,6 +117,11 @@ SOURCES = {
         "DGAC – Cartographie des examens théoriques de télépilote",
         "https://www.ecologie.gouv.fr/sites/default/files/documents/"
         "Cartographie_examens_theoriques_telepilotes_0.pdf",
+    ),
+    "dsac_specific": (
+        "Guide DSAC – Catégorie spécifique, édition 2 version 1.1 du 9 mars 2026",
+        "https://www.ecologie.gouv.fr/sites/default/files/documents/"
+        "Guide_categorie_Specifique_0.pdf",
     ),
 }
 CHECKED = date(2026, 12, 22)
@@ -212,20 +247,49 @@ def expired_on(deadlines: Iterable[Deadline], on: date) -> list[Deadline]:
     return [d for d in deadlines if d.state(on, 0) == EXPIRED]
 
 
+def sts_scenario(drone_class: str) -> str:
+    """The standard scenario flown with a drone of ``drone_class``
+    ("STS-01", "STS-02"), or "" when the class says nothing."""
+    return STS_BY_CLASS.get((drone_class or "").strip().upper(), "")
+
+
+def _lacks(held: list[Deadline], on: date, missing: str, expired: str) -> str | None:
+    if not held:
+        return missing
+    if all(d.state(on, 0) == EXPIRED for d in held):
+        return expired
+    return None
+
+
 def pilot_issue(
     deadlines: Iterable[Deadline], category: str, on: date, drone_class: str = ""
 ) -> str | None:
     """Whether a pilot holding ``deadlines`` lacks a valid certificate for
     a flight of ``category`` on ``on``: :data:`NO_CERTIFICATE`,
-    :data:`CERTIFICATE_EXPIRED`, or None (covered, or no rule for the
-    category: PDRA, authorisation; or a C0 drone in A1, for which the
-    training is only recommended)."""
+    :data:`CERTIFICATE_EXPIRED` (the theoretical certificate),
+    :data:`NO_PRACTICAL`, :data:`PRACTICAL_EXPIRED` (the practical
+    training of the standard scenario, STS only: the one of the scenario
+    of the drone, C5 for STS-01 and C6 for STS-02, or either when the class
+    says nothing), or None (covered, or no rule for the category: PDRA,
+    authorisation; or a C0 drone in A1, for which the training is only
+    recommended)."""
     kinds = COVERS.get(category)
     if not kinds or (category == "A1" and drone_class == "C0"):
         return None
-    held = [d for d in deadlines if d.kind in kinds]
-    if not held:
-        return NO_CERTIFICATE
-    if all(d.state(on, 0) == EXPIRED for d in held):
-        return CERTIFICATE_EXPIRED
-    return None
+    deadlines = list(deadlines)
+    issue = _lacks(
+        [d for d in deadlines if d.kind in kinds],
+        on,
+        NO_CERTIFICATE,
+        CERTIFICATE_EXPIRED,
+    )
+    if issue or category != "STS":
+        return issue
+    scenario = sts_scenario(drone_class)
+    practical = PRACTICAL_FOR.get(scenario, (PRACTICAL_STS01, PRACTICAL_STS02))
+    return _lacks(
+        [d for d in deadlines if d.kind in practical],
+        on,
+        NO_PRACTICAL,
+        PRACTICAL_EXPIRED,
+    )

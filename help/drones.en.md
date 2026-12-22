@@ -44,7 +44,7 @@ The **▤** button opens the library folder, **⚙** the
 | **Operator number** | the operator registration number given by AlphaTango (`FRA` and 13 characters), written on every drone of the operator. The number already used by your other drones is proposed |
 | **AlphaTango registration** | the registration of the aircraft (`UAS-FR-…`), from 800 g or for a drone fitted with an electronic signalling device |
 | **Signalling device** | the French electronic signalling device: built into the drone, added beacon, or none; and its **identifier**, as declared on AlphaTango |
-| **Deadlines** | the papers of the drone with their ends of validity: liability insurance, AlphaTango registration, maintenance, other (see [Remote pilots](pilots.md#the-papers-of-the-drones)); a paper ending within 60 days or out of date is shown in the list |
+| **Deadlines** | the papers of the drone with their ends of validity: liability insurance, AlphaTango registration (valid 5 years), maintenance, other (see [Remote pilots](pilots.md#the-papers-of-the-drones)); a paper ending within 60 days or out of date is shown in the list |
 | **Notes** | free text (storage, batteries…) |
 
 ## Reminders

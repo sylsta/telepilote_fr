@@ -39,7 +39,8 @@ sees the same log.
 | Library | where the flight is written: the library of its drone by default |
 
 Under the form, a warning in orange says when the pilot holds no valid
-certificate for the category on the day of the flight, is not in the
+certificate for the category on the day of the flight (in STS, the CATS
+and the practical training of the scenario of the drone), is not in the
 [Pilots](pilots.md) section, or when a paper of the drone is out of date
 then. It never prevents saving the flight.
 

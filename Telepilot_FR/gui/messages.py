@@ -199,8 +199,12 @@ def deadline_kind_label(kind: str) -> str:
         deadlines.OPEN_A1_A3: _translate("Messages", "OPEN A1/A3 certificate"),
         deadlines.OPEN_A2: _translate("Messages", "OPEN A2 (BAPD)"),
         deadlines.CATS: _translate("Messages", "CATS (standard scenarios)"),
-        deadlines.CATT: _translate("Messages", "CATT (former national certificate)"),
-        deadlines.PRACTICAL: _translate("Messages", "Practical training"),
+        deadlines.PRACTICAL_STS01: _translate("Messages", "Practical training STS-01"),
+        deadlines.PRACTICAL_STS02: _translate("Messages", "Practical training STS-02"),
+        deadlines.CATT: _translate(
+            "Messages", "CATT (former national certificate, not valid since 2026)"
+        ),
+        deadlines.PRACTICAL: _translate("Messages", "Practical training (other)"),
         deadlines.INSURANCE: _translate("Messages", "Liability insurance"),
         deadlines.REGISTRATION: _translate("Messages", "AlphaTango registration"),
         deadlines.MAINTENANCE: _translate("Messages", "Maintenance"),
@@ -231,10 +235,28 @@ def deadline_line(item, on) -> str:
     return f"{deadline_kind_label(item.kind)}: {deadline_state_text(item, on)}"
 
 
-def pilot_issue_text(code: str, pilot_name: str, category: str) -> str:
-    """Why the pilot of a flight is not covered (deadline.pilot_issue)."""
+def pilot_issue_text(
+    code: str, pilot_name: str, category: str, drone_class: str = ""
+) -> str:
+    """Why the pilot of a flight is not covered (deadline.pilot_issue);
+    ``drone_class`` names the standard scenario of a flight in STS."""
     from Telepilot_FR.core import deadline as deadlines
 
+    if code in (deadlines.NO_PRACTICAL, deadlines.PRACTICAL_EXPIRED):
+        scenario = deadlines.sts_scenario(drone_class) or _translate(
+            "Messages", "STS-01 or STS-02"
+        )
+        if code == deadlines.PRACTICAL_EXPIRED:
+            return _translate(
+                "Messages",
+                "The practical training certificate {} of {} is out of date on "
+                "the day of the flight.",
+            ).format(scenario, pilot_name)
+        return _translate(
+            "Messages",
+            "No practical training certificate {} for {} (Pilots section): a "
+            "standard scenario needs it besides the CATS.",
+        ).format(scenario, pilot_name)
     if code == deadlines.CERTIFICATE_EXPIRED:
         return _translate(
             "Messages",

@@ -1573,16 +1573,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>CATS (scénarios standard)</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="202"/>
-        <source>CATT (former national certificate)</source>
-        <translation>CATT (ancien certificat national)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="203"/>
-        <source>Practical training</source>
-        <translation>Formation pratique</translation>
-    </message>
-    <message>
         <location filename="../../gui/messages.py" line="204"/>
         <source>Liability insurance</source>
         <translation>Assurance responsabilité civile</translation>
@@ -1631,6 +1621,41 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/messages.py" line="243"/>
         <source>No certificate of {} covers the category {} (Pilots section).</source>
         <translation>Aucun certificat de {} ne couvre la catégorie {} (section Télépilotes).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="202"/>
+        <source>Practical training STS-01</source>
+        <translation>Formation pratique STS-01</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="203"/>
+        <source>Practical training STS-02</source>
+        <translation>Formation pratique STS-02</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="204"/>
+        <source>CATT (former national certificate, not valid since 2026)</source>
+        <translation>CATT (ancien certificat national, plus valable depuis 2026)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="207"/>
+        <source>Practical training (other)</source>
+        <translation>Formation pratique (autre)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="246"/>
+        <source>STS-01 or STS-02</source>
+        <translation>STS-01 ou STS-02</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="250"/>
+        <source>The practical training certificate {} of {} is out of date on the day of the flight.</source>
+        <translation>L&apos;attestation de formation pratique {} de {} n&apos;est plus valable le jour du vol.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="255"/>
+        <source>No practical training certificate {} for {} (Pilots section): a standard scenario needs it besides the CATS.</source>
+        <translation>Aucune attestation de formation pratique {} pour {} (section Télépilotes) : un scénario standard l&apos;exige en plus du CATS.</translation>
     </message>
 </context>
 <context>

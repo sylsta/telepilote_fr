@@ -86,8 +86,9 @@ def test_flight_checks_the_team(qgis_app, personal_root):
     mavic = Drone(
         name="Mavic", class_mark="C2", deadlines=[Deadline("insurance", until=_day(-3))]
     )
+    heavy = Drone(name="Survey", class_mark="C6")
     flight = Flight.new(_day(0) + "T10:00:00+01:00", pilot="alice martin")
-    dialog = FlightDialog(flight, [(mavic, None)], pilots=[alice])
+    dialog = FlightDialog(flight, [(mavic, None), (heavy, None)], pilots=[alice])
     try:
         assert not dialog.team_label.isVisibleTo(dialog)
         dialog.category_combo.setCurrentIndex(dialog.category_combo.findData("A2"))
@@ -96,6 +97,17 @@ def test_flight_checks_the_team(qgis_app, personal_root):
         assert any("No certificate of Alice Martin covers" in i for i in issues)
         assert any("Liability insurance of Mavic is out of date" in i for i in issues)
         dialog.category_combo.setCurrentIndex(dialog.category_combo.findData("A3"))
+        assert not any("Alice" in i for i in dialog.team_issues())
+        # A standard scenario: the CATS is not enough without the practical
+        # training of the scenario (STS-02 for a C6 drone).
+        alice.certificates.append(Deadline("cats", until=_day(900)))
+        dialog.drone_combo.setCurrentIndex(dialog.drone_combo.findData(heavy.id))
+        dialog.category_combo.setCurrentIndex(dialog.category_combo.findData("STS"))
+        assert any(
+            "No practical training certificate STS-02 for Alice Martin" in i
+            for i in dialog.team_issues()
+        )
+        alice.certificates.append(Deadline("practical_sts02"))
         assert not any("Alice" in i for i in dialog.team_issues())
         dialog.pilot_edit.setText("Bob")
         assert any(

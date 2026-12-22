@@ -22,6 +22,10 @@ def test_states_and_defaults():
     assert deadlines.default_until("open_a1_a3", date(2023, 4, 2)) == date(2028, 4, 1)
     assert deadlines.default_until("open_a2", date(2024, 2, 29)) == date(2029, 2, 27)
     assert deadlines.default_until("catt", date(2020, 1, 1)) is None
+    # The AlphaTango registration of a drone: 5 years (DSAC guide, § 9.2).
+    assert deadlines.default_until("registration", date(2026, 3, 1)) == date(
+        2031, 2, 28
+    )
     found = [
         Deadline("insurance", until="2027-06-30"),
         Deadline("maintenance", until="2027-01-15"),
@@ -69,6 +73,41 @@ def test_pilot_covered_for_a_flight():
     assert deadlines.pilot_issue([], "STS", TODAY) == deadlines.NO_CERTIFICATE
     assert deadlines.pilot_issue([], "PDRA", TODAY) is None  # no rule here
     assert deadlines.pilot_issue([], "", TODAY) is None
+
+
+def test_standard_scenarios_need_the_practical_training():
+    """STS: the CATS and the practical training of the scenario of the
+    drone, STS-01 with a C5 drone, STS-02 with a C6 (DSAC guide § 13.3 and
+    § 15.1); the CATT covers nothing."""
+    cats = Deadline("cats", until="2030-01-01")
+    sts01 = Deadline("practical_sts01", obtained="2025-06-01")
+    assert deadlines.sts_scenario("c5") == "STS-01"
+    assert deadlines.sts_scenario("C6") == "STS-02"
+    assert deadlines.sts_scenario("C2") == ""
+    assert deadlines.pilot_issue([cats], "STS", TODAY, "C5") == deadlines.NO_PRACTICAL
+    assert deadlines.pilot_issue([cats, sts01], "STS", TODAY, "C5") is None
+    assert (
+        deadlines.pilot_issue([cats, sts01], "STS", TODAY, "C6")
+        == deadlines.NO_PRACTICAL
+    )
+    # A class that says nothing: either practical training will do.
+    assert deadlines.pilot_issue([cats, sts01], "STS", TODAY) is None
+    # A practical training of another kind does not count.
+    other = Deadline("practical", note="S-2")
+    assert deadlines.pilot_issue([cats, other], "STS", TODAY) == deadlines.NO_PRACTICAL
+    ended = Deadline("practical_sts02", until="2026-01-01")
+    assert (
+        deadlines.pilot_issue([cats, ended], "STS", TODAY, "C6")
+        == deadlines.PRACTICAL_EXPIRED
+    )
+    # The theoretical certificate first.
+    catt = Deadline("catt", obtained="2019-05-01")
+    assert (
+        deadlines.pilot_issue([catt, sts01], "STS", TODAY, "C5")
+        == deadlines.NO_CERTIFICATE
+    )
+    assert "practical_sts01" in deadlines.PILOT_KINDS
+    assert "practical_sts02" in deadlines.PILOT_KINDS
 
 
 def test_pilot_round_trip(tmp_path):
