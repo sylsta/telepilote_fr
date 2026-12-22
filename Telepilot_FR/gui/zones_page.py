@@ -5,8 +5,8 @@
 Layout (narrow panel)::
 
     [New zone ▾] [Filter…            ]   Draw on the map, From the FlyPath
-    ┌──────────────────────────────────┐  mission, From the object selected
-    │ ⇄ Vignes du Pic Saint-Loup       │
+    ┌──────────────────────────────────┐  mission, From the object selected,
+    │ ⇄ Vignes du Pic Saint-Loup       │  From a layer…
     │   12.4 ha · 2 take-offs · 120 m  │  two-line list, every library
     └──────────────────────────────────┘
     details of the zone selected (outline, take-offs, last checks, flights)
@@ -17,8 +17,9 @@ Layout (narrow panel)::
 * the zones of every available library, by name, filtered;
 * a new zone is drawn on the map (gui/zone_map.py :class:`PolygonTool`),
   taken from the FlyPath mission shown (its survey area and take-off
-  areas) or from the object selected in the active layer, then named and
-  written in the library chosen;
+  areas), from the object selected in the active layer, or from an object
+  chosen in a layer (gui/layer_feature_dialog.py), then named and written
+  in the library chosen;
 * the outline is edited with QGIS's vertex tool on a temporary layer
   (:class:`~Telepilot_FR.gui.zone_map.OutlineEditor`), saved by
   *Finish*, left as it was by *Cancel*;
@@ -83,6 +84,7 @@ from Telepilot_FR.core.zone import FlightZone, Takeoff
 from Telepilot_FR.gui import style, zone_map
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.flights_page import STATUS_MARKS, category_label
+from Telepilot_FR.gui.layer_feature_dialog import LayerFeatureDialog
 from Telepilot_FR.gui.list_view import (
     BADGES_ROLE,
     PATH_ROLE,
@@ -202,6 +204,7 @@ class ZonesPage(QWidget):
         ask_text: Callable | None = None,
         choose: Callable | None = None,
         flights: Callable | None = None,
+        pick_feature: Callable | None = None,
     ):
         """
         :param edit: ``edit(zone, libraries or None, library) -> (zone,
@@ -210,6 +213,9 @@ class ZonesPage(QWidget):
         :param ask_text: ``ask_text(title, label, default) -> str or None``.
         :param choose: ``choose(title, labels) -> index or None``.
         :param flights: returns the flights of the log (``api.flights``).
+        :param pick_feature: ``pick_feature(layers) -> (layer, feature id,
+            name) or None``: the object chosen for New zone > From a layer
+            (gui/layer_feature_dialog.py by default).
         """
         super().__init__(parent)
         self._canvas = canvas
@@ -220,6 +226,7 @@ class ZonesPage(QWidget):
         self._ask_text = ask_text or self._input_text
         self._choose = choose or self._input_choice
         self._flights = flights or _flight_log
+        self._pick_feature = pick_feature or self._run_layer_dialog
         self.libraries: list[Library] = []
         self._entries: dict[str, tuple] = {}
         self._totals: dict[str, flight_log.Totals] = {}
@@ -249,6 +256,13 @@ class ZonesPage(QWidget):
         self.draw_action = QAction(self.tr("Draw on the map"), self)
         self.flypath_action = QAction(self.tr("From the FlyPath mission"), self)
         self.selection_action = QAction(self.tr("From the object selected"), self)
+        self.layer_action = QAction(self.tr("From a layer…"), self)
+        self.layer_action.setToolTip(
+            self.tr(
+                "Choose a layer of the project and one of its objects (a parcel, "
+                "a forest, a protected area…): its polygon becomes the outline"
+            )
+        )
         self.draw_action.setToolTip(
             self.tr(
                 "Click the vertices, double click to finish; right click removes "
@@ -256,7 +270,12 @@ class ZonesPage(QWidget):
             )
         )
         menu = QMenu(self)
-        for action in (self.draw_action, self.flypath_action, self.selection_action):
+        for action in (
+            self.draw_action,
+            self.flypath_action,
+            self.selection_action,
+            self.layer_action,
+        ):
             menu.addAction(action)
         self.new_button.setMenu(menu)
         self.filter_edit = QLineEdit()
@@ -372,6 +391,7 @@ class ZonesPage(QWidget):
         self.draw_action.triggered.connect(lambda *_: self.start_drawing())
         self.flypath_action.triggered.connect(lambda *_: self.new_from_flypath())
         self.selection_action.triggered.connect(lambda *_: self.new_from_selection())
+        self.layer_action.triggered.connect(lambda *_: self.new_from_layer())
         self.filter_edit.textChanged.connect(lambda *_: self._apply_filter())
         self.tree.itemSelectionChanged.connect(lambda: self._selection_changed())
         self.tree.itemDoubleClicked.connect(lambda *_: self.edit_selected())
@@ -659,17 +679,18 @@ class ZonesPage(QWidget):
             )
             return None
 
-    def create(self, outline, takeoffs, origin: str):
+    def create(self, outline, takeoffs, origin: str, name: str = ""):
         """A new zone of this geometry, named in the form, written in the
         library chosen.
 
+        :param name: the name proposed in the form ("New zone" if empty).
         :return: the path written, or None.
         """
         libraries = self._available()
         if not libraries:
             return None
         zone = FlightZone(
-            name=self.tr("New zone"),
+            name=name or self.tr("New zone"),
             outline=list(outline),
             takeoffs=list(takeoffs),
             origin=origin,
@@ -749,6 +770,45 @@ class ZonesPage(QWidget):
             return None
         outline, takeoffs = found
         return self.create(outline, takeoffs, zones.ORIGIN_LAYER)
+
+    def new_from_layer(self):
+        """A new zone from an object chosen in a layer of the project: its
+        polygon as outline, or its point as take-off point, its name
+        proposed."""
+        layers = zone_map.zone_layers(self.project())
+        if not layers:
+            PlgLogger.log(
+                self.tr(
+                    "No layer of polygons or points in the project: add the layer "
+                    "of your parcels, forests or sites first."
+                ),
+                WARNING,
+                push=True,
+            )
+            return None
+        chosen = self._pick_feature(layers)
+        if chosen is None:
+            return None
+        layer, fid, label = chosen
+        feature = layer.getFeature(fid)
+        found = zone_map.feature_shape(layer, feature, self.project())
+        if found is None:
+            PlgLogger.log(
+                self.tr("The object '{}' has no polygon nor point.").format(label),
+                WARNING,
+                push=True,
+            )
+            return None
+        outline, takeoffs = found
+        return self.create(outline, takeoffs, zones.ORIGIN_LAYER, name=label)
+
+    def _run_layer_dialog(self, layers):
+        active = self._iface.activeLayer() if self._iface is not None else None
+        dialog = LayerFeatureDialog(layers, active, self)
+        if dialog.exec() != qenum(QDialog, "DialogCode.Accepted"):
+            return None
+        fid = dialog.feature_id()
+        return None if fid is None else (dialog.layer(), fid, dialog.label())
 
     def edit_selected(self):
         selected = self._selected()

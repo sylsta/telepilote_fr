@@ -16,7 +16,9 @@
   mission shown (its survey area, ``flypath_kind`` = ``survey``, and the
   take-off areas it computed, ``takeoff``: one point at the centre of
   each); :func:`selected_shape`: the polygon or point selected in the
-  active layer.
+  active layer; :func:`feature_shape`: an object chosen in a layer
+  (:func:`zone_layers`, :func:`feature_labels`, dialog of
+  gui/layer_feature_dialog.py).
 
 Nothing of FlyPath is changed: its layers are only read.
 """
@@ -28,6 +30,7 @@ from qgis.core import (
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
     QgsFeature,
+    QgsFeatureRequest,
     QgsGeometry,
     QgsLayerTreeLayer,
     QgsMarkerSymbol,
@@ -411,8 +414,17 @@ def selected_shape(layer, project=None) -> tuple[list, list[Takeoff]] | None:
     features = layer.selectedFeatures()
     if not features:
         return None
+    return feature_shape(layer, features[0], project)
+
+
+def feature_shape(layer, feature, project=None) -> tuple[list, list[Takeoff]] | None:
+    """``(outline, take-off points)`` of ``feature`` of ``layer``: its
+    polygon (the largest part of a multi-polygon), or its point as take-off
+    point; None for another geometry or none."""
+    if feature is None or not feature.hasGeometry():
+        return None
     transform = _to_wgs84(layer.crs(), project)
-    geometry = QgsGeometry(features[0].geometry())
+    geometry = QgsGeometry(feature.geometry())
     kind = geometry.type()
     if kind == Qgis.GeometryType.Polygon:
         outline = exterior_ring(geometry, transform)
@@ -422,3 +434,97 @@ def selected_shape(layer, project=None) -> tuple[list, list[Takeoff]] | None:
         point = geometry.centroid().asPoint()
         return [], [Takeoff(round(point.x(), 7), round(point.y(), 7))]
     return None
+
+
+# ----------------------------------------------------------------------
+# An object chosen in a layer
+# ----------------------------------------------------------------------
+#: Objects listed at most for one layer (a cadastre may have millions):
+#: beyond, select the object on the map (From the object selected).
+MAX_FEATURES = 5000
+
+#: Fields giving the name of an object, most likely first (BD TOPO, ONF,
+#: INPN, Admin Express, cadastre, OpenStreetMap…).
+NAME_FIELDS = (
+    "name",
+    "nom",
+    "nom_site",
+    "llib_frt",
+    "nom_officiel",
+    "toponyme",
+    "libelle",
+    "label",
+    "titre",
+    "title",
+    "id",
+    "idu",
+    "fid",
+)
+
+
+def zone_layers(project=None) -> list:
+    """The vector layers of the project whose objects can become a flight
+    zone (polygons and points), by name; the layers of the flight zones
+    themselves left out."""
+    project = project or QgsProject.instance()
+    found = []
+    for layer in project.mapLayers().values():
+        if not isinstance(layer, QgsVectorLayer) or not layer.isValid():
+            continue
+        if layer.customProperty(LAYER_PROPERTY):
+            continue
+        if layer.geometryType() in (Qgis.GeometryType.Polygon, Qgis.GeometryType.Point):
+            found.append(layer)
+    return sorted(found, key=lambda layer: layer.name().casefold())
+
+
+def guess_name_field(layer) -> str:
+    """The field most likely to hold the names of the objects ("" if the
+    layer has no field)."""
+    names = [field.name() for field in layer.fields()]
+    by_lower = {name.lower(): name for name in names}
+    for candidate in NAME_FIELDS:
+        if candidate in by_lower:
+            return by_lower[candidate]
+    # Else the first text field, else the first one.
+    for field in layer.fields():
+        kind = field.typeName().lower()
+        if any(word in kind for word in ("string", "text", "char")):
+            return field.name()
+    return names[0] if names else ""
+
+
+def feature_labels(layer, field: str = "", limit: int = MAX_FEATURES):
+    """``([(feature id, label), ...], total)``: the objects of ``layer``
+    named by ``field`` (their identifier when empty), sorted by label, at
+    most ``limit`` of them, and how many the layer has."""
+    request = QgsFeatureRequest()
+    index = layer.fields().indexOf(field) if field else -1
+    request.setSubsetOfAttributes([index] if index >= 0 else [])
+    no_geometry = _no_geometry_flag()
+    if no_geometry is not None:
+        request.setFlags(no_geometry)
+    request.setLimit(limit)
+    labels = []
+    for feature in layer.getFeatures(request):
+        value = feature.attribute(index) if index >= 0 else None
+        text = "" if value is None or str(value) == "NULL" else str(value).strip()
+        labels.append((feature.id(), text or f"#{feature.id()}"))
+    # Two objects of the same name are told apart by their identifier: the
+    # dialog finds the object by its text.
+    texts = [text for _fid, text in labels]
+    labels = [
+        (fid, f"{text} (#{fid})" if texts.count(text) > 1 else text)
+        for fid, text in labels
+    ]
+    labels.sort(key=lambda item: item[1].casefold())
+    return labels, layer.featureCount()
+
+
+def _no_geometry_flag():
+    """The "no geometry" flag of a feature request (named differently in
+    QGIS 3.34 and in later versions), or None."""
+    flags = getattr(Qgis, "FeatureRequestFlag", None)
+    if flags is not None and hasattr(flags, "NoGeometry"):
+        return flags.NoGeometry
+    return getattr(QgsFeatureRequest, "NoGeometry", None)

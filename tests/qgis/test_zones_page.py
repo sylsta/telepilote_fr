@@ -337,3 +337,81 @@ def test_actions_of_other_plugins(qgis_app, personal_root, project):
         zone_actions._ACTIONS.clear()
         page.shutdown()
         destroy(page)
+
+
+def _parcels(project, names=("B 12", "A 7", "A 7", None)):
+    """A layer of square parcels in Lambert-93, named in a field "nom"."""
+    layer = QgsVectorLayer(
+        "Polygon?crs=EPSG:2154&field=nom:string(20)&field=surface:double",
+        "Parcelles",
+        "memory",
+    )
+    features = []
+    for index, name in enumerate(names):
+        x, y = 770_000 + index * 100, 6_280_000
+        feature = QgsFeature(layer.fields())
+        feature.setAttributes([name, 1.0])
+        feature.setGeometry(
+            QgsGeometry.fromPolygonXY(
+                [[QgsPointXY(x + dx, y + dy) for dx, dy in ((0, 0), (50, 0), (50, 50))]]
+            )
+        )
+        features.append(feature)
+    layer.dataProvider().addFeatures(features)
+    project.addMapLayer(layer)
+    return layer
+
+
+def test_layers_and_names(qgis_app, personal_root, project):
+    from Telepilot_FR.gui.layer_feature_dialog import LayerFeatureDialog
+
+    parcels = _parcels(project)
+    lines = QgsVectorLayer("LineString?crs=EPSG:4326", "Lignes", "memory")
+    project.addMapLayer(lines)
+    page = _page(project)
+    try:
+        page.create(SQUARE, [], "drawn")  # the layers of the flight zones
+        assert zone_map.zone_layers(project) == [parcels]  # no lines, no zones
+        assert zone_map.guess_name_field(parcels) == "nom"
+        labels, total = zone_map.feature_labels(parcels, "nom")
+        assert total == 4
+        assert [text for _fid, text in labels][:2] == ["#4", "A 7 (#2)"]
+        assert "B 12" in [text for _fid, text in labels]
+        # The dialog: the active layer, the object selected in it.
+        parcels.selectByIds([1])
+        dialog = LayerFeatureDialog([parcels], parcels)
+        try:
+            assert dialog.field_combo.currentText() == "nom"
+            assert dialog.label() == "B 12" and dialog.feature_id() == 1
+            assert "4 object(s)" in dialog.count_label.text()
+            dialog.feature_combo.setEditText("nothing")
+            assert dialog.feature_id() is None
+            ok = dialog.buttons.button(qenum(QDialogButtonBox, "StandardButton.Ok"))
+            assert not ok.isEnabled()
+        finally:
+            destroy(dialog)
+    finally:
+        page.shutdown()
+        destroy(page)
+
+
+def test_new_zone_from_a_layer(qgis_app, personal_root, project):
+    parcels = _parcels(project)
+    form = Form("B 12 - vignes")
+    page = _page(project, form=form)
+    page._pick_feature = lambda layers: (layers[0], 1, "B 12")
+    try:
+        assert page.new_from_layer() is not None
+        proposed = form.calls[-1][0]
+        assert proposed.name == "B 12"  # the name of the object, proposed
+        zone = page.selected_zone()
+        assert zone.origin == zones.ORIGIN_LAYER and len(zone.outline) == 3
+        lon, lat = zone.outline[0]
+        assert 3.0 < lon < 4.5 and 43.0 < lat < 44.5  # Lambert-93 to WGS 84
+        page._pick_feature = lambda layers: None  # cancelled
+        assert page.new_from_layer() is None
+        project.removeMapLayer(parcels.id())
+        assert page.new_from_layer() is None  # no layer to choose
+    finally:
+        page.shutdown()
+        destroy(page)

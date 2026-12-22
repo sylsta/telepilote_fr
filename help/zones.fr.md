@@ -13,7 +13,7 @@ d'équipe, tout le monde travaille sur les mêmes sites.
 
 ## Créer une zone
 
-**Nouvelle zone** propose trois façons :
+**Nouvelle zone** propose quatre façons :
 
 - **Dessiner sur la carte** : cliquez les sommets du contour ; double-clic
   pour terminer (trois sommets au moins). Le clic droit (ou Retour arrière)
@@ -25,6 +25,12 @@ d'équipe, tout le monde travaille sur les mêmes sites.
   couche active : un polygone (une parcelle cadastrale, une forêt publique,
   un espace protégé…) devient le contour, un point devient un point de
   décollage.
+- **Depuis une couche…** : choisissez une couche du projet (ses polygones
+  ou ses points), le champ qui nomme ses objets (deviné : *nom*, *name*,
+  *nom_site*…), puis l'objet, en tapant une partie de son nom. Son nom est
+  proposé comme nom de la zone. Les objets sont listés par nom, 5 000 au
+  plus : pour un autre, sélectionnez-le sur la carte et utilisez *Depuis
+  l'objet sélectionné*.
 
 Un formulaire demande alors son nom et sa bibliothèque :
 

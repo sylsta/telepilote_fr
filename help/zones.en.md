@@ -12,7 +12,7 @@ team library, everyone works on the same sites.
 
 ## Creating a zone
 
-**New zone** offers three ways:
+**New zone** offers four ways:
 
 - **Draw on the map**: click the vertices of the outline; double click to
   finish (three vertices at least). Right click (or Backspace) removes the
@@ -23,6 +23,12 @@ team library, everyone works on the same sites.
 - **From the object selected**: the first object selected in the active
   layer: a polygon (a cadastral parcel, a public forest, a protected
   area…) becomes the outline, a point becomes a take-off point.
+- **From a layer…**: choose a layer of the project (its polygons or
+  points), the field giving the names of its objects (guessed: *nom*,
+  *name*, *nom_site*…), then the object, by typing a part of its name.
+  Its name is proposed as name of the zone. The objects are listed by
+  name, 5 000 at most: for another one, select it on the map and use
+  *From the object selected*.
 
 A form then asks for its name and its library:
 

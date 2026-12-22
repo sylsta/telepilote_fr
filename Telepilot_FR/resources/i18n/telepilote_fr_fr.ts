@@ -5129,5 +5129,68 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Check the zone, see its wind, take it offline, download its data</source>
         <translation>Vérifier la zone, voir son vent, l&apos;emporter hors ligne, télécharger ses données</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="259"/>
+        <source>From a layer…</source>
+        <translation>Depuis une couche…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="261"/>
+        <source>Choose a layer of the project and one of its objects (a parcel, a forest, a protected area…): its polygon becomes the outline</source>
+        <translation>Choisir une couche du projet et l&apos;un de ses objets (une parcelle, une forêt, un espace protégé…) : son polygone devient le contour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="781"/>
+        <source>No layer of polygons or points in the project: add the layer of your parcels, forests or sites first.</source>
+        <translation>Aucune couche de polygones ou de points dans le projet : ajoutez d&apos;abord la couche de vos parcelles, forêts ou sites.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="797"/>
+        <source>The object &apos;{}&apos; has no polygon nor point.</source>
+        <translation>L&apos;objet « {} » n&apos;a ni polygone ni point.</translation>
+    </message>
+</context>
+<context>
+    <name>LayerFeatureDialog</name>
+    <message>
+        <location filename="../../gui/layer_feature_dialog.py" line="46"/>
+        <source>New zone from a layer</source>
+        <translation>Nouvelle zone depuis une couche</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_feature_dialog.py" line="54"/>
+        <source>The field giving the names of the objects</source>
+        <translation>Le champ qui donne le nom des objets</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_feature_dialog.py" line="66"/>
+        <source>Layer</source>
+        <translation>Couche</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_feature_dialog.py" line="67"/>
+        <source>Names</source>
+        <translation>Noms</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_feature_dialog.py" line="68"/>
+        <source>Object</source>
+        <translation>Objet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_feature_dialog.py" line="78"/>
+        <source>A polygon gives the outline of the zone (its largest part), a point a take-off point.</source>
+        <translation>Un polygone donne le contour de la zone (sa plus grande partie), un point un point de décollage.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_feature_dialog.py" line="132"/>
+        <source>{} objects: the first {} are listed. For another one, select it on the map and use From the object selected.</source>
+        <translation>{} objets : les {} premiers sont listés. Pour un autre, sélectionnez-le sur la carte et utilisez Depuis l&apos;objet sélectionné.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_feature_dialog.py" line="138"/>
+        <source>{} object(s)</source>
+        <translation>{} objet(s)</translation>
+    </message>
 </context>
 </TS>

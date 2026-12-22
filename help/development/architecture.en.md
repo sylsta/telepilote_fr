@@ -51,7 +51,9 @@ Telepilot_FR/
 │   ├── flights_page.py   the flight log (list, form, totals, CSV, map)
 │   ├── zones_page.py     the Flight zones tab (list, details, form, actions)
 │   ├── zone_map.py       the layers of the flight zones, drawing tool,
-│   │                     outline editing, shapes from FlyPath or a selection
+│   │                     outline editing, shapes from FlyPath, a selection
+│   │                     or an object of a layer
+│   ├── layer_feature_dialog.py  an object chosen in a layer (New zone)
 │   ├── drone_dialog.py   creating or editing a drone card
 │   ├── list_view.py      two-line lists for the narrow panel
 │   ├── messages.py       translated texts of the codes of core/
@@ -340,7 +342,11 @@ QGIS's own vertex tool (moving, adding, deleting vertices, snapping and
 undo come from QGIS), then reads the outline back or rolls back;
 `flypath_zone`, the union of the survey areas of the FlyPath mission and a
 take-off point in each take-off area; `selected_shape`, the first object
-selected in a layer. `show_zones` keeps one group, *Flight zones*, with an
+selected in a layer; `feature_shape`, any object of a layer, chosen in
+`gui/layer_feature_dialog.py` among `zone_layers` (polygons and points,
+the flight zone layers left out) by the names `feature_labels` reads
+(`MAX_FEATURES` at most, the name field guessed by `guess_name_field`).
+`show_zones` keeps one group, *Flight zones*, with an
 outline layer and a take-off layer, made once with their style (a
 rule-based renderer on a `selected` field) and then only truncated and
 filled again, so that no Python reference to a renderer that QGIS may
