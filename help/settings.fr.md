@@ -129,6 +129,30 @@ plutôt que lu à moitié.
 enregistrez, pour que vos collègues sachent qui a modifié quoi. Laissez vide
 pour utiliser votre identifiant de connexion (affiché en gris).
 
+## Couches des zones et du carnet de vol
+
+Les couches des [zones de vol](zones.md#le-fichier-des-couches) et du
+[carnet de vol](flights.md) sont des fichiers GeoPackage en lecture seule,
+réécrits à partir des bibliothèques. **Leurs fichiers** :
+
+- **Dans le dossier de l'extension** (par défaut) :
+  `<profil QGIS>/telepilote_fr/map/`, que le projet soit enregistré ou non ;
+- **À côté du projet** : dans le dossier du fichier projet, pour le partager
+  ou l'emporter avec ses zones. Tant que le projet n'est pas enregistré, ou
+  s'il est rangé dans une base de données, les fichiers restent dans le
+  dossier de l'extension.
+
+Changer le réglage déplace les couches du projet ouvert. Un projet qui a
+déjà ses fichiers à côté de lui les y garde quand il est ouvert sur un poste
+réglé autrement.
+
+!!! warning "Projet dans un dossier synchronisé"
+    Un GeoPackage est une base de données : si le projet est dans un dossier
+    Nextcloud partagé et que deux personnes l'ouvrent en même temps, la
+    synchronisation peut créer des copies en conflit. Les zones ne sont pas
+    perdues (elles sont dans les bibliothèques), mais préférez dans ce cas
+    le dossier de l'extension.
+
 ## Zones hors ligne
 
 Le volume estimé d'une [zone hors ligne](offline.md)

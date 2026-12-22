@@ -2701,6 +2701,31 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Estimated volume of a download of the Data section (Mission tab). A LiDAR HD tile of 1 km² weighs about 16 MB per model.</source>
         <translation>Volume estimé d&apos;un téléchargement de la section Données (onglet Mission). Une dalle LiDAR HD de 1 km² pèse environ 16 Mo par modèle.</translation>
     </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="326"/>
+        <source>Layers of the zones and flight log</source>
+        <translation>Couches des zones et du carnet de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="329"/>
+        <source>In the folder of the plugin</source>
+        <translation>Dans le dossier de l&apos;extension</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="332"/>
+        <source>Next to the project</source>
+        <translation>À côté du projet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="335"/>
+        <source>Their files</source>
+        <translation>Leurs fichiers</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="337"/>
+        <source>These layers are GeoPackage files, read-only, rewritten from the libraries. Next to the project, the project can be shared or taken to the field with them; until it is saved, they stay in the folder of the plugin (your QGIS profile).</source>
+        <translation>Ces couches sont des fichiers GeoPackage, en lecture seule, réécrits à partir des bibliothèques. À côté du projet, celui-ci peut être partagé ou emporté sur le terrain avec elles ; tant qu&apos;il n&apos;est pas enregistré, elles restent dans le dossier de l&apos;extension (votre profil QGIS).</translation>
+    </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>
@@ -5220,6 +5245,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>No flight yet. Add one with New flight…, or with Log this flight… after the checks of the Point or Mission tab. In a team library, everyone sees the same log.</source>
         <translation>Aucun vol pour l&apos;instant. Ajoutez-en un avec Nouveau vol…, ou avec Noter ce vol… après les vérifications de l&apos;onglet Point ou Mission. Dans une bibliothèque d&apos;équipe, tout le monde voit le même carnet.</translation>
     </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="1111"/>
+        <source>The layer of the flight log could not be written: {}</source>
+        <translation>La couche du carnet de vol n&apos;a pas pu être écrite : {}</translation>
+    </message>
 </context>
 <context>
     <name>ZoneMap</name>
@@ -5734,6 +5764,31 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Crossing it: {}</source>
         <translation>La traversent : {}</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="426"/>
+        <source>Export the zones…</source>
+        <translation>Exporter les zones…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="428"/>
+        <source>The zones listed, with their take-off points and third-party exclusion, in a GeoPackage, GeoJSON or KML file</source>
+        <translation>Les zones de la liste, avec leurs points de décollage et l&apos;exclusion des tiers, dans un fichier GeoPackage, GeoJSON ou KML</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="776"/>
+        <source>The layers of the flight zones could not be written: {}</source>
+        <translation>Les couches des zones de vol n&apos;ont pas pu être écrites : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="871"/>
+        <source>{} zone(s) exported: {}</source>
+        <translation>{} zone(s) exportée(s) : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="878"/>
+        <source>Export the zones</source>
+        <translation>Exporter les zones</translation>
+    </message>
 </context>
 <context>
     <name>LayerFeatureDialog</name>
@@ -6196,6 +6251,29 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/exclusion_dialog.py" line="370"/>
         <source>The search failed: {}</source>
         <translation>La recherche a échoué : {}</translation>
+    </message>
+</context>
+<context>
+    <name>MapNotice</name>
+    <message>
+        <location filename="../../gui/map_notice.py" line="25"/>
+        <source>Save the project…</source>
+        <translation>Enregistrer le projet…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/map_notice.py" line="26"/>
+        <source>Replace with mine</source>
+        <translation>Remplacer par les miens</translation>
+    </message>
+    <message>
+        <location filename="../../gui/map_notice.py" line="47"/>
+        <source>The file of these layers, next to the project, holds objects of libraries you do not have here: it is left as it is.</source>
+        <translation>Le fichier de ces couches, à côté du projet, contient des objets de bibliothèques que vous n&apos;avez pas ici : il est laissé tel quel.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/map_notice.py" line="54"/>
+        <source>The project is not saved: the file of the layers is in the folder of the plugin, and will go next to the project once saved.</source>
+        <translation>Le projet n&apos;est pas enregistré : le fichier des couches est dans le dossier de l&apos;extension, et ira à côté du projet une fois celui-ci enregistré.</translation>
     </message>
 </context>
 </TS>

@@ -50,6 +50,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR.__about__ import __title__, __uri_documentation__
+from Telepilot_FR.core import map_files
 from Telepilot_FR.core.item import ItemFormatError
 from Telepilot_FR.core.item_store import ItemChangedError
 from Telepilot_FR.core.library import Library
@@ -319,6 +320,31 @@ class SettingsPage(QgsOptionsPageWidget):
         contour_form = QFormLayout(contour_box)
         contour_form.addRow(self.tr("Drawn from"), self.contour_scale_spin)
 
+        # --- Map layers ---------------------------------------------------
+        # Where the GeoPackages of the layers of the flight zones and of the
+        # flight log are written (core/map_files.py).
+        map_box = QGroupBox(self.tr("Layers of the zones and flight log"))
+        self.map_location_combo = QComboBox()
+        self.map_location_combo.addItem(
+            self.tr("In the folder of the plugin"), map_files.PERSONAL
+        )
+        self.map_location_combo.addItem(
+            self.tr("Next to the project"), map_files.PROJECT
+        )
+        map_form = QFormLayout()
+        map_form.addRow(self.tr("Their files"), self.map_location_combo)
+        map_help = style.help_label(
+            self.tr(
+                "These layers are GeoPackage files, read-only, rewritten from "
+                "the libraries. Next to the project, the project can be shared "
+                "or taken to the field with them; until it is saved, they stay "
+                "in the folder of the plugin (your QGIS profile)."
+            )
+        )
+        map_layout = QVBoxLayout(map_box)
+        map_layout.addLayout(map_form)
+        map_layout.addWidget(map_help)
+
         # --- Wind (Open-Meteo) ------------------------------------------
         # The free Open-Meteo service is for non-commercial use only: a
         # professional use needs an Open-Meteo API key, kept encrypted in
@@ -366,6 +392,7 @@ class SettingsPage(QgsOptionsPageWidget):
         layout = QVBoxLayout(self)
         layout.addWidget(libraries_box, 1)
         layout.addWidget(user_box)
+        layout.addWidget(map_box)
         layout.addWidget(offline_box)
         layout.addWidget(download_box)
         layout.addWidget(rtk_box)
@@ -815,6 +842,9 @@ class SettingsPage(QgsOptionsPageWidget):
         warn, limit = preferences.download_thresholds()
         self.download_warn_spin.setValue(warn // 2**20)
         self.download_max_spin.setValue(limit // 2**20)
+        self.map_location_combo.setCurrentIndex(
+            self.map_location_combo.findData(preferences.map_location())
+        )
         self.wind_check.setChecked(preferences.wind_enabled())
         self.wind_limit_spin.setValue(preferences.wind_limit_kmh())
         self.rtk_range_spin.setValue(preferences.rtk_range_km())
@@ -853,6 +883,7 @@ class SettingsPage(QgsOptionsPageWidget):
         preferences.set_download_thresholds(
             self.download_warn_spin.value(), self.download_max_spin.value()
         )
+        preferences.set_map_location(self.map_location_combo.currentData())
         preferences.set_wind_enabled(self.wind_check.isChecked())
         preferences.set_wind_limit_kmh(self.wind_limit_spin.value())
         if self.rtk_range_spin.value() != preferences.rtk_range_km():

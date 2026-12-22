@@ -21,24 +21,26 @@ Layout (narrow panel)::
   through the annotators (:meth:`FlightLogPage.annotation`), with a
   warning when a drone with flights is deleted;
 * **Export CSV** writes the flights shown; **Map** puts their take-off
-  points in a temporary layer of the project (:func:`show_on_map`).
+  points in a layer of the project (:func:`show_on_map`), which reads a
+  GeoPackage rewritten by the plugin (core/map_files.py says where) and then
+  follows the list: flights added or changed, also by a colleague.
 """
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
+from typing import NamedTuple
 
 from qgis.core import (
-    QgsFeature,
     QgsGeometry,
     QgsMarkerSymbol,
     QgsPalLayerSettings,
     QgsPointXY,
     QgsProject,
     QgsTextFormat,
-    QgsVectorLayer,
     QgsVectorLayerSimpleLabeling,
 )
 from qgis.PyQt.QtCore import (
@@ -74,18 +76,20 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
-from Telepilot_FR.core import checks
+from Telepilot_FR.core import checks, map_files
 from Telepilot_FR.core import deadline as deadlines
 from Telepilot_FR.core import flight as flight_log
+from Telepilot_FR.core import library as library_kinds
 from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.pilot import find_by_name
-from Telepilot_FR.gui import messages, style
+from Telepilot_FR.gui import map_layers, messages, style
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.layer_loader import find_by_property
 from Telepilot_FR.gui.layer_styles import halo
+from Telepilot_FR.gui.library_watcher import LibraryWatcher
 from Telepilot_FR.gui.list_view import (
     BADGES_ROLE,
     PATH_ROLE,
@@ -94,6 +98,7 @@ from Telepilot_FR.gui.list_view import (
     SUBTITLE_ROLE,
     setup_two_line_tree,
 )
+from Telepilot_FR.gui.map_notice import MapNotice
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.log_handler import CRITICAL, WARNING, PlgLogger
@@ -121,11 +126,21 @@ def _start_text(flight: Flight) -> str:
 # ----------------------------------------------------------------------
 # Map
 # ----------------------------------------------------------------------
-LAYER_URI = (
-    "Point?crs=EPSG:4326&field=start:string(30)&field=drone:string(80)"
+TABLE = map_layers.Table(
+    "flights",
+    "Point",
+    "&field=start:string(30)&field=drone:string(80)"
     "&field=pilot:string(80)&field=duration_min:integer&field=place:string(120)"
-    "&field=category:string(10)&field=id:string(64)"
+    "&field=category:string(10)&field=id:string(64)&field=library:string(80)",
 )
+
+
+class LogShown(NamedTuple):
+    """What :func:`show_on_map` did."""
+
+    layer: object
+    foreign: bool = False  # left as it was: from libraries not available here
+    pending_save: bool = False  # to go next to the project once saved
 
 
 def find_layer(project=None):
@@ -133,64 +148,103 @@ def find_layer(project=None):
     return find_by_property(project or QgsProject.instance(), LAYER_PROPERTY)
 
 
-def show_on_map(flights, project=None, name: str = ""):
-    """Put the take-off points of ``flights`` in the layer of the flight
-    log (made once, in memory, then updated: its style is never replaced).
+def _style(layer) -> None:
+    layer.renderer().setSymbol(
+        QgsMarkerSymbol.createSimple(
+            {
+                "name": "triangle",
+                "color": "0,100,210,220",
+                "outline_color": "255,255,255,230",
+                "outline_width": "0.3",
+                "size": "3.2",
+            }
+        )
+    )
+    settings = QgsPalLayerSettings()
+    settings.fieldName = "start"
+    text = QgsTextFormat()
+    text.setSize(7.5)
+    text.setColor(QColor(30, 30, 30))
+    halo(text)
+    settings.setFormat(text)
+    layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
+    layer.setLabelsEnabled(True)
 
-    :return: the layer, or None when no flight has a point.
+
+def show_on_map(
+    flights,
+    project=None,
+    name: str = "",
+    *,
+    tokens: dict | None = None,
+    own=(),
+    create: bool = True,
+    relocate: bool = False,
+    force: bool = False,
+) -> LogShown | None:
+    """Put the take-off points of ``flights`` in the GeoPackage of the flight
+    log and show it in its layer (made once, then updated: its style is never
+    replaced).
+
+    :param tokens: ``{flight id: token of its library}``; ``own``, ``relocate``
+        and ``force``: see :func:`~Telepilot_FR.gui.map_layers.put`.
+    :param create: add the layer to a project that has none (only when a
+        flight has a point).
+    :return: None when the project has no layer and gets none.
+    :raises map_layers.MapFileError: when the file cannot be written.
     """
     project = project or QgsProject.instance()
+    tokens = tokens or {}
     placed = [f for f in flights if f.lon is not None and f.lat is not None]
-    if not placed:
-        return None
     layer = find_layer(project)
-    if layer is None:
-        layer = QgsVectorLayer(LAYER_URI, name or "Flight log", "memory")
-        layer.setCustomProperty(LAYER_PROPERTY, True)
-        layer.renderer().setSymbol(
-            QgsMarkerSymbol.createSimple(
-                {
-                    "name": "triangle",
-                    "color": "0,100,210,220",
-                    "outline_color": "255,255,255,230",
-                    "outline_width": "0.3",
-                    "size": "3.2",
-                }
-            )
+    if layer is None and (not create or not placed):
+        return None
+    current = map_layers.layer_file(layer)
+    if layer is not None and layer.providerType() == "memory":
+        # The temporary layer of an earlier version.
+        name = name or layer.name()
+        project.removeMapLayer(layer.id())
+        layer = None
+    records = [
+        (
+            QgsGeometry.fromPointXY(QgsPointXY(flight.lon, flight.lat)),
+            {
+                "start": _start_text(flight),
+                "drone": flight.drone_name,
+                "pilot": flight.pilot,
+                "duration_min": flight.duration_min,
+                "place": flight.place,
+                "category": flight.category,
+                "id": flight.id,
+                "library": tokens.get(flight.id, ""),
+            },
         )
-        settings = QgsPalLayerSettings()
-        settings.fieldName = "start"
-        text = QgsTextFormat()
-        text.setSize(7.5)
-        text.setColor(QColor(30, 30, 30))
-        halo(text)
-        settings.setFormat(text)
-        layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
-        layer.setLabelsEnabled(True)
+        for flight in placed
+    ]
+    path, foreign = map_layers.put(
+        project.fileName(),
+        map_files.FLIGHTS_FILE,
+        [TABLE],
+        {TABLE.name: records},
+        own=own,
+        current=current,
+        relocate=relocate,
+        force=force,
+    )
+    if layer is None:
+        layer = map_layers.new_layer(path, TABLE, name or "Flight log")
+        layer.setCustomProperty(LAYER_PROPERTY, True)
+        _style(layer)
         project.addMapLayer(layer, False)
         project.layerTreeRoot().insertLayer(0, layer)
-    provider = layer.dataProvider()
-    provider.truncate()
-    features = []
-    for flight in placed:
-        feature = QgsFeature(layer.fields())
-        feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(flight.lon, flight.lat)))
-        feature.setAttributes(
-            [
-                _start_text(flight),
-                flight.drone_name,
-                flight.pilot,
-                flight.duration_min,
-                flight.place,
-                flight.category,
-                flight.id,
-            ]
-        )
-        features.append(feature)
-    provider.addFeatures(features)
-    layer.updateExtents()
-    layer.triggerRepaint()
-    return layer
+    elif not map_layers.point_to(layer, path, TABLE):
+        _style(layer)
+    map_layers.reload(layer)
+    return LogShown(
+        layer,
+        foreign,
+        map_files.save_needed(preferences.map_location(), project.fileName()),
+    )
 
 
 # ----------------------------------------------------------------------
@@ -532,6 +586,7 @@ class FlightLogPage(QWidget):
         project=None,
         zones: Callable | None = None,
         pilots: Callable | None = None,
+        iface=None,
     ):
         """
         :param drones: returns ``[(drone, library), ...]`` (``api.drones``
@@ -544,8 +599,10 @@ class FlightLogPage(QWidget):
             (flight, library) or None``: the form (the tests give their
             own).
         :param ask: ``ask(title, text) -> bool`` (a Yes/No box by default).
+        :param iface: ``QgisInterface`` (saving the project).
         """
         super().__init__(parent)
+        self._iface = iface
         self._drones = drones or api.drones
         self._zones = zones or _zone_list
         self._pilots = pilots or _pilot_list
@@ -555,8 +612,13 @@ class FlightLogPage(QWidget):
         self.libraries: list[Library] = []
         self._entries: dict[str, tuple] = {}
         self.totals: dict[str, flight_log.Totals] = {}
+        self._relocate = False
+        self._location = preferences.map_location()
+        self._watcher = LibraryWatcher(library_kinds.FLIGHTS, self)
+        self._watcher.changed.connect(lambda: self.refresh())
         self._build_ui()
         self.reload_libraries()
+        self._connect_project()
 
     def _build_ui(self) -> None:
         self.new_button = QPushButton(self.tr("New flight…"))
@@ -620,6 +682,7 @@ class FlightLogPage(QWidget):
         actions.addWidget(self.more_button)
         self.summary_label = style.help_label("")
         self.libraries_label = style.help_label("")
+        self.notice = MapNotice(self, self._iface, lambda: self.update_map(force=True))
 
         layout = QVBoxLayout(self)
         layout.addLayout(top)
@@ -627,6 +690,7 @@ class FlightLogPage(QWidget):
         layout.addWidget(self.empty_label)
         layout.addLayout(actions)
         layout.addWidget(self.summary_label)
+        layout.addWidget(self.notice)
         layout.addWidget(self.libraries_label)
 
         self.new_button.clicked.connect(lambda: self.new_flight())
@@ -645,7 +709,13 @@ class FlightLogPage(QWidget):
     # ------------------------------------------------------------------
     def reload_libraries(self) -> None:
         self.libraries = preferences.libraries()
-        self.refresh()
+        # A location just changed in the settings moves the file.
+        location = preferences.map_location()
+        self._relocate, self._location = location != self._location, location
+        try:
+            self.refresh()
+        finally:
+            self._relocate = False
 
     def library_label(self, library: Library) -> str:
         """Name shown for a library (the personal one is translated)."""
@@ -668,6 +738,9 @@ class FlightLogPage(QWidget):
 
     def refresh(self, select_path=None) -> None:
         """Read the flights of every available library."""
+        if select_path is None:
+            current = self._selected_entry()
+            select_path = str(current.path) if current else None
         drone_choice = self.drone_filter.currentData()
         pilot_choice = self.pilot_filter.currentData()
         self.tree.clear()
@@ -703,6 +776,8 @@ class FlightLogPage(QWidget):
         if selected is not None:
             self.tree.setCurrentItem(selected)
         self._apply_filter()
+        self._watcher.watch(self.libraries)
+        self.update_map()
         self.flightsChanged.emit()
 
     def _make_item(self, entry, library: Library, label: str) -> QTreeWidgetItem:
@@ -991,18 +1066,91 @@ class FlightLogPage(QWidget):
 
     def show_map(self):
         """The take-off points of the flights shown, in a layer."""
-        layer = show_on_map(
-            self.flights(visible_only=True),
-            self._project,
-            self.tr("Flight log"),
-        )
-        if layer is None:
+        flights = self.flights(visible_only=True)
+        if not any(f.lon is not None and f.lat is not None for f in flights):
             PlgLogger.log(
                 self.tr("None of the flights shown has a take-off point."),
                 WARNING,
                 push=True,
             )
-        return layer
+            self.update_map()  # an existing layer follows the list
+            return None
+        return self.update_map(create=True)
+
+    def update_map(self, create: bool = False, force: bool = False):
+        """Write the flights shown in the layer of the log, if the project
+        has it (or with ``create``); the layer, or None."""
+        tokens = {
+            entry.item.id: preferences.library_token(library)
+            for entry, library in self._entries.values()
+            if entry.ok and not entry.is_conflict
+        }
+        own = {
+            preferences.library_token(library)
+            for library in self.libraries
+            if library.available()
+        }
+        try:
+            shown = show_on_map(
+                self.flights(visible_only=True),
+                self._project,
+                self.tr("Flight log"),
+                tokens=tokens,
+                own=own,
+                create=create,
+                relocate=self._relocate,
+                force=force,
+            )
+        except RuntimeError:  # the project is being cleared
+            return None
+        except map_layers.MapFileError as exc:
+            PlgLogger.log(
+                self.tr("The layer of the flight log could not be written: {}").format(
+                    exc
+                ),
+                WARNING,
+                push=True,
+            )
+            return None
+        if shown is None:
+            self.notice.clear()
+            return None
+        self.notice.show_state(shown.foreign, shown.pending_save)
+        return shown.layer
+
+    # ------------------------------------------------------------------
+    # Events
+    # ------------------------------------------------------------------
+    def project(self):
+        return self._project or QgsProject.instance()
+
+    def _connect_project(self) -> None:
+        project = self.project()
+        project.readProject.connect(self._project_opened)
+        project.fileNameChanged.connect(self._project_moved)
+        project.projectSaved.connect(self._project_moved)
+        project.cleared.connect(self._project_cleared)
+
+    def _project_opened(self, *_args) -> None:
+        self.refresh()
+
+    def _project_moved(self, *_args) -> None:
+        self.update_map()
+
+    def _project_cleared(self) -> None:
+        self.notice.clear()
+
+    def shutdown(self) -> None:
+        """The plugin is unloaded: the project is no longer followed."""
+        self._watcher.stop()
+        for signal, slot in (
+            ("readProject", self._project_opened),
+            ("fileNameChanged", self._project_moved),
+            ("projectSaved", self._project_moved),
+            ("cleared", self._project_cleared),
+        ):
+            with contextlib.suppress(TypeError, RuntimeError):
+                getattr(self.project(), signal).disconnect(slot)
 
 
 def _pilot_list():

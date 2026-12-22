@@ -93,6 +93,23 @@ les couches BD TOPO de l'onglet [Couches](layers.md). « Lecture
 impossible » signifie que la Géoplateforme n'a pas répondu : recherchez à
 nouveau plus tard.
 
+## Les couches des zones sont introuvables à l'ouverture d'un projet
+
+Le fichier des couches est resté dans le dossier de l'extension d'un autre
+poste. Si QGIS signale des couches indisponibles, gardez-les : à
+l'ouverture, l'extension les relie au fichier de ce poste, avec vos zones. Pour qu'un projet emporte ses zones,
+choisissez **À côté du projet** dans les
+[réglages](settings.md#couches-des-zones-et-du-carnet-de-vol) avant de le
+partager, et transmettez le dossier entier.
+
+## « Le fichier de ces couches… est laissé tel quel »
+
+Le fichier à côté du projet contient des zones (ou des vols) d'une
+bibliothèque que vous n'avez pas ou qui n'est pas accessible : le réécrire
+les effacerait. Rebranchez le dossier d'équipe, ajoutez la bibliothèque
+dans les [réglages](settings.md), ou cliquez sur **Remplacer par les
+miens** si ces objets ne vous servent pas.
+
 ## Un vol ou un drone affiche « conflit »
 
 Deux personnes ont modifié en même temps le même fichier d'une

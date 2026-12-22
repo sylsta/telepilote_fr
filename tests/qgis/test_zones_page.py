@@ -5,6 +5,7 @@
 import pytest
 from qgis.core import (
     QgsCoordinateReferenceSystem,
+    QgsExpressionContextUtils,
     QgsFeature,
     QgsGeometry,
     QgsPointXY,
@@ -100,7 +101,9 @@ def test_create_list_and_map(qgis_app, personal_root, project, canvas):
         # empty without a perimeter.
         outlines, takeoffs = _layer(project, "outlines"), _layer(project, "takeoffs")
         assert outlines.featureCount() == 1 and takeoffs.featureCount() == 1
-        assert next(outlines.getFeatures())["selected"] == 1
+        assert next(outlines.getFeatures())["id"] == zone.id
+        scope = QgsExpressionContextUtils.layerScope(outlines)
+        assert scope.variable(zone_map.SELECTED_VARIABLE) == zone.id
         assert _layer(project, "exclusion").featureCount() == 0
         # Shown again: the same three layers.
         page.refresh()

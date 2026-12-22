@@ -75,8 +75,35 @@ Les contours et les points de décollage de toutes les zones sont affichés
 dans le groupe **Zones de vol** du projet (couches *Contours* et *Points de
 décollage*), étiquetés avec leur nom ; la zone sélectionnée a un contour
 épais. Une troisième couche, *Exclusion des tiers*, dessine les anneaux
-des zones qui en ont, sous les contours. Le groupe est créé une fois, puis
-mis à jour. **Zoomer** amène la carte sur la zone.
+des zones qui en ont, sous les contours. Le groupe est créé dès qu'une zone
+a quelque chose à montrer, puis mis à jour : le style que vous donnez à ses
+couches est gardé. **Zoomer** amène la carte sur la zone.
+
+### Le fichier des couches
+
+Ces trois couches lisent un fichier GeoPackage,
+`telepilote_flight_zones.gpkg`, écrit par l'extension à partir des
+bibliothèques. Elles restent donc après la fermeture de QGIS, servent dans
+les mises en page, et s'ouvrent sans l'extension (QField, un collègue sans
+Télépilote FR). Elles sont **en lecture seule** : une zone se modifie dans
+l'onglet, jamais dans la couche. Le fichier est réécrit quand une zone
+change, à l'ouverture d'un projet qui a ces couches, et quand un collègue
+modifie une zone d'une bibliothèque d'équipe.
+
+Son emplacement se choisit dans les
+[réglages](settings.md#couches-des-zones-et-du-carnet-de-vol) :
+
+- **dans le dossier de l'extension** (par défaut), dans votre profil QGIS :
+  rien à faire, mais le projet ne retrouve ses zones que sur votre poste ;
+- **à côté du projet** : copiez le dossier du projet (envoi à un collègue,
+  tablette de terrain) et les zones suivent. Tant que le projet n'est pas
+  enregistré, le fichier reste dans le dossier de l'extension, ce que
+  l'onglet signale avec un bouton **Enregistrer le projet…**.
+
+Un projet partagé peut contenir les zones de bibliothèques que vous n'avez
+pas (celle, personnelle, d'un collègue ; un dossier d'équipe débranché).
+Son fichier est alors **laissé tel quel** et l'onglet le dit :
+**Remplacer par les miens** le réécrit avec vos zones.
 
 ## Utiliser une zone
 
@@ -198,6 +225,11 @@ Dans le menu ⋯ :
 
 - **Exclusion des tiers…** : le périmètre sans personnes non impliquées
   (voir [plus haut](#exclusion-des-tiers)) ;
+- **Exporter les zones…** : les zones de la liste (le filtre compte), avec
+  leurs points de décollage et leur exclusion des tiers, dans un fichier
+  GeoPackage (trois couches), GeoJSON ou KML (Google Earth, applications de
+  vol), pour quelqu'un qui n'a pas l'extension. Les notes et les démarches
+  ne sont pas exportées ;
 - **Dupliquer…** : une copie, sans ses démarches, ses jours prévus ni ses
   vérifications (son exclusion des tiers est gardée), à adapter ;
 - **Copier dans une autre bibliothèque…** : la même zone dans une autre

@@ -201,7 +201,7 @@ class TelepiloteFrPlugin:
         self.drones_page = DronesPage(settings_opener=self.open_settings)
         self.drones_tab = DronesTab(
             inventory=self.drones_page,
-            log=FlightLogPage(),
+            log=FlightLogPage(iface=self.iface),
         )
         self.dock.add_page(
             self.drones_tab,
@@ -225,7 +225,7 @@ class TelepiloteFrPlugin:
         events().librariesChanged.connect(self.drones_tab.reload_libraries)
         events().librariesChanged.connect(self.zones_page.reload_libraries)
         # A flight noted changes the totals of the zones.
-        self.drones_tab.log.flightsChanged.connect(self.zones_page.refresh)
+        self.drones_tab.log.flightsChanged.connect(self.zones_page.flights_changed)
         annotators.set_error_handler(self._annotator_failed)
         zone_actions.set_error_handler(self._zone_action_failed)
         api._set_plugin(self)

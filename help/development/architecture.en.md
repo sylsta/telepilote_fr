@@ -63,6 +63,9 @@ Telepilot_FR/
 │   ├── zones_page.py     the Flight zones tab (list, details, form, actions)
 │   ├── zone_procedures.py  the days planned and procedures of a zone
 │   ├── exclusion_dialog.py  the perimeter free of uninvolved persons of a zone
+│   ├── map_layers.py     the GeoPackages of the map layers (zones, log)
+│   ├── map_notice.py     what a page says about the file of its layers
+│   ├── library_watcher.py  changes of colleagues in the library folders
 │   ├── zone_map.py       the layers of the flight zones, drawing tool,
 │   │                     outline editing, shapes from FlyPath, a selection
 │   │                     or an object of a layer
@@ -382,12 +385,33 @@ selected in a layer; `feature_shape`, any object of a layer, chosen in
 `gui/layer_feature_dialog.py` among `zone_layers` (polygons and points,
 the flight zone layers left out) by the names `feature_labels` reads
 (`MAX_FEATURES` at most, the name field guessed by `guess_name_field`).
-`show_zones` keeps one group, *Flight zones*, with an
-outline layer and a take-off layer, made once with their style (a
-rule-based renderer on a `selected` field) and then only truncated and
-filled again, so that no Python reference to a renderer that QGIS may
-replace is kept. The flights and hours of each zone come from the flight
-log (`flight.totals_by_zone`).
+`show_zones` keeps one group, *Flight zones*, with outline, take-off and
+exclusion layers, made once with their style and then only their content
+changes, so that no Python reference to a renderer that QGIS may replace is
+kept. The flights and hours of each zone come from the flight log
+(`flight.totals_by_zone`).
+
+### Files of the map layers
+
+The layers of the zones and of the flight log read GeoPackages
+(`gui/map_layers.py`) rewritten from the libraries, which stay the only
+source. `core/map_files.py` (pure) decides where each file is (folder of the
+plugin or next to the project) and when a file next to a project must be
+left alone: every object carries the *token* of its library, and a file
+holding tokens of libraries not available here is not rewritten
+(`map_layers.put`). A file is updated in place through the OGR provider
+(truncate and add), never replaced, so that the layers open on it stay valid
+(Windows would not allow it); the layers are read-only. The zone selected is
+told by a layer variable (`telepilote_selected_zone`) read by a rule of the
+renderer: selecting rewrites nothing.
+
+The layers follow the project through `fileNameChanged` (emitted before the
+project is written under a new name, so that the file saved points to the new
+place), `readProject` and `projectSaved`; after such an event the layers are
+only updated, never added. `gui/library_watcher.py` watches the library
+folders and compares names, dates and sizes, not to react to the page's own
+saves. `core/zone_export.py` writes the GeoJSON and KML of *Export the
+zones…*.
 
 The plugin gives the zones (`ZonesPage.zonesChanged`) to the two pickers:
 `PointPicker.set_zones` (a menu of take-off points; `zone()` is the zone

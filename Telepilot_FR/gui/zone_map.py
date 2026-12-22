@@ -6,12 +6,15 @@
   click finishes (three vertices at least), a right click removes the last
   vertex, Escape gives up. The vertices are given back in WGS 84.
 * :func:`show_zones`: the outlines and the take-off points of the zones in
-  two memory layers of a group of the project, *Flight zones* (made once,
-  then their features replaced: their style is never replaced), the zone
-  selected drawn with a thick outline; and in a third one, *Third-party
-  exclusion*, the rings kept free of uninvolved persons around the zones
-  that have them (:func:`exclusion_rings`: buffers of the outline drawn
-  in a projection in metres, core/exclusion.py ``metric_crs``).
+  two layers of a group of the project, *Flight zones*, and in a third one,
+  *Third-party exclusion*, the rings kept free of uninvolved persons around
+  the zones that have them (:func:`exclusion_rings`: buffers of the outline
+  drawn in a projection in metres, core/exclusion.py ``metric_crs``). The
+  three layers read one GeoPackage (gui/map_layers.py), rewritten from the
+  libraries and read-only: they stay when QGIS is closed, and can be used
+  without the plugin. The layers are made once, then only their content
+  changes: their style is never replaced. The zone selected is drawn with a
+  thick outline, told by a layer variable (no rewrite of the file).
 * :class:`OutlineEditor`: the outline of a zone put in a temporary layer
   in editing mode, for QGIS's vertex tool (snapping, undo); finishing
   reads it back, cancelling leaves the zone as it was.
@@ -28,10 +31,15 @@ Nothing of FlyPath is changed: its layers are only read.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+from typing import NamedTuple
+
 from qgis.core import (
     Qgis,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
+    QgsExpressionContextUtils,
     QgsFeature,
     QgsFeatureRequest,
     QgsGeometry,
@@ -49,11 +57,13 @@ from qgis.gui import QgsMapTool, QgsRubberBand
 from qgis.PyQt.QtCore import QCoreApplication, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QColor
 
-from Telepilot_FR.core import exclusion
+from Telepilot_FR.core import exclusion, map_files, zone_export
 from Telepilot_FR.core.zone import FlightZone, Takeoff
+from Telepilot_FR.gui import map_layers
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.layer_loader import find_by_property
 from Telepilot_FR.gui.layer_styles import fill_symbol, halo
+from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
 
 WGS84 = "EPSG:4326"
@@ -61,6 +71,34 @@ WGS84 = "EPSG:4326"
 #: Custom property of the group and layers of the flight zones.
 LAYER_PROPERTY = "telepilote_fr_flight_zones"
 OUTLINES, TAKEOFFS, EXCLUSION = "outlines", "takeoffs", "exclusion"
+
+#: Layer variable of the outlines: identifier of the zone selected.
+SELECTED_VARIABLE = "telepilote_selected_zone"
+
+#: The tables of the GeoPackage, in the order the layers are put in the
+#: group (the last is drawn under the others).
+TABLES = {
+    TAKEOFFS: map_layers.Table(
+        "takeoffs",
+        "Point",
+        "&field=id:string(64)&field=name:string(120)&field=zone:string(120)"
+        "&field=library:string(80)",
+    ),
+    OUTLINES: map_layers.Table(
+        "outlines",
+        "MultiPolygon",
+        "&field=id:string(64)&field=name:string(120)&field=description:string(2000)"
+        "&field=category:string(10)&field=max_height_m:double"
+        "&field=library:string(80)",
+    ),
+    EXCLUSION: map_layers.Table(
+        "exclusion",
+        "MultiPolygon",
+        "&field=id:string(64)&field=name:string(120)&field=library:string(80)"
+        "&field=kind:string(20)&field=width_m:double&field=outer_m:double"
+        "&field=rule:string(40)&field=scenario:string(20)",
+    ),
+}
 
 #: Segments of a quarter circle in the buffers of the rings.
 BUFFER_SEGMENTS = 12
@@ -188,8 +226,8 @@ class PolygonTool(QgsMapTool):
 # The layers of the zones
 # ----------------------------------------------------------------------
 def find_layer(project, kind: str):
-    """The layer ``kind`` (:data:`OUTLINES` or :data:`TAKEOFFS`) of the
-    flight zones in ``project``, or None."""
+    """The layer ``kind`` (:data:`OUTLINES`, :data:`TAKEOFFS` or
+    :data:`EXCLUSION`) of the flight zones in ``project``, or None."""
     return find_by_property(project, LAYER_PROPERTY, kind)
 
 
@@ -204,8 +242,17 @@ def _labeling() -> QgsVectorLayerSimpleLabeling:
     return QgsVectorLayerSimpleLabeling(settings)
 
 
-def _make_layers(project):
-    """The group and the two layers, made once."""
+def layer_name(kind: str) -> str:
+    """Name of a layer in the project."""
+    return {
+        OUTLINES: QCoreApplication.translate("ZoneMap", "Outlines"),
+        TAKEOFFS: QCoreApplication.translate("ZoneMap", "Take-off points"),
+        EXCLUSION: QCoreApplication.translate("ZoneMap", "Third-party exclusion"),
+    }[kind]
+
+
+def _group(project):
+    """The group *Flight zones*, made once at the top of the layer tree."""
     root = project.layerTreeRoot()
     group = next(
         (g for g in root.findGroups() if g.customProperty(LAYER_PROPERTY)), None
@@ -215,20 +262,17 @@ def _make_layers(project):
             0, QCoreApplication.translate("ZoneMap", "Flight zones")
         )
         group.setCustomProperty(LAYER_PROPERTY, True)
-    outlines = QgsVectorLayer(
-        "Polygon?crs=EPSG:4326&field=id:string(64)&field=name:string(120)"
-        "&field=selected:integer",
-        QCoreApplication.translate("ZoneMap", "Outlines"),
-        "memory",
-    )
-    outlines.setCustomProperty(LAYER_PROPERTY, OUTLINES)
+    return group
+
+
+def _style_outlines(layer) -> None:
     root_rule = QgsRuleBasedRenderer.Rule(None)
     root_rule.appendChild(
         QgsRuleBasedRenderer.Rule(
             fill_symbol(f"{COLOUR},35", f"{COLOUR},255", "1.2"),
             0,
             0,
-            '"selected" = 1',
+            f'"id" = @{SELECTED_VARIABLE}',
             QCoreApplication.translate("ZoneMap", "Zone selected"),
         )
     )
@@ -241,16 +285,13 @@ def _make_layers(project):
     )
     other.setIsElse(True)
     root_rule.appendChild(other)
-    outlines.setRenderer(QgsRuleBasedRenderer(root_rule))
-    outlines.setLabeling(_labeling())
-    outlines.setLabelsEnabled(True)
-    takeoffs = QgsVectorLayer(
-        "Point?crs=EPSG:4326&field=id:string(64)&field=name:string(120)",
-        QCoreApplication.translate("ZoneMap", "Take-off points"),
-        "memory",
-    )
-    takeoffs.setCustomProperty(LAYER_PROPERTY, TAKEOFFS)
-    takeoffs.renderer().setSymbol(
+    layer.setRenderer(QgsRuleBasedRenderer(root_rule))
+    layer.setLabeling(_labeling())
+    layer.setLabelsEnabled(True)
+
+
+def _style_takeoffs(layer) -> None:
+    layer.renderer().setSymbol(
         QgsMarkerSymbol.createSimple(
             {
                 "name": "star",
@@ -261,38 +302,9 @@ def _make_layers(project):
             }
         )
     )
-    for layer in (takeoffs, outlines):
-        project.addMapLayer(layer, False)
-        group.addLayer(layer)
-    return outlines, takeoffs
 
 
-def ring_label(kind: str) -> str:
-    """Legend text of a kind of ring."""
-    return {
-        exclusion.INTERVENTION: QCoreApplication.translate(
-            "ZoneMap", "Intervention zone"
-        ),
-        exclusion.BUFFER: QCoreApplication.translate(
-            "ZoneMap", "Free of uninvolved persons"
-        ),
-        exclusion.KEEP_AWAY: QCoreApplication.translate(
-            "ZoneMap", "No residential area within it (A3)"
-        ),
-        exclusion.MARGIN: QCoreApplication.translate("ZoneMap", "Extra margin"),
-    }.get(kind, kind)
-
-
-def _make_exclusion_layer(project, group):
-    """The layer of the rings, made once, under the outlines."""
-    layer = QgsVectorLayer(
-        "Polygon?crs=EPSG:4326&field=id:string(64)&field=name:string(120)"
-        "&field=kind:string(20)&field=width_m:double&field=outer_m:double"
-        "&field=rule:string(40)&field=scenario:string(20)",
-        QCoreApplication.translate("ZoneMap", "Third-party exclusion"),
-        "memory",
-    )
-    layer.setCustomProperty(LAYER_PROPERTY, EXCLUSION)
+def _style_exclusion(layer) -> None:
     root_rule = QgsRuleBasedRenderer.Rule(None)
     for kind in (
         exclusion.INTERVENTION,
@@ -311,9 +323,29 @@ def _make_exclusion_layer(project, group):
             )
         )
     layer.setRenderer(QgsRuleBasedRenderer(root_rule))
-    project.addMapLayer(layer, False)
-    group.addLayer(layer)  # last: drawn under the outlines
-    return layer
+
+
+_STYLES = {
+    OUTLINES: _style_outlines,
+    TAKEOFFS: _style_takeoffs,
+    EXCLUSION: _style_exclusion,
+}
+
+
+def ring_label(kind: str) -> str:
+    """Legend text of a kind of ring."""
+    return {
+        exclusion.INTERVENTION: QCoreApplication.translate(
+            "ZoneMap", "Intervention zone"
+        ),
+        exclusion.BUFFER: QCoreApplication.translate(
+            "ZoneMap", "Free of uninvolved persons"
+        ),
+        exclusion.KEEP_AWAY: QCoreApplication.translate(
+            "ZoneMap", "No residential area within it (A3)"
+        ),
+        exclusion.MARGIN: QCoreApplication.translate("ZoneMap", "Extra margin"),
+    }.get(kind, kind)
 
 
 def exclusion_rings(zone: FlightZone, project=None) -> list:
@@ -390,71 +422,214 @@ def exclusion_outer(zone: FlightZone, project=None) -> list[tuple[float, float]]
     return ring[:-1] if len(ring) > 1 and ring[0] == ring[-1] else ring
 
 
-def show_zones(zones, selected_id: str = "", project=None):
-    """Put the outlines and take-off points of ``zones`` in the layers of
-    the flight zones (made once, then updated).
+class Shown(NamedTuple):
+    """What :func:`show_zones` did."""
 
-    :return: ``(outlines, takeoffs)`` layers.
+    outlines: object
+    takeoffs: object
+    path: Path  # the GeoPackage of the layers
+    foreign: bool = False  # left as it was: from libraries not available here
+    pending_save: bool = False  # to go next to the project once saved
+
+
+def zone_records(zones, tokens: dict | None = None, project=None) -> dict:
+    """The content of the tables: ``{table: [(geometry, attributes)]}``.
+
+    :param tokens: ``{zone id: token of its library}`` (core/map_files.py).
+    """
+    tokens = tokens or {}
+    records: dict = {table.name: [] for table in TABLES.values()}
+    for zone in zones:
+        library = tokens.get(zone.id, "")
+        if zone.has_outline:
+            records[TABLES[OUTLINES].name].append(
+                (
+                    QgsGeometry.fromPolygonXY(
+                        [[QgsPointXY(lon, lat) for lon, lat in zone.outline]]
+                    ),
+                    {
+                        "id": zone.id,
+                        "name": zone.name,
+                        "description": zone.description,
+                        "category": zone.category,
+                        "max_height_m": zone.max_height_m,
+                        "library": library,
+                    },
+                )
+            )
+        for takeoff in zone.takeoffs:
+            records[TABLES[TAKEOFFS].name].append(
+                (
+                    QgsGeometry.fromPointXY(QgsPointXY(takeoff.lon, takeoff.lat)),
+                    {
+                        "id": zone.id,
+                        "name": takeoff.name,
+                        "zone": zone.name,
+                        "library": library,
+                    },
+                )
+            )
+        for ring, outer_m, geometry in exclusion_rings(zone, project):
+            records[TABLES[EXCLUSION].name].append(
+                (
+                    geometry,
+                    {
+                        "id": zone.id,
+                        "name": zone.name,
+                        "library": library,
+                        "kind": ring.kind,
+                        "width_m": ring.width_m,
+                        "outer_m": outer_m,
+                        "rule": ring.rule,
+                        "scenario": zone.exclusion.scenario,
+                    },
+                )
+            )
+    return records
+
+
+def show_zones(
+    zones,
+    selected_id: str = "",
+    project=None,
+    *,
+    tokens: dict | None = None,
+    own=(),
+    create: bool = True,
+    relocate: bool = False,
+    force: bool = False,
+) -> Shown | None:
+    """Put ``zones`` in the GeoPackage of the flight zones and show it in the
+    layers of the group (made once, then updated).
+
+    :param tokens: ``{zone id: token of its library}``; ``own``: the tokens
+        of the libraries available here (core/map_files.py).
+    :param create: add the layers to a project that has none (only when there
+        is something to show).
+    :param relocate: the location of the file was just changed in the
+        settings.
+    :param force: rewrite a file holding zones of other libraries.
+    :return: None when the project has no layers and gets none.
+    :raises map_layers.MapFileError: when the file cannot be written.
     """
     project = project or QgsProject.instance()
-    outlines, takeoffs = find_layer(project, OUTLINES), find_layer(project, TAKEOFFS)
-    if outlines is None or takeoffs is None:
-        outlines, takeoffs = _make_layers(project)
-    rings_layer = find_layer(project, EXCLUSION)
-    if rings_layer is None:
-        group = next(
-            (
-                g
-                for g in project.layerTreeRoot().findGroups()
-                if g.customProperty(LAYER_PROPERTY)
-            ),
-            None,
-        )
-        if group is not None:
-            rings_layer = _make_exclusion_layer(project, group)
-    polygons, points, rings = [], [], []
-    for zone in zones:
-        if zone.has_outline:
-            feature = QgsFeature(outlines.fields())
-            feature.setGeometry(
-                QgsGeometry.fromPolygonXY(
-                    [[QgsPointXY(lon, lat) for lon, lat in zone.outline]]
+    layers = {kind: find_layer(project, kind) for kind in TABLES}
+    # Layers of an earlier version: temporary ones, replaced.
+    memory = [
+        kind
+        for kind, layer in layers.items()
+        if layer is not None and layer.providerType() == "memory"
+    ]
+    had = any(layer is not None for layer in layers.values())
+    records = zone_records(zones, tokens, project)
+    if not had and (not create or not any(records.values())):
+        return None
+    for kind in memory:
+        project.removeMapLayer(layers[kind].id())
+        layers[kind] = None
+    current = next(
+        (
+            found
+            for found in (map_layers.layer_file(layer) for layer in layers.values())
+            if found is not None
+        ),
+        None,
+    )
+    path, foreign = map_layers.put(
+        project.fileName(),
+        map_files.ZONES_FILE,
+        list(TABLES.values()),
+        records,
+        own=own,
+        current=current,
+        relocate=relocate,
+        force=force,
+    )
+
+    group = None
+    for kind, table in TABLES.items():
+        layer = layers[kind]
+        if layer is None:
+            layer = map_layers.new_layer(path, table, layer_name(kind))
+            layer.setCustomProperty(LAYER_PROPERTY, kind)
+            _STYLES[kind](layer)
+            project.addMapLayer(layer, False)
+            group = group or _group(project)
+            group.addLayer(layer)
+            layers[kind] = layer
+        elif not map_layers.point_to(layer, path, table):
+            _STYLES[kind](layer)
+        map_layers.reload(layer)
+    outlines = layers[OUTLINES]
+    QgsExpressionContextUtils.setLayerVariable(outlines, SELECTED_VARIABLE, selected_id)
+    outlines.triggerRepaint()
+    return Shown(
+        outlines,
+        layers[TAKEOFFS],
+        path,
+        foreign,
+        map_files.save_needed(preferences.map_location(), project.fileName()),
+    )
+
+
+# ----------------------------------------------------------------------
+# Export to a file
+# ----------------------------------------------------------------------
+def export_items(records: dict) -> list:
+    """The records of :func:`zone_records` as objects of a GeoJSON or KML
+    file (core/zone_export.py)."""
+    items = []
+    for kind, layer in (
+        (OUTLINES, zone_export.OUTLINE),
+        (TAKEOFFS, zone_export.TAKEOFF),
+        (EXCLUSION, zone_export.EXCLUSION),
+    ):
+        for geometry, attributes in records.get(TABLES[kind].name, []):
+            properties = dict(attributes)
+            name, colour = properties.pop("name", ""), COLOUR
+            if kind == TAKEOFFS:
+                name = " – ".join(p for p in (properties["zone"], name) if p)
+            elif kind == EXCLUSION:
+                name = f"{name} – {ring_label(properties['kind'])}"
+                colour = RING_COLOURS.get(properties["kind"], COLOUR)
+            items.append(
+                zone_export.Item(
+                    layer,
+                    json.loads(geometry.asJson(7)),
+                    name,
+                    properties,
+                    colour,
                 )
             )
-            feature.setAttributes([zone.id, zone.name, int(zone.id == selected_id)])
-            polygons.append(feature)
-        for takeoff in zone.takeoffs:
-            feature = QgsFeature(takeoffs.fields())
-            feature.setGeometry(
-                QgsGeometry.fromPointXY(QgsPointXY(takeoff.lon, takeoff.lat))
-            )
-            feature.setAttributes([zone.id, takeoff.name])
-            points.append(feature)
-        if rings_layer is not None:
-            for ring, outer_m, geometry in exclusion_rings(zone, project):
-                feature = QgsFeature(rings_layer.fields())
-                feature.setGeometry(geometry)
-                feature.setAttributes(
-                    [
-                        zone.id,
-                        zone.name,
-                        ring.kind,
-                        ring.width_m,
-                        outer_m,
-                        ring.rule,
-                        zone.exclusion.scenario,
-                    ]
-                )
-                rings.append(feature)
-    layers = [(outlines, polygons), (takeoffs, points)]
-    if rings_layer is not None:
-        layers.append((rings_layer, rings))
-    for layer, features in layers:
-        layer.dataProvider().truncate()
-        layer.dataProvider().addFeatures(features)
-        layer.updateExtents()
-        layer.triggerRepaint()
-    return outlines, takeoffs
+    return items
+
+
+def export_zones(zones, path: Path, libraries: dict | None = None, project=None):
+    """Write ``zones`` (outlines, take-off points, third-party exclusion) in
+    the file ``path``: GeoPackage, GeoJSON or KML, by its extension.
+
+    :param libraries: ``{zone id: name of its library}``, written as is.
+    :raises OSError: when the file cannot be written.
+    """
+    records = zone_records(zones, libraries, project)
+    path, suffix = Path(path), Path(path).suffix.lower()
+    if suffix == ".gpkg":
+        tables = list(TABLES.values())
+        map_layers.create(path, tables)
+        map_layers.write(path, tables, records)
+        return
+    items = export_items(records)
+    title = QCoreApplication.translate("ZoneMap", "Flight zones")
+    if suffix == ".kml":
+        folders = {
+            zone_export.OUTLINE: layer_name(OUTLINES),
+            zone_export.TAKEOFF: layer_name(TAKEOFFS),
+            zone_export.EXCLUSION: layer_name(EXCLUSION),
+        }
+        text = zone_export.to_kml(items, title, folders)
+    else:
+        text = zone_export.to_geojson(items)
+    path.write_text(text, encoding="utf-8")
 
 
 # ----------------------------------------------------------------------

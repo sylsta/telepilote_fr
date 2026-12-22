@@ -60,6 +60,12 @@ In the ⋯ menu:
 
 - **Export as CSV…**: the flights shown, newest first, in a file a
   spreadsheet opens (semicolons, accents kept);
-- **Show the flights on the map**: their take-off points in a temporary
-  layer of the project, *Flight log*, labelled with their date (updated,
-  not added again, on the next click).
+- **Show the flights on the map**: their take-off points in a layer of the
+  project, *Flight log*, labelled with their date.
+
+The *Flight log* layer reads a read-only GeoPackage file,
+`telepilote_flight_log.gpkg`, kept like the one of the
+[flight zones](zones.md#the-file-of-the-layers) (folder of the plugin, or
+next to the project): it stays when QGIS is closed. It then follows the
+list, filters included: a flight added or changed, also by a colleague,
+appears in it, and a project that is opened shows the flights of the list.

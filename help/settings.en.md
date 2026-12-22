@@ -119,6 +119,28 @@ newer format version is reported rather than half read.
 your colleagues know who changed what. Leave it empty to use your login
 name (shown in grey).
 
+## Layers of the zones and flight log
+
+The layers of the [flight zones](zones.md#the-file-of-the-layers) and of the
+[flight log](flights.md) are read-only GeoPackage files, rewritten from the
+libraries. **Their files**:
+
+- **In the folder of the plugin** (by default):
+  `<QGIS profile>/telepilote_fr/map/`, whether the project is saved or not;
+- **Next to the project**: in the folder of the project file, to share it or
+  take it away with its zones. While the project is not saved, or when it is
+  kept in a database, the files stay in the folder of the plugin.
+
+Changing the setting moves the layers of the open project. A project that
+already has its files next to it keeps them there when opened on a computer
+set otherwise.
+
+!!! warning "Project in a synchronised folder"
+    A GeoPackage is a database: if the project is in a shared Nextcloud
+    folder and two people open it at the same time, the synchronisation may
+    create conflicting copies. No zone is lost (they are in the libraries),
+    but prefer the folder of the plugin in that case.
+
 ## Offline areas
 
 The estimated volume of an [offline area](offline.md) is

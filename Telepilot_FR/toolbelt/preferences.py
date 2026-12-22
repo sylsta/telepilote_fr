@@ -24,11 +24,13 @@ from __future__ import annotations
 
 import getpass
 import json
+import uuid
 from pathlib import Path
 
 from qgis.core import QgsApplication, QgsSettings
 
 from Telepilot_FR.__about__ import __slug__
+from Telepilot_FR.core import map_files
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.library_info import find_info
 
@@ -48,6 +50,8 @@ KEY_RTK_RANGE = f"{__slug__}/layers/rtk_range_km"
 KEY_CONTOUR_MIN_SCALE = f"{__slug__}/layers/contour_min_scale"
 KEY_RANGE_MIN_SCALE = f"{__slug__}/layers/rtk_range_min_scale"
 KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
+KEY_MAP_LOCATION = f"{__slug__}/map/location"
+KEY_MAP_PERSONAL_ID = f"{__slug__}/map/personal_id"
 #: Key of the Open-Meteo API key in QGIS's authentication database
 #: (encrypted with the master password), never in the plain settings.
 AUTH_OPEN_METEO_KEY = f"{__slug__}/open_meteo_key"
@@ -134,6 +138,35 @@ def set_default_library(library: Library | None) -> None:
         settings.remove(KEY_DEFAULT_LIBRARY)
     else:
         settings.setValue(KEY_DEFAULT_LIBRARY, library.key)
+
+
+# ----------------------------------------------------------------------
+# Files of the map layers (flight zones, flight log)
+# ----------------------------------------------------------------------
+def map_location() -> str:
+    """Where the GeoPackages of the map layers are written
+    (:data:`~Telepilot_FR.core.map_files.PERSONAL`, the default, or
+    :data:`~Telepilot_FR.core.map_files.PROJECT`)."""
+    value = QgsSettings().value(KEY_MAP_LOCATION, map_files.PERSONAL, type=str)
+    return value if value in map_files.LOCATIONS else map_files.PERSONAL
+
+
+def set_map_location(location: str) -> None:
+    QgsSettings().setValue(KEY_MAP_LOCATION, location)
+
+
+def library_token(library: Library) -> str:
+    """What the files of the map layers record of the library an object comes
+    from (core/map_files.py). The personal library is told apart by an
+    identifier made once for this QGIS profile."""
+    settings = QgsSettings()
+    personal_id = settings.value(KEY_MAP_PERSONAL_ID, "", type=str)
+    if library.personal and not personal_id:
+        personal_id = uuid.uuid4().hex[:12]
+        settings.setValue(KEY_MAP_PERSONAL_ID, personal_id)
+    return map_files.library_token(
+        library.id, library.name, library.personal, personal_id
+    )
 
 
 # ----------------------------------------------------------------------

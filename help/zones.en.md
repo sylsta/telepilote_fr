@@ -69,8 +69,34 @@ The outlines and take-off points of all the zones are shown in the group
 **Flight zones** of the project (layers *Outlines* and *Take-off points*),
 labelled with their names; the zone selected has a thick outline. A third
 layer, *Third-party exclusion*, draws the rings of the zones that have
-them, under the outlines. The group is made once and then updated.
-**Zoom** moves the map to the zone.
+them, under the outlines. The group is made as soon as a zone has something
+to show, then updated: the style you give its layers is kept. **Zoom**
+moves the map to the zone.
+
+### The file of the layers
+
+These three layers read a GeoPackage file,
+`telepilote_flight_zones.gpkg`, written by the plugin from the libraries.
+So they stay when QGIS is closed, serve in print layouts, and open without
+the plugin (QField, a colleague without Télépilote FR). They are
+**read-only**: a zone is changed in the tab, never in the layer. The file
+is rewritten when a zone changes, when a project having these layers is
+opened, and when a colleague changes a zone of a team library.
+
+Where it goes is chosen in the
+[settings](settings.md#layers-of-the-zones-and-flight-log):
+
+- **in the folder of the plugin** (by default), in your QGIS profile:
+  nothing to do, but the project only finds its zones on your computer;
+- **next to the project**: copy the folder of the project (sent to a
+  colleague, a field tablet) and the zones come with it. While the project
+  is not saved, the file stays in the folder of the plugin, which the tab
+  says, with a **Save the project…** button.
+
+A shared project may hold the zones of libraries you do not have (the
+personal one of a colleague; a team folder not connected). Its file is then
+**left as it is** and the tab says so: **Replace with mine** rewrites it
+with your zones.
 
 ## Using a zone
 
@@ -186,6 +212,10 @@ In the ⋯ menu:
 
 - **Third-party exclusion…**: the perimeter free of uninvolved persons
   (see [above](#third-party-exclusion));
+- **Export the zones…**: the zones listed (the filter counts), with their
+  take-off points and third-party exclusion, in a GeoPackage (three
+  layers), GeoJSON or KML file (Google Earth, flight applications), for
+  someone without the plugin. Notes and procedures are not exported;
 - **Duplicate…**: a copy, without its procedures, days planned and checks
   (its third-party exclusion is kept), to adapt;
 - **Copy to another library…**: the same zone in another library (your

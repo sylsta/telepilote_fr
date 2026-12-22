@@ -26,7 +26,11 @@ Layout (narrow panel)::
   *Finish*, left as it was by *Cancel*;
 * the outlines and take-off points of all the zones are shown in the
   group *Flight zones* of the project, the zone selected with a thick
-  outline;
+  outline. Its layers read a GeoPackage rewritten by the plugin
+  (core/map_files.py says where), also when a project having them is opened
+  or saved elsewhere and when a colleague changes a zone in a team library
+  (gui/library_watcher.py); *Export the zones…* (⋯ menu) writes the zones
+  listed in a GeoPackage, GeoJSON or KML file;
 * the number of flights and hours of each zone come from the flight log.
 
 *Use* gives the zone to the Point tab (its first take-off point) or to the
@@ -66,6 +70,7 @@ from qgis.PyQt.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
+    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QInputDialog,
@@ -86,17 +91,19 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR import api
 from Telepilot_FR.core import flight as flight_log
+from Telepilot_FR.core import library as library_kinds
 from Telepilot_FR.core import zone as zones
 from Telepilot_FR.core import zone_actions, zone_plan
 from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.zone import FlightZone, Takeoff
-from Telepilot_FR.gui import messages, style, zone_map
+from Telepilot_FR.gui import map_layers, messages, style, zone_map
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.exclusion_dialog import REMOVE, ExclusionDialog
 from Telepilot_FR.gui.flights_page import STATUS_MARKS, category_label
 from Telepilot_FR.gui.layer_feature_dialog import LayerFeatureDialog
+from Telepilot_FR.gui.library_watcher import LibraryWatcher
 from Telepilot_FR.gui.list_view import (
     BADGES_ROLE,
     PATH_ROLE,
@@ -105,6 +112,7 @@ from Telepilot_FR.gui.list_view import (
     SUBTITLE_ROLE,
     setup_two_line_tree,
 )
+from Telepilot_FR.gui.map_notice import MapNotice
 from Telepilot_FR.gui.zone_procedures import ZoneProceduresDialog
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
@@ -221,6 +229,7 @@ class ZonesPage(QWidget):
         edit_procedures: Callable | None = None,
         today: Callable | None = None,
         edit_exclusion: Callable | None = None,
+        ask_export: Callable | None = None,
     ):
         """
         :param edit: ``edit(zone, libraries or None, library) -> (zone,
@@ -239,6 +248,8 @@ class ZonesPage(QWidget):
         :param pick_feature: ``pick_feature(layers) -> (layer, feature id,
             name) or None``: the object chosen for New zone > From a layer
             (gui/layer_feature_dialog.py by default).
+        :param ask_export: ``ask_export(default) -> path or None``: the file
+            of *Export the zones…*.
         """
         super().__init__(parent)
         self._canvas = canvas
@@ -253,6 +264,15 @@ class ZonesPage(QWidget):
         self._edit_procedures = edit_procedures or self._run_procedures_dialog
         self._today = today or date.today
         self._edit_exclusion = edit_exclusion or self._run_exclusion_dialog
+        self._ask_export = ask_export or self._run_export_dialog
+        # The layers of the zones are added to a project by the actions of
+        # the tab, only updated after an event (project opened or saved, file
+        # changed by a colleague).
+        self._add_layers = True
+        self._relocate = False
+        self._location = preferences.map_location()
+        self._watcher = LibraryWatcher(library_kinds.ZONES, self)
+        self._watcher.changed.connect(self._library_changed)
         self.libraries: list[Library] = []
         self._entries: dict[str, tuple] = {}
         self._totals: dict[str, flight_log.Totals] = {}
@@ -263,6 +283,7 @@ class ZonesPage(QWidget):
         self._editing_path: str = ""
         self._build_ui()
         self.reload_libraries()
+        self._connect_project()
 
     def project(self):
         return self._project or QgsProject.instance()
@@ -402,11 +423,21 @@ class ZonesPage(QWidget):
         self.duplicate_action = QAction(self.tr("Duplicate…"), self)
         self.copy_action = QAction(self.tr("Copy to another library…"), self)
         self.delete_action = QAction(self.tr("Delete…"), self)
+        self.export_action = QAction(self.tr("Export the zones…"), self)
+        self.export_action.setToolTip(
+            self.tr(
+                "The zones listed, with their take-off points and third-party "
+                "exclusion, in a GeoPackage, GeoJSON or KML file"
+            )
+        )
         more = QMenu(self)
         more.addAction(self.exclusion_action)
         more.addSeparator()
         for action in (self.duplicate_action, self.copy_action, self.delete_action):
             more.addAction(action)
+        more.addSeparator()
+        more.addAction(self.export_action)
+        more.setToolTipsVisible(True)
         self.more_button = style.tool_button("more", self.tr("More actions"))
         self.more_button.setPopupMode(
             qenum(QToolButton, "ToolButtonPopupMode.InstantPopup")
@@ -419,6 +450,7 @@ class ZonesPage(QWidget):
         actions.addWidget(self.zoom_button)
         actions.addWidget(self.more_button)
         self.status_label = style.help_label("")
+        self.notice = MapNotice(self, self._iface, lambda: self.show_on_map(force=True))
         self.libraries_label = style.help_label("")
 
         layout = QVBoxLayout(self)
@@ -429,6 +461,7 @@ class ZonesPage(QWidget):
         layout.addLayout(geometry_form)
         layout.addLayout(actions)
         layout.addWidget(self.status_label)
+        layout.addWidget(self.notice)
         layout.addWidget(self.libraries_label)
 
         self.draw_action.triggered.connect(lambda *_: self.start_drawing())
@@ -454,13 +487,20 @@ class ZonesPage(QWidget):
         self.duplicate_action.triggered.connect(lambda *_: self.duplicate_selected())
         self.copy_action.triggered.connect(lambda *_: self.copy_selected())
         self.delete_action.triggered.connect(lambda *_: self.delete_selected())
+        self.export_action.triggered.connect(lambda *_: self.export_zones())
 
     # ------------------------------------------------------------------
     # Reading
     # ------------------------------------------------------------------
     def reload_libraries(self) -> None:
         self.libraries = preferences.libraries()
-        self.refresh()
+        # A location just changed in the settings moves the files.
+        location = preferences.map_location()
+        self._relocate, self._location = location != self._location, location
+        try:
+            self.refresh()
+        finally:
+            self._relocate = False
 
     def library_label(self, library: Library) -> str:
         return self.tr("Personal") if library.personal else library.name
@@ -507,6 +547,7 @@ class ZonesPage(QWidget):
             self.tree.setCurrentItem(selected_item)
         self._apply_filter()
         self._selection_changed()
+        self._watcher.watch(self.libraries)
         self.zonesChanged.emit()
 
     def _make_item(self, entry, library, label) -> QTreeWidgetItem:
@@ -680,21 +721,168 @@ class ZonesPage(QWidget):
             self.procedures_button,
             self.use_button,
             self.zoom_button,
-            self.more_button,
+            self.duplicate_action,
+            self.copy_action,
+            self.delete_action,
         ):
             widget.setEnabled(has)
+        # The menu also holds the export, which needs no selection.
+        exportable = not editing and bool(self.zones())
+        self.more_button.setEnabled(has or exportable)
+        self.export_action.setEnabled(exportable)
         self.use_point_action.setEnabled(has and zone.takeoff() is not None)
         self.use_area_action.setEnabled(has and zone.has_outline)
         self.exclusion_action.setEnabled(has and zone.has_outline)
         self.new_button.setEnabled(not editing)
         self.draw_action.setEnabled(self._canvas is not None)
 
-    def show_on_map(self) -> None:
-        """The outlines and take-off points of the zones, in the project."""
+    def _tokens(self) -> dict:
+        """``{zone id: token of its library}`` of the readable zones."""
+        return {
+            entry.item.id: preferences.library_token(library)
+            for entry, library in self._entries.values()
+            if entry.ok and not entry.is_conflict
+        }
+
+    def show_on_map(self, force: bool = False) -> None:
+        """The zones in the layers of the project, and in their file.
+
+        :param force: rewrite a file left as it was because it holds zones of
+            libraries not available here.
+        """
         zone = self.selected_zone()
-        # RuntimeError: the project is being cleared.
-        with contextlib.suppress(RuntimeError):
-            zone_map.show_zones(self.zones(), zone.id if zone else "", self.project())
+        own = {
+            preferences.library_token(library)
+            for library in self.libraries
+            if library.available()
+        }
+        try:
+            shown = zone_map.show_zones(
+                self.zones(),
+                zone.id if zone else "",
+                self.project(),
+                tokens=self._tokens(),
+                own=own,
+                create=self._add_layers,
+                relocate=self._relocate,
+                force=force,
+            )
+        except RuntimeError:  # the project is being cleared
+            return
+        except map_layers.MapFileError as exc:
+            PlgLogger.log(
+                self.tr(
+                    "The layers of the flight zones could not be written: {}"
+                ).format(exc),
+                WARNING,
+                push=True,
+            )
+            return
+        if shown is None:
+            self.notice.clear()
+        else:
+            self.notice.show_state(shown.foreign, shown.pending_save)
+
+    # Events -------------------------------------------------------------
+    def _connect_project(self) -> None:
+        project = self.project()
+        project.readProject.connect(self._project_opened)
+        # Emitted before a project is written under a new name: its layers
+        # are moved first, so that the file saved points to them.
+        project.fileNameChanged.connect(self._project_moved)
+        project.projectSaved.connect(self._project_moved)
+        project.cleared.connect(self._project_cleared)
+
+    def _disconnect_project(self) -> None:
+        for signal, slot in (
+            ("readProject", self._project_opened),
+            ("fileNameChanged", self._project_moved),
+            ("projectSaved", self._project_moved),
+            ("cleared", self._project_cleared),
+        ):
+            with contextlib.suppress(TypeError, RuntimeError):
+                getattr(self.project(), signal).disconnect(slot)
+
+    def _without_adding(self, call) -> None:
+        """Run ``call`` without adding layers to a project that has none."""
+        previous, self._add_layers = self._add_layers, False
+        try:
+            call()
+        finally:
+            self._add_layers = previous
+
+    def _project_opened(self, *_args) -> None:
+        self._without_adding(self.refresh)
+
+    def _project_moved(self, *_args) -> None:
+        self._without_adding(self.show_on_map)
+
+    def _project_cleared(self) -> None:
+        self.notice.clear()
+
+    def flights_changed(self) -> None:
+        """The flight log changed: the totals of the zones are read again."""
+        self._without_adding(self.refresh)
+
+    def _library_changed(self) -> None:
+        """A zone file changed in a library (a colleague)."""
+        if self._editor is None:  # else read when the editing ends
+            self._without_adding(self.refresh)
+
+    # Export ---------------------------------------------------------------
+    def listed_zones(self) -> list[FlightZone]:
+        """The readable zones the filter leaves in the list, in its order."""
+        found = []
+        for index in range(self.tree.topLevelItemCount()):
+            item = self.tree.topLevelItem(index)
+            entry, _library = self._entries.get(
+                item.data(COL_ZONE, PATH_ROLE), (None, None)
+            )
+            if (
+                not item.isHidden()
+                and entry is not None
+                and entry.ok
+                and not entry.is_conflict
+            ):
+                found.append(entry.item)
+        return found
+
+    def export_zones(self, path: str | None = None):
+        """Write the zones listed in a file; the path, or None."""
+        found = self.listed_zones()
+        if not found:
+            return None
+        path = path or self._ask_export(str(Path.home() / "zones"))
+        if not path:
+            return None
+        names = {
+            entry.item.id: self.library_label(library)
+            for entry, library in self._entries.values()
+            if entry.ok
+        }
+        try:
+            zone_map.export_zones(found, Path(path), names, self.project())
+        except OSError as exc:
+            PlgLogger.log(str(exc), CRITICAL, push=True)
+            return None
+        PlgLogger.log(
+            self.tr("{} zone(s) exported: {}").format(len(found), path), push=True
+        )
+        return Path(path)
+
+    def _run_export_dialog(self, default: str):
+        path, chosen = QFileDialog.getSaveFileName(
+            self,
+            self.tr("Export the zones"),
+            default,
+            "GeoPackage (*.gpkg);;GeoJSON (*.geojson);;KML (*.kml)",
+        )
+        if not path:
+            return None
+        if Path(path).suffix.lower() not in (".gpkg", ".geojson", ".kml"):
+            # The extension of the filter chosen: "GeoJSON (*.geojson)".
+            path += chosen[chosen.rindex("*") + 1 : -1] if "*" in chosen else ".gpkg"
+        return path
 
     # ------------------------------------------------------------------
     # Writing
@@ -1205,6 +1393,8 @@ class ZonesPage(QWidget):
 
     def shutdown(self) -> None:
         """The plugin is unloaded: tools left, outline editing cancelled."""
+        self._disconnect_project()
+        self._watcher.stop()
         if self._editor is not None:
             with contextlib.suppress(RuntimeError):
                 self._editor.cancel()

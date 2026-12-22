@@ -86,6 +86,22 @@ Narrow the rings or the zone, or look at the BD TOPO layers of the
 [Layers](layers.md) tab on the map. "Could not be read" means the
 Géoplateforme did not answer: search again later.
 
+## The layers of the zones are not found when a project is opened
+
+The file of the layers stayed in the folder of the plugin of another
+computer. If QGIS reports unavailable layers, keep them: on opening, the
+plugin links them to the file of this computer, with your zones. For a project to carry its zones, choose
+**Next to the project** in the
+[settings](settings.md#layers-of-the-zones-and-flight-log) before sharing
+it, and give the whole folder.
+
+## "The file of these layers… is left as it is"
+
+The file next to the project holds zones (or flights) of a library you do
+not have or that cannot be reached: rewriting it would remove them. Connect
+the team folder again, add the library in the [settings](settings.md), or
+click **Replace with mine** if you do not need these objects.
+
 ## A flight or a drone shows "conflict"
 
 Two people changed the same file of a team library at the same time, and

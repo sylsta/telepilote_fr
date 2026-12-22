@@ -120,4 +120,5 @@ class DronesTab(QWidget):
 
     def shutdown(self) -> None:
         """The plugin is unloaded: the annotator is removed."""
+        self.log.shutdown()
         annotators.unregister(ANNOTATOR_KEY)

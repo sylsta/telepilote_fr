@@ -68,5 +68,11 @@ Dans le menu ⋯ :
   ancien, dans un fichier qu'un tableur ouvre (points-virgules, accents
   conservés) ;
 - **Afficher les vols sur la carte** : leurs points de décollage dans une
-  couche temporaire du projet, *Carnet de vol*, avec leur date en
-  étiquette (mise à jour, pas ajoutée de nouveau, au clic suivant).
+  couche du projet, *Carnet de vol*, avec leur date en étiquette.
+
+La couche *Carnet de vol* lit un fichier GeoPackage en lecture seule,
+`telepilote_flight_log.gpkg`, rangé comme celui des
+[zones de vol](zones.md#le-fichier-des-couches) (dossier de l'extension, ou
+à côté du projet) : elle reste après la fermeture de QGIS. Elle suit ensuite
+la liste, avec ses filtres : un vol ajouté ou modifié, y compris par un
+collègue, y apparaît, et un projet ouvert montre les vols de la liste.
