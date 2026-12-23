@@ -3485,6 +3485,21 @@ Cette version : modifiée le {} par {}.</translation>
         <source>{} file(s)</source>
         <translation>{} fichier(s)</translation>
     </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="316"/>
+        <source>Everything ticked is already in the download “{}”: nothing to download.</source>
+        <translation>Tout ce qui est coché est déjà dans le téléchargement « {} » : rien à télécharger.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="327"/>
+        <source>Completes the download “{}”: {} file(s) missing, about {} at most.</source>
+        <translation>Complète le téléchargement « {} » : {} fichier(s) manquant(s), environ {} au plus.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="478"/>
+        <source>Download {} completed: {} new file(s).</source>
+        <translation>Téléchargement {} complété : {} nouveau(x) fichier(s).</translation>
+    </message>
 </context>
 <context>
     <name>SiaFiles</name>

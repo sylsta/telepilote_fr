@@ -63,3 +63,18 @@ données sont sous Licence Ouverte 2.0 (Etalab).
 Les nuages de points sont écrits sur le disque au fil de la réception ;
 ils sont téléchargés par le client HTTP de Python, qui utilise le proxy de
 l'environnement et non celui des réglages de QGIS.
+
+## Compléter un téléchargement
+
+Si le nom est celui d'un téléchargement déjà listé, et que les deux zones se
+recoupent, ce téléchargement est **complété** au lieu d'être refait : seuls
+les fichiers qui lui manquent sont demandés (un modèle coché en plus, les
+dalles d'une zone agrandie, les dalles en échec ou publiées depuis).
+L'estimation le dit et ne compte que ceux-là ; s'il ne manque rien, le bouton
+**Télécharger** est grisé. Les couches du projet suivent les nouveaux
+fichiers, et annuler laisse le téléchargement tel qu'il était.
+
+La BD TOPO tient dans un seul fichier pour toute la zone : elle n'est
+redemandée que si la zone dépasse celle qu'elle couvre (ou si une de ses
+couches avait échoué). Le même nom pour un autre lieu, sans recoupement,
+donne un téléchargement à part.

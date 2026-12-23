@@ -58,3 +58,17 @@ under the Licence Ouverte 2.0 (Etalab).
 The point clouds are written to the disk as they arrive; they are
 downloaded with Python's own HTTP client, which uses the proxy of the
 environment, not the one of the QGIS settings.
+
+## Completing a download
+
+When the name is that of a download already listed, and the two areas
+overlap, that download is **completed** instead of being made again: only the
+files that it lacks are asked (one more model ticked, the tiles of a larger
+area, the tiles that failed or have been published since). The estimate says
+so and counts those only; when nothing is missing, the **Download** button is
+greyed. The layers of the project follow the new files, and cancelling leaves
+the download as it was.
+
+The BD TOPO is a single file for the whole area: it is asked again only when
+the area goes beyond the one it covers (or one of its layers had failed). The
+same name for another place, without overlap, makes a download of its own.

@@ -31,10 +31,15 @@ Layout (narrow panel)::
   after an estimate compared with the thresholds of the settings, then
   assembled into one virtual raster per product, added to the project
   if asked. The tiles not published yet are reported.
+
+A download named as an earlier one, over ground that it shares, completes it
+(core.lidar.download_to_complete): only the missing files are asked.
 """
 
 from __future__ import annotations
 
+import os
+import re
 from datetime import date
 from pathlib import Path
 
@@ -45,7 +50,7 @@ from qgis.core import (
     QgsRasterLayer,
     QgsVectorLayer,
 )
-from qgis.PyQt.QtCore import QCoreApplication, QUrl
+from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QCheckBox,
@@ -70,6 +75,7 @@ from Telepilot_FR.gui.layer_styles import apply_labels, apply_style
 from Telepilot_FR.gui.lidar_download import LidarDownloadTask, LidarResult
 from Telepilot_FR.gui.list_view import PATH_ROLE, SUBTITLE_ROLE, setup_two_line_tree
 from Telepilot_FR.toolbelt import preferences
+from Telepilot_FR.toolbelt.compat import qenum
 from Telepilot_FR.toolbelt.log_handler import (
     INFO,
     SUCCESS,
@@ -99,6 +105,12 @@ def megabytes(size: int) -> str:
     return QCoreApplication.translate("DownloadPage", "{} MB").format(number)
 
 
+def _key(source: str) -> str:
+    """A layer source to compare: its file written one way, then the rest."""
+    path, separator, rest = source.partition("|")
+    return os.path.normcase(os.path.normpath(path)) + separator + rest
+
+
 class DownloadPage(QWidget):
     """Get source data of an area (elevation models, BD TOPO)."""
 
@@ -125,6 +137,8 @@ class DownloadPage(QWidget):
         self._task = None  # the running LidarDownloadTask (kept alive here)
         self._asked_by = None  # another plugin waiting for it (on_done)
         self.last_plan: lidar.Plan | None = None
+        #: The download that the next one completes, or None.
+        self.completing: lidar.Download | None = None
         self._build_ui()
         self.refresh_estimate()
         self.refresh_downloads()
@@ -200,6 +214,8 @@ class DownloadPage(QWidget):
         self.add_check = QCheckBox(self.tr("Add to the project when done"))
         self.add_check.setChecked(True)
         self.estimate_label = style.help_label("")
+        # It quotes the name of a download: shown as typed, never as HTML.
+        self.estimate_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
         self.download_lidar_button = QPushButton(self.tr("Download"))
         self.progress_bar = QProgressBar()
         self.progress_bar.setRange(0, 100)
@@ -251,6 +267,7 @@ class DownloadPage(QWidget):
         layout.addWidget(list_box, 1)
 
         self.picker.changed.connect(self.refresh_estimate)
+        self.name_edit.textChanged.connect(lambda *_: self.refresh_estimate())
         for check in self.product_checks.values():
             check.toggled.connect(lambda *_: self.refresh_estimate())
         self.download_lidar_button.clicked.connect(lambda: self.download_lidar())
@@ -280,22 +297,40 @@ class DownloadPage(QWidget):
     def refresh_estimate(self, *_args) -> lidar.Plan | None:
         """Estimate the download of the area and show it."""
         self.last_plan = None
+        self.completing = None
         box = self.picker.box_l93(0)
         running = self._task is not None
         if box is None:
             self.estimate_label.setText(self.tr("Choose the area on the map."))
             self.download_lidar_button.setEnabled(False)
             return None
-        estimate = lidar.plan(box, self.products())
+        self.completing = lidar.download_to_complete(
+            lidar.downloads(preferences.personal_root()), self.download_name(), box
+        )
+        estimate = lidar.plan(box, self.products(), self.completing)
         warn, limit = preferences.download_thresholds()
         status = estimate.status(warn, limit)
-        if status == lidar.PLAN_EMPTY:
+        if not estimate.products:
             text = self.tr("Tick at least one model.")
-        else:
+        elif status == lidar.PLAN_EMPTY:
             text = self.tr(
-                "{} tile(s) of 1 km², {} file(s), about {} at most (some tiles may "
-                "not be published yet)."
-            ).format(estimate.tiles, estimate.files, megabytes(estimate.bytes))
+                "Everything ticked is already in the download “{}”: nothing to "
+                "download."
+            ).format(self.completing.name)
+        else:
+            if self.completing is None:
+                text = self.tr(
+                    "{} tile(s) of 1 km², {} file(s), about {} at most (some tiles "
+                    "may not be published yet)."
+                ).format(estimate.tiles, estimate.files, megabytes(estimate.bytes))
+            else:
+                text = self.tr(
+                    "Completes the download “{}”: {} file(s) missing, about {} at most."
+                ).format(
+                    self.completing.name,
+                    estimate.files,
+                    megabytes(estimate.bytes),
+                )
             if status == lidar.PLAN_TOO_BIG:
                 text = (
                     "⚠ "
@@ -363,7 +398,12 @@ class DownloadPage(QWidget):
         return True
 
     def _start(self, name: str, box, products):
-        folder = lidar.new_download_folder(preferences.personal_root(), name)
+        # Another plugin (self._asked_by) always gets a download of its own.
+        existing = None if self._asked_by else self.completing
+        if existing is None:
+            folder = lidar.new_download_folder(preferences.personal_root(), name)
+        else:
+            name, folder = existing.name, existing.folder
         task = LidarDownloadTask(
             name,
             folder,
@@ -371,6 +411,7 @@ class DownloadPage(QWidget):
             products,
             on_done=self._download_done,
             transform_context=self.project().transformContext(),
+            existing=existing,
         )
         self._task = task
         # Bound method of this widget: delivered in the main thread.
@@ -392,6 +433,7 @@ class DownloadPage(QWidget):
         self.progress_bar.setValue(0)
         for widget in (self.picker, self.name_edit, *self.product_checks.values()):
             widget.setEnabled(not running)
+        self._update_buttons()
 
     def _show_progress(self, value: float) -> None:
         self.progress_bar.setValue(int(value))
@@ -405,7 +447,8 @@ class DownloadPage(QWidget):
         self._task.cancel()
 
     def _download_done(self, result: LidarResult) -> None:
-        self._task = None
+        task, self._task = self._task, None
+        completed = task.existing if task is not None else None
         asked_by, self._asked_by = self._asked_by, None
         self._set_downloading(False)
         record = result.download
@@ -427,11 +470,15 @@ class DownloadPage(QWidget):
             )
         else:
             count = sum(len(files) for files in record.files.values())
-            PlgLogger.log(
-                self.tr("LiDAR HD {} ready: {} files.").format(record.name, count),
-                SUCCESS,
-                push=True,
-            )
+            if completed is None:
+                text = self.tr("LiDAR HD {} ready: {} files.").format(
+                    record.name, count
+                )
+            else:
+                text = self.tr("Download {} completed: {} new file(s).").format(
+                    record.name, result.added
+                )
+            PlgLogger.log(text, SUCCESS if result.added else WARNING, push=True)
             if record.missing:
                 PlgLogger.log(
                     self.tr("{} tiles of the area are not published yet: {}.").format(
@@ -440,10 +487,13 @@ class DownloadPage(QWidget):
                     WARNING,
                     push=True,
                 )
+            if completed is not None:
+                self._reload_layers(record)
             if asked_by is None:
                 self.place_name.used()
                 if self.add_check.isChecked():
-                    self.add_to_project(record)
+                    # A completed one: the layers asked this time only.
+                    self.add_to_project(record, task.products if completed else None)
         for name, reason in result.failed:
             PlgLogger.log(
                 self.tr("Not downloaded: {} ({}).").format(name, reason), WARNING
@@ -516,24 +566,63 @@ class DownloadPage(QWidget):
         return lidar.read_download(Path(folder)) if folder else None
 
     def _update_buttons(self) -> None:
-        selected = self.selected_folder() is not None
+        folder = self.selected_folder()
         for button in (self.add_button, self.folder_button, self.delete_button):
-            button.setEnabled(selected)
+            button.setEnabled(folder is not None)
+        if self._task is not None and folder == str(self._task.folder):
+            self.delete_button.setEnabled(False)  # being completed
 
-    def add_to_project(self, record: lidar.Download | None = None) -> list:
+    def _reload_layers(self, record: lidar.Download) -> None:
+        """Point the layers of the project that read a download just completed
+        to its new files (a completed raster or BD TOPO has a new name)."""
+        # The files that replace earlier ones: their folder, the pattern of
+        # the names of the earlier ones, the new one and its provider.
+        replaced = [
+            (record.folder, rf"{product}(-\d+)?\.vrt", record.path(vrt), "gdal")
+            for product, vrt in record.vrts.items()
+        ]
+        for relative in record.files.get(lidar.BD_TOPO, [])[:1]:
+            path = record.path(relative)
+            replaced.append((path.parent, r"bdtopo(-\d+)?\.gpkg", path, "ogr"))
+        for layer in list(self.project().mapLayers().values()):
+            source, separator, rest = layer.source().partition("|")
+            folder, name = os.path.split(source)
+            for where, pattern, new, provider in replaced:
+                if (
+                    _key(folder) == _key(str(where))
+                    and re.fullmatch(pattern, name)
+                    and _key(source) != _key(str(new))
+                ):
+                    layer.setDataSource(
+                        str(new) + separator + rest, layer.name(), provider
+                    )
+                    layer.triggerRepaint()
+                    break
+
+    def add_to_project(
+        self, record: lidar.Download | None = None, products=None
+    ) -> list:
         """Add the models of ``record`` (the selected download by default)
         to the project: one layer per product, its virtual raster, in the
         group of the models, and those of the BD TOPO with the data
-        (gui/layer_tree.py)."""
+        (gui/layer_tree.py). A layer already in the project is not added a
+        second time.
+
+        :param products: only these products (all of them by default).
+        """
         record = record or self.selected_download()
         if record is None:
             return []
+        if products is None:
+            products = lidar.ALL_PRODUCTS
         project = self.project()
+        present = {_key(layer.source()) for layer in project.mapLayers().values()}
         added = []
         # Point clouds: one layer per tile (COPC files are read directly).
-        for relative in record.files.get(lidar.POINT_CLOUD, []):
+        clouds = record.files.get(lidar.POINT_CLOUD, [])
+        for relative in clouds if lidar.POINT_CLOUD in products else []:
             path = record.path(relative)
-            if not path.is_file():
+            if not path.is_file() or _key(str(path)) in present:
                 continue
             name = f"{product_title(lidar.POINT_CLOUD)} – {path.stem.split('.')[0]}"
             layer = QgsPointCloudLayer(str(path), name, "copc")
@@ -545,10 +634,12 @@ class DownloadPage(QWidget):
         # BD TOPO: one layer per table of the GeoPackage, styled as the
         # catalogue layer and in the group of its theme, in the order of the
         # catalogue (each one is put above those of the next ones).
-        if record.files.get(lidar.BD_TOPO):
-            gpkg = record.path(lidar.BD_TOPO_FILE)
+        if lidar.BD_TOPO in products and record.files.get(lidar.BD_TOPO):
+            gpkg = record.path(record.files[lidar.BD_TOPO][0])
             for layer_id in reversed(catalog.draw_order(lidar.BD_TOPO_IDS)):
                 source = catalog.BY_ID[layer_id]
+                if _key(f"{gpkg}|layername={layer_id}") in present:
+                    continue
                 layer = QgsVectorLayer(
                     f"{gpkg}|layername={layer_id}",
                     f"{layer_loader.title_of(source)} – {record.name}",
@@ -563,8 +654,12 @@ class DownloadPage(QWidget):
                 layer_tree.group(project, source.theme).insertLayer(0, layer)
                 added.append(layer)
         for product in lidar.ALL_PRODUCTS:
-            vrt = record.vrts.get(product)
-            if not vrt or not record.path(vrt).is_file():
+            vrt = record.vrts.get(product) if product in products else None
+            if (
+                not vrt
+                or not record.path(vrt).is_file()
+                or _key(str(record.path(vrt))) in present
+            ):
                 continue
             name = f"{product_title(product)} – {record.name}"
             layer = QgsRasterLayer(str(record.path(vrt)), name, "gdal")
@@ -614,4 +709,5 @@ class DownloadPage(QWidget):
                 push=True,
             )
         self.refresh_downloads()
+        self.refresh_estimate()
         return deleted

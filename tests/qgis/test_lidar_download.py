@@ -263,3 +263,129 @@ def test_page_refuses_above_the_limit(page, monkeypatch):
     assert "Above the limit" in page.estimate_label.text()
     assert not page.download_lidar_button.isEnabled()
     assert page.download_lidar() is None
+
+
+def _complete(page, tmp_path, monkeypatch, tiles):
+    """Press Download and run the task here; the addresses it asked."""
+    asked = []
+    fetch = _fetch(tmp_path)
+
+    def recording(url):
+        asked.append(url.split("FILENAME=")[1])
+        return fetch(url)
+
+    task = page.download_lidar(confirm=lambda text: True)
+    assert task is not None
+    monkeypatch.setattr(task, "_fetch", recording)
+    monkeypatch.setattr(task, "_fetch_index", lambda url: _index(tiles))
+    task._pause = 0
+    assert _run(task)
+    return sorted(asked)
+
+
+def test_page_same_name_adds_only_what_is_missing(page, project, tmp_path, monkeypatch):
+    crs = QgsCoordinateReferenceSystem("EPSG:2154")
+    page.picker.set_drawn_extent(QgsRectangle(*BOX), crs)
+    tiles = lidar.tile_names(*page.picker.box_l93(0))
+    page.name_edit.setText("Vignes")
+    assert len(_complete(page, tmp_path, monkeypatch, tiles)) == len(tiles)
+
+    # The same again: nothing to download, the button says so.
+    page.name_edit.setText("Vignes")
+    page.refresh_estimate()
+    assert "already in the download" in page.estimate_label.text()
+    assert not page.download_lidar_button.isEnabled()
+
+    # A model more: only it is asked, in the same folder.
+    page.product_checks["mns"].setChecked(True)
+    assert "Completes the download" in page.estimate_label.text()
+    asked = _complete(page, tmp_path, monkeypatch, tiles)
+    assert len(asked) == len(tiles) and all("MNS" in name for name in asked)
+    (record,) = lidar.downloads(preferences.personal_root())
+    assert sorted(record.files) == ["mns", "mnt"]
+    assert sorted(record.vrts) == ["mns", "mnt"]
+    # One layer by model, the first one not added twice.
+    group = layer_tree.find(project, layer_tree.MODELS)
+    assert len(group.findLayers()) == 2
+    assert page.add_to_project(record) == []
+
+
+def test_page_same_name_larger_area_then_cancelled(
+    page, project, tmp_path, monkeypatch
+):
+    crs = QgsCoordinateReferenceSystem("EPSG:2154")
+    page.picker.set_drawn_extent(QgsRectangle(*BOX), crs)
+    first = lidar.tile_names(*page.picker.box_l93(0))
+    page.name_edit.setText("Vignes")
+    _complete(page, tmp_path, monkeypatch, first)
+    (record,) = lidar.downloads(preferences.personal_root())
+    (layer,) = project.mapLayers().values()
+    width = layer.extent().width()
+
+    xmin, ymin, xmax, ymax = BOX
+    page.picker.set_drawn_extent(QgsRectangle(xmin, ymin, xmax + 2000, ymax), crs)
+    larger = lidar.tile_names(*page.picker.box_l93(0))
+    page.name_edit.setText("Vignes")
+    # Cancelled after a first new tile: the download stays as it was.
+    before = sorted(record.folder.rglob("*"))
+    task = page.download_lidar(confirm=lambda text: True)
+    fetch = _fetch(tmp_path)
+
+    def cancelling(url):
+        task.cancel()
+        return fetch(url)
+
+    monkeypatch.setattr(task, "_fetch", cancelling)
+    monkeypatch.setattr(task, "_fetch_index", lambda url: _index(larger))
+    task._pause = 0
+    assert not _run(task) and task.result.cancelled
+    assert lidar.read_download(record.folder) == record
+    assert sorted(record.folder.rglob("*")) == before
+
+    page.name_edit.setText("Vignes")
+    asked = _complete(page, tmp_path, monkeypatch, larger)
+    assert len(asked) == len(set(larger) - set(first))
+    after = lidar.read_download(record.folder)
+    assert len(after.files["mnt"]) == len(set(larger) | set(first))
+    # The layer of the project shows the new tiles.
+    assert after.vrts == {"mnt": "mnt-2.vrt"}
+    assert list(project.mapLayers().values()) == [layer]
+    assert layer.source().endswith("mnt-2.vrt")
+    assert layer.extent().width() > width
+
+
+def test_task_completes_the_bd_topo_only_when_needed(qgis_app, tmp_path):
+    from qgis.core import QgsFeature, QgsGeometry, QgsPointXY, QgsVectorLayer
+
+    asked = []
+
+    def factory(source):
+        asked.append(source.id)
+        layer = QgsVectorLayer("Point?crs=EPSG:2154", source.id, "memory")
+        feature = QgsFeature()
+        feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(771_000, 6_279_500)))
+        layer.dataProvider().addFeatures([feature])
+        return layer
+
+    def run(box, existing=None):
+        folder = tmp_path / "dl" / "topo"
+        task = LidarDownloadTask(
+            "Topo",
+            folder,
+            box,
+            [lidar.BD_TOPO],
+            layer_factory=factory,
+            pause=0,
+            existing=existing,
+        )
+        assert _run(task)
+        return task.result.download
+
+    record = run(BOX)
+    asked.clear()
+    assert run(BOX, record).files == record.files and asked == []
+    xmin, ymin, xmax, ymax = BOX
+    larger = run((xmin, ymin, xmax + 2000, ymax), record)
+    assert len(asked) == len(lidar.BD_TOPO_IDS)
+    assert larger.files["bdtopo"] == ["bdtopo/bdtopo-2.gpkg"]
+    assert larger.bd_topo_box == (xmin, ymin, xmax + 2000, ymax)

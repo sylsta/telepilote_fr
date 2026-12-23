@@ -32,12 +32,14 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from Telepilot_FR.core.atomic_file import replacing
 from Telepilot_FR.core.item import now_iso, slugify
 
 #: LiDAR HD products downloaded by tile, in the order of the page: the
@@ -144,18 +146,27 @@ def tile_names(xmin: float, ymin: float, xmax: float, ymax: float) -> list[str]:
 
 @dataclass
 class Plan:
-    """Estimate of a download: tiles at most, bytes at most."""
+    """Estimate of a download: tiles at most, bytes at most.
+
+    ``held`` gives, by product, the tiles of the area that are already in the
+    download being completed: they are not asked again, nor counted.
+    """
 
     tiles: int
     products: tuple[str, ...]
+    held: dict[str, int] = field(default_factory=dict)
+
+    def missing(self, product: str) -> int:
+        """Tiles of ``product`` still to download."""
+        return max(0, self.tiles - self.held.get(product, 0))
 
     @property
     def files(self) -> int:
-        return self.tiles * len(self.products)
+        return sum(self.missing(p) for p in self.products)
 
     @property
     def bytes(self) -> int:
-        return self.tiles * sum(TILE_BYTES_BY_PRODUCT[p] for p in self.products)
+        return sum(self.missing(p) * TILE_BYTES_BY_PRODUCT[p] for p in self.products)
 
     def status(self, warn: int = WARN_BYTES, limit: int = MAX_BYTES) -> str:
         """:data:`PLAN_EMPTY`, :data:`PLAN_OK`, :data:`PLAN_WARN` (ask) or
@@ -169,12 +180,90 @@ class Plan:
         return PLAN_OK
 
 
-def plan(box_l93, products) -> Plan:
+def plan(box_l93, products, existing: Download | None = None) -> Plan:
     """Estimate for a Lambert-93 box ``(xmin, ymin, xmax, ymax)``: every
     tile of the grid counted, the published ones being known only once the
-    index is read (an upper bound)."""
+    index is read (an upper bound).
+
+    :param existing: the download being completed: its files are not counted.
+    """
     wanted = tuple(p for p in ALL_PRODUCTS if p in set(products))
-    return Plan(len(tile_names(*box_l93)), wanted)
+    grid = tile_names(*box_l93)
+    held = {}
+    if existing is not None:
+        for product in wanted:
+            if product == BD_TOPO:
+                # One file for the whole area, not one per tile.
+                held[product] = len(grid) if bd_topo_covers(existing, box_l93) else 0
+            else:
+                held[product] = len(tiles_held(existing, product) & set(grid))
+    return Plan(len(grid), wanted, held)
+
+
+# ----------------------------------------------------------------------
+# Completing a download
+# ----------------------------------------------------------------------
+#: The name of a tile inside the name of its file (IGN and RGE ALTI alike).
+_TILE_IN_NAME = re.compile(r"(?<!\d)\d{4}_\d{4}(?!\d)")
+
+
+def tiles_held(download: Download, product: str) -> set[str]:
+    """Names of the tiles of ``product`` that ``download`` lists and that are
+    still on the disk."""
+    held = set()
+    for relative in download.files.get(product, []):
+        found = _TILE_IN_NAME.search(Path(relative).name)
+        if found and download.path(relative).is_file():
+            held.add(found.group())
+    return held
+
+
+def boxes_overlap(a, b) -> bool:
+    """Whether two boxes share some ground (touching sides do not count)."""
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def box_union(a, b) -> tuple[float, float, float, float]:
+    return (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+
+
+def box_holds(outer, inner, tolerance: float = 1.0) -> bool:
+    """Whether ``inner`` is inside ``outer``, to within ``tolerance`` metres
+    (the same area reprojected twice does not give the very same numbers)."""
+    return (
+        outer[0] - tolerance <= inner[0]
+        and outer[1] - tolerance <= inner[1]
+        and outer[2] + tolerance >= inner[2]
+        and outer[3] + tolerance >= inner[3]
+    )
+
+
+def bd_topo_covers(download: Download, box) -> bool:
+    """Whether the BD TOPO of ``download`` is complete and covers ``box``."""
+    files = download.files.get(BD_TOPO, [])
+    return bool(
+        files
+        and download.path(files[0]).is_file()
+        and download.bd_topo_box
+        and box_holds(download.bd_topo_box, box)
+    )
+
+
+def download_to_complete(downloads, name: str, box) -> Download | None:
+    """The download that a new one named ``name`` over ``box`` completes: the
+    first of ``downloads`` (newest first) with this name whose area shares
+    some ground with ``box``. The same name for another place (the default
+    name of the day, typically) makes a download of its own.
+    """
+    wanted = name.strip().casefold()
+    for download in downloads:
+        if (
+            download.name.strip().casefold() == wanted
+            and download.box_l93
+            and boxes_overlap(download.box_l93, box)
+        ):
+            return download
+    return None
 
 
 def tile_box(name: str) -> tuple[float, float, float, float]:
@@ -293,6 +382,9 @@ class Download:
     vrts: dict[str, str] = field(default_factory=dict)
     #: Tiles of the grid not published (yet) in the index.
     missing: list[str] = field(default_factory=list)
+    #: Area of the BD TOPO, None if a layer of it could not be downloaded:
+    #: not the area of the download once it has been completed.
+    bd_topo_box: tuple[float, float, float, float] | None = None
 
     def path(self, relative: str) -> Path:
         return self.folder / relative
@@ -324,10 +416,24 @@ def write_download(download: Download) -> Path:
         "vrts": dict(download.vrts),
         "missing": list(download.missing),
     }
-    download.folder.mkdir(parents=True, exist_ok=True)
+    if download.files.get(BD_TOPO):
+        box = download.bd_topo_box
+        data["bdtopo_box"] = list(box) if box else None
     path = download.folder / RECORD_FILE
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    # A download being completed already has one: replaced whole or not at all.
+    with replacing(path) as temporary:
+        temporary.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8"
+        )
     return path
+
+
+def _box(value) -> tuple[float, float, float, float] | None:
+    try:
+        box = tuple(float(v) for v in value) if value else None
+    except (TypeError, ValueError):
+        return None
+    return box if box and len(box) == 4 else None
 
 
 def read_download(folder: Path) -> Download | None:
@@ -339,17 +445,15 @@ def read_download(folder: Path) -> Download | None:
         return None
     if not isinstance(data, dict) or data.get("format") != RECORD_FORMAT:
         return None
-    box = data.get("box_l93")
-    try:
-        box = tuple(float(v) for v in box) if box else None
-    except (TypeError, ValueError):
-        box = None
+    box = _box(data.get("box_l93"))
     files = data.get("files") if isinstance(data.get("files"), dict) else {}
     vrts = data.get("vrts") if isinstance(data.get("vrts"), dict) else {}
     return Download(
         name=str(data.get("name") or folder.name),
         folder=folder,
-        box_l93=box if box and len(box) == 4 else None,
+        box_l93=box,
+        # The downloads of earlier versions: the BD TOPO of their area.
+        bd_topo_box=_box(data["bdtopo_box"]) if "bdtopo_box" in data else box,
         created=str(data.get("created") or ""),
         files={str(k): [str(f) for f in v] for k, v in files.items()},
         vrts={str(k): str(v) for k, v in vrts.items()},

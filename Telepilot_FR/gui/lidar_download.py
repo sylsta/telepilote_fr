@@ -15,6 +15,10 @@ written to one GeoPackage, one table per BD TOPO layer of the catalogue,
 asked from the WFS for the area only. Its description is written
 (``download.json``) only at the end: a download cancelled or failed
 leaves nothing behind.
+
+The task can also complete an earlier download (``existing``): only the
+files that it lacks are asked, a new virtual raster is built for the
+products that got new tiles, and a cancellation removes the new files only.
 """
 
 from __future__ import annotations
@@ -119,6 +123,8 @@ class LidarResult:
     index_failed: bool = False
     #: ``(file name, reason)`` of the tiles not downloaded.
     failed: list[tuple[str, str]] = field(default_factory=list)
+    #: Files downloaded by this task (not those a completed download had).
+    added: int = 0
 
 
 class LidarDownloadTask(QgsTask):
@@ -138,6 +144,7 @@ class LidarDownloadTask(QgsTask):
         TOPO layers (:func:`catalogue_layer` by default).
     :param transform_context: coordinate transform context of the project.
     :param pause: seconds between two requests; 0 in the tests.
+    :param existing: the download to complete, in ``folder``; None: a new one.
     """
 
     def __init__(
@@ -153,6 +160,7 @@ class LidarDownloadTask(QgsTask):
         fetch_file=None,
         layer_factory=None,
         transform_context: QgsCoordinateTransformContext | None = None,
+        existing: lidar.Download | None = None,
     ):
         super().__init__(
             QCoreApplication.translate(
@@ -164,6 +172,8 @@ class LidarDownloadTask(QgsTask):
         self.box_l93 = tuple(box_l93)
         self.products = tuple(p for p in lidar.ALL_PRODUCTS if p in set(products))
         self.result = LidarResult()
+        self.existing = existing
+        self._new: list[Path] = []  # files written by this task
         self._on_done = on_done
         self._fetch = fetch or http_get
         self._fetch_index = fetch_index or fetch_json
@@ -177,33 +187,40 @@ class LidarDownloadTask(QgsTask):
     # -- QgsTask --------------------------------------------------------
     def run(self) -> bool:
         grid = lidar.tile_names(*self.box_l93)
-        record = lidar.Download(
-            name=self.name, folder=self.folder, box_l93=self.box_l93
+        record = self._record()
+        held = {
+            p: lidar.tiles_held(record, p) for p in self.products if p != lidar.BD_TOPO
+        }
+        bd_topo = lidar.BD_TOPO in self.products and not (
+            self.existing and lidar.bd_topo_covers(self.existing, self.box_l93)
         )
         # (product, tile name, address) of every file to get.
         jobs: list[tuple[str, str, str]] = []
-        if any(p in lidar.PRODUCTS for p in self.products):
+        if any(set(grid) - held[p] for p in self.products if p in lidar.PRODUCTS):
             tiles = self._read_index()
             if tiles is None:
                 self.result.index_failed = True
                 return False
             published = {t.name for t in tiles}
-            record.missing = [n for n in grid if n not in published]
+            not_yet = set(record.missing) | set(grid)
+            record.missing = sorted(not_yet - published)
             jobs += [
                 (product, tile.name, tile.urls[product])
                 for product in self.products
                 for tile in tiles
-                if product in tile.urls
+                if product in tile.urls and tile.name not in held[product]
             ]
         for product in (lidar.RGE_ALTI, lidar.RGE_ALTI_5M):
             if product in self.products:
-                jobs += [(product, n, lidar.rge_alti_url(n, product)) for n in grid]
+                jobs += [
+                    (product, n, lidar.rge_alti_url(n, product))
+                    for n in grid
+                    if n not in held[product]
+                ]
         if self.isCanceled():
             return self._cancel()
         # Steps of the progress bar: the files, then the BD TOPO tables.
-        steps = len(jobs) + (
-            len(lidar.BD_TOPO_IDS) if lidar.BD_TOPO in self.products else 0
-        )
+        steps = len(jobs) + (len(lidar.BD_TOPO_IDS) if bd_topo else 0)
         self._steps = max(1, steps)
         for done, (product, tile_name, url) in enumerate(jobs, start=1):
             if self.isCanceled():
@@ -220,7 +237,7 @@ class LidarDownloadTask(QgsTask):
                 if not ok:
                     self.result.failed.append((name, reason))
                     continue
-                record.files.setdefault(product, []).append(f"{product}/{name}")
+                self._add_file(record, product, target)
                 continue
             data = self._get(url)
             self.setProgress(100.0 * done / self._steps)
@@ -235,18 +252,25 @@ class LidarDownloadTask(QgsTask):
                 )
                 continue
             target.write_bytes(data)
-            record.files.setdefault(product, []).append(f"{product}/{name}")
-        if lidar.BD_TOPO in self.products:
+            self._add_file(record, product, target)
+        if bd_topo:
             self._download_bd_topo(record)
         if self.isCanceled():
             return self._cancel()
         if not record.files:
             shutil.rmtree(self.folder, ignore_errors=True)
             return False
+        new_products = {path.parent.name for path in self._new}
         for product, files in record.files.items():
             if product in (lidar.POINT_CLOUD, lidar.BD_TOPO):
                 continue  # not rasters (gui/download_page.py adds them)
-            vrt = f"{product}.vrt"
+            if product in record.vrts and product not in new_products:
+                continue  # nothing new for it
+            # A completed raster gets a new name: QGIS keeps the old one
+            # open for the layers that show it, and would not read it again.
+            vrt, number = f"{product}.vrt", 2
+            while (self.folder / vrt).exists():
+                vrt, number = f"{product}-{number}.vrt", number + 1
             if build_vrt(self.folder / vrt, [self.folder / f for f in files]):
                 record.vrts[product] = vrt
         lidar.write_download(record)
@@ -258,12 +282,56 @@ class LidarDownloadTask(QgsTask):
             self._on_done(self.result)
 
     # -- helpers ----------------------------------------------------------
+    def _record(self) -> lidar.Download:
+        """The description to fill: a new one, or that of the download being
+        completed without the files that are no longer on the disk."""
+        old = self.existing
+        if old is None:
+            return lidar.Download(
+                name=self.name, folder=self.folder, box_l93=self.box_l93
+            )
+        return lidar.Download(
+            name=old.name,
+            folder=self.folder,
+            box_l93=lidar.box_union(old.box_l93 or self.box_l93, self.box_l93),
+            created=old.created,
+            files={
+                product: present
+                for product, files in old.files.items()
+                if (present := [f for f in files if old.path(f).is_file()])
+            },
+            vrts=dict(old.vrts),
+            missing=list(old.missing),
+            bd_topo_box=old.bd_topo_box,
+        )
+
+    def _add_file(self, record: lidar.Download, product: str, path: Path) -> None:
+        relative = f"{product}/{path.name}"
+        files = record.files.setdefault(product, [])
+        if relative not in files:
+            files.append(relative)
+        self._new.append(path)
+        self.result.added += 1
+
     def _download_bd_topo(self, record: lidar.Download) -> None:
         """Write the BD TOPO layers of the area into one GeoPackage, one
-        table per catalogue id; a layer that fails is reported."""
-        path = self.folder / lidar.BD_TOPO_FILE
+        table per catalogue id; a layer that fails is reported.
+
+        When completing a download whose BD TOPO does not cover the area, a
+        second file is written for both areas: the first one may be open in
+        the project. It is replaced only by a whole one.
+        """
+        old = record.files.get(lidar.BD_TOPO, [])
+        box = self.box_l93
+        if old and record.bd_topo_box:
+            box = lidar.box_union(record.bd_topo_box, box)
+        path, number = self.folder / lidar.BD_TOPO_FILE, 2
+        while path.exists():
+            path, number = path.with_name(f"bdtopo-{number}.gpkg"), number + 1
         path.parent.mkdir(parents=True, exist_ok=True)
-        xmin, ymin, xmax, ymax = self.box_l93
+        self._new.append(path)
+        xmin, ymin, xmax, ymax = box
+        failures = len(self.result.failed)
         written = False
         done = self._steps - len(lidar.BD_TOPO_IDS)
         for layer_id in lidar.BD_TOPO_IDS:
@@ -310,8 +378,13 @@ class LidarDownloadTask(QgsTask):
                 )
                 continue
             written = True
-        if written:
-            record.files[lidar.BD_TOPO] = [lidar.BD_TOPO_FILE]
+        complete = len(self.result.failed) == failures
+        if written and (complete or not old or not record.bd_topo_box):
+            record.files[lidar.BD_TOPO] = [f"bdtopo/{path.name}"]
+            record.bd_topo_box = box if complete else None
+            self.result.added += 1
+        else:
+            path.unlink(missing_ok=True)
 
     def _read_index(self) -> list[lidar.Tile] | None:
         """Every published tile of the area (the index pages beyond
@@ -346,7 +419,12 @@ class LidarDownloadTask(QgsTask):
             self._last_request = time.monotonic()
 
     def _cancel(self) -> bool:
-        """A cancelled download leaves nothing."""
+        """A cancelled download leaves nothing; a cancelled completion leaves
+        the download as it was."""
         self.result.cancelled = True
-        shutil.rmtree(self.folder, ignore_errors=True)
+        if self.existing is None:
+            shutil.rmtree(self.folder, ignore_errors=True)
+        else:
+            for path in self._new:
+                path.unlink(missing_ok=True)
         return False

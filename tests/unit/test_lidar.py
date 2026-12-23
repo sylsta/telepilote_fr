@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """LiDAR HD tiles: grid, estimate, index, downloads on disk."""
 
+import json
 from urllib.parse import parse_qs, urlparse
 
 from Telepilot_FR.core import lidar
@@ -164,3 +165,59 @@ def test_bd_topo_estimate():
     assert all(
         catalog.BY_ID[i].layer.startswith("BDTOPO_V3:") for i in lidar.BD_TOPO_IDS
     )
+
+
+def _held(tmp_path, products_tiles, **kwargs):
+    """A download holding a file for each ``product: [tile, …]``."""
+    record = lidar.Download(name="Vignes", folder=tmp_path / "vignes", **kwargs)
+    for product, tiles in products_tiles.items():
+        for tile in tiles:
+            relative = f"{product}/LHD_FXX_{tile}_{product.upper()}_O_0M50.tif"
+            record.path(relative).parent.mkdir(parents=True, exist_ok=True)
+            record.path(relative).write_bytes(b"x")
+            record.files.setdefault(product, []).append(relative)
+    return record
+
+
+def test_plan_counts_only_the_missing_files(tmp_path):
+    box = (770_200.0, 6_279_200.0, 771_800.0, 6_279_800.0)  # two tiles
+    record = _held(tmp_path, {"mnt": ["0770_6280", "0771_6280"]})
+    assert lidar.tiles_held(record, "mnt") == {"0770_6280", "0771_6280"}
+    estimate = lidar.plan(box, ["mnt", "mns"], record)
+    assert estimate.files == 2 and estimate.bytes == 2 * lidar.TILE_BYTES
+    assert lidar.plan(box, ["mnt"], record).status() == lidar.PLAN_EMPTY
+    # A file removed from the disk is asked again.
+    record.path(record.files["mnt"][0]).unlink()
+    assert lidar.plan(box, ["mnt"], record).files == 1
+
+
+def test_the_download_to_complete(tmp_path):
+    box = (770_000.0, 6_279_000.0, 771_000.0, 6_280_000.0)
+    record = _held(tmp_path, {}, box_l93=box)
+    found = lidar.download_to_complete
+    assert found([record], " vignes ", box) is record
+    assert found([record], "Vignes 2", box) is None
+    # The same name for another place, even next to it: another download.
+    beside = (771_000.0, 6_279_000.0, 772_000.0, 6_280_000.0)
+    assert found([record], "Vignes", beside) is None
+
+
+def test_bd_topo_area_is_kept(tmp_path):
+    box = (770_000.0, 6_279_000.0, 771_000.0, 6_280_000.0)
+    record = _held(tmp_path, {}, box_l93=box, bd_topo_box=box)
+    record.files[lidar.BD_TOPO] = [lidar.BD_TOPO_FILE]
+    record.path(lidar.BD_TOPO_FILE).parent.mkdir(parents=True)
+    record.path(lidar.BD_TOPO_FILE).write_bytes(b"x")
+    lidar.write_download(record)
+    read = lidar.read_download(record.folder)
+    assert read.bd_topo_box == box and lidar.bd_topo_covers(read, box)
+    # Incomplete (a service failed): asked again, and still so once read.
+    record.bd_topo_box = None
+    lidar.write_download(record)
+    assert not lidar.bd_topo_covers(lidar.read_download(record.folder), box)
+    # Written by an earlier version: the area of the download.
+    path = record.folder / lidar.RECORD_FILE
+    data = json.loads(path.read_text("utf-8"))
+    del data["bdtopo_box"]
+    path.write_text(json.dumps(data), "utf-8")
+    assert lidar.read_download(record.folder).bd_topo_box == box
