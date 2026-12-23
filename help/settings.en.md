@@ -64,6 +64,41 @@ The table of the settings page lists the libraries:
 - **Save new items in** chooses the library proposed by default when you
   add something (a drone, for instance).
 
+### Links between the cards
+
+The cards of a library point at each other:
+
+![A flight points at its mission and at the preset flown; a mission and a preset each point at a flight zone and a drone](img/library_links_en.svg)
+
+A flight also points directly at its zone and its drone, and the [third-party
+exclusion](zones.md#third-party-exclusion) of a zone at the drone it was computed
+for. The remote pilot is only named. The presets are those of the FlyPath Plus
+plugin, if you have it.
+
+A link does not depend on the name: renaming a zone or a drone breaks nothing.
+
+**A copy in another library is a second card**, on its own: changing one does not
+change the other. It remembers the card it comes from, and a link looks for the
+exact card first, then for its copy. So a mission prepared on your personal zone
+finds, for a colleague, the copy of the team.
+
+When you save or copy a mission in a team library, Télépilote FR offers to copy
+there the zone and the drone it lacks. The card of the remote pilot, with their
+certificates, is never copied.
+
+When nothing is found, the mission opens on the place it has kept, and a flight
+keeps the names of its zone and its drone.
+
+!!! tip "For a team"
+    Create the zones and the drones of the team **directly in its library**:
+    choose it in **Save new items in**. You avoid double cards, which end up
+    different.
+
+!!! note "Earlier copies"
+    A copy made before version 0.4.0 does not know where it comes from. Two cards
+    of one drone are recognised by their model and serial number; for a zone,
+    choose the one of the team again in the mission.
+
 ### Status of a library
 
 | Status | Meaning |

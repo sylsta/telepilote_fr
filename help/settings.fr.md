@@ -74,6 +74,43 @@ Le tableau de la page des réglages liste les bibliothèques :
   proposée par défaut quand vous ajoutez quelque chose (un drone, par
   exemple).
 
+### Les liens entre les fiches
+
+Les fiches d'une bibliothèque se désignent entre elles :
+
+![Un vol désigne sa mission et le jeu de paramètres volé ; une mission et un jeu de paramètres désignent chacun une zone de vol et un drone](img/liens_bibliotheques_fr.svg)
+
+Un vol désigne aussi directement sa zone et son drone, et l'[exclusion des
+tiers](zones.md#exclusion-des-tiers) d'une zone le drone du calcul. Le
+télépilote n'est désigné que par son nom. Les jeux de paramètres sont ceux de
+l'extension FlyPath Plus, si vous l'avez.
+
+Un lien ne dépend pas du nom : renommer une zone ou un drone ne casse rien.
+
+**Une copie dans une autre bibliothèque est une deuxième fiche**, indépendante :
+modifier l'une ne change pas l'autre. Elle retient de quelle fiche elle vient,
+et un lien cherche d'abord la fiche exacte, puis sa copie. Une mission préparée
+sur votre zone personnelle retrouve ainsi, chez un collègue, la copie de
+l'équipe.
+
+Quand vous enregistrez ou copiez une mission dans une bibliothèque d'équipe,
+Télépilote FR propose d'y copier aussi la zone et le drone qui manquent. La
+fiche du télépilote, avec ses attestations, n'est jamais copiée.
+
+Si rien n'est trouvé, la mission s'ouvre sur l'emplacement qu'elle a gardé, et
+un vol garde les noms de sa zone et de son drone.
+
+!!! tip "Pour une équipe"
+    Créez les zones et les drones de l'équipe **directement dans sa
+    bibliothèque** : choisissez-la dans **Enregistrer les nouveaux éléments
+    dans**. Vous évitez des fiches en double, qui finissent par différer.
+
+!!! note "Les copies plus anciennes"
+    Une copie faite avant la version 0.4.0 ne sait pas d'où elle vient. Deux
+    fiches d'un même drone se reconnaissent à leur modèle et à leur numéro de
+    série ; pour une zone, choisissez de nouveau celle de l'équipe dans la
+    mission.
+
 ### État d'une bibliothèque
 
 | État | Signification |

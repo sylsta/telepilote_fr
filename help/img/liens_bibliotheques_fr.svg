@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="446" viewBox="0 0 680 446" role="img" font-family="'Noto Sans', 'DejaVu Sans', Arial, sans-serif" fill="#222222">
+<title>Les fiches d'une bibliothèque et leurs liens</title>
+<desc>Un vol désigne sa mission et le jeu de paramètres volé. Une mission et un jeu de paramètres désignent chacun une zone de vol et un drone. Le jeu de paramètres appartient à FlyPath Plus, les autres fiches à Télépilote FR.</desc>
+<rect width="680" height="446" fill="#ffffff"/>
+<rect x="40" y="20" width="600" height="370" rx="16" fill="#fafafa" stroke="#b3b3b3"/>
+<text x="62" y="48" font-size="14" font-weight="bold">Une bibliothèque</text>
+<text x="62" y="66" font-size="12" fill="#5e5e5e">personnelle ou d'équipe</text>
+<g stroke="#555555" stroke-width="1.5" fill="none">
+<path d="M290 126L203 183M210.0 182.8L203 183L206.0 176.7"/>
+<path d="M390 126L477 183M474.0 176.7L477 183L470.0 182.8"/>
+<path d="M180 246L180 303M183.7 297.0L180 303L176.3 297.0"/>
+<path d="M500 246L500 303M503.7 297.0L500 303L496.3 297.0"/>
+<path d="M250 246L421 303M416.5 297.6L421 303L414.2 304.6"/>
+<path d="M430 246L259 303M265.8 304.6L259 303L263.5 297.6"/>
+</g>
+<rect x="245" y="70" width="190" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="340" y="94" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Vol du carnet</text>
+<text x="340" y="112" text-anchor="middle" font-size="12" fill="#534AB7">ce qui a été fait</text>
+<rect x="80" y="190" width="200" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="180" y="214" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Mission</text>
+<text x="180" y="232" text-anchor="middle" font-size="12" fill="#534AB7">contient ses plans FlyPath</text>
+<rect x="400" y="190" width="200" height="56" rx="8" fill="#FAECE7" stroke="#993C1D"/>
+<text x="500" y="214" text-anchor="middle" font-size="14" font-weight="bold" fill="#712B13">Jeu de paramètres</text>
+<text x="500" y="232" text-anchor="middle" font-size="12" fill="#993C1D">réglages FlyPath réutilisables</text>
+<rect x="80" y="310" width="200" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="180" y="334" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Zone de vol</text>
+<text x="180" y="352" text-anchor="middle" font-size="12" fill="#534AB7">contour, exclusion, démarches</text>
+<rect x="400" y="310" width="200" height="56" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="500" y="334" text-anchor="middle" font-size="14" font-weight="bold" fill="#3C3489">Drone</text>
+<text x="500" y="352" text-anchor="middle" font-size="12" fill="#534AB7">fiche de l'appareil</text>
+<rect x="62" y="408" width="14" height="14" rx="3" fill="#EEEDFE" stroke="#534AB7"/><text x="84" y="420" font-size="13">Télépilote FR</text>
+<rect x="200" y="408" width="14" height="14" rx="3" fill="#FAECE7" stroke="#993C1D"/><text x="222" y="420" font-size="13">FlyPath Plus</text>
+</svg>

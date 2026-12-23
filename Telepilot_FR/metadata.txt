@@ -94,6 +94,7 @@ changelog=
         - other plugins can list what they keep for a flight zone under it (the presets of FlyPath Plus)
         - flight log: the plan flown, offered by the plugin that made it (FlyPath Plus) when a flight is noted, shown in the log and in the CSV export
         - interface for other plugins, version 9: links kept by the copies between libraries, data kept with a drone, plan flown, information under a flight zone, pages of the panel
+        - documentation: how the cards of the libraries point at each other, with a diagram, and what a copy in another library changes
         Changed:
         - the layers go in three groups: Flight (flight zones, offline area, flight log, weather), Data (by theme, folded) and Background (downloaded models, relief, base maps)
         - one base map is shown at a time, the last one asked for, and one AROME map (an option of their groups, which can be switched off)
