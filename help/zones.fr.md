@@ -285,7 +285,8 @@ Dans le menu ⋯ :
   vérifications (son exclusion des tiers est gardée), à adapter ;
 - **Copier dans une autre bibliothèque…** : la même zone dans une autre
   bibliothèque (de votre bibliothèque personnelle vers celle de l'équipe,
-  par exemple) ;
+  par exemple). Les deux restent liées : une mission préparée sur l'une
+  retrouve l'autre chez un collègue ; leurs contours se modifient séparément ;
 - **Supprimer…** : après confirmation ; dans une bibliothèque d'équipe, la
   zone est supprimée pour tout le monde.
 

@@ -66,6 +66,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR.core import (
     checks,
     contacts,
+    links,
     procedures,
     sia,
     verification,
@@ -595,7 +596,8 @@ class VerificationPage(QWidget):
         zone = self.checked_zone()
         corners = (area.xmin, area.ymin, area.xmax, area.ymax)
         return (
-            zone.id if zone is not None else "",
+            # The copy of the zone in another library is the same place.
+            links.origin_of(zone) if zone is not None else "",
             tuple(round(value, 1) for value in corners),
             tuple((round(x, 1), round(y, 1)) for x, y in area.outline),
         )

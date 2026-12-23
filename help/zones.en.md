@@ -267,7 +267,9 @@ In the ⋯ menu:
 - **Duplicate…**: a copy, without its procedures, days planned and checks
   (its third-party exclusion is kept), to adapt;
 - **Copy to another library…**: the same zone in another library (your
-  personal one to a team one, for instance);
+  personal one to a team one, for instance). The two stay linked: a mission
+  prepared on one finds the other for a colleague; their outlines are changed
+  separately;
 - **Delete…**: after a confirmation; in a team library, the zone is
   deleted for everyone.
 

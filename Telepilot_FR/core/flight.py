@@ -482,6 +482,20 @@ def totals_by_zone(flights: Iterable[Flight]) -> dict[str, Totals]:
     return _totals_by(flights, "zone_id")
 
 
+def sum_totals(totals: dict[str, Totals], ids: Iterable[str]) -> Totals:
+    """The totals of one drone, or zone, that has several cards: the flights
+    noted on each of them (core/links.py ``ids_of``)."""
+    found = Totals()
+    for item_id in ids:
+        part = totals.get(item_id, Totals())
+        found = Totals(
+            found.flights + part.flights,
+            found.minutes + part.minutes,
+            max(found.last, part.last),
+        )
+    return found
+
+
 #: Columns of the CSV export, in order.
 CSV_COLUMNS = (
     "start",

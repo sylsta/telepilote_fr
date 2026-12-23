@@ -12,7 +12,7 @@ from qgis.gui import QgsMapCanvas
 from qgis.PyQt.QtCore import QDate
 from qt_helpers import destroy
 
-from Telepilot_FR.core import checks, offline, verification
+from Telepilot_FR.core import checks, exclusion, links, offline, verification
 from Telepilot_FR.core import procedures as rules
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.library import Library
@@ -888,3 +888,45 @@ def test_a_plan_kept_in_a_new_mission_is_named_as_in_flypath(world, monkeypatch)
     monkeypatch.setattr(flypath, "mission_name", lambda *_: "2020-01-01 – Mavic")
     assert page.missions.save_data("plugin", {"a": 1})
     assert page.missions.current.name.startswith(_iso(0))
+
+
+def test_the_copies_of_a_colleague_are_found(world):
+    """A mission points at the cards of someone's personal library: the copies
+    in the team library are used, and the file keeps what it points at."""
+    w = world
+    page = w.make()
+    _fill(w, page)
+    page.header.category_combo.setCurrentIndex(1)
+    path = page.missions.save()
+    # A colleague has the copies only.
+    zone, mavic = links.library_copy(w.zone), links.library_copy(w.mavic)
+    theirs = w.make(zones=[zone], drones=[mavic])
+    assert theirs.missions.open(path)
+    assert theirs.missions._missing == []
+    assert theirs.picker.zone() is zone and theirs.header.drone() is mavic
+    assert not theirs.missions.is_changed()
+    context = theirs.mission_context()
+    assert context.zone_ids == {zone.id, w.zone.id}
+    assert context.drone_ids == {mavic.id, w.mavic.id}
+    # The day is changed: the links are still those of the file.
+    theirs.header.day_edit.setDate(theirs.header.day_edit.date().addDays(1))
+    theirs.missions.save()
+    saved = theirs.missions.current
+    assert (saved.place.zone_id, saved.drone_id) == (w.zone.id, w.mavic.id)
+    # Listed under the copy of the zone too.
+    assert [m.id for m in theirs.missions.of_zone(links.ids_of(zone))] == [saved.id]
+
+
+def test_a_copy_of_the_drone_is_not_another_drone(world):
+    """The perimeter was computed with the card of the personal library."""
+    w = world
+    mavic = links.library_copy(w.mavic)
+    w.zone.exclusion = exclusion.plan("A2", w.mavic, 50.0)
+    page = w.make(drones=[mavic, Drone(name="Mini", class_mark="C0")])
+    page.picker.set_zone(w.zone)
+    assert page.header.drone() is mavic  # the one of the perimeter
+    assert not any("the drone" in line for line in page.exclusion_lines(w.zone))
+    page.header.choose_drone(
+        next(d.id for d in page.header._drone_by_id.values() if d.name == "Mini")
+    )
+    assert any("the drone" in line for line in page.exclusion_lines(w.zone))

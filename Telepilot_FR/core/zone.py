@@ -44,12 +44,14 @@ File format (``format`` = ``telepilote-zone``, ``format_version`` = 1)::
                                   (core/exclusion.py Plan), only written
                                   when there is one
       "notes": "",
+      "copy_of": "5d1e…",         the zone it was copied from, for another
+                                  library (core/links.py), if any
       "created": "…", "modified": "…", "modified_by": "…"
     }
 
 Keys this version does not know are kept (``extra``) and written back
-(``planned`` and ``exclusion`` were added without changing the version:
-an older version keeps them).
+(``planned``, ``exclusion`` and ``copy_of`` were added without changing the
+version: an older version keeps them).
 
 :meth:`FlightZone.area` gives the zone to the checks
 (core/verification.py): its polygon, or its first take-off point when it
@@ -106,6 +108,7 @@ _KNOWN_KEYS = {
     "procedures",
     "last_checks",
     "exclusion",
+    "copy_of",
     "notes",
     "created",
     "modified",
@@ -235,6 +238,9 @@ class FlightZone:
     #: or None.
     exclusion: exclusion_rules.Plan | None = None
     notes: str = ""
+    #: The first zone this one was copied from, for another library
+    #: (core/links.py); "" if it is not such a copy.
+    copy_of: str = ""
     id: str = field(default_factory=new_id)
     created: str = field(default_factory=now_iso)
     modified: str = field(default_factory=now_iso)
@@ -341,6 +347,7 @@ class FlightZone:
     def as_new(self) -> FlightZone:
         clone = self.copy()
         clone.id = new_id()
+        clone.copy_of = ""
         clone.created = clone.modified = now_iso()
         clone.path = None
         clone.source_hash = ""
@@ -371,6 +378,8 @@ class FlightZone:
         )
         if self.exclusion is not None:
             data["exclusion"] = self.exclusion.to_dict()
+        if self.copy_of:
+            data["copy_of"] = self.copy_of
         return data
 
     @classmethod
@@ -431,6 +440,11 @@ class FlightZone:
             last_checks=dict(last) if isinstance(last, dict) else {},
             exclusion=plan,
             notes=_text(data.get("notes")),
+            copy_of=(
+                _text(data.get("copy_of"))
+                if valid_id(_text(data.get("copy_of")))
+                else ""
+            ),
             id=item_id,
             created=_text(data.get("created")) or now_iso(),
             modified=_text(data.get("modified"))

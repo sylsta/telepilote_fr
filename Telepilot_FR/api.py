@@ -22,6 +22,10 @@ folder with :func:`register_item_folder` (see
 **Drones**: :func:`drones` and :func:`find_drone` read the drone inventory
 of every available library (:class:`~Telepilot_FR.core.drone.Drone`
 objects; keep a drone's ``id`` to refer to it: names and files change).
+A card copied to another library is a new card, which remembers the first
+one: :func:`find_drone` and :func:`find_zone` also find the copies, and
+:func:`link_ids` tells what may point at a card (see
+:mod:`Telepilot_FR.core.links`). Since API version 9.
 :func:`register_drone_annotator` lets a plugin show its own information
 about each drone in the Drones list (see
 :mod:`Telepilot_FR.core.annotators`).
@@ -87,6 +91,7 @@ from dataclasses import replace as _replace
 from typing import Any
 
 from Telepilot_FR.core import annotators as _annotators
+from Telepilot_FR.core import links as _links
 from Telepilot_FR.core import mission_actions as _mission_actions
 from Telepilot_FR.core import zone_actions as _zone_actions
 from Telepilot_FR.core.annotators import DroneAnnotation
@@ -104,8 +109,9 @@ from Telepilot_FR.toolbelt.events import events
 
 #: Version of this interface (1: libraries, drones, annotators, signals;
 #: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots; 6: missions;
-#: 7: mission actions and data; 8: terrain models).
-API_VERSION = 8
+#: 7: mission actions and data; 8: terrain models; 9: links kept by the copies
+#: between libraries).
+API_VERSION = 9
 
 __all__ = [
     "API_VERSION",
@@ -136,6 +142,7 @@ __all__ = [
     "personal_library",
     "pilots",
     "find_pilot",
+    "link_ids",
     "register_drone_annotator",
     "register_item_folder",
     "register_mission_action",
@@ -252,13 +259,26 @@ def drones() -> list[tuple[Drone, Library]]:
 def find_drone(drone_id: str) -> tuple[Drone, Library] | None:
     """The drone with this identifier, and its library, or ``None``.
 
-    The same drone may have been copied to several libraries (each copy
-    has its own identifier); an identifier always designates one card.
+    The same drone may have been copied to several libraries, each copy with
+    an identifier of its own. Without the card of this identifier, a copy of
+    it is given (since API version 9): keep looking for ``drone_id``, and do
+    not compare it with the ``id`` of what you get, but with :func:`link_ids`.
     """
-    return next(
-        ((drone, library) for drone, library in drones() if drone.id == drone_id),
-        None,
-    )
+    return _find_pair(drones(), drone_id)
+
+
+def _find_pair(pairs, item_id: str):
+    """The ``(item, library)`` that ``item_id`` points at (core/links.py)."""
+    found = _links.find([item for item, _library in pairs], item_id)
+    return next((pair for pair in pairs if pair[0] is found), None)
+
+
+def link_ids(item, items=()) -> frozenset[str]:
+    """Every identifier by which a link may point at ``item``, a drone or a
+    flight zone: its own, the one of the card it was copied from, and those
+    of its copies among ``items`` (those of :func:`drones` or :func:`zones`,
+    read once). Since API version 9."""
+    return _links.ids_of(item, items)
 
 
 # ----------------------------------------------------------------------
@@ -296,10 +316,9 @@ def zones() -> list[tuple[FlightZone, Library]]:
 
 
 def find_zone(zone_id: str) -> tuple[FlightZone, Library] | None:
-    """The flight zone with this identifier, and its library, or ``None``."""
-    return next(
-        ((zone, library) for zone, library in zones() if zone.id == zone_id), None
-    )
+    """The flight zone with this identifier, or else a copy of it in another
+    library, and its library, or ``None`` (see :func:`find_drone`)."""
+    return _find_pair(zones(), zone_id)
 
 
 # ----------------------------------------------------------------------

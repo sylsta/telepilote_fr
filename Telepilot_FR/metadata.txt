@@ -87,6 +87,9 @@ changelog=
         - "Tidy up", in the Layers tab, puts the layers of Télépilote FR of a project back in order, for the projects of earlier versions or after moving things around; the layers of the user do not move
         - Mission tab: the name of the FlyPath mission is shown beside the place, as the one of a flight zone
         - the name of the flight zone, or of the FlyPath mission, fills the name of the offline layers and of the data to keep; a name typed is kept
+        - Flight zones: a box for each zone shows or hides it on the map, which frames the ticked zones
+        - Mission tab: a line for the third-party exclusion of the flight zone, marking a drone, category or height different from the ones it was computed for
+        - Flight zones: the missions of the selected zone are listed under it, and open from there
         Changed:
         - the layers go in three groups: Flight (flight zones, offline area, flight log, weather), Data (by theme, folded) and Background (downloaded models, relief, base maps)
         - one base map is shown at a time, the last one asked for, and one AROME map (an option of their groups, which can be switched off)
@@ -95,6 +98,15 @@ changelog=
         - data to keep: a download named as an earlier one, over ground that it shares, completes it; only the models, tiles and BD TOPO that it lacks are downloaded
         - Missions: a plan kept in a new mission by another plugin (FlyPath Plus) offers the name of the FlyPath mission
         - Missions: a map view or FlyPath mission is kept with its origin and name; the name window sums up what is saved; what is not saved is said
+        - Mission tab: the sections are in the order Checks, Field, Profile, Weather
+        - data to keep: the layers added to the project are ticked, and the map goes to them when it shows another place
+        - AROME temperature and precipitation maps: the legend is computed from the values of each map, instead of fixed scales
+        - AROME precipitation and visibility maps: the cells with nothing to report (dry, visibility above 10 km) are very pale green instead of invisible
+        - Flight zones: the third-party exclusion has its own line under the description of the zone, with its button, instead of an entry in the ⋯ menu
+        - Third-party exclusion dialog: the DSAC guide of the specific category is always listed in the sources, under its full title
+        - Third-party exclusion dialog: the sources are listed one a line under "Sources:"
+        - Flight zones: a single ticked zone becomes the place of the mission being prepared, with the drone and category of its third-party exclusion
+        - the flights and hours of a drone, or of a flight zone, add up those noted on its copies in the other libraries
         Fixed:
         - Profile: with a flight zone chosen and no FlyPath mission, the message says that the zone gives no flight path, instead of speaking of FlyPath only
         - Profile: the mission of a DJI Enterprise drone (Matrice 4E…) was not found, FlyPath drawing only its take-off point among the waypoints: the flight is read along its path; a mission planned while the section is shown appears by itself
@@ -102,6 +114,7 @@ changelog=
         - Mission tab: opening another mission clears the profile computed
         - Mission tab: a new mission is for today, not for the day of the mission open before it
         - French texts: the question before deleting a zone or a mission of a shared library spoke of it in the masculine; one name for one thing (survey area, terrain following, categories, elevation models, the boxes of the checks)
+        - a drone or a flight zone copied to another library stays the same one for what points at it: a colleague who has only the copy finds the zone and the drone of a mission, and two cards of one aircraft are no longer told apart as two drones
     0.3.1 (2026-12-23)
         Fixed:
         - a base map, a relief or a downloaded model no longer hides the flight zones, the FlyPath route or the layers of the user, whatever the order in which they are added: they go to the bottom of the project, in the group "Télépilote FR – Background" (projects already made are left as they are)
@@ -161,15 +174,3 @@ changelog=
         - public interface `Telepilot_FR.api` for other plugins
         - interface and documentation in English and French
         - for testers, `make profile` in the source repository creates a lean QGIS profile with Télépilote FR, FlyPath and FlyPath Plus
-        - Flight zones: a box for each zone shows or hides it on the map, which frames the ticked zones
-        - Mission tab: a line for the third-party exclusion of the flight zone, marking a drone, category or height different from the ones it was computed for
-        - Flight zones: the missions of the selected zone are listed under it, and open from there
-        Changed:
-        - Mission tab: the sections are in the order Checks, Field, Profile, Weather
-        - data to keep: the layers added to the project are ticked, and the map goes to them when it shows another place
-        - AROME temperature and precipitation maps: the legend is computed from the values of each map, instead of fixed scales
-        - AROME precipitation and visibility maps: the cells with nothing to report (dry, visibility above 10 km) are very pale green instead of invisible
-        - Flight zones: the third-party exclusion has its own line under the description of the zone, with its button, instead of an entry in the ⋯ menu
-        - Third-party exclusion dialog: the DSAC guide of the specific category is always listed in the sources, under its full title
-        - Third-party exclusion dialog: the sources are listed one a line under "Sources:"
-        - Flight zones: a single ticked zone becomes the place of the mission being prepared, with the drone and category of its third-party exclusion

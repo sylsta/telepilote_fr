@@ -837,6 +837,7 @@ class DronesPage(QWidget):
             path = target.drone_store().add_copy(
                 self._store_of(entry.path).load(entry.path),
                 modified_by=preferences.user_name(),
+                linked=True,
             )
         except (OSError, ItemStoreError, ItemFormatError) as exc:
             PlgLogger.log(str(exc), WARNING, push=True)

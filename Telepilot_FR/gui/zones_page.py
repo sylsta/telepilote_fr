@@ -98,8 +98,8 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR import api
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import library as library_kinds
+from Telepilot_FR.core import links, zone_actions, zone_plan
 from Telepilot_FR.core import zone as zones
-from Telepilot_FR.core import zone_actions, zone_plan
 from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
@@ -685,8 +685,8 @@ class ZonesPage(QWidget):
                     messages.day_text(checks.get("date")),
                 )
             )
-        totals = self._totals.get(zone.id)
-        if totals is not None:
+        totals = flight_log.sum_totals(self._totals, self.ids_of(zone))
+        if totals.flights:
             lines.append(
                 self.tr("Flight log: {} flight(s), {:.1f} h").format(
                     totals.flights, totals.hours
@@ -729,8 +729,13 @@ class ZonesPage(QWidget):
     #: Missions listed under a zone; the others are counted.
     MISSIONS_SHOWN = 5
 
+    def ids_of(self, zone: FlightZone) -> frozenset:
+        """What may point at ``zone``: its identifier and those of its copies
+        in the other libraries (core/links.py)."""
+        return links.ids_of(zone, self.zones())
+
     def set_missions(self, missions_of: Callable) -> None:
-        """``missions_of(zone_id) -> [Mission]`` (Mission tab)."""
+        """``missions_of(zone_ids) -> [Mission]`` (Mission tab)."""
         self._missions_of = missions_of
         self.show_missions()
 
@@ -739,7 +744,7 @@ class ZonesPage(QWidget):
         zone = self.selected_zone()
         found = []
         if zone is not None and self._missions_of is not None:
-            found = self._missions_of(zone.id)
+            found = self._missions_of(self.ids_of(zone))
         lines = []
         if found:
             lines.append(html.escape(self.tr("Missions: {}").format(len(found))))
@@ -1538,7 +1543,7 @@ class ZonesPage(QWidget):
         )
         if index is None:
             return None
-        clone = zone.as_new()
+        clone = links.library_copy(zone)
         path = self._save(clone, targets[index], new=True)
         self.refresh(path)
         return path

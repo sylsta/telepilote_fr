@@ -73,7 +73,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from Telepilot_FR.core import flypath, offline, verification
+from Telepilot_FR.core import flypath, links, offline, verification
 from Telepilot_FR.core.mission import FROM_FLYPATH, FROM_MAP
 from Telepilot_FR.gui import area_layer, style
 from Telepilot_FR.gui import offline as offline_gui
@@ -465,10 +465,16 @@ class AreaPicker(QWidget):
         self.points.set_point(lon, lat, zone, takeoff)
 
     def find_zone(self, zone_id: str):
-        """A flight zone offered, by its identifier, or None."""
-        return next(
-            (z for z in [*self._zones, *self.points.zones()] if z.id == zone_id), None
-        )
+        """A flight zone offered, by its identifier, or a copy of it in
+        another library (core/links.py), or None."""
+        return links.find([*self._zones, *self.points.zones()], zone_id)
+
+    def zone_ids(self) -> frozenset:
+        """The identifiers of the zone chosen and of its copies."""
+        zone = self.zone()
+        if zone is None:
+            return frozenset()
+        return links.ids_of(zone, [*self._zones, *self.points.zones()])
 
     # ------------------------------------------------------------------
     # Name of the place

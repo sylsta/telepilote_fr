@@ -54,6 +54,20 @@ found = api.find_drone(drone_id)  # (drone, library) or None
 api.show_drones(drone_id)  # show the inventory (Team tab) on it
 ```
 
+A card copied to another library is a **new** card, with its own `id`: it
+remembers the first one (`copy_of`). `find_drone` and `find_zone` give a copy
+when the card asked for is not there, so a link written by a colleague still
+works (`API_VERSION >= 9`). To know what points at a card, compare with all its
+identifiers, not with its `id` alone:
+
+```python
+cards = [drone for drone, _library in api.drones()]  # read once
+mine = [p for p in presets if p.drone_id in api.link_ids(drone, cards)]
+```
+
+The mission given to the actions has them too: `mission.drone_ids`,
+`mission.zone_ids`.
+
 Refer to a drone by its `id`: names and files change. `api.drones()` reads
 the folders: call it once per refresh. The fields of a drone are described
 in the docstring of `Telepilot_FR.core.drone` (`name`, `manufacturer`,
@@ -82,7 +96,7 @@ for zone, library in api.zones():  # by name (API_VERSION >= 3)
     for takeoff in zone.takeoffs:
         print(takeoff.name, takeoff.lon, takeoff.lat)
 
-found = api.find_zone(zone_id)  # (zone, library) or None
+found = api.find_zone(zone_id)  # (zone, library) or None, see the drones
 ```
 
 A flight zone is a site used again and again: a polygon (`outline`, WGS 84

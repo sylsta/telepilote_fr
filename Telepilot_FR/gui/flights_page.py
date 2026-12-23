@@ -78,7 +78,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
-from Telepilot_FR.core import exclusion, map_files
+from Telepilot_FR.core import exclusion, links, map_files
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import library as library_kinds
 from Telepilot_FR.core.annotators import DroneAnnotation
@@ -786,6 +786,8 @@ class FlightLogPage(QWidget):
         self.libraries_label.setText(self.tr("Libraries: {}").format(", ".join(labels)))
         flights = self.flights()
         self.totals = flight_log.totals_by_drone(flights)
+        # Read once: the totals are asked once per drone of the inventory.
+        self._cards = [drone for drone, _library in self._drones()]
         self._fill_filters(flights, drone_choice, pilot_choice)
         self.empty_label.setVisible(self.tree.topLevelItemCount() == 0)
         if selected is not None:
@@ -913,10 +915,12 @@ class FlightLogPage(QWidget):
     # Totals in the inventory
     # ------------------------------------------------------------------
     def annotation(self, drone) -> DroneAnnotation | None:
-        """Flights and hours of a drone, for the inventory (annotators)."""
-        totals = self.totals.get(drone.id)
-        if totals is None:
+        """Flights and hours of a drone, for the inventory (annotators): those
+        noted on this card and on its copies in the other libraries."""
+        totals = flight_log.sum_totals(self.totals, links.ids_of(drone, self._cards))
+        if not totals.flights:
             return None
+        own = self.totals.get(drone.id, flight_log.Totals()).flights
         badge = self.tr("{} flight(s), {:.1f} h").format(totals.flights, totals.hours)
         last = flight_log.flight_name(totals.last)
         return DroneAnnotation(
@@ -924,7 +928,9 @@ class FlightLogPage(QWidget):
             lines=[self.tr("Flight log: {}; last flight {}.").format(badge, last)],
             delete_warning=self.tr(
                 "{} flight(s) of the log refer to this drone: they keep its name."
-            ).format(totals.flights),
+            ).format(own)
+            if own
+            else "",
         )
 
     # ------------------------------------------------------------------
@@ -948,8 +954,10 @@ class FlightLogPage(QWidget):
 
     def _default_library_for(self, flight: Flight) -> Library | None:
         """The library of the drone of the flight, or the default one."""
-        for drone, library in self._drones():
-            if drone.id == flight.drone_id:
+        drones = self._drones()
+        found = links.find([drone for drone, _library in drones], flight.drone_id)
+        for drone, library in drones:
+            if drone is found:
                 return library
         return preferences.default_library()
 

@@ -154,6 +154,7 @@ _KNOWN_KEYS = {
     "notes",
     "deadlines",
     "fts_distance_m",
+    "copy_of",
     "created",
     "modified",
     "modified_by",
@@ -217,6 +218,9 @@ class Drone:
     #: Most probable distance covered after the flight termination, given
     #: by the manufacturer (C6 drones, STS-02), in metres; None unknown.
     fts_distance_m: float | None = None
+    #: The first card this one was copied from, for another library
+    #: (core/links.py); "" if it is not such a copy.
+    copy_of: str = ""
     id: str = field(default_factory=new_id)
     created: str = field(default_factory=now_iso)
     modified: str = field(default_factory=now_iso)
@@ -248,11 +252,13 @@ class Drone:
         """Copy that is a *different* card: new id, dates, no file yet.
 
         Every field is kept: copying a card to another library describes
-        the same aircraft. :meth:`another_aircraft` is for a second drone of
-        the same model.
+        the same aircraft (core/links.py ``library_copy``, which remembers
+        this card). :meth:`another_aircraft` is for a second drone of the
+        same model.
         """
         clone = self.copy()
         clone.id = new_id()
+        clone.copy_of = ""
         clone.created = clone.modified = now_iso()
         clone.path = None
         clone.source_hash = ""
@@ -298,6 +304,8 @@ class Drone:
             data["deadlines"] = [d.to_dict() for d in self.deadlines]
         if self.fts_distance_m:
             data["fts_distance_m"] = self.fts_distance_m
+        if self.copy_of:
+            data["copy_of"] = self.copy_of
         # An unreadable original value (see from_dict) is written back as
         # long as the user did not set the field.
         for key in _KEPT_WHEN_UNSET:
@@ -367,6 +375,7 @@ class Drone:
             notes=text("notes"),
             deadlines=read_deadlines(data.get("deadlines")),
             fts_distance_m=_positive(data.get("fts_distance_m")),
+            copy_of=text("copy_of") if valid_id(text("copy_of")) else "",
             id=item_id,
             created=text("created") or now_iso(),
             modified=text("modified") or text("created") or now_iso(),

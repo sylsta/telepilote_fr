@@ -318,8 +318,10 @@ class ZonePage(QWidget):
             day=self.header.day().isoformat(),
             category=self.header.category(),
             drone=self.header.drone(),
+            drone_ids=self.header.drone_ids(),
             pilot=self.header.pilot_name(),
             zone=zone,
+            zone_ids=self.picker.zone_ids(),
             outline=outline,
             point=(
                 self.picker.points.point_or_centre() if self.picker.is_point else None
@@ -538,7 +540,11 @@ class ZonePage(QWidget):
             line = self.tr("Crossing it: {}").format(messages.crossing_summary(found))
             lines.append(("⚠ " if crossed else "") + line)
         drone = self.header.drone()
-        if plan.drone_id and drone is not None and drone.id != plan.drone_id:
+        if (
+            plan.drone_id
+            and drone is not None
+            and plan.drone_id not in self.header.drone_ids()
+        ):
             lines.append(
                 "⚠ "
                 + self.tr("Computed for the drone {}, not {}").format(

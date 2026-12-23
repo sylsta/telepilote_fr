@@ -52,6 +52,7 @@ from typing import Any
 
 from Telepilot_FR.core.atomic_file import replacing
 from Telepilot_FR.core.item import ItemFormatError, slugify
+from Telepilot_FR.core.links import library_copy
 from Telepilot_FR.core.nextcloud import is_online_only
 
 #: Extension of item files.
@@ -338,15 +339,22 @@ class ItemStore:
         """Called once an item file was renamed (move the companions)."""
 
     def add_copy(
-        self, item, name: str | None = None, modified_by: str | None = None
+        self,
+        item,
+        name: str | None = None,
+        modified_by: str | None = None,
+        linked: bool = False,
     ) -> Path:
         """Store a copy of ``item`` (from any store) as a new, distinct item.
 
         Used for duplicates, imports and copies between libraries: the copy
         gets a new identifier, and a unique name in this store (``name (2)``
         rather than overwriting an item of the same name).
+
+        :param linked: the copy of a card for another library: what points at
+            ``item`` is found again through the copy (core/links.py).
         """
-        clone = item.as_new()
+        clone = library_copy(item) if linked else item.as_new()
         clone.name = self.unique_name(name or item.name)
         if modified_by is not None:
             clone.modified_by = modified_by

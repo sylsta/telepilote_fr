@@ -27,7 +27,7 @@ actions :
 | Action | |
 | --- | --- |
 | **Dupliquer…** | une nouvelle fiche pour **un autre drone du même modèle**, dans la même bibliothèque : le modèle, la classe, la masse et le numéro d'exploitant sont repris ; le numéro de série, l'enregistrement et l'identifiant du signalement restent vides, car ils sont propres à un appareil |
-| **Copier vers une autre bibliothèque…** | le **même drone** dans une autre bibliothèque (tous les champs repris), par exemple de votre bibliothèque personnelle vers celle de l'équipe |
+| **Copier vers une autre bibliothèque…** | le **même drone** dans une autre bibliothèque (tous les champs repris), par exemple de votre bibliothèque personnelle vers celle de l'équipe. Les deux fiches restent liées : ce qui désigne l'une (mission, exclusion des tiers…) retrouve l'autre, et leurs vols s'additionnent |
 | **Importer…** | ajoute des fichiers de drones (`.json`) reçus de quelqu'un d'autre |
 | **Exporter…** | enregistre la fiche dans un fichier. L'extension demande s'il faut inclure le numéro de série, le numéro d'exploitant, l'enregistrement et l'identifiant du signalement : répondez *Non* pour partager la fiche hors de votre équipe |
 | **Supprimer…** | supprime la fiche, après confirmation. Dans une bibliothèque d'équipe, elle est supprimée pour tout le monde |

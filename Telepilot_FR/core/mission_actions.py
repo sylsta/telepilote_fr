@@ -40,9 +40,13 @@ class MissionContext:
     :ivar day: ISO date of the flight.
     :ivar category: ``A1``… (``Telepilot_FR.core.flight.CATEGORIES``), or "".
     :ivar drone: the :class:`~Telepilot_FR.core.drone.Drone`, or None.
+    :ivar drone_ids: every identifier by which a link may point at this
+        drone: its card, and its copies in the other libraries
+        (``Telepilot_FR.core.links``). Since API version 9.
     :ivar pilot: name of the remote pilot, or "".
     :ivar zone: the :class:`~Telepilot_FR.core.zone.FlightZone` of the place,
         or None.
+    :ivar zone_ids: the same as ``drone_ids``, for this zone.
     :ivar outline: ``(lon, lat)`` WGS 84 vertices of the area, not closed;
         empty for a point or when no place is chosen; the band around a line.
     :ivar line: ``(lon, lat)`` vertices when the place is a line, else empty.
@@ -71,6 +75,8 @@ class MissionContext:
     line: tuple[tuple[float, float], ...] = ()
     half_width_m: float | None = None
     data: Any = None
+    drone_ids: frozenset[str] = frozenset()
+    zone_ids: frozenset[str] = frozenset()
     #: The data of every plugin, by key (see :func:`for_action`).
     all_data: dict[str, Any] = field(default_factory=dict, repr=False)
 

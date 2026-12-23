@@ -43,6 +43,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR import api
 from Telepilot_FR.core import deadline as deadlines
 from Telepilot_FR.core import flight as flight_log
+from Telepilot_FR.core import links
 from Telepilot_FR.core.pilot import find_by_name
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.toolbelt import preferences
@@ -288,9 +289,22 @@ class MissionHeader(QWidget):
             self.droneChanged.emit()  # removed, or its card edited
             self.changed.emit()
 
+    def _drone_index(self, drone_id) -> int:
+        """Row of the drone ``drone_id``, or of a copy of its card in another
+        library (core/links.py); -1 if there is none."""
+        found = links.find(self._drone_by_id.values(), drone_id or "")
+        return -1 if found is None else self.drone_combo.findData(found.id)
+
+    def drone_ids(self) -> frozenset:
+        """The identifiers of the drone chosen: its card and its copies."""
+        drone = self.drone()
+        if drone is None:
+            return frozenset()
+        return links.ids_of(drone, self._drone_by_id.values())
+
     def _show_drone(self, drone_id) -> None:
         """Select a drone, "No drone chosen" when it is not in the list."""
-        self.drone_combo.setCurrentIndex(max(0, self.drone_combo.findData(drone_id)))
+        self.drone_combo.setCurrentIndex(max(0, self._drone_index(drone_id)))
         self._drone_id = self.drone_combo.currentData()
 
     def _show_pilot(self, name: str) -> None:
@@ -355,7 +369,7 @@ class MissionHeader(QWidget):
         plan = zone.exclusion
         # The drone first: the category follows its class until one is set.
         if plan is not None and plan.drone_id:
-            index = self.drone_combo.findData(plan.drone_id)
+            index = self._drone_index(plan.drone_id)
             if index >= 0:  # in the libraries of this computer
                 self.drone_combo.setCurrentIndex(index)
         category = (plan.category if plan is not None else "") or zone.category

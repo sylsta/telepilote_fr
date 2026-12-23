@@ -24,7 +24,7 @@ a right click on a drone, offer the other actions:
 | Action | |
 | --- | --- |
 | **Duplicate…** | a new card for **another drone of the same model**, in the same library: the model, class, mass and operator number are kept; the serial number, registration and signalling identifier are left empty, as they belong to one aircraft |
-| **Copy to another library…** | the **same drone** in another library (every field kept), for instance from your personal library to the team's |
+| **Copy to another library…** | the **same drone** in another library (every field kept), for instance from your personal library to the team's. The two cards stay linked: what points at one (mission, third-party exclusion…) finds the other, and their flights add up |
 | **Import…** | adds drone files (`.json`) received from someone else |
 | **Export…** | saves the card as a file. You are asked whether to include the serial number, the operator number, the registration and the signalling identifier: answer *No* to share the card outside your team |
 | **Delete…** | deletes the card, after confirmation. In a team library, it is deleted for everyone |

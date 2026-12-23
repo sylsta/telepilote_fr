@@ -48,7 +48,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR.core import crossing as crossing_rules
-from Telepilot_FR.core import exclusion
+from Telepilot_FR.core import exclusion, links
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.zone import FlightZone
@@ -167,9 +167,9 @@ class ExclusionDialog(QDialog):
         for drone in sorted(self._drones, key=lambda d: d.name.casefold()):
             self.drone_combo.addItem(drone.name, drone.id)
         if previous and previous.drone_id:
-            self.drone_combo.setCurrentIndex(
-                max(0, self.drone_combo.findData(previous.drone_id))
-            )
+            card = links.find(self._drones, previous.drone_id)
+            if card is not None:
+                self.drone_combo.setCurrentIndex(self.drone_combo.findData(card.id))
         self.height_spin = QDoubleSpinBox()
         self.height_spin.setRange(0, 500)
         self.height_spin.setDecimals(0)

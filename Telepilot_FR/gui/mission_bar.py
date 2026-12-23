@@ -1043,16 +1043,19 @@ class MissionBar(QWidget):
         self._data = kept  # written when the copy is saved
         self.opened.emit()  # the data are shown
 
-    def of_zone(self, zone_id: str) -> list[Mission]:
+    def of_zone(self, zone_ids) -> list[Mission]:
         """Every mission of the libraries whose place is this flight zone (or
-        a take-off point of it), those to come first."""
+        a take-off point of it), those to come first.
+
+        :param zone_ids: its identifiers (core/links.py ``ids_of``).
+        """
         found = [
             e.item
             for e, _lib in self._entries
             if e.ok
             and not e.is_conflict
             and e.item.place is not None
-            and e.item.place.zone_id == zone_id
+            and e.item.place.zone_id in zone_ids
         ]
         return missions.sort_missions(found, self._today())
 

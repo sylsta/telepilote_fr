@@ -44,6 +44,8 @@ Telepilot_FR/
 │   ├── zone_plan.py      procedures of a flight zone: when to ask them from
 │   │                     the days planned, and their state on a day
 │   ├── workdays.py       working days and public holidays of France
+│   ├── links.py          links between items when they are copied from one
+│   │                     library to another (copy_of)
 │   ├── exclusion.py      the perimeter kept free of uninvolved persons around
 │   │                     a flight zone: rings by category, drone, height
 │   ├── crossing.py       roads, paths, railways, buildings (BD TOPO) meeting
