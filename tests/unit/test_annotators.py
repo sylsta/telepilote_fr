@@ -5,8 +5,9 @@
 import pytest
 
 from Telepilot_FR.core import annotators
-from Telepilot_FR.core.annotators import DroneAnnotation
+from Telepilot_FR.core.annotators import DroneAnnotation, ZoneAnnotation
 from Telepilot_FR.core.drone import Drone
+from Telepilot_FR.core.zone import FlightZone
 
 
 @pytest.fixture(autouse=True)
@@ -47,3 +48,29 @@ def test_invalid_registrations():
         annotators.register("", lambda d: None)
     with pytest.raises(TypeError):
         annotators.register("x", "not callable")
+
+
+def test_flight_zones_have_their_own_annotators():
+    zone = FlightZone(name="Vines")
+    opened = []
+    annotators.register("a", lambda d: DroneAnnotation(badge="a drone"))
+    annotators.register_zone(
+        "a",
+        lambda z, ids: ZoneAnnotation(
+            "Presets", [(z.name, lambda: opened.append(sorted(ids)))]
+        ),
+    )
+    annotators.register_zone("b", lambda z, ids: DroneAnnotation(badge="wrong"))
+    try:
+        (found,) = annotators.zone_annotations(zone, frozenset({zone.id}))
+        assert (found.title, found.entries[0][0]) == ("Presets", "Vines")
+        found.entries[0][1]()
+        assert opened == [[zone.id]]
+        annotators.unregister_zone("a")
+        assert annotators.zone_annotations(zone, frozenset()) == []
+        with pytest.raises(ValueError):
+            annotators.register_zone("", lambda z, ids: None)
+        with pytest.raises(TypeError):
+            annotators.register_zone("x", None)
+    finally:
+        annotators.unregister_zone("b")

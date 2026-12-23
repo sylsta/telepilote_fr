@@ -55,7 +55,8 @@ for its next flights and its procedures with their deadlines (see
 
 Below, **Missions** lists those prepared for this zone (or one of its take-off
 points) in the libraries, the next ones first; a click on a name opens the
-mission in the Mission tab.
+mission in the Mission tab. Other plugins show what they keep for the zone after
+them, such as the presets of FlyPath Plus.
 
 ### The zones shown on the map
 
@@ -270,7 +271,8 @@ In the ⋯ menu:
   personal one to a team one, for instance). The two stay linked: a mission
   prepared on one finds the other for a colleague; their outlines are changed
   separately;
-- **Delete…**: after a confirmation; in a team library, the zone is
+- **Delete…**: after a confirmation, which tells how many missions, flights
+  and data of other plugins refer to the zone; in a team library, the zone is
   deleted for everyone.
 
 When two people change the same zone at the same time, the second one is

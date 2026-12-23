@@ -96,9 +96,9 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
+from Telepilot_FR.core import annotators, links, zone_actions, zone_plan
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import library as library_kinds
-from Telepilot_FR.core import links, zone_actions, zone_plan
 from Telepilot_FR.core import zone as zones
 from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
@@ -449,6 +449,13 @@ class ZonesPage(QWidget):
         self.missions_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
         self.missions_label.hide()
         self.missions_label.linkActivated.connect(self.missionRequested.emit)
+        # What other plugins keep for the zone (core/annotators.py).
+        self._annotation_calls: list[tuple[str, Callable]] = []
+        self.annotations_label = QLabel()
+        self.annotations_label.setWordWrap(True)
+        self.annotations_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
+        self.annotations_label.hide()
+        self.annotations_label.linkActivated.connect(self._annotation_clicked)
         # The third-party exclusion has its own line under the description:
         # it is checked before flying, and a missing one must be seen.
         self.exclusion_label = QLabel()
@@ -506,6 +513,7 @@ class ZonesPage(QWidget):
         layout.addWidget(self.exclusion_row)
         layout.addWidget(self.details_label)
         layout.addWidget(self.missions_label)
+        layout.addWidget(self.annotations_label)
         layout.addLayout(geometry_form)
         layout.addLayout(actions)
         layout.addWidget(self.status_label)
@@ -741,8 +749,9 @@ class ZonesPage(QWidget):
         line = self.tr("Crossing it: {}").format(messages.crossing_summary(found))
         return text + "\n" + ("⚠ " if crossed else "") + line, crossed
 
-    #: Missions listed under a zone; the others are counted.
-    MISSIONS_SHOWN = 5
+    #: Missions, or entries of another plugin, listed under a zone; the others
+    #: are counted.
+    LINKS_SHOWN = 5
 
     def ids_of(self, zone: FlightZone) -> frozenset:
         """What may point at ``zone``: its identifier and those of its copies
@@ -760,18 +769,80 @@ class ZonesPage(QWidget):
         found = []
         if zone is not None and self._missions_of is not None:
             found = self._missions_of(self.ids_of(zone))
-        lines = []
-        if found:
-            lines.append(html.escape(self.tr("Missions: {}").format(len(found))))
-            lines += [
-                f'<a href="{html.escape(m.id)}">{html.escape(m.name)}</a>'
-                for m in found[: self.MISSIONS_SHOWN]
-            ]
-            rest = len(found) - self.MISSIONS_SHOWN
-            if rest > 0:
-                lines.append(html.escape(self.tr("(and {} more)").format(rest)))
+        title = self.tr("Missions: {}").format(len(found))
+        lines = self._links_html(title, [(m.id, m.name) for m in found])
         self.missions_label.setText("<br>".join(lines))
         self.missions_label.setVisible(bool(lines))
+
+    def _links_html(self, title: str, entries) -> list[str]:
+        """A title and ``(target, text)`` entries as links, one a line; the
+        first ones only. Nothing without entry."""
+        if not entries:
+            return []
+        lines = [html.escape(title)]
+        lines += [
+            f'<a href="{html.escape(target)}">{html.escape(text)}</a>'
+            for target, text in entries[: self.LINKS_SHOWN]
+        ]
+        rest = len(entries) - self.LINKS_SHOWN
+        if rest > 0:
+            lines.append(html.escape(self.tr("(and {} more)").format(rest)))
+        return lines
+
+    def show_annotations(self) -> None:
+        """What other plugins keep for the zone selected, each entry a link
+        that opens it."""
+        zone = self.selected_zone()
+        lines, self._annotation_calls = [], []
+        if zone is not None:
+            for found in annotators.zone_annotations(zone, self.ids_of(zone)):
+                first = len(self._annotation_calls)
+                self._annotation_calls += [
+                    (found.title, call) for _label, call in found.entries
+                ]
+                lines += self._links_html(
+                    self.tr("{}: {}").format(found.title, len(found.entries)),
+                    [
+                        (str(first + index), label)
+                        for index, (label, _call) in enumerate(found.entries)
+                    ],
+                )
+        self.annotations_label.setText("<br>".join(lines))
+        self.annotations_label.setVisible(bool(lines))
+
+    def _annotation_clicked(self, target: str) -> None:
+        index = int(target)
+        if index >= len(self._annotation_calls):
+            return
+        title, call = self._annotation_calls[index]
+        try:
+            call()
+        except Exception as exc:  # noqa: BLE001 - another plugin's bug
+            zone_actions.failed(title, exc)
+
+    def _used_by(self, zone: FlightZone) -> list[str]:
+        """What points at ``zone``, told before it is deleted."""
+        ids = self.ids_of(zone)
+        lines = []
+        missions = self._missions_of(ids) if self._missions_of is not None else []
+        if missions:
+            lines.append(
+                self.tr(
+                    "{} mission(s) are prepared there: they keep its place, without "
+                    "its take-off points and procedures."
+                ).format(len(missions))
+            )
+        flights = self._totals.get(zone.id, flight_log.Totals()).flights
+        if flights:
+            lines.append(
+                self.tr(
+                    "{} flight(s) of the log refer to this zone: they keep its name."
+                ).format(flights)
+            )
+        for found in annotators.zone_annotations(zone, ids):
+            if found.delete_warning:
+                lines.append(found.delete_warning)
+        return lines
 
     def _show_details(self, zone: FlightZone | None) -> None:
         """Under the list: description, third-party exclusion, the rest."""
@@ -781,6 +852,7 @@ class ZonesPage(QWidget):
         self.details_label.setText(self.details(zone) if zone else "")
         self.exclusion_row.setVisible(zone is not None)
         self.show_missions()
+        self.show_annotations()
         if zone is None:
             return
         text, crossed = self.exclusion_text(zone)
@@ -1567,10 +1639,12 @@ class ZonesPage(QWidget):
         selected = self._selected()
         if selected is None:
             return False
-        _zone, library, entry = selected
+        zone, library, entry = selected
         question = self.tr("Delete the zone '{}'? This cannot be undone.").format(
             entry.display_name
         )
+        if zone is not None and not entry.is_conflict:
+            question += "".join("\n\n" + line for line in self._used_by(zone))
         if not library.personal:
             question += "\n\n" + self.tr(
                 "It is in a shared library: it will be deleted for everyone."

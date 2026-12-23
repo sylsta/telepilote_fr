@@ -6279,6 +6279,21 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>(and {} more)</source>
         <translation>(et {} de plus)</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="804"/>
+        <source>{}: {}</source>
+        <translation>{} : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="830"/>
+        <source>{} mission(s) are prepared there: they keep its place, without its take-off points and procedures.</source>
+        <translation>{} mission(s) y sont préparées : elles gardent son emplacement, sans ses points de décollage ni ses démarches.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="838"/>
+        <source>{} flight(s) of the log refer to this zone: they keep its name.</source>
+        <translation>{} vol(s) du carnet désignent cette zone : ils gardent son nom.</translation>
+    </message>
 </context>
 <context>
     <name>LayerFeatureDialog</name>

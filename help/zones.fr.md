@@ -59,7 +59,9 @@ ses démarches avec leurs échéances (voir
 
 Plus bas, **Missions** liste celles préparées pour cette zone (ou un de ses
 points de décollage) dans les bibliothèques, les prochaines d'abord ; un clic
-sur un nom ouvre la mission dans l'onglet Mission.
+sur un nom ouvre la mission dans l'onglet Mission. Les extensions qui gardent
+quelque chose pour la zone l'affichent à la suite, comme les jeux de paramètres
+de FlyPath Plus.
 
 ### Les zones affichées sur la carte
 
@@ -287,7 +289,8 @@ Dans le menu ⋯ :
   bibliothèque (de votre bibliothèque personnelle vers celle de l'équipe,
   par exemple). Les deux restent liées : une mission préparée sur l'une
   retrouve l'autre chez un collègue ; leurs contours se modifient séparément ;
-- **Supprimer…** : après confirmation ; dans une bibliothèque d'équipe, la
+- **Supprimer…** : après confirmation, qui dit combien de missions, de vols
+  et de données d'autres extensions désignent la zone ; dans une bibliothèque d'équipe, la
   zone est supprimée pour tout le monde.
 
 Quand deux personnes modifient la même zone en même temps, la seconde doit

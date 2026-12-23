@@ -57,6 +57,9 @@ needs in it. Since API version 7.
 of the project; :func:`terrain_download_size` and :func:`download_terrain` get
 it when there is none. Since API version 8.
 
+**Zone annotators**: :func:`register_zone_annotator` lists what a plugin keeps
+for a flight zone under it, in the Flight zones tab. Since API version 9.
+
 **Zone actions**: :func:`register_zone_action` adds an entry to the Use
 menu of the Flight zones tab, called with the zone selected (see
 :mod:`Telepilot_FR.core.zone_actions`); :func:`unregister_zone_action`
@@ -94,7 +97,7 @@ from Telepilot_FR.core import annotators as _annotators
 from Telepilot_FR.core import links as _links
 from Telepilot_FR.core import mission_actions as _mission_actions
 from Telepilot_FR.core import zone_actions as _zone_actions
-from Telepilot_FR.core.annotators import DroneAnnotation
+from Telepilot_FR.core.annotators import DroneAnnotation, ZoneAnnotation
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.library import Library, register_item_folder
@@ -110,7 +113,7 @@ from Telepilot_FR.toolbelt.events import events
 #: Version of this interface (1: libraries, drones, annotators, signals;
 #: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots; 6: missions;
 #: 7: mission actions and data; 8: terrain models; 9: links kept by the copies
-#: between libraries).
+#: between libraries, annotators of the flight zones).
 API_VERSION = 9
 
 __all__ = [
@@ -126,6 +129,7 @@ __all__ = [
     "Pilot",
     "TerrainModel",
     "ZoneAction",
+    "ZoneAnnotation",
     "default_library",
     "download_terrain",
     "drones",
@@ -147,6 +151,7 @@ __all__ = [
     "register_item_folder",
     "register_mission_action",
     "register_zone_action",
+    "register_zone_annotator",
     "save_mission_data",
     "set_default_library",
     "set_user_name",
@@ -158,6 +163,7 @@ __all__ = [
     "unregister_drone_annotator",
     "unregister_mission_action",
     "unregister_zone_action",
+    "unregister_zone_annotator",
     "user_name",
     "zones",
 ]
@@ -423,6 +429,26 @@ def unregister_drone_annotator(key: str) -> None:
     _refresh_drones_page()
 
 
+def register_zone_annotator(key: str, annotator) -> None:
+    """Show what the calling plugin keeps for a flight zone, under the zone
+    selected in the Flight zones tab. Since API version 9.
+
+    :param key: usually the plugin folder name; registering again with the
+        same key replaces the previous annotator, and shows its new texts.
+    :param annotator: ``annotator(zone, ids) -> ZoneAnnotation | None``;
+        ``ids`` are every identifier your data may use for this zone
+        (:func:`link_ids`). See :mod:`Telepilot_FR.core.annotators`.
+    """
+    _annotators.register_zone(key, annotator)
+    _refresh_zones_page()
+
+
+def unregister_zone_annotator(key: str) -> None:
+    """Remove the annotator of ``key`` (call it from the plugin's unload)."""
+    _annotators.unregister_zone(key)
+    _refresh_zones_page()
+
+
 def register_zone_action(
     key: str,
     label: str,
@@ -591,6 +617,13 @@ def _refresh_drones_page() -> None:
     page = getattr(_plugin, "drones_page", None)
     if page is not None:
         page.refresh_annotations()
+
+
+def _refresh_zones_page() -> None:
+    """The same for the flight zones."""
+    page = getattr(_plugin, "zones_page", None)
+    if page is not None:
+        page.show_annotations()
 
 
 def _refresh_mission_actions() -> None:

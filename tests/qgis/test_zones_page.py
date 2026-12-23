@@ -19,9 +19,11 @@ from qgis.gui import QgsMapCanvas
 from qgis.PyQt.QtWidgets import QDialogButtonBox
 from qt_helpers import destroy
 
-from Telepilot_FR.core import offline
+from Telepilot_FR.core import annotators, offline, zone_actions
 from Telepilot_FR.core import zone as zones
+from Telepilot_FR.core.annotators import ZoneAnnotation
 from Telepilot_FR.core.flight import Flight
+from Telepilot_FR.core.mission import Mission
 from Telepilot_FR.core.zone import FlightZone, Takeoff
 from Telepilot_FR.gui import zone_map
 from Telepilot_FR.gui.list_view import SUBTITLE_ROLE
@@ -69,12 +71,12 @@ class Form:
         return zone, library
 
 
-def _page(project, canvas=None, form=None, flights=list):
+def _page(project, canvas=None, form=None, flights=list, ask=lambda *_: True):
     return ZonesPage(
         canvas=canvas,
         project=project,
         edit=form or Form(),
-        ask=lambda *_: True,
+        ask=ask,
         ask_text=lambda title, label, default: "Chemin",
         choose=lambda title, labels: 0 if labels else None,
         flights=flights,
@@ -756,3 +758,49 @@ def test_the_specific_guide_is_always_a_source(qgis_app):
         assert exclusion.SOURCES["specific"][1] in dialog.sources_label.text()
     finally:
         dialog.deleteLater()
+
+
+def test_what_other_plugins_keep_for_a_zone(qgis_app, personal_root, project):
+    """Listed under it, opened by a click, told before it is deleted."""
+    questions, opened, errors = [], [], []
+    flights = []
+    page = _page(
+        project,
+        flights=lambda: flights,
+        ask=lambda _title, text: questions.append(text),
+    )
+
+    def annotate(zone, ids):
+        def fail():
+            raise RuntimeError("boom")
+
+        if zone.id not in ids or zone.name != "Vignes":
+            return None
+        entries = [(f"<Preset> {i}", lambda i=i: opened.append(i)) for i in range(5)]
+        return ZoneAnnotation("Presets", [*entries, ("No", fail)], "6 presets.")
+
+    zone_actions.set_error_handler(lambda key, exc: errors.append((key, str(exc))))
+    annotators.register_zone("test", annotate)
+    try:
+        page.set_missions(lambda ids: [Mission(name="M")])
+        page.create(SQUARE, [], "drawn")
+        zone = page.selected_zone()
+        text = page.annotations_label.text()
+        assert text.startswith("Presets: 6<br>") and "&lt;Preset&gt; 0" in text
+        assert "(and 1 more)" in text
+        page.annotations_label.linkActivated.emit("2")
+        page.annotations_label.linkActivated.emit("5")
+        assert opened == [2] and errors == [("Presets", "boom")]
+        flights.append(Flight.new(duration_min=45, zone_id=zone.id))
+        page.refresh()
+        assert not page.delete_selected()  # the answer is no
+        for part in ("1 mission(s)", "1 flight(s)", "6 presets."):
+            assert part in questions[0]
+        annotators.unregister_zone("test")
+        page.show_annotations()
+        assert page.annotations_label.isHidden()
+    finally:
+        annotators.unregister_zone("test")
+        zone_actions.set_error_handler(None)
+        page.shutdown()
+        destroy(page)

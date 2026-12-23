@@ -42,6 +42,8 @@ Added: Flight zones: the missions of the selected zone are listed under it, and 
 Fixed: a drone or a flight zone copied to another library stays the same one for what points at it: a colleague who has only the copy finds the zone and the drone of a mission, and two cards of one aircraft are no longer told apart as two drones
 Changed: the flights and hours of a drone, or of a flight zone, add up those noted on its copies in the other libraries
 Added: a mission saved in a team library, or copied to it, offers to copy there its flight zone and its drone when the team does not have them; the remote pilot keeps only a name in it
+Added: other plugins can list what they keep for a flight zone under it (the presets of FlyPath Plus)
+Changed: before a flight zone is deleted, the question tells how many missions and flights refer to it
 
 ## 0.3.1 - 2026-12-23
 

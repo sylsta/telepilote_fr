@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""Annotations added by other plugins to the drones of the inventory.
+"""Annotations added by other plugins to the drones and the flight zones.
 
 A plugin that links its own data to drones (for instance flight presets
 meant for a given drone) can show that link in the Drones list, without
@@ -22,6 +22,14 @@ must be fast (read their data once, not once per drone) and must not
 change anything. An annotator raising an exception is skipped for that
 drone (the error is reported once), so that a bug in another plugin never
 breaks the inventory.
+
+**Flight zones** have the same (:class:`ZoneAnnotation`,
+:func:`register_zone`): under the zone selected, a title and what the plugin
+keeps for this zone, each entry a link that opens it (the presets of FlyPath
+Plus made for the site); and a warning before the zone is deleted. The
+annotator also receives every identifier by which its data may point at the
+zone (core/links.py): a colleague's data may name the zone this one was copied
+from.
 
 Use it through :mod:`Telepilot_FR.api`. Pure Python, unit tested.
 """
@@ -46,6 +54,24 @@ class DroneAnnotation:
     lines: list[str] = field(default_factory=list)
     delete_warning: str = ""
 
+
+@dataclass
+class ZoneAnnotation:
+    """What another plugin says about one flight zone (plain texts).
+
+    :ivar title: what is listed ("FlyPath presets").
+    :ivar entries: ``(label, open)``: ``open()`` is called when the user
+        clicks the label.
+    :ivar delete_warning: sentence added to the delete confirmation.
+    """
+
+    title: str = ""
+    entries: list[tuple[str, Callable[[], Any]]] = field(default_factory=list)
+    delete_warning: str = ""
+
+
+#: Registered annotators of the flight zones, by key.
+_ZONE_ANNOTATORS: dict[str, Callable[[Any, frozenset], ZoneAnnotation | None]] = {}
 
 #: Registered annotators, by key, in registration order.
 _ANNOTATORS: dict[str, Callable[[Any], DroneAnnotation | None]] = {}
@@ -74,6 +100,27 @@ def unregister(key: str) -> None:
     _ANNOTATORS.pop(key, None)
 
 
+def register_zone(
+    key: str, annotator: Callable[[Any, frozenset], ZoneAnnotation | None]
+) -> None:
+    """Register (or replace) the annotator of the flight zones of a plugin.
+
+    :param annotator: ``annotator(zone, ids) -> ZoneAnnotation | None``, called
+        for the zone selected: ``ids`` are the identifiers its data may use
+        for this zone.
+    """
+    if not key:
+        raise ValueError("An annotator needs a key")
+    if not callable(annotator):
+        raise TypeError("An annotator must be callable")
+    _ZONE_ANNOTATORS[key] = annotator
+
+
+def unregister_zone(key: str) -> None:
+    """Remove the annotator of the flight zones of ``key``."""
+    _ZONE_ANNOTATORS.pop(key, None)
+
+
 def set_error_handler(handler: Callable[[str, Exception], None] | None) -> None:
     """Choose how annotator errors are reported (the plugin logs them)."""
     global _error_handler
@@ -86,14 +133,24 @@ def annotations(drone: Any) -> list[DroneAnnotation]:
     Failing annotators and those returning something else than a
     :class:`DroneAnnotation` are skipped.
     """
+    return _collect(_ANNOTATORS, DroneAnnotation, drone)
+
+
+def zone_annotations(zone: Any, ids: frozenset) -> list[ZoneAnnotation]:
+    """Every annotation of the flight zone ``zone``, in registration order
+    (see :func:`annotations`)."""
+    return _collect(_ZONE_ANNOTATORS, ZoneAnnotation, zone, ids)
+
+
+def _collect(registered: dict, kind: type, *args) -> list:
     result = []
-    for key, annotator in list(_ANNOTATORS.items()):
+    for key, annotator in list(registered.items()):
         try:
-            annotation = annotator(drone)
+            annotation = annotator(*args)
         except Exception as exc:  # noqa: BLE001 - another plugin's bug
             if _error_handler is not None:
                 _error_handler(key, exc)
             continue
-        if isinstance(annotation, DroneAnnotation):
+        if isinstance(annotation, kind):
             result.append(annotation)
     return result

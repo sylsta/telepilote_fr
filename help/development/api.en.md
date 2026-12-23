@@ -244,6 +244,32 @@ place, in the background; `terrain_download_size` gives None outside
 metropolitan France, over the limit of the settings or while another download
 runs.
 
+## Adding information to the flight zones
+
+A plugin linking its own data to flight zones can list it under the zone
+selected in the Flight zones tab, each entry a link that opens it
+(`API_VERSION >= 9`):
+
+```python
+def annotate(zone, ids):
+    # ids: the zone, and the zones it was copied from or to: a colleague's
+    # data may point at any of them.
+    presets = [p for p in my_presets if p.zone_id in ids]
+    if not presets:
+        return None
+    return api.ZoneAnnotation(
+        title="My presets",
+        entries=[(p.name, lambda p=p: my_tool.show(p)) for p in presets],
+        delete_warning=f"{len(presets)} presets refer to this zone.",
+    )
+
+
+api.register_zone_annotator("my_plugin", annotate)  # in initGui
+api.unregister_zone_annotator("my_plugin")  # in unload
+```
+
+Register it again when your data changes: the list shown is read again.
+
 ## Adding actions to the flight zones
 
 A plugin that can do something with a flight zone adds an entry to the
