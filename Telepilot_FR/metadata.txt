@@ -110,7 +110,7 @@ changelog=
         - Flight zones: the third-party exclusion has its own line under the description of the zone, with its button, instead of an entry in the ⋯ menu
         - Third-party exclusion dialog: the DSAC guide of the specific category is always listed in the sources, under its full title
         - Third-party exclusion dialog: the sources are listed one a line under "Sources:"
-        - Flight zones: a single ticked zone becomes the place of the mission being prepared, with the drone and category of its third-party exclusion
+        - Flight zones: a single ticked zone becomes the place of the mission being prepared, with the drone and category of its third-party exclusion, also when QGIS starts
         - the flights and hours of a drone, or of a flight zone, add up those noted on its copies in the other libraries
         - before a flight zone is deleted, the question tells how many missions and flights refer to it
         - in the lists where a flight zone or a drone is chosen, those of the same name are followed by their library

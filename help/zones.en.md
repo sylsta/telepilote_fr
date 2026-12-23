@@ -73,7 +73,8 @@ the one asked for with **Zoom**.
 
 When you leave **one zone only ticked**, it becomes the place of the
 [mission](verification.md) being prepared (its polygon, or its take-off point
-without outline), without leaving the tab. The mission takes the drone and the
+without outline), without leaving the tab; the same when QGIS starts, if one zone
+only had been left ticked. The mission takes the drone and the
 category of its [third-party exclusion](#third-party-exclusion) (otherwise its
 planned category, the drone unchanged) and its next planned day. What you
 change afterwards is kept as long as the zone of the mission stays the same. A

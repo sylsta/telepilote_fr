@@ -79,7 +79,8 @@ pour la mission ou celle que vous demandez avec **Zoomer**.
 
 Quand vous ne laissez **qu'une zone cochée**, elle devient le lieu de la
 [mission](verification.md) en préparation (son polygone, ou son point de
-décollage sans contour), sans changer d'onglet. La mission prend le drone et la
+décollage sans contour), sans changer d'onglet ; de même au lancement de QGIS si
+une seule zone était restée cochée. La mission prend le drone et la
 catégorie de son [exclusion des tiers](#exclusion-des-tiers) (sinon sa
 catégorie envisagée, le drone ne changeant pas) et son prochain jour prévu. Ce
 que vous modifiez ensuite est gardé tant que la zone de la mission reste la

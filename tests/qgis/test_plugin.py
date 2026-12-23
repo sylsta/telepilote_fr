@@ -360,3 +360,37 @@ def test_what_other_plugins_ask_of_the_panel(iface, personal_root):
     finally:
         plugin.unload()
         QgsProject.instance().clear()
+
+
+def test_the_tabs_agree_when_qgis_starts(iface, personal_root):
+    """One zone only left ticked: the Mission tab starts on it, with the drone
+    and the category of its exclusion; nothing is added to the map."""
+    library = preferences.personal_library()
+    card = Drone(name="Neo")
+    library.drone_store().save(card)
+    library.drone_store().save(Drone(name="Air"))
+    square = [(3.87, 43.61), (3.88, 43.61), (3.88, 43.62), (3.87, 43.62)]
+    vines = FlightZone(name="Vines", outline=square, category="A3")
+    vines.exclusion = exclusion.plan("A2", card, 50.0)
+    pond = FlightZone(name="Pond", outline=square, category="A3")
+    for zone in (vines, pond):
+        library.zone_store().save(zone)
+    project = QgsProject.instance()
+    # Both ticked: nothing to choose between them.
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    assert plugin.zone_page.picker.zone() is None
+    plugin.unload()
+    preferences.set_hidden_zones({pond.id})
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    try:
+        mission = plugin.zone_page
+        assert mission.picker.zone().id == vines.id
+        assert mission.header.drone().id == card.id
+        assert mission.header.category() == "A2"
+        assert 'href="exclusion"' in mission.exclusion_label.text()
+        assert not project.mapLayers()
+        assert preferences.hidden_zones() == {pond.id}
+    finally:
+        plugin.unload()

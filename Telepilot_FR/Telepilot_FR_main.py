@@ -286,6 +286,9 @@ class TelepiloteFrPlugin:
         annotators.set_error_handler(self._annotator_failed)
         zone_actions.set_error_handler(self._zone_action_failed)
         api._set_plugin(self)
+        # One zone only left ticked last time: the two tabs agree from the
+        # start, as after a tick.
+        self.zones_page.announce_sole()
 
         # The panel's own show/hide action, checked while it is visible.
         self.action_show = self.dock.toggleViewAction()
