@@ -100,6 +100,24 @@ def mission_name(utils: Any = None) -> str:
         return ""
 
 
+def preview_heights(flight: int, utils: Any = None) -> list[float] | None:
+    """The heights above the take-off point of each point of the flight
+    ``flight`` (0, 1…) of the mission shown, with terrain follow, or None.
+
+    For the drones for which FlyPath draws only the take-off point of each
+    flight (DJI Enterprise in System mode): the panel then keeps the only
+    copy of the other heights.
+    """
+    if utils is None:
+        from qgis import utils  # lazy: keeps the module importable in tests
+    plugins = getattr(utils, "plugins", None) or {}
+    try:
+        panel = _panel(dict(plugins))
+        return [float(h) for h in panel._preview_heights[flight]] or None
+    except (AttributeError, IndexError, KeyError, RuntimeError, TypeError, ValueError):
+        return None
+
+
 def altitude(utils: Any = None) -> float | None:
     """The flight altitude set in FlyPath (its ``altitudeSpin``: metres
     above the take-off point), or None when FlyPath is not loaded.

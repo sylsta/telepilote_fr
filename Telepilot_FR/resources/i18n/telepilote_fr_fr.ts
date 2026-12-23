@@ -5101,6 +5101,11 @@ La mission affichée par FlyPath : son nom est celui saisi dans le panneau de Fl
         <source>The profile follows a flight path, which the flight zone “{}” alone does not give: plan the mission over it in FlyPath (its flight path and waypoints on the map), then read it again.</source>
         <translation>Le profil suit un trajet de vol, que la zone de vol « {} » ne donne pas à elle seule : préparer la mission sur cette zone dans FlyPath (son trajet et ses points de passage sur la carte), puis la relire.</translation>
     </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="921"/>
+        <source>FlyPath follows the terrain but does not give the heights of this flight: the profile is computed at a constant height above the take-off point.</source>
+        <translation>FlyPath suit le terrain mais ne donne pas les hauteurs de ce vol : le profil est calculé à hauteur constante au-dessus du point de décollage.</translation>
+    </message>
 </context>
 <context>
     <name>ProfileChart</name>

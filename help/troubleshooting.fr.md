@@ -74,6 +74,10 @@ Quand le lieu est une **zone de vol**, le message le dit autrement : la zone
 donne un contour, pas un trajet. Il faut préparer la mission sur cette zone
 dans FlyPath, puis la relire avec ⟳.
 
+Avec un drone DJI Enterprise en mode *System* (Matrice 4E…), FlyPath ne
+dessine que le point de décollage parmi les points de passage : le Profil lit
+alors le vol le long de la ligne du trajet.
+
 ## Un bouton Afficher de la météo est grisé
 
 Sous le tableau, les **flèches du vent** utilisent les heures du tableau :

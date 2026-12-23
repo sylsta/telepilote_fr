@@ -29,10 +29,12 @@ in a QGIS task.
 
 from __future__ import annotations
 
+import contextlib
 import math
 from collections.abc import Callable
 
 from qgis.core import (
+    Qgis,
     QgsApplication,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
@@ -42,7 +44,7 @@ from qgis.core import (
     QgsRasterLayer,
     QgsTask,
 )
-from qgis.PyQt.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt
+from qgis.PyQt.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt, QTimer
 from qgis.PyQt.QtGui import (
     QBrush,
     QColor,
@@ -73,8 +75,14 @@ from Telepilot_FR.gui.verification_page import json_get
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
 
-#: Kind of FlyPath's waypoint layer (custom property ``flypath_kind``).
+#: Kinds of FlyPath's waypoint and flight path layers (custom property
+#: ``flypath_kind``).
 FLYPATH_WAYPOINTS = "waypoints"
+FLYPATH_PATH = "path"
+
+#: After layers appear or go, before reading FlyPath's mission again: FlyPath
+#: adds them one by one, then puts them in its group.
+FLYPATH_DELAY_MS = 300
 
 #: Height used when neither FlyPath nor the user gives one (m).
 DEFAULT_HEIGHT_M = 60.0
@@ -95,16 +103,28 @@ def _number(value) -> float | None:
     return None if math.isnan(number) else number
 
 
-def _waypoint_layer(project):
+class FlightPath(list):
+    """The waypoints of one flight, in order."""
+
+    #: FlyPath follows the terrain but the heights of this flight could not
+    #: be read: the profile uses the height typed for all of them.
+    heights_unknown = False
+
+
+def _flypath_layers(project) -> list:
     group = offline_gui.flypath_group(project)
     if group is None:
-        return None
+        return []
     layers = [
         node.layer()
         for node in group.findLayers()
         if isinstance(node, QgsLayerTreeLayer)
     ]
-    layers = [layer for layer in layers if layer is not None and layer.isValid()]
+    return [layer for layer in layers if layer is not None and layer.isValid()]
+
+
+def _waypoint_layer(project):
+    layers = _flypath_layers(project)
     for layer in layers:
         if layer.customProperty("flypath_kind") == FLYPATH_WAYPOINTS:
             return layer
@@ -117,9 +137,63 @@ def _waypoint_layer(project):
     return None
 
 
+def _flight_lines(project) -> dict[int, list]:
+    """The points of FlyPath's flight path lines (WGS 84), by flight."""
+    lines = {}
+    for layer in _flypath_layers(project):
+        fields = getattr(layer, "fields", None)
+        if fields is None or not (
+            layer.customProperty("flypath_kind") == FLYPATH_PATH
+            # An older FlyPath without the kind: the lines of its group that
+            # have a flight number.
+            or (
+                "mission" in fields().names()
+                and layer.geometryType() == Qgis.GeometryType.Line
+            )
+        ):
+            continue
+        transform = QgsCoordinateTransform(
+            layer.crs(), QgsCoordinateReferenceSystem(WGS84), project
+        )
+        names = layer.fields().names()
+        for feature in layer.getFeatures():
+            geometry = feature.geometry()
+            if geometry is None or geometry.isEmpty():
+                continue
+            mission = _number(feature["mission"]) if "mission" in names else 0
+            lines[int(mission or 0)] = [
+                transform.transform(point) for point in geometry.asPolyline()
+            ]
+    return lines
+
+
+def _along_line(number: int, points: list, start: profile.Waypoint) -> FlightPath:
+    """A flight of which FlyPath drew the take-off point only: the points of
+    its line, at the heights kept by FlyPath's panel with terrain follow."""
+    heights = None
+    if start.height_m is not None:
+        heights = flypath.preview_heights(number)
+        # Only if they are those of this line.
+        if heights and (
+            len(heights) != len(points) or abs(heights[0] - start.height_m) > 0.01
+        ):
+            heights = None
+    flight = FlightPath(
+        profile.Waypoint(p.x(), p.y(), heights[i] if heights else None)
+        for i, p in enumerate(points)
+    )
+    flight.heights_unknown = start.height_m is not None and not heights
+    return flight
+
+
 def flypath_flights(project=None) -> list[list[profile.Waypoint]]:
     """The flights of the FlyPath mission shown in the project, each as its
-    waypoints in order (WGS 84), or ``[]`` when FlyPath shows none."""
+    waypoints in order (WGS 84), or ``[]`` when FlyPath shows none.
+
+    For a DJI Enterprise drone in System mode, FlyPath draws only the
+    take-off point of each flight among the waypoints: the others are then
+    read along its flight path line.
+    """
     project = project or QgsProject.instance()
     try:
         layer = _waypoint_layer(project)
@@ -148,10 +222,16 @@ def flypath_flights(project=None) -> list[list[profile.Waypoint]]:
                     profile.Waypoint(point.x(), point.y(), height),
                 )
             )
-        return [
-            [waypoint for _key, waypoint in sorted(points, key=lambda p: p[0])]
-            for _mission, points in sorted(flights.items())
-        ]
+        lines = _flight_lines(project)
+        found = []
+        for mission, points in sorted(flights.items()):
+            flight = FlightPath(
+                waypoint for _key, waypoint in sorted(points, key=lambda p: p[0])
+            )
+            if len(flight) == 1 and len(lines.get(mission, ())) >= 2:
+                flight = _along_line(mission, lines[mission], flight[0])
+            found.append(flight)
+        return found
     except (AttributeError, RuntimeError, TypeError, KeyError):
         # RuntimeError: FlyPath removed its layers meanwhile.
         return []
@@ -612,9 +692,22 @@ class ProfilePage(QWidget):
         #: The flight shown (1, 2…), for the PDF sheet.
         self.flight_number = 0
         self._computing = 0
+        self._heights_unknown = False  # of the flight computed
         self._limits: tuple | None = None  # of the profile shown
         self._build_ui()
         self.read_mission()
+        # A mission planned or removed while the section is shown: FlyPath's
+        # tab beside this one does not hide it, so showing it reads nothing.
+        self._read_timer = QTimer(self)
+        self._read_timer.setSingleShot(True)
+        self._read_timer.setInterval(FLYPATH_DELAY_MS)
+        self._read_timer.timeout.connect(lambda: self.read_mission())
+        project = self._project or QgsProject.instance()
+        project.layersAdded.connect(self._layers_changed)
+        project.layersRemoved.connect(self._layers_changed)
+
+    def _layers_changed(self, *_args) -> None:
+        self._read_timer.start()
 
     def _build_ui(self):
         self.caveat_label = style.intro_label(
@@ -684,6 +777,8 @@ class ProfilePage(QWidget):
     # Mission --------------------------------------------------------------
     def read_mission(self) -> None:
         """Read the flights of the FlyPath mission and its altitude."""
+        if self._closed:
+            return
         previous = self.flight_combo.currentIndex()
         self._flights = [f for f in self._flights_of() if len(f) >= 2]
         self.flight_combo.blockSignals(True)
@@ -745,11 +840,16 @@ class ProfilePage(QWidget):
 
         :return: False if nothing was started (busy, no flight).
         """
+        if self._busy:
+            return False
+        # FlyPath redraws its layers in place: read them as they are now.
+        self.read_mission()
         flight = self.flight()
-        if self._busy or flight is None:
+        if flight is None:
             return False
         self._busy = True
         self._computing = self.flight_combo.currentIndex() + 1
+        self._heights_unknown = getattr(flight, "heights_unknown", False)
         self.refresh_state()
         self.status_label.setText(self.tr("Asking the services…"))
         self._runner(flight, self.height_spin.value(), self._received)
@@ -816,6 +916,14 @@ class ProfilePage(QWidget):
     def texts(self, result: profile.Profile) -> tuple[list[str], list[str]]:
         """``(warnings, summary lines)`` of a profile."""
         warnings, lines = [], []
+        if self._heights_unknown:
+            warnings.append(
+                self.tr(
+                    "FlyPath follows the terrain but does not give the heights "
+                    "of this flight: the profile is computed at a constant "
+                    "height above the take-off point."
+                )
+            )
         lines.append(
             self.tr("Flight path of {:.0f} m.").format(result.length_m)
             if result.takeoff_m is None
@@ -1015,3 +1123,8 @@ class ProfilePage(QWidget):
     def shutdown(self) -> None:
         """The plugin is unloaded: results arriving later are ignored."""
         self._closed = True
+        self._read_timer.stop()
+        project = self._project or QgsProject.instance()
+        for signal in (project.layersAdded, project.layersRemoved):
+            with contextlib.suppress(TypeError, RuntimeError):
+                signal.disconnect(self._layers_changed)

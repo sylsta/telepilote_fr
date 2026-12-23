@@ -69,6 +69,10 @@ When the place is a **flight zone**, the message says it otherwise: the zone
 gives an outline, not a flight path. Plan the mission over that zone in
 FlyPath, then read it again with ⟳.
 
+With a DJI Enterprise drone in *System* mode (Matrice 4E…), FlyPath draws only
+the take-off point among the waypoints: the Profile then reads the flight along
+the line of the path.
+
 ## A Show button of the weather is greyed
 
 Below the table, the **wind arrows** use the hours of the table: click

@@ -21,7 +21,7 @@ from qgis.PyQt.QtCore import QRectF
 from qgis.PyQt.QtGui import QImage, QPainter
 from qt_helpers import destroy
 
-from Telepilot_FR.core import lidar, profile, verification
+from Telepilot_FR.core import flypath, lidar, profile, verification
 from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.gui import profile_page
 from Telepilot_FR.gui.profile_page import ProfilePage
@@ -89,6 +89,66 @@ def test_flights_of_the_flypath_mission(qgis_app, project):
 def test_older_flypath_without_kind(qgis_app, project):
     _flypath_layers(project, kind="")
     assert len(profile_page.flypath_flights(project)) == 2
+
+
+def test_enterprise_drone_is_read_along_its_line(qgis_app, project, monkeypatch):
+    # FlyPath draws only the take-off point of each flight for a DJI
+    # Enterprise drone in System mode: the flight is its path line.
+    page = ProfilePage(project=project, altitude=lambda: 30)
+    try:
+        assert page.flight_combo.count() == 0
+        group = project.layerTreeRoot().addGroup("FlyPath")
+        group.setCustomProperty("flypath_group", True)
+        points = QgsVectorLayer(
+            "Point?crs=EPSG:4326&field=seq:integer&field=mission:integer"
+            "&field=flight_height_m:double",
+            "FlyPath — Waypoints",
+            "memory",
+        )
+        points.setCustomProperty("flypath_kind", "waypoints")
+        start = QgsFeature(points.fields())
+        start.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(LON, LAT)))
+        start.setAttribute("seq", 1)
+        start.setAttribute("mission", 0)
+        points.dataProvider().addFeatures([start])
+        path = QgsVectorLayer(
+            "LineString?crs=EPSG:4326&field=id:integer&field=mission:integer",
+            "FlyPath — Path",
+            "memory",
+        )
+        path.setCustomProperty("flypath_kind", "path")
+        line = QgsFeature(path.fields())
+        line.setGeometry(
+            QgsGeometry.fromPolylineXY(
+                [QgsPointXY(LON, LAT), QgsPointXY(EAST, LAT), QgsPointXY(LON, LAT)]
+            )
+        )
+        line.setAttributes([0, 0])
+        path.dataProvider().addFeatures([line])
+        for layer in (points, path):
+            project.addMapLayer(layer, False)
+            group.addLayer(layer)
+        # Read by itself, without the section being shown again.
+        assert page._read_timer.isActive()
+        page.read_mission()
+        assert page.flight_combo.itemText(0) == "Flight 1 (3 waypoints)"
+        (flight,) = profile_page.flypath_flights(project)
+        assert [w.lon for w in flight] == pytest.approx([LON, EAST, LON])
+        assert not flight.heights_unknown
+
+        # With terrain follow, the heights kept by the panel…
+        points.dataProvider().changeAttributeValues({1: {2: 40.0}})
+        heights = [40.0, 55.0, 42.0]
+        monkeypatch.setattr(flypath, "preview_heights", lambda number: heights)
+        (flight,) = profile_page.flypath_flights(project)
+        assert [w.height_m for w in flight] == heights
+        # … or, when they are not those of this line, none and a warning.
+        heights = [12.0, 55.0, 42.0]
+        (flight,) = profile_page.flypath_flights(project)
+        assert flight.heights_unknown and {w.height_m for w in flight} == {None}
+    finally:
+        page.shutdown()
+        destroy(page)
 
 
 def _fetch(url):
