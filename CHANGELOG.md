@@ -18,6 +18,7 @@ Added: flight zones: their missions are listed under them; the third-party exclu
 Added: links between libraries: a drone or a flight zone copied to another library stays the same one for missions and flights, and their flight hours add up; a team mission offers to copy its zone and drone to the team
 Added: "Tidy up", in the Layers tab, puts the layers of Télépilote FR of a project back in order
 Added: the name of the flight zone, or of the FlyPath mission, fills the name of the offline layers and of the data to keep
+Added: Profile: the tallest obstacle of the whole area of a mission, from the LiDAR HD height model, with the height to fly following the terrain, or from each take-off point without it
 Changed: the layers go in three groups, Flight, Data and Background, so that base maps and downloaded models no longer hide the zones, the route or the layers of the user; one base map and one AROME map are shown at a time
 Changed: data to keep: downloading again under the same name, over shared ground, only fetches what is missing
 Changed: AROME temperature and precipitation maps: the legend follows the values of each map; dry or clear cells are shown pale green
@@ -28,8 +29,10 @@ Changed: third-party exclusion: the sources are listed one a line, with the DSAC
 Changed: interface for other plugins, version 10: data and files kept with a mission or a drone, plan flown, information and pages of other plugins
 Fixed: Profile: the mission of a DJI Enterprise drone (Matrice 4E…) was not found
 Fixed: missions: a saved place is never erased silently; a moved FlyPath mission can be saved; a new mission is for today
+Fixed: Profile: a profile whose FlyPath mission changed since is said, and left out of the PDF sheet; a warning when the surface model covers a part of the path only, or when the drone passes less than 10 m above buildings or trees
+Fixed: flight zones: after a change of the outline, the results of the checks and what crossed the third-party exclusion are no longer shown as those of the new outline
+Fixed: libraries: a card damaged by hand no longer prevents the others from being read
 Fixed: French texts: wording and agreements
-Added: Profile: the tallest obstacle of the whole area of a mission, from the LiDAR HD height model, with the height to fly following the terrain, or from each take-off point without it
 
 ## 0.3.0 - 2026-12-23
 

@@ -173,6 +173,17 @@ class Place:
             return (LINE, self.line, self.half_width_m)
         return (self.kind, self.box)
 
+    def redrawn(self, other: Place | None) -> bool:
+        """The same flight zone, but its outline changed between the two (its
+        rectangle is another one, by more than about 20 cm)."""
+        return (
+            other is not None
+            and self.kind == other.kind == ZONE
+            and self.zone_id == other.zone_id
+            and None not in (self.box, other.box)
+            and any(abs(a - b) > 2e-6 for a, b in zip(self.box, other.box))
+        )
+
     def to_dict(self) -> dict[str, Any]:
         data = {
             "kind": self.kind,

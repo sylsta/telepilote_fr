@@ -702,8 +702,13 @@ class ZonePage(QWidget):
 
     def _obstacle_place(self) -> tuple:
         """What the tallest obstacle is looked for: the outline of the area,
-        its flight zone and the height limit of the restrictions found."""
-        return self._outline(), self.picker.zone(), self._restriction_height()
+        its flight zone, and the limits of the restrictions found."""
+        return (
+            self._outline(),
+            self.picker.zone(),
+            self._restriction_height(),
+            self._restriction_ceiling(),
+        )
 
     def show_section(self, name: str) -> None:
         if name in self.SECTIONS:

@@ -21,11 +21,14 @@ class AreaTooLargeError(Exception):
     """The rectangle around the outline is larger than MAX_BOX_KM2."""
 
 
-def highest(paths, ring) -> tuple[float, float, float, float] | None:
+def highest(paths, ring, beyond: float = 0.0, lowest: bool = False):
     """``(value, x, y, covered)``: the highest value of the models ``paths``
     (same projection and cell size) inside the polygon ``ring`` (vertices in
     that projection, metres), where it is, and the share of the polygon that
     has a value; None if none has.
+
+    :param beyond: metres looked at around the polygon.
+    :param lowest: the lowest value instead.
 
     :raises AreaTooLargeError: more than :data:`obstacle_height.MAX_BOX_KM2`.
     """
@@ -34,7 +37,15 @@ def highest(paths, ring) -> tuple[float, float, float, float] | None:
 
     if not paths or len(ring) < 3:
         return None
-    xs, ys = [p[0] for p in ring], [p[1] for p in ring]
+    shape = ogr.Geometry(ogr.wkbLinearRing)
+    for x, y in [*ring, ring[0]]:
+        shape.AddPoint_2D(float(x), float(y))
+    polygon = ogr.Geometry(ogr.wkbPolygon)
+    polygon.AddGeometry(shape)
+    if beyond:
+        polygon = polygon.Buffer(beyond)
+    west, east, south, north = polygon.GetEnvelope()
+    xs, ys = (west, east), (south, north)
     if (max(xs) - min(xs)) * (max(ys) - min(ys)) > obstacle_height.MAX_BOX_KM2 * 1e6:
         raise AreaTooLargeError
     # One raster for all the downloads: overlapping ones are not counted
@@ -54,13 +65,8 @@ def highest(paths, ring) -> tuple[float, float, float, float] | None:
     last_row = math.ceil((min(ys) - top) / height)
     columns = max(1, last_col - first_col)
 
-    shape = ogr.Geometry(ogr.wkbLinearRing)
-    for x, y in list(ring) + [ring[0]]:
-        shape.AddPoint_2D(float(x), float(y))
-    polygon = ogr.Geometry(ogr.wkbPolygon)
-    polygon.AddGeometry(shape)
     vector = ogr.GetDriverByName("Memory").CreateDataSource("area")
-    layer = vector.CreateLayer("area", geom_type=ogr.wkbPolygon)
+    layer = vector.CreateLayer("area", geom_type=ogr.wkbUnknown)
     feature = ogr.Feature(layer.GetLayerDefn())
     feature.SetGeometry(polygon)
     layer.CreateFeature(feature)
@@ -89,10 +95,11 @@ def highest(paths, ring) -> tuple[float, float, float, float] | None:
         if not count:
             continue
         valid_count += count
-        kept = numpy.where(valid, values, -numpy.inf)
-        r, c = numpy.unravel_index(int(kept.argmax()), kept.shape)
+        kept = numpy.where(valid, values, numpy.inf if lowest else -numpy.inf)
+        found = int(kept.argmin() if lowest else kept.argmax())
+        r, c = numpy.unravel_index(found, kept.shape)
         value = float(kept[r, c])
-        if best is None or value > best[0]:
+        if best is None or (value < best[0] if lowest else value > best[0]):
             best = (
                 value,
                 left + (first_col + int(c) + 0.5) * cell,

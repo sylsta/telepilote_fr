@@ -19,9 +19,10 @@ from qgis.gui import QgsMapCanvas
 from qgis.PyQt.QtWidgets import QDialogButtonBox
 from qt_helpers import destroy
 
-from Telepilot_FR.core import annotators, offline, zone_actions
+from Telepilot_FR.core import annotators, exclusion, offline, zone_actions
 from Telepilot_FR.core import zone as zones
 from Telepilot_FR.core.annotators import ZoneAnnotation
+from Telepilot_FR.core.crossing import Crossing
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.mission import Mission
 from Telepilot_FR.core.zone import FlightZone, Takeoff
@@ -157,6 +158,11 @@ def test_outline_editor(qgis_app, personal_root, project, canvas):
         layer_id = editor.layer.id()
         assert page.finish_outline_button.isVisibleTo(page)
         assert not page.tree.isEnabled()
+        # Results over this outline.
+        zone = page.selected_zone()
+        zone.last_checks = {"status": "ok", "date": "2026-12-23", "kind": "area"}
+        zone.exclusion = exclusion.plan("A3", None, 60)
+        zone.exclusion.crossing = Crossing()
         # A vertex moved with QGIS's tools.
         moved = [*SQUARE[:2], (LON + 0.003, LAT + 0.003), SQUARE[3]]
         feature = next(editor.layer.getFeatures())
@@ -166,6 +172,9 @@ def test_outline_editor(qgis_app, personal_root, project, canvas):
         )
         page.finish_outline()
         assert page.selected_zone().outline == pytest.approx(moved)
+        # They are not those of the new one.
+        zone = page.selected_zone()
+        assert zone.last_checks == {} and zone.exclusion.crossing is None
         assert layer_id not in project.mapLayers()
         assert page.tree.isEnabled()
         # Cancelled: the zone as it was.

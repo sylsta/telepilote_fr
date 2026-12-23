@@ -103,6 +103,9 @@ changelog=
         Fixed:
         - Profile: the mission of a DJI Enterprise drone (Matrice 4E…) was not found
         - missions: a saved place is never erased silently; a moved FlyPath mission can be saved; a new mission is for today
+        - Profile: a profile whose FlyPath mission changed since is said, and left out of the PDF sheet; a warning when the surface model covers a part of the path only, or when the drone passes less than 10 m above buildings or trees
+        - flight zones: after a change of the outline, the results of the checks and what crossed the third-party exclusion are no longer shown as those of the new outline
+        - libraries: a card damaged by hand no longer prevents the others from being read
         - French texts: wording and agreements
     0.3.0 (2026-12-23)
         Added:

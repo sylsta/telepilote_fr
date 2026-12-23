@@ -12,7 +12,7 @@ from qgis.core import (
     QgsProject,
 )
 
-from Telepilot_FR.core import lidar
+from Telepilot_FR.core import lidar, profile
 from Telepilot_FR.core.zone import FlightZone, Takeoff
 from Telepilot_FR.gui import obstacle_block, obstacle_reader
 
@@ -64,6 +64,12 @@ def test_partly_covered_and_outside(models):
     found = obstacle_reader.highest([models["mnh"]], _ring(100, 20, 300, 150))
     assert found[3] == pytest.approx(0.5)
     assert obstacle_reader.highest([models["mnh"]], _ring(300, 20, 400, 150)) is None
+    # Just outside: found with the band around the outline.
+    ring = _ring(60, 20, 120, 150)
+    assert obstacle_reader.highest([models["mnh"]], ring)[0] == 0.0
+    assert obstacle_reader.highest([models["mnh"]], ring, beyond=10)[0] == 18.0
+    lowest = obstacle_reader.highest([models["mnt"]], ring, lowest=True)
+    assert lowest[0] == 80.0
     with pytest.raises(obstacle_reader.AreaTooLargeError):
         obstacle_reader.highest([models["mnh"]], _ring(0, 0, 6000, 6000))
 
@@ -92,7 +98,7 @@ def test_block(qgis_app, models, tmp_path, monkeypatch):
     zone = FlightZone(
         name="Z", outline=outline, takeoffs=[Takeoff(lon, lat)], max_height_m=25
     )
-    place = [outline, zone, None]
+    place = [outline, zone, None, None]
     block = obstacle_block.ObstacleBlock(
         lambda: tuple(place),
         runner=lambda request, done: done(obstacle_block.read(request), ""),
@@ -101,9 +107,33 @@ def test_block(qgis_app, models, tmp_path, monkeypatch):
     assert block.found.highest.value == 18.0
     assert [t.height_m for t in block.found.takeoffs] == [0.0]
     warnings, lines = block.texts()
-    assert "28" in lines[1] and len(warnings) == 1  # over the 25 m of the zone
+    assert "28" in lines[1] and len(warnings) == 2  # over the 25 m of the zone
+    # 10 m above the take-off are 30 m above the ground of the south.
+    assert block.found.lowest_ground == 80.0 and "30 m above the lowest" in warnings[0]
     assert block.sheet_part()[2] == warnings
     # Another place: the result is removed.
     place[0] = outline[:3]
     block.refresh()
     assert block.found is None and block.sheet_part() is None
+
+
+def test_neighbour_of_a_download_ceiling_and_cancel(
+    qgis_app, models, tmp_path, monkeypatch
+):
+    # Downloaded for a corner of the tile: the tile holds the area too.
+    download = lidar.Download(
+        "a", tmp_path, box_l93=(LEFT, TOP - 5, LEFT + 5, TOP), vrts={"mnh": "mnh.tif"}
+    )
+    monkeypatch.setattr(obstacle_block.lidar, "downloads", lambda root: [download])
+    outline = [_lonlat(x, y) for x, y in _ring(20, 20, 120, 150)]
+    asked = []
+    block = obstacle_block.ObstacleBlock(
+        lambda: (outline, None, None, profile.Ceiling(60, 275)),
+        runner=lambda request, done: asked.append((request, done)),
+    )
+    assert block.compute()
+    request, done = asked.pop()
+    done(None, "cancelled")  # in the task bar of QGIS
+    assert not block.label.text() and block.button.isEnabled()
+    done(obstacle_block.read(request), "")
+    assert any("335 m" in text for text in block.texts()[0])

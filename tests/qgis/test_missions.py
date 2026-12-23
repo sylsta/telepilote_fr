@@ -1008,3 +1008,18 @@ def test_files_of_another_plugin(world, tmp_path, monkeypatch):
     bar.open(first)
     assert bar.delete() and "files kept with it" in asked[-1]
     assert not kept.exists()
+
+
+def test_checks_of_a_zone_redrawn_since(world):
+    page = world.make()
+    bar = page.missions
+    _fill(world, page)
+    page.checks.check()
+    assert bar.save() and bar.current.last_checks
+    larger = world.zone.copy()
+    larger.redraw([(LON - 0.01, LAT), (LON + 0.01, LAT), (LON, LAT + 0.01)])
+    page.picker.set_zones([larger])
+    assert "outline of the flight zone changed" in bar.status_label.text()
+    page.header.pilot_combo.setEditText("Bob")
+    assert bar.save() and bar.current.last_checks == {}
+    assert "Not checked yet" in bar.status_label.text()

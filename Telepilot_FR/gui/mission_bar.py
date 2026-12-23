@@ -686,7 +686,14 @@ class MissionBar(QWidget):
         if saved:
             checks = self._checks or self.current.last_checks
             same = self._checks is not None or self._same_place()
-            if checks.get("status") and same:
+            if checks.get("status") and self._checks is None and self._redrawn():
+                lines.append(
+                    self.tr(
+                        "⚠ The outline of the flight zone changed since the checks "
+                        "of {}: check again."
+                    ).format(messages.day_text(checks.get("date")))
+                )
+            elif checks.get("status") and same:
                 lines.append(
                     self.tr(
                         "Checked on {} for {}: {}. Check again before the flight."
@@ -769,6 +776,13 @@ class MissionBar(QWidget):
         now = place.key() if place is not None else None
         before = self._baseline_place
         return now == (before.key() if before is not None else None)
+
+    def _redrawn(self) -> bool:
+        """The outline of the flight zone changed since the mission was saved:
+        its checks are not those of the area shown."""
+        place = self._read().place
+        saved = self.current.place if self.current is not None else None
+        return place is not None and place.redrawn(saved)
 
     def has(self, mission_id: str) -> bool:
         """Whether the libraries hold this mission."""
@@ -892,6 +906,7 @@ class MissionBar(QWidget):
             mission.drone_id = choices.drone_id
             mission.drone_name = choices.drone_name
         moved = before is None or now[4] != before[4]
+        redrawn = choices.place is not None and choices.place.redrawn(mission.place)
         place = mission.place.key() if mission.place is not None else None
         if moved or now[4] == place:
             mission.place = choices.place  # the zone may have another name
@@ -899,8 +914,8 @@ class MissionBar(QWidget):
         if self._checks is not None and self._checks_place == now[4]:
             mission.last_checks = dict(self._checks)
             mission.sheet = self._sheet
-        elif moved:
-            mission.forget_checks()  # those of another place
+        elif moved or redrawn:
+            mission.forget_checks()  # those of another place, or outline
         elif self._sheet:
             mission.sheet = self._sheet
         if self._sheet and mission.sheet == self._sheet:

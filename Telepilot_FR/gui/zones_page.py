@@ -1240,12 +1240,19 @@ class ZonesPage(QWidget):
             ):
                 self.refresh()
                 return None
-            return store.save(zone, force=True)
+            try:
+                return store.save(zone, force=True)
+            except (OSError, ItemStoreError) as exc:
+                self._not_saved(exc)
+                return None
         except (OSError, ItemStoreError) as exc:
-            PlgLogger.log(
-                self.tr("Could not save the zone: {}").format(exc), CRITICAL, push=True
-            )
+            self._not_saved(exc)
             return None
+
+    def _not_saved(self, exc: Exception) -> None:
+        PlgLogger.log(
+            self.tr("Could not save the zone: {}").format(exc), CRITICAL, push=True
+        )
 
     def create(self, outline, takeoffs, origin: str, name: str = ""):
         """A new zone of this geometry, named in the form, written in the
@@ -1474,7 +1481,7 @@ class ZonesPage(QWidget):
             self._update_buttons()
             return None
         zone = entry.item.copy()
-        zone.outline = outline
+        zone.redraw(outline)
         path = self._save(zone, library)
         self.refresh(path)
         return path
@@ -1500,7 +1507,7 @@ class ZonesPage(QWidget):
         ):
             return None
         zone = zone.copy()
-        zone.outline = []
+        zone.redraw([])
         path = self._save(zone, library)
         self.refresh(path)
         return path

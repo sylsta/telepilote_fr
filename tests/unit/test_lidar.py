@@ -221,3 +221,12 @@ def test_bd_topo_area_is_kept(tmp_path):
     del data["bdtopo_box"]
     path.write_text(json.dumps(data), "utf-8")
     assert lidar.read_download(record.folder).bd_topo_box == box
+
+
+def test_damaged_record_and_grid_box(tmp_path):
+    folder = tmp_path / "x"
+    folder.mkdir()
+    record = {"format": lidar.RECORD_FORMAT, "version": 1, "files": {"mnt": 3}}
+    (folder / lidar.RECORD_FILE).write_text(json.dumps(record), "utf-8")
+    assert lidar.read_download(folder) is None
+    assert lidar.grid_box((1200, 3400, 1300, 4000)) == (1000, 3000, 2000, 4000)

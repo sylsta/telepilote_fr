@@ -210,7 +210,20 @@ class ItemStore:
             raise ItemFormatError(
                 f"Invalid JSON in {path.name}, line {exc.lineno}: {exc.msg}"
             ) from exc
-        item = self.item_class.from_dict(data, path=path)
+        try:
+            item = self.item_class.from_dict(data, path=path)
+        except ItemFormatError:
+            raise
+        except (
+            ArithmeticError,
+            AttributeError,
+            LookupError,
+            TypeError,
+            ValueError,
+        ) as e:
+            # A field of an unexpected type (file edited by hand): this file is
+            # listed as unreadable, the others of the library still load.
+            raise ItemFormatError(f"Unexpected value in {path.name}: {e}") from e
         item.source_hash = hashlib.sha256(raw).hexdigest()
         return item
 

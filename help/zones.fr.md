@@ -93,7 +93,8 @@ même. Une mission enregistrée, ouverte, n'est pas modifiée : utilisez
   en édition, avec l'outil de sommets de QGIS : déplacer, ajouter ou
   supprimer des sommets, avec l'accrochage et l'annulation. **Terminer**
   enregistre le nouveau contour, **Annuler** laisse la zone telle qu'elle
-  était.
+  était. Avec un nouveau contour, les dernières vérifications de la zone et ce
+  qui traverse son exclusion des tiers sont à refaire.
 - **Effacer** : la zone ne garde que ses points de décollage.
 - **Ajouter…** un point de décollage : cliquez-le sur la carte, puis
   nommez-le.

@@ -67,7 +67,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from Telepilot_FR.core import flypath, lidar, profile
+from Telepilot_FR.core import flypath, lidar, obstacle_height, profile
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.list_view import text_flags
@@ -264,7 +264,7 @@ def mns_sampler(personal_root=None, project=None) -> Callable:
                 continue
             path = download.path(vrt)
             if path.is_file():
-                models.append((download.box_l93, str(path)))
+                models.append((lidar.grid_box(download.box_l93), str(path)))
         if not models:
             return None
         providers = {}
@@ -696,6 +696,8 @@ class ProfilePage(QWidget):
         self._computing = 0
         self._heights_unknown = False  # of the flight computed
         self._limits: tuple | None = None  # of the profile shown
+        self._path: tuple | None = None  # the flight computed (_path_of)
+        self._warnings: list[str] = []
         self._build_ui()
         self.read_mission()
         # A mission planned or removed while the section is shown: FlyPath's
@@ -775,6 +777,7 @@ class ProfilePage(QWidget):
         self.reload_button.clicked.connect(lambda: self.read_mission())
         self.compute_button.clicked.connect(lambda: self.compute())
         self.flight_combo.currentIndexChanged.connect(lambda *_: self.refresh_state())
+        self.height_spin.valueChanged.connect(lambda *_: self._show_warnings())
 
     # Mission --------------------------------------------------------------
     def read_mission(self) -> None:
@@ -815,6 +818,39 @@ class ProfilePage(QWidget):
             self.status_label.setText(self._no_flight_text())
         elif not self._busy and self.profile is None:
             self.status_label.setText("")
+        self._show_warnings()
+
+    def _path_of(self, flight) -> tuple:
+        """What a profile is computed from: the waypoints and, for those
+        without a height of their own, the height typed."""
+        points = tuple((round(w.lon, 7), round(w.lat, 7), w.height_m) for w in flight)
+        typed = any(height is None for _lon, _lat, height in points)
+        return points, self.height_spin.value() if typed else None
+
+    def is_stale(self) -> bool:
+        """The profile shown is no longer the one of the flight FlyPath shows:
+        planned again since, or at another height. Without any mission shown,
+        nothing tells it is not."""
+        if self.profile is None or self._path is None or not self._flights:
+            return False
+        index = self.flight_number - 1
+        return not (
+            0 <= index < len(self._flights)
+            and self._path_of(self._flights[index]) == self._path
+        )
+
+    def _show_warnings(self) -> None:
+        warnings = list(self._warnings) if self.profile is not None else []
+        if self.is_stale():
+            warnings.insert(
+                0,
+                self.tr(
+                    "The mission of FlyPath or the height changed since this "
+                    "profile: compute it again. It is left out of the PDF sheet."
+                ),
+            )
+        self.warning_label.setText("\n".join(warnings))
+        self.warning_label.setVisible(bool(warnings))
 
     def _no_flight_text(self) -> str:
         """Why there is nothing to compute. With a flight zone chosen above,
@@ -841,7 +877,8 @@ class ProfilePage(QWidget):
         still being computed for the previous mission."""
         self._generation += 1
         self.profile = None
-        self.zone = self.fit = self._limits = None
+        self.zone = self.fit = self._limits = self._path = None
+        self._warnings = []
         self.flight_number = 0
         self.chart.set_profile(None)
         self.warning_label.clear()
@@ -865,14 +902,21 @@ class ProfilePage(QWidget):
             return False
         self._busy = True
         self._computing = self.flight_combo.currentIndex() + 1
-        self._heights_unknown = getattr(flight, "heights_unknown", False)
+        heights_unknown = getattr(flight, "heights_unknown", False)
+        path = self._path_of(flight)
         self.refresh_state()
         self.status_label.setText(self.tr("Asking the services…"))
         generation = self._generation
+
+        def received(result, error: str) -> None:
+            if result is not None and generation == self._generation:
+                self._path, self._heights_unknown = path, heights_unknown
+            self._received(result, error, generation)
+
         self._runner(
             flight,
             self.height_spin.value(),
-            lambda result, error: self._received(result, error, generation),
+            received,
         )
         return True
 
@@ -908,8 +952,8 @@ class ProfilePage(QWidget):
         )
         self.chart.set_profile(result, self.limit)
         warnings, lines = self.texts(result)
-        self.warning_label.setText("\n".join(warnings))
-        self.warning_label.setVisible(bool(warnings))
+        self._warnings = warnings
+        self._show_warnings()
         self.summary_label.setText("\n".join(lines))
         self.status_label.setText(
             "\n".join(
@@ -1056,6 +1100,25 @@ class ProfilePage(QWidget):
                         "the start."
                     ).format(result.where(result.above_surface(), min))
                 )
+            elif clearance < obstacle_height.MARGIN_M:
+                warnings.append(
+                    self.tr(
+                        "The drone passes {:.0f} m above buildings or trees at "
+                        "{:.0f} m from the start: less than {} m."
+                    ).format(
+                        clearance,
+                        result.where(result.above_surface(), min),
+                        obstacle_height.MARGIN_M,
+                    )
+                )
+        known = result.surface_known()
+        if result.surface is not None and known < obstacle_height.FULL_COVER:
+            warnings.append(
+                self.tr(
+                    "The surface model covers {} % of the path only: buildings and "
+                    "trees are not known on the rest."
+                ).format(int(known * 100))
+            )
         fit = self.fit
         if fit is not None:
             name = self.zone.name
@@ -1099,8 +1162,10 @@ class ProfilePage(QWidget):
 
     def sheet_part(self):
         """The profile shown, for the PDF sheet of the checks:
-        ``(title, image, warnings, lines)``, or None if none was computed."""
-        if self.profile is None:
+        ``(title, image, warnings, lines)``, or None if none was computed, or
+        if it is no longer the one of the flight shown (:meth:`is_stale`)."""
+        self.read_mission()  # planned again a moment ago, maybe
+        if self.profile is None or self.is_stale():
             return None
         image = QImage(1200, 480, qenum(QImage, "Format.Format_ARGB32"))
         image.fill(QColor("white"))

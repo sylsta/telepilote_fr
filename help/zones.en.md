@@ -85,7 +85,8 @@ saved mission that is open is not changed: use **Use** to change its place.
 - **Edit the outline**: the outline goes to a temporary layer, in editing
   mode, with QGIS's vertex tool: move, add or delete vertices, with
   snapping and undo. **Finish** saves the new outline, **Cancel** leaves
-  the zone as it was.
+  the zone as it was. With a new outline, the last checks of the zone and what
+  crosses its third-party exclusion are to be made again.
 - **Clear**: the zone keeps only its take-off points.
 - **Add…** a take-off point: click it on the map, then name it.
 - **Remove** the take-off point selected.

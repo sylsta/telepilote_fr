@@ -45,7 +45,7 @@ class Request:
     takeoffs: tuple  # (name, x, y)
     heights: tuple  # MNH
     surfaces: tuple  # MNS
-    grounds: tuple  # ground models, the finest first
+    grounds: tuple  # ground models: those of a product together, finest first
 
 
 @dataclass(frozen=True)
@@ -54,29 +54,43 @@ class Found:
     :ivar takeoffs: the tallest top above each take-off point.
     :ivar no_surface: take-off points, but no surface model for the area.
     :ivar surface_partial: the surface model covers a part of the area only.
+    :ivar lowest_ground: altitude of the lowest ground of the area, None when no
+        ground model covers it all.
     """
 
     highest: obstacle_height.Highest | None = None
     takeoffs: tuple = ()
     no_surface: bool = False
     surface_partial: bool = False
+    lowest_ground: float | None = None
+
+
+def _lowest_ground(request: Request) -> float | None:
+    for paths in request.grounds:
+        found = obstacle_reader.highest(paths, request.ring, lowest=True)
+        if found is not None and found[3] >= obstacle_height.FULL_COVER:
+            return found[0]
+    return None
 
 
 def read(request: Request) -> Found:
     """Read the models (in the background: no QGIS object used)."""
-    found = obstacle_reader.highest(request.heights, request.ring)
+    beyond = obstacle_height.EDGE_M
+    found = obstacle_reader.highest(request.heights, request.ring, beyond)
     highest = None if found is None else obstacle_height.Highest(*found)
-    takeoffs, no_surface, partial = [], False, False
+    takeoffs, no_surface, partial, lowest = [], False, False, None
     if highest is not None and request.takeoffs:
-        surface = obstacle_reader.highest(request.surfaces, request.ring)
+        surface = obstacle_reader.highest(request.surfaces, request.ring, beyond)
         if surface is None:
             no_surface = True
         else:
             top, _x, _y, covered = surface
             partial = covered < obstacle_height.FULL_COVER
+            lowest = _lowest_ground(request)
+            models = sum(request.grounds, ())
             grounds = []
             for name, x, y in request.takeoffs:
-                ground = obstacle_reader.value_at(request.grounds, x, y)
+                ground = obstacle_reader.value_at(models, x, y)
                 if ground is None:
                     # No ground model there: surface less height above ground.
                     above = obstacle_reader.value_at(request.surfaces, x, y)
@@ -85,7 +99,7 @@ def read(request: Request) -> Found:
                         ground = above - height
                 grounds.append((name, ground))
             takeoffs = obstacle_height.above_takeoffs(top, grounds)
-    return Found(highest, tuple(takeoffs), no_surface, partial)
+    return Found(highest, tuple(takeoffs), no_surface, partial, lowest)
 
 
 class _Task(QgsTask):
@@ -105,7 +119,9 @@ class _Task(QgsTask):
             self.error = str(e) or type(e).__name__
         return True
 
-    def finished(self, result: bool) -> None:  # noqa: ARG002 - QgsTask API
+    def finished(self, result: bool) -> None:
+        if not result:  # cancelled in the task bar of QGIS before it started
+            self.error = self.error or "cancelled"
         self.on_done(self.found, self.error)
 
 
@@ -135,10 +151,11 @@ class ObstacleBlock(QWidget):
         runner: Callable | None = None,
     ):
         """
-        :param place: returns ``(outline, zone, restriction_height_m)``: the
+        :param place: returns ``(outline, zone, restriction_height_m, ceiling)``: the
             ``(lon, lat)`` outline of the area of the mission (empty without
-            area), its flight zone or None, and the height limit of the drone
-            restrictions found by the checks or None.
+            area), its flight zone or None, the height limit of the drone
+            restrictions found by the checks or None, and the ceiling of an
+            aerodrome (core/profile.py ``Ceiling``) or None.
         :param runner: ``runner(request, on_done)`` (tests: synchronous).
         """
         super().__init__(parent)
@@ -156,7 +173,7 @@ class ObstacleBlock(QWidget):
         self.button.setToolTip(
             self.tr(
                 "Highest object of the LiDAR HD height model (MNH) over the whole "
-                "area, without needing a flight path"
+                "area and 10 m around it, without needing a flight path"
             )
         )
         self.label = style.WrappedHelpLabel("")
@@ -170,7 +187,7 @@ class ObstacleBlock(QWidget):
 
     # ------------------------------------------------------------------
     def _current_key(self):
-        outline, zone, _limit = self._place()
+        outline, zone, *_limits = self._place()
         takeoffs = () if zone is None else tuple((t.lon, t.lat) for t in zone.takeoffs)
         return (tuple(outline), takeoffs)
 
@@ -196,7 +213,7 @@ class ObstacleBlock(QWidget):
 
     def _request(self) -> Request | None:
         """What to read for the place; says why when there is nothing."""
-        outline, zone, _limit = self._place()
+        outline, zone, *_limits = self._place()
         if len(outline) < 3:
             self._say(
                 self.tr("Choose an area as the place (a flight zone, a rectangle…).")
@@ -228,7 +245,7 @@ class ObstacleBlock(QWidget):
                 vrt = download.vrts.get(product)
                 if not vrt or not download.box_l93:
                     continue
-                if lidar.boxes_overlap(download.box_l93, box):
+                if lidar.boxes_overlap(lidar.grid_box(download.box_l93), box):
                     path = download.path(vrt)
                     if path.is_file():
                         found.append(str(path))
@@ -244,7 +261,7 @@ class ObstacleBlock(QWidget):
                 (t.name or str(number), *l93(t.lon, t.lat))
                 for number, t in enumerate(zone.takeoffs, start=1)
             )
-        grounds = sum((files(p) for p in terrain_models.PRODUCTS), ())
+        grounds = tuple(filter(None, map(files, terrain_models.PRODUCTS)))
         return Request(ring, takeoffs, heights, files("mns"), grounds)
 
     def _no_model_text(self) -> str:
@@ -276,8 +293,8 @@ class ObstacleBlock(QWidget):
             return
         self._busy = False
         self.button.setEnabled(True)
-        if key != self._current_key():
-            self.reset()  # asked for the place left
+        if key != self._current_key() or error == "cancelled":
+            self.reset()  # asked for the place left, or given up
             return
         if error == "too_large":
             self._say(
@@ -301,7 +318,7 @@ class ObstacleBlock(QWidget):
         if self.found is None:
             return [], []
         highest = self.found.highest
-        _outline, zone, restriction = self._place()
+        _outline, zone, restriction, ceiling = self._place()
         limit = profile.height_limit(
             zone.max_height_m if zone is not None else None, restriction
         ).height_m
@@ -316,18 +333,36 @@ class ObstacleBlock(QWidget):
             ).format(minimum, obstacle_height.MARGIN_M),
         ]
         highest_needed = minimum
+        lowest = self.found.lowest_ground
         for takeoff in self.found.takeoffs:
-            needed = obstacle_height.minimum_height(takeoff.height_m)
+            needed = takeoff.needed_m
             highest_needed = max(highest_needed, needed)
-            lines.append(
+            text = (
                 self.tr(
                     "Without terrain following, from take-off point “{}”: {} m or "
                     "higher (the highest top is {:.0f} m above it)."
-                ).format(
-                    takeoff.name,
-                    needed,
-                    messages.number(takeoff.height_m),
                 )
+                if takeoff.height_m >= 0
+                else self.tr(
+                    "Without terrain following, from take-off point “{}”: {} m or "
+                    "higher (the highest top is {:.0f} m below it)."
+                )
+            )
+            lines.append(text.format(takeoff.name, needed, abs(takeoff.height_m)))
+            if lowest is not None and needed <= limit < takeoff.above(lowest):
+                warnings.append(
+                    self.tr(
+                        "Without terrain following, from take-off point “{}”, the "
+                        "drone would be up to {:.0f} m above the lowest ground of the "
+                        "area: over the limit of {:.0f} m. Follow the terrain."
+                    ).format(takeoff.name, takeoff.above(lowest), limit)
+                )
+        if ceiling is not None:
+            warnings.append(
+                self.tr(
+                    "An aerodrome also limits the altitude here, to {:.0f} m: compute "
+                    "the profile once the route is planned."
+                ).format(ceiling.altitude_m)
             )
         if highest_needed > limit:
             warnings.append(
@@ -355,6 +390,13 @@ class ObstacleBlock(QWidget):
                 self.tr(
                     "For the height from the take-off points, download the surface "
                     "model (MNS) too."
+                )
+            )
+        elif self.found.takeoffs and lowest is None:
+            lines.append(
+                self.tr(
+                    "Height above the lowest ground not known: download the ground "
+                    "model (MNT) of the whole area too."
                 )
             )
         lines.append(

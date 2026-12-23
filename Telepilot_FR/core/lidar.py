@@ -223,6 +223,18 @@ def boxes_overlap(a, b) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
+def grid_box(box) -> tuple[float, float, float, float]:
+    """The box of the whole tiles that hold ``box``: the ground covered by the
+    rasters of a download, larger than the area it was asked for."""
+    size = TILE_SIZE_M
+    return (
+        math.floor(box[0] / size) * size,
+        math.floor(box[1] / size) * size,
+        math.ceil(box[2] / size) * size,
+        math.ceil(box[3] / size) * size,
+    )
+
+
 def box_union(a, b) -> tuple[float, float, float, float]:
     return (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
 
@@ -445,6 +457,13 @@ def read_download(folder: Path) -> Download | None:
         return None
     if not isinstance(data, dict) or data.get("format") != RECORD_FORMAT:
         return None
+    try:
+        return _read_record(folder, data)
+    except (AttributeError, TypeError, ValueError):
+        return None  # edited by hand: not listed, the others are
+
+
+def _read_record(folder: Path, data: dict) -> Download:
     box = _box(data.get("box_l93"))
     files = data.get("files") if isinstance(data.get("files"), dict) else {}
     vrts = data.get("vrts") if isinstance(data.get("vrts"), dict) else {}

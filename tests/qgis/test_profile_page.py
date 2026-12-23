@@ -375,3 +375,35 @@ def test_height_limit_and_flight_zone(qgis_app):
     finally:
         page.shutdown()
         destroy(page)
+
+
+def test_a_profile_planned_again_is_not_used(qgis_app):
+    """The route or the height changed since: said, and left out of the sheet."""
+    first = [profile.Waypoint(LON, LAT), profile.Waypoint(EAST, LAT)]
+    flights = [first]
+    samples = profile.sample_path(first, 60)
+    surface = [105.0] * 5 + [None] * (len(samples) - 5)
+    result = profile.Profile(samples, [50.0] * len(samples), surface=surface)
+    page = ProfilePage(
+        runner=lambda _points, _height, done: done(result, ""),
+        flights=lambda: flights,
+        altitude=lambda: 60,
+    )
+    try:
+        assert page.compute() and page.sheet_part() is not None
+        warnings = page.texts(result)[0]
+        assert any("5 m above buildings" in text for text in warnings)
+        assert any("% of the path only" in text for text in warnings)
+        page.height_spin.setValue(80)
+        assert page.is_stale() and page.sheet_part() is None
+        assert "compute it again" in page.warning_label.text()
+        page.height_spin.setValue(60)
+        assert not page.is_stale()
+        # Planned again elsewhere, then removed from the map.
+        flights[0] = [profile.Waypoint(LON, LAT + 0.01), profile.Waypoint(EAST, LAT)]
+        assert page.sheet_part() is None
+        flights.clear()
+        assert page.sheet_part() is not None
+    finally:
+        page.shutdown()
+        destroy(page)

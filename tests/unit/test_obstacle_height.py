@@ -13,7 +13,9 @@ def test_minimum_height_is_rounded_up():
 
 def test_above_takeoffs_leaves_out_an_unknown_ground():
     found = heights.above_takeoffs(212.0, [("A", 150.0), ("B", None)])
-    assert found == [heights.AboveTakeoff("A", 62.0)]
+    assert found == [heights.AboveTakeoff("A", 62.0, 150.0)]
+    # 72 m above the take-off: 142 m above a valley at 80 m.
+    assert found[0].needed_m == 72 and found[0].above(80.0) == 142.0
 
 
 def test_partial():

@@ -92,7 +92,9 @@ def team_issues(drone, pilot_name: str, category: str, on: date, pilots) -> list
                     "MissionHeader",
                     "{} of {} is out of date on the day of the flight ({}).",
                 ).format(
-                    messages.deadline_kind_label(item.kind), drone.name, item.until
+                    messages.deadline_kind_label(item.kind),
+                    drone.name,
+                    messages.day_text(item.until),
                 )
             )
     return issues

@@ -14,7 +14,7 @@ drone, with the obstacles met on the way.
 
 At the top of the section, **Find the tallest obstacle of the area** needs no
 flight path: it looks at the whole area of the mission (flight zone, rectangle,
-band around a line…) in the LiDAR HD **height model (MNH)**, to download first
+band around a line…), and 10 m around it, in the LiDAR HD **height model (MNH)**, to download first
 in [Data to keep](download.md). It gives:
 
 - the height of the tallest object (tree, building, pylon) above the ground
@@ -26,7 +26,11 @@ in [Data to keep](download.md). It gives:
   **surface model (MNS)**.
 
 A warning, in red, tells of a height above the limit (120 m, flight zone or
-drone restriction), or of a model covering a part of the area only. The result
+drone restriction), of an aerodrome that also limits the altitude, or of a model
+covering a part of the area only. Without terrain following, it also tells of a
+drone too high above the **lowest ground** of the area (a valley below the
+take-off); this needs the ground model (MNT). The way from the take-off to the
+area is not looked at. The result
 is in the PDF sheet of the checks. The area must fit in a rectangle of 25 km².
 
 !!! warning "What the model does not see"
@@ -85,8 +89,12 @@ near an aerodrome the altitude not to pass and the height it leaves along
 the path. A warning, in red, says where the drone goes higher than the
 limit (from where to where along the path, and how high, or how far over
 the altitude of the aerodrome), when the ground or the surface is above
-it (a path that goes into a slope: terrain follow off), and a line says
-what could not be read.
+it (a path that goes into a slope: terrain follow off), when it passes less
+than 10 m above buildings or trees, and when the surface model covers a part
+of the path only; a line says what could not be read.
+
+When the mission is planned again in FlyPath, or the height changes, a warning
+asks to compute the profile again; until then, it is left out of the PDF sheet.
 
 ## In the flight zone
 

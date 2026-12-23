@@ -205,6 +205,13 @@ class Profile:
     def min_above_surface(self) -> float | None:
         return _extreme(min, self.above_surface())
 
+    def surface_known(self) -> float:
+        """Share of the samples where the surface is known, 0 to 1: a model may
+        cover a part of the path only."""
+        if not self.surface:
+            return 0.0
+        return sum(v is not None for v in self.surface) / len(self.surface)
+
     def where(self, values: Sequence[float | None], best) -> float | None:
         """Distance from the start of the extreme of ``values``."""
         found = [

@@ -344,6 +344,23 @@ class FlightZone:
     def copy(self) -> FlightZone:
         return copy.deepcopy(self)
 
+    def redraw(self, outline) -> None:
+        """Another outline: what was found over the former one (the checks of
+        the area, what crosses the third-party exclusion) is forgotten, unless
+        it is the same to about a centimetre."""
+        outline = [(float(lon), float(lat)) for lon, lat in outline]
+        same = len(outline) == len(self.outline) and all(
+            abs(a[0] - b[0]) < 1e-7 and abs(a[1] - b[1]) < 1e-7
+            for a, b in zip(outline, self.outline)
+        )
+        self.outline = outline
+        if same:
+            return
+        if self.last_checks.get("kind") != "point":
+            self.last_checks = {}
+        if self.exclusion is not None:
+            self.exclusion.crossing = None
+
     def as_new(self) -> FlightZone:
         clone = self.copy()
         clone.id = new_id()

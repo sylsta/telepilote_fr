@@ -8,7 +8,13 @@ import pytest
 
 from Telepilot_FR.core import zone as zones
 from Telepilot_FR.core.library import ZONES, Library, item_folders
-from Telepilot_FR.core.zone import FlightZone, ProcedureState, Takeoff, ZoneFormatError
+from Telepilot_FR.core.zone import (
+    FlightZone,
+    ProcedureState,
+    Takeoff,
+    ZoneFormatError,
+    ZoneStore,
+)
 
 TRIANGLE = [(3.80, 43.77), (3.82, 43.77), (3.81, 43.79)]
 
@@ -128,3 +134,15 @@ def test_surface_and_perimeter():
     assert zone.perimeter_m() == pytest.approx(800, rel=0.01)
     points = FlightZone(name="Point", takeoffs=[Takeoff(3.88, 43.6)])
     assert points.area_ha() is None and points.perimeter_m() is None
+
+
+def test_a_damaged_zone_does_not_stop_the_list(tmp_path):
+    """A field of another type, edited by hand: that file only is unreadable."""
+    store = ZoneStore(tmp_path)
+    store.save(FlightZone(name="Good"))
+    path = store.save(FlightZone(name="Bad"))
+    data = json.loads(path.read_text("utf-8"))
+    for key, value in (("outline", 5), ("takeoffs", True), ("exclusion", {"rings": 1})):
+        path.write_text(json.dumps({**data, key: value}), "utf-8")
+        entries = store.list_items()
+        assert [e.ok for e in entries][0] and len(entries) == 2

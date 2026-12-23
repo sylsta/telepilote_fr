@@ -15,7 +15,7 @@ avec les obstacles rencontrés.
 
 En haut de la section, **Chercher l'obstacle le plus haut de la zone** n'a pas
 besoin de trajet : le bouton regarde toute la zone de la mission (zone de vol,
-rectangle, bande autour d'une ligne…) dans le **modèle de hauteur (MNH)** du
+rectangle, bande autour d'une ligne…), et 10 m autour, dans le **modèle de hauteur (MNH)** du
 LiDAR HD, à télécharger d'abord dans [Données à garder](download.md). Il donne :
 
 - la hauteur de l'objet le plus haut (arbre, bâtiment, pylône) au-dessus du sol
@@ -27,8 +27,11 @@ LiDAR HD, à télécharger d'abord dans [Données à garder](download.md). Il do
   demande aussi le **modèle de surface (MNS)**.
 
 Un avertissement, en rouge, signale une hauteur au-dessus de la limite (120 m,
-zone de vol ou restriction drones), ou un modèle qui ne couvre qu'une partie de
-la zone. Le résultat figure dans la fiche PDF des vérifications. La zone doit
+zone de vol ou restriction drones), un aérodrome qui limite aussi l'altitude, ou
+un modèle qui ne couvre qu'une partie de la zone. Sans suivi du terrain, il
+signale aussi un drone trop haut au-dessus du **sol le plus bas** de la zone (une
+vallée sous le décollage) ; il faut pour cela le modèle de terrain (MNT). Le
+trajet entre le décollage et la zone n'est pas regardé. Le résultat figure dans la fiche PDF des vérifications. La zone doit
 tenir dans un rectangle de 25 km².
 
 !!! warning "Ce que le modèle ne voit pas"
@@ -89,8 +92,14 @@ hauteur qu'elle laisse le long du trajet. Un avertissement, en rouge,
 signale où le drone dépasse la hauteur maximale (de quel point à quel
 point du trajet, et jusqu'à quelle hauteur, ou de combien il dépasse
 l'altitude de l'aérodrome), quand le sol ou la surface passe au-dessus de
-lui (un trajet qui entre dans une pente : suivi du terrain désactivé), et
-une ligne dit ce qui n'a pas pu être lu.
+lui (un trajet qui entre dans une pente : suivi du terrain désactivé), quand
+il passe à moins de 10 m des bâtiments ou des arbres, et quand le modèle de
+surface ne couvre qu'une partie du trajet ; une ligne dit ce qui n'a pas pu
+être lu.
+
+Si la mission est préparée de nouveau dans FlyPath, ou si la hauteur change, un
+avertissement demande de recalculer le profil ; d'ici là, il n'est pas mis dans
+la fiche PDF.
 
 ## Dans la zone de vol
 

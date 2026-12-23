@@ -5230,6 +5230,21 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>FlyPath follows the terrain but does not give the heights of this flight: the profile is computed at a constant height above the take-off point.</source>
         <translation>FlyPath suit le terrain mais ne donne pas les hauteurs de ce vol : le profil est calculé à hauteur constante au-dessus du point de décollage.</translation>
     </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="847"/>
+        <source>The mission of FlyPath or the height changed since this profile: compute it again. It is left out of the PDF sheet.</source>
+        <translation>La mission FlyPath ou la hauteur a changé depuis ce profil : le calculer de nouveau. Il ne figure pas dans la fiche PDF.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="1105"/>
+        <source>The drone passes {:.0f} m above buildings or trees at {:.0f} m from the start: less than {} m.</source>
+        <translation>Le drone passe à {:.0f} m au-dessus de bâtiments ou d&apos;arbres, à {:.0f} m du départ : moins de {} m.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="1117"/>
+        <source>The surface model covers {} % of the path only: buildings and trees are not known on the rest.</source>
+        <translation>Le modèle de surface ne couvre que {} % du trajet : bâtiments et arbres ne sont pas connus sur le reste.</translation>
+    </message>
 </context>
 <context>
     <name>ProfileChart</name>
@@ -7310,6 +7325,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>The files kept with it are deleted too.</source>
         <translation>Les fichiers gardés avec elle sont supprimés aussi.</translation>
     </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="691"/>
+        <source>⚠ The outline of the flight zone changed since the checks of {}: check again.</source>
+        <translation>⚠ Le contour de la zone de vol a changé depuis les vérifications du {} : vérifier de nouveau.</translation>
+    </message>
 </context>
 <context>
     <name>MissionDialog</name>
@@ -7674,11 +7694,6 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <translation>Chercher l&apos;obstacle le plus haut de la zone</translation>
     </message>
     <message>
-        <location filename="../../gui/obstacle_block.py" line="147"/>
-        <source>Highest object of the LiDAR HD height model (MNH) over the whole area, without needing a flight path</source>
-        <translation>Objet le plus haut du modèle de hauteur LiDAR HD (MNH) sur toute la zone, sans avoir besoin d&apos;un trajet</translation>
-    </message>
-    <message>
         <location filename="../../gui/obstacle_block.py" line="193"/>
         <source>Choose an area as the place (a flight zone, a rectangle…).</source>
         <translation>Choisir une zone comme lieu (zone de vol, rectangle…).</translation>
@@ -7752,6 +7767,31 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <location filename="../../gui/obstacle_block.py" line="374"/>
         <source>Tallest obstacle of the area</source>
         <translation>Obstacle le plus haut de la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="174"/>
+        <source>Highest object of the LiDAR HD height model (MNH) over the whole area and 10 m around it, without needing a flight path</source>
+        <translation>Objet le plus haut du modèle de hauteur LiDAR HD (MNH) sur toute la zone et 10 m autour, sans avoir besoin d&apos;un trajet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="346"/>
+        <source>Without terrain following, from take-off point “{}”: {} m or higher (the highest top is {:.0f} m below it).</source>
+        <translation>Sans suivi du terrain, depuis le point de décollage « {} » : {} m au moins (le sommet le plus haut est {:.0f} m en dessous).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="354"/>
+        <source>Without terrain following, from take-off point “{}”, the drone would be up to {:.0f} m above the lowest ground of the area: over the limit of {:.0f} m. Follow the terrain.</source>
+        <translation>Sans suivi du terrain, depuis le point de décollage « {} », le drone serait jusqu&apos;à {:.0f} m au-dessus du sol le plus bas de la zone : plus que la hauteur maximale de {:.0f} m. Suivre le terrain.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="362"/>
+        <source>An aerodrome also limits the altitude here, to {:.0f} m: compute the profile once the route is planned.</source>
+        <translation>Un aérodrome limite aussi l&apos;altitude ici, à {:.0f} m : calculer le profil une fois le trajet préparé.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="397"/>
+        <source>Height above the lowest ground not known: download the ground model (MNT) of the whole area too.</source>
+        <translation>Hauteur au-dessus du sol le plus bas inconnue : télécharger aussi le modèle de terrain (MNT) de toute la zone.</translation>
     </message>
 </context>
 </TS>
