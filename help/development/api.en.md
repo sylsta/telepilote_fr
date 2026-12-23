@@ -68,6 +68,9 @@ mine = [p for p in presets if p.drone_id in api.link_ids(drone, cards)]
 The mission given to the actions has them too: `mission.drone_ids`,
 `mission.zone_ids`.
 
+In a list to choose from, `api.names_apart(cards)` gives the name of each card,
+followed by its library when several have the same one.
+
 An item of yours saved in a team library should not point at the personal
 cards of its author. This offers to copy them to the library, as the missions
 do, and gives the cards to point at instead (`API_VERSION >= 9`):

@@ -7590,5 +7590,10 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <source>Could not copy the {}: {}</source>
         <translation>Impossible de copier : {} ({})</translation>
     </message>
+    <message>
+        <location filename="../../gui/share.py" line="61"/>
+        <source>Personal</source>
+        <translation>Personnelle</translation>
+    </message>
 </context>
 </TS>

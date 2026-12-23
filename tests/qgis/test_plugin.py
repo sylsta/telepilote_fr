@@ -268,6 +268,14 @@ def test_a_mission_for_the_team_takes_its_zone_and_drone(
         saved = missions.current
         assert (saved.place.zone_id, saved.drone_id) == (zone.id, drone.id)
         assert mission.header.category() == "A3" and not missions.is_changed()
+        # Both have the same name: the lists tell their library.
+        combo = mission.picker.zone_combo
+        assert [combo.itemText(i) for i in range(combo.count())] == [
+            "Vines – Personal",
+            "Vines – Team",
+        ]
+        assert mission.header.drone_combo.currentText() == "Neo – Team (C2)"
+        assert mission.picker.place_name() == "Vines"
         # The copy is drawn in place of the zone, and both are listed.
         assert preferences.hidden_zones() == {vines.id}
         assert len(zones_tab.zones()) == 2

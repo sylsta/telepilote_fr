@@ -149,6 +149,7 @@ __all__ = [
     "current_mission",
     "find_mission",
     "missions",
+    "names_apart",
     "open_settings",
     "personal_library",
     "pilots",
@@ -312,6 +313,15 @@ def save_drone_data(plugin: str, drone_id: str, data) -> bool:
     if page is None or not plugin:
         return False
     return page.save_data(drone_id, plugin, data)
+
+
+def names_apart(cards) -> dict[str, str]:
+    """``{identifier: name}`` of drones or flight zones, for a list to choose
+    from: those of the same name are followed by their library. Since API
+    version 9."""
+    from Telepilot_FR.gui import share
+
+    return share.names_apart(cards)
 
 
 def share_links(library: Library, zone_id: str = "", drone_ids=(), ask=None) -> dict:

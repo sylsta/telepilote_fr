@@ -42,6 +42,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR.core import offline
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui import style
+from Telepilot_FR.gui.share import names_apart
 from Telepilot_FR.toolbelt.compat import qenum
 
 WGS84 = "EPSG:4326"
@@ -207,9 +208,10 @@ class PointPicker(QWidget):
         # menu): removed too, or they would pile up at each opening.
         for sub in self.zone_menu.findChildren(QMenu):
             sub.deleteLater()
+        names = names_apart(self._zones)
         for zone in self._zones:
             if len(zone.takeoffs) > 1:
-                sub = self.zone_menu.addMenu(style.menu_text(zone.name))
+                sub = self.zone_menu.addMenu(style.menu_text(names[zone.id]))
                 for index, takeoff in enumerate(zone.takeoffs):
                     action = sub.addAction(
                         takeoff.name or self.tr("Take-off {}").format(index + 1)
@@ -218,7 +220,7 @@ class PointPicker(QWidget):
                         lambda *_, z=zone, i=index: self.use_zone(z, i)
                     )
             else:
-                action = self.zone_menu.addAction(style.menu_text(zone.name))
+                action = self.zone_menu.addAction(style.menu_text(names[zone.id]))
                 action.triggered.connect(lambda *_, z=zone: self.use_zone(z))
 
     def _to_wgs84(self, x: float, y: float, crs) -> tuple[float, float]:

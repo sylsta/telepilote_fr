@@ -46,6 +46,7 @@ from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import links
 from Telepilot_FR.core.pilot import find_by_name
 from Telepilot_FR.gui import messages, style
+from Telepilot_FR.gui.share import names_apart
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
 
@@ -259,9 +260,10 @@ class MissionHeader(QWidget):
         except Exception:  # noqa: BLE001 - libraries unreadable: none listed
             entries = []
         self._drone_by_id = {}
+        names = names_apart([aircraft for aircraft, _library in entries])
         for aircraft, _library in sorted(entries, key=lambda e: e[0].name.lower()):
             self._drone_by_id[aircraft.id] = aircraft
-            label = aircraft.name
+            label = names[aircraft.id]
             if aircraft.class_mark:
                 label += f" ({aircraft.class_mark})"
             self.drone_combo.addItem(label, aircraft.id)

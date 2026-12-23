@@ -13,11 +13,16 @@ The remote pilot is never copied: a mission keeps the name, and the card holds
 the certificates of a person.
 
 A copy already in the library (core/links.py) is used, and nothing is asked.
+
+The author then has both cards, of the same name: :func:`names_apart` tells them
+apart in the lists.
 """
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Iterable
+from pathlib import Path
 from typing import Any
 
 from qgis.PyQt.QtCore import QCoreApplication
@@ -30,6 +35,32 @@ from Telepilot_FR.toolbelt.events import events
 from Telepilot_FR.toolbelt.log_handler import WARNING, PlgLogger
 
 _translate = QCoreApplication.translate
+
+
+def names_apart(cards: Iterable[Any]) -> dict[str, str]:
+    """The name of each card in a list to choose from, by identifier. Two cards
+    of the same name, often one zone or drone in the personal library and in
+    the one of the team, are followed by their library."""
+    cards = list(cards)
+    count = Counter(card.name.casefold() for card in cards)
+    names = {}
+    for card in cards:
+        library = _library_name(card) if count[card.name.casefold()] > 1 else ""
+        names[card.id] = f"{card.name} – {library}" if library else card.name
+    return names
+
+
+def _library_name(card: Any) -> str:
+    """The library a card was read from, "" when it is not known."""
+    if card.path is None:
+        return ""
+    root = Path(card.path).parent.parent
+    for library in preferences.libraries():
+        if Path(library.root) == root:
+            if library.personal:
+                return _translate("ShareLinks", "Personal")
+            return library.name
+    return ""
 
 
 def _cards(store) -> list:

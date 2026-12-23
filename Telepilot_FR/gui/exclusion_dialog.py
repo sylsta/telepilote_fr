@@ -54,6 +54,7 @@ from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.gui import messages, style, zone_map
 from Telepilot_FR.gui.messages import category_label
+from Telepilot_FR.gui.share import names_apart
 from Telepilot_FR.gui.verification_page import json_get
 from Telepilot_FR.toolbelt.compat import qenum
 
@@ -164,8 +165,9 @@ class ExclusionDialog(QDialog):
         )
         self.drone_combo = QComboBox()
         self.drone_combo.addItem(self.tr("No drone"), "")
+        names = names_apart(self._drones)
         for drone in sorted(self._drones, key=lambda d: d.name.casefold()):
-            self.drone_combo.addItem(drone.name, drone.id)
+            self.drone_combo.addItem(names[drone.id], drone.id)
         if previous and previous.drone_id:
             card = links.find(self._drones, previous.drone_id)
             if card is not None:

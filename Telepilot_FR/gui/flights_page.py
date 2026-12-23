@@ -100,6 +100,7 @@ from Telepilot_FR.gui.list_view import (
 )
 from Telepilot_FR.gui.map_notice import MapNotice
 from Telepilot_FR.gui.mission_header import team_issues
+from Telepilot_FR.gui.share import names_apart
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.log_handler import CRITICAL, WARNING, PlgLogger
@@ -325,8 +326,9 @@ class FlightDialog(QDialog):
         self.duration_spin.setValue(flight.duration_min or 0)
         self.drone_combo = QComboBox()
         self.drone_combo.addItem(self.tr("No drone"), "")
+        names = names_apart([drone for drone, _library in drones])
         for drone, _library in drones:
-            self.drone_combo.addItem(drone.name, drone.id)
+            self.drone_combo.addItem(names[drone.id], drone.id)
         if flight.drone_id and self.drone_combo.findData(flight.drone_id) < 0:
             # A card deleted or in an unavailable library: its name kept.
             self.drone_combo.addItem(flight.drone_name or "?", flight.drone_id)
@@ -335,8 +337,9 @@ class FlightDialog(QDialog):
         )
         self.zone_combo = QComboBox()
         self.zone_combo.addItem(self.tr("No flight zone"), "")
+        names = names_apart(self._zones)
         for zone in self._zones:
-            self.zone_combo.addItem(zone.name, zone.id)
+            self.zone_combo.addItem(names[zone.id], zone.id)
         if flight.zone_id and self.zone_combo.findData(flight.zone_id) < 0:
             # A zone deleted or in an unavailable library: its name kept.
             self.zone_combo.addItem(flight.zone_name or "?", flight.zone_id)

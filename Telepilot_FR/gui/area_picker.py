@@ -78,6 +78,7 @@ from Telepilot_FR.core.mission import FROM_FLYPATH, FROM_MAP
 from Telepilot_FR.gui import area_layer, style
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.point_picker import PointPicker
+from Telepilot_FR.gui.share import names_apart
 from Telepilot_FR.toolbelt.compat import qenum
 from Telepilot_FR.toolbelt.log_handler import WARNING, PlgLogger
 
@@ -421,8 +422,9 @@ class AreaPicker(QWidget):
         self._zones = [z for z in zones if z.has_outline]
         self.zone_combo.blockSignals(True)
         self.zone_combo.clear()
+        names = names_apart(self._zones)
         for zone in self._zones:
-            self.zone_combo.addItem(zone.name, zone.id)
+            self.zone_combo.addItem(names[zone.id], zone.id)
         if not self._zones:
             self.zone_combo.addItem(self.tr("No flight zone with an outline"), "")
         index = self.zone_combo.findData(current) if current else -1
