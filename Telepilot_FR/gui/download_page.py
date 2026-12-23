@@ -537,7 +537,7 @@ class DownloadPage(QWidget):
             if not layer.isValid():
                 continue
             project.addMapLayer(layer, False)
-            layer_tree.group(project, layer_tree.MODELS).addLayer(layer)
+            self._add_model(project, layer)
             added.append(layer)
         # BD TOPO: one layer per table of the GeoPackage, styled as the
         # catalogue layer and in the group of its theme, in the order of the
@@ -568,7 +568,7 @@ class DownloadPage(QWidget):
             if not layer.isValid():
                 continue
             project.addMapLayer(layer, False)
-            layer_tree.group(project, layer_tree.MODELS).addLayer(layer)
+            self._add_model(project, layer)
             added.append(layer)
         if added:
             PlgLogger.log(
@@ -578,6 +578,14 @@ class DownloadPage(QWidget):
                 SUCCESS,
             )
         return added
+
+    @staticmethod
+    def _add_model(project, layer) -> None:
+        """In the group of the models, not ticked: it covers the map, and a
+        model is mostly used for its values."""
+        node = layer_tree.group(project, layer_tree.MODELS).addLayer(layer)
+        node.setItemVisibilityChecked(False)
+        node.setExpanded(False)
 
     def open_folder(self) -> None:
         folder = self.selected_folder()

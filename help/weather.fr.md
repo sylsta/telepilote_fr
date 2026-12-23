@@ -102,7 +102,8 @@ d'Open-Meteo :
    *Visibilité* (et la hauteur, pour le vent) ;
 2. choisissez l'**Heure**, parmi les 48 à venir (à l'heure de votre
    ordinateur) ;
-3. cliquez sur **Afficher**.
+3. cliquez sur **Afficher**. La carte demandée remplace à l'écran la carte
+   colorée affichée avant elle, qui reste dans le projet, décochée.
 
 Pour le vent :
 

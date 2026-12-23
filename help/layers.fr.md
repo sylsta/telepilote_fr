@@ -31,25 +31,39 @@ nombre à côté de son nom, « (2/6) », dit combien de ses couches sont coché
 
 Dans l'arbre des couches de QGIS, ce qui est en haut cache ce qui est en
 dessous. La place d'une couche dépend donc de ce qu'elle est, pas du moment
-où vous l'ajoutez. De haut en bas :
+où vous l'ajoutez :
 
-1. **ce que vous préparez** : [zones de vol](zones.md), zone hors ligne,
-   carnet de vol, [météo](weather.md) ;
-2. **les données à consulter**, dans le groupe **Télépilote FR**, un
-   sous-groupe par thème : *Réglementation*, *Espaces protégés*, *Population
-   et sites sensibles*, *Obstacles et bâtiments*, *RTK et géodésie*,
-   *Cadastre et Limites administratives* ;
-3. **vos propres couches** ;
-4. **ce qui recouvre toute la carte**, dans le groupe **Télépilote FR –
-   Fonds**, en bas du projet : *Modèles téléchargés*, *Relief*, *Fonds de
-   carte*. Si le bas de votre projet contient déjà des fonds de carte en
-   ligne, le groupe se place juste au-dessus d'eux.
+```text
+FlyPath                        FlyPath le remet lui-même en haut
+Télépilote FR – Vol            ce que vous préparez
+    Zones de vol
+    Zone hors ligne, Carnet de vol
+    Météo                        flèches du vent, puis cartes AROME
+Télépilote FR – Données        ce que vous consultez, par thème
+    Réglementation, Espaces protégés, Obstacles et bâtiments…
+… vos propres couches …
+Télépilote FR – Fonds          ce qui recouvre toute la carte
+    Modèles téléchargés
+    Relief
+    Fonds de carte
+```
 
-Le groupe de FlyPath reste tout en haut : FlyPath l'y remet lui-même.
+- **Un seul fond de carte est affiché à la fois**, le dernier demandé, et une
+  seule carte AROME : superposés, ils se cachent. Pour en voir plusieurs :
+  clic droit sur le groupe, *Groupe mutuellement exclusif*.
+- Les thèmes de *Données* arrivent repliés, et les modèles téléchargés
+  décochés : cochez-les pour les voir.
+- Si le bas de votre projet contient déjà des fonds de carte en ligne, le
+  groupe *Fonds* se place juste au-dessus d'eux.
+- Un groupe est créé avec sa première couche. Vous pouvez le renommer ou le
+  déplacer, même dans un autre groupe : il reste utilisé pour les couches
+  ajoutées ensuite.
 
-Un groupe est créé avec sa première couche. Vous pouvez le renommer ou le
-déplacer, même dans un autre groupe : il reste utilisé pour les couches
-ajoutées ensuite. Une couche déjà dans le projet n'est jamais déplacée.
+**Ranger**, à droite de *Ajouter au projet*, remet les couches de Télépilote
+FR dans cet ordre : utile pour un projet fait avec une version antérieure, ou
+après des déplacements. Vos propres couches ne bougent pas, et les noms, les
+styles et les coches sont gardés. Rien n'est rangé tant que vous ne le
+demandez pas.
 
 Quand le projet est **vide**, il passe d'abord dans la projection française
 RGF93 v1 / Lambert-93 (EPSG:2154) et la carte est cadrée sur la France

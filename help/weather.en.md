@@ -97,7 +97,8 @@ Open-Meteo:
 1. choose the **Map**: *Wind*, *Temperature*, *Precipitation* or
    *Visibility* (and the height, for the wind);
 2. choose the **Hour**, among the next 48 (in the time of your computer);
-3. click **Show**.
+3. click **Show**. The map asked for replaces on screen the coloured map
+   shown before it, which stays in the project, unticked.
 
 For the wind:
 

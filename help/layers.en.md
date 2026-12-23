@@ -29,27 +29,37 @@ number beside its name, "(2/6)", tells how many of its layers are ticked.
 ### Where the layers go in the project
 
 In the layer tree of QGIS, what is higher hides what is lower. The place of a
-layer therefore depends on what it is, not on when you add it. From the top
-down:
+layer therefore depends on what it is, not on when you add it:
 
-1. **what you prepare**: [flight zones](zones.md), offline area, flight log,
-   [weather](weather.md);
-2. **the data to read**, in the **Télépilote FR** group, one sub-group per
-   theme: *Regulation*, *Protected areas*, *Population and sensitive sites*,
-   *Obstacles and buildings*, *RTK and geodesy*, *Cadastre and administrative
-   boundaries*;
-3. **your own layers**;
-4. **what covers the whole map**, in the **Télépilote FR – Background**
-   group, at the bottom of the project: *Downloaded models*, *Relief*, *Base
-   maps*. If the bottom of your project already holds online base maps, the
-   group goes just above them.
+```text
+FlyPath                        FlyPath puts it back on top itself
+Télépilote FR – Flight         what you prepare
+    Flight zones
+    Offline area, Flight log
+    Weather                      wind arrows, then AROME maps
+Télépilote FR – Data           what you read, by theme
+    Regulation, Protected areas, Obstacles and buildings…
+… your own layers …
+Télépilote FR – Background     what covers the whole map
+    Downloaded models
+    Relief
+    Base maps
+```
 
-The group of FlyPath stays at the very top: FlyPath puts it back there
-itself.
+- **One base map is shown at a time**, the last one asked for, and one AROME
+  map: on top of each other, they hide each other. To see several: right-click
+  the group, *Mutually Exclusive Group*.
+- The themes of *Data* come folded, and the downloaded models unticked: tick
+  them to see them.
+- If the bottom of your project already holds online base maps, the
+  *Background* group goes just above them.
+- A group is created with its first layer. You can rename it or move it, even
+  into another group: it is still used for the layers added later.
 
-A group is created with its first layer. You can rename it or move it, even
-into another group: it is still used for the layers added later. A layer
-already in the project is never moved.
+**Tidy up**, to the right of *Add to project*, puts the layers of Télépilote
+FR back in this order: useful for a project made with an earlier version, or
+after moving things around. Your own layers do not move, and the names, the
+styles and the ticks are kept. Nothing is tidied up until you ask for it.
 
 When the project is **empty**, it is first set to the French projection
 RGF93 v1 / Lambert-93 (EPSG:2154) and the map to metropolitan France, and

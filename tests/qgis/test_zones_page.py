@@ -104,17 +104,16 @@ def test_create_list_and_map(qgis_app, personal_root, project, canvas):
         assert zone.origin == zones.ORIGIN_DRAWN and zone.has_outline
         assert "km around" in page.details_label.text()
         # The outlines and take-off points in the project, the zone selected
-        # with the thick outline; the layer of the third-party exclusion,
-        # empty without a perimeter.
+        # with the thick outline; no layer of the third-party exclusion
+        # without a perimeter.
         outlines, takeoffs = _layer(project, "outlines"), _layer(project, "takeoffs")
         assert outlines.featureCount() == 1 and takeoffs.featureCount() == 1
         assert next(outlines.getFeatures())["id"] == zone.id
         scope = QgsExpressionContextUtils.layerScope(outlines)
         assert scope.variable(zone_map.SELECTED_VARIABLE) == zone.id
-        assert _layer(project, "exclusion").featureCount() == 0
-        # Shown again: the same three layers.
+        # Shown again: the same two layers.
         page.refresh()
-        assert len(project.mapLayers()) == 3
+        assert len(project.mapLayers()) == 2
         assert page.zoom_to_selected()
     finally:
         page.shutdown()

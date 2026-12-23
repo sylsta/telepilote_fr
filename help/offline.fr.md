@@ -6,7 +6,8 @@ pour elle, et le projet peut ensuite utiliser ces copies sans réseau.
 Ajoutez d'abord au projet les couches utiles, depuis l'onglet **Couches**,
 puis ouvrez la section **Terrain** de l'onglet
 [Mission](mission.md), page **Couches hors ligne**. Ce sont les couches **visibles** du
-projet qui sont emportées (celles cochées dans l'arbre des couches ; les
+projet qui sont emportées (celles cochées dans l'arbre des couches, donc
+[un seul fond de carte](layers.md#ou-vont-les-couches-dans-le-projet) par défaut ; les
 coches de l'onglet Couches ne comptent pas) : décochez celles dont vous
 n'avez pas besoin sur le terrain, l'estimation suit.
 

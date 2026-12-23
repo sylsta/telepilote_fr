@@ -41,7 +41,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from qgis.core import QgsApplication, QgsSettings
+from qgis.core import QgsApplication, QgsProject, QgsSettings
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
@@ -60,7 +60,13 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR.__about__ import __slug__
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import sia
-from Telepilot_FR.gui import layer_loader, sia_files, source_indicators, style
+from Telepilot_FR.gui import (
+    layer_loader,
+    layer_tree,
+    sia_files,
+    source_indicators,
+    style,
+)
 from Telepilot_FR.toolbelt.compat import qenum
 from Telepilot_FR.toolbelt.log_handler import (
     INFO,
@@ -127,8 +133,8 @@ class LayersPage(QWidget):
         intro = style.intro_label(self.tr("Tick the layers, then Add to project."))
         intro.setToolTip(
             self.tr(
-                "Layers useful to prepare a flight in France. They go into a "
-                "Télépilote FR group of the project. Hover a layer for its "
+                "Layers useful to prepare a flight in France. They go into the "
+                "Télépilote FR groups of the project. Hover a layer for its "
                 "source and licence; click its info icon for the page of the "
                 "source."
             )
@@ -229,6 +235,15 @@ class LayersPage(QWidget):
         buttons.addWidget(self.select_none_button)
         buttons.addWidget(self.select_default_button)
         buttons.addWidget(self.add_button, 1)
+        self.tidy_button = QPushButton(self.tr("Tidy up"))
+        self.tidy_button.setToolTip(
+            self.tr(
+                "Put the layers of Télépilote FR of this project back in order: the "
+                "flight on top, then the data, and what covers the map at the "
+                "bottom. Your own layers do not move."
+            )
+        )
+        buttons.addWidget(self.tidy_button)
 
         layout = QVBoxLayout(self)
         layout.addWidget(intro)
@@ -238,6 +253,7 @@ class LayersPage(QWidget):
         layout.addLayout(buttons)
 
         self.add_button.clicked.connect(lambda: self.add_checked())
+        self.tidy_button.clicked.connect(lambda: self.tidy())
         self.select_all_button.clicked.connect(lambda: self.select_all())
         self.select_none_button.clicked.connect(lambda: self.select_none())
         self.select_default_button.clicked.connect(lambda: self.select_default())
@@ -398,6 +414,18 @@ class LayersPage(QWidget):
             QApplication.restoreOverrideCursor()
         self._report(report)
         return report
+
+    def tidy(self) -> bool:
+        """Put the layers of the plugin back in order in the project."""
+        moved = layer_tree.tidy(self._project or QgsProject.instance())
+        PlgLogger.log(
+            self.tr("The layers of Télépilote FR are back in order.")
+            if moved
+            else self.tr("The layers of Télépilote FR are already in order."),
+            SUCCESS if moved else INFO,
+            push=True,
+        )
+        return moved
 
     def _report(self, report):
         if report.added:

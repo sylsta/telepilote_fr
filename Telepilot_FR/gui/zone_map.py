@@ -560,6 +560,8 @@ def show_zones(
     for kind, table in TABLES.items():
         layer = layers[kind]
         if layer is None:
+            if kind == EXCLUSION and not records[table.name]:
+                continue  # added with the first perimeter
             layer = map_layers.new_layer(path, table, layer_name(kind))
             layer.setCustomProperty(LAYER_PROPERTY, kind)
             _STYLES[kind](layer)
@@ -570,7 +572,8 @@ def show_zones(
         elif not map_layers.point_to(layer, path, table):
             _STYLES[kind](layer)
         map_layers.reload(layer)
-    _list_present_rings(project, layers[EXCLUSION], records)
+    if layers[EXCLUSION] is not None:
+        _list_present_rings(project, layers[EXCLUSION], records)
     outlines = layers[OUTLINES]
     QgsExpressionContextUtils.setLayerVariable(outlines, SELECTED_VARIABLE, selected_id)
     outlines.triggerRepaint()

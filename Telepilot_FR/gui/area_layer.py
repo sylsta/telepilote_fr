@@ -77,6 +77,7 @@ def remove(project) -> None:
     if layer is not None:
         with _without_marking(project):
             project.removeMapLayer(layer.id())
+            layer_tree.drop_empty(project, layer_tree.FLIGHTS)
 
 
 @contextlib.contextmanager

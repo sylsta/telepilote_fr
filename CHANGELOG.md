@@ -10,6 +10,14 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
+## 0.4.0 - 2026-12-23
+
+Added: "Tidy up", in the Layers tab, puts the layers of Télépilote FR of a project back in order, for the projects of earlier versions or after moving things around; the layers of the user do not move
+Changed: the layers go in three groups: Flight (flight zones, offline area, flight log, weather), Data (by theme, folded) and Background (downloaded models, relief, base maps)
+Changed: one base map is shown at a time, the last one asked for, and one AROME map (an option of their groups, which can be switched off)
+Changed: the downloaded models are added unticked, as they hide the base maps
+Changed: the layer of the third-party exclusion is added with the first perimeter, instead of being there empty
+
 ## 0.3.1 - 2026-12-23
 
 Fixed: a base map, a relief or a downloaded model no longer hides the flight zones, the FlyPath route or the layers of the user, whatever the order in which they are added: they go to the bottom of the project, in the group "Télépilote FR – Background" (projects already made are left as they are)

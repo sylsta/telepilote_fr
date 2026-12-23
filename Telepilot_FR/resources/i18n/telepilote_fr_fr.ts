@@ -1360,11 +1360,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Jeu de données du SIA (*.zip *.json)</translation>
     </message>
     <message>
-        <location filename="../../gui/layers_page.py" line="125"/>
-        <source>Layers useful to prepare a flight in France. They go into a Télépilote FR group of the project. Hover a layer for its source and licence; click its info icon for the page of the source.</source>
-        <translation>Couches utiles pour préparer un vol en France. Elles vont dans un groupe Télépilote FR du projet. Survoler une couche pour sa source et sa licence ; cliquer sur son icône d&apos;information pour la page de la source.</translation>
-    </message>
-    <message>
         <location filename="../../gui/layers_page.py" line="191"/>
         <source>The SIA publishes the UAS geographical zones every 28 days (AIRAC cycle): download the ZIP file from its page (free), then import it.</source>
         <translation>Le SIA publie les zones géographiques UAS tous les 28 jours (cycle AIRAC) : télécharger le fichier ZIP depuis sa page (gratuit), puis l&apos;importer.</translation>
@@ -1383,6 +1378,31 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/layers_page.py" line="421"/>
         <source>The imported UAS zones are outdated: download the dataset of the current cycle from the SIA and import it with Import… under the layers.</source>
         <translation>Les zones UAS importées sont périmées : télécharger le jeu du cycle en cours depuis le SIA et l&apos;importer avec Importer… sous les couches.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="135"/>
+        <source>Layers useful to prepare a flight in France. They go into the Télépilote FR groups of the project. Hover a layer for its source and licence; click its info icon for the page of the source.</source>
+        <translation>Couches utiles pour préparer un vol en France. Elles vont dans les groupes Télépilote FR du projet. Survoler une couche pour voir sa source et sa licence ; cliquer sur son icône d&apos;information pour ouvrir la page de la source.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="238"/>
+        <source>Tidy up</source>
+        <translation>Ranger</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="240"/>
+        <source>Put the layers of Télépilote FR of this project back in order: the flight on top, then the data, and what covers the map at the bottom. Your own layers do not move.</source>
+        <translation>Remettre en ordre les couches de Télépilote FR de ce projet : le vol en haut, puis les données, et ce qui recouvre la carte en bas. Vos propres couches ne bougent pas.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="422"/>
+        <source>The layers of Télépilote FR are back in order.</source>
+        <translation>Les couches de Télépilote FR sont rangées.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="424"/>
+        <source>The layers of Télépilote FR are already in order.</source>
+        <translation>Les couches de Télépilote FR sont déjà rangées.</translation>
     </message>
 </context>
 <context>
@@ -7199,6 +7219,21 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/layer_tree.py" line="110"/>
         <source>Télépilote FR – Background</source>
         <translation>Télépilote FR – Fonds</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_tree.py" line="133"/>
+        <source>AROME maps</source>
+        <translation>Cartes AROME</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_tree.py" line="134"/>
+        <source>Télépilote FR – Flight</source>
+        <translation>Télépilote FR – Vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_tree.py" line="135"/>
+        <source>Télépilote FR – Data</source>
+        <translation>Télépilote FR – Données</translation>
     </message>
 </context>
 </TS>

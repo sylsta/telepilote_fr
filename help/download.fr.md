@@ -46,6 +46,7 @@ Les dalles de chaque modèle sont assemblées en un raster virtuel (`.vrt`),
 une couche par modèle (les nuages de points : une couche par dalle). Si
 *Ajouter au projet à la fin* est coché, elles vont dans le groupe *Modèles
 téléchargés*, [en bas du projet](layers.md#ou-vont-les-couches-dans-le-projet),
+**décochées** (elles cachent les fonds de carte : cochez celle que vous voulez voir),
 et les couches de la BD TOPO avec les données de leur thème. Les dalles pas
 encore publiées sont signalées.
 

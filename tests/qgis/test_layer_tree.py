@@ -6,10 +6,18 @@ decides, not the order of the clicks."""
 import itertools
 
 import pytest
-from qgis.core import QgsLayerTreeGroup, QgsProject, QgsRasterLayer, QgsVectorLayer
+from qgis.core import (
+    QgsLayerTreeGroup,
+    QgsProject,
+    QgsRasterLayer,
+    QgsRectangle,
+    QgsVectorLayer,
+)
+from qt_helpers import destroy
 
 from Telepilot_FR.core import layer_catalog as catalog
-from Telepilot_FR.gui import layer_loader, layer_tree
+from Telepilot_FR.gui import area_layer, layer_loader, layer_tree
+from Telepilot_FR.gui.layers_page import LayersPage
 
 TILES = "type=xyz&url=https://tile.example.org/{z}/{x}/{y}.png"
 
@@ -86,12 +94,9 @@ def test_every_order_gives_the_same_tree(qgis_app):
     assert trees == {
         str(
             [
-                "Flight zones",
-                [],
-                "Area",
-                "Weather",
-                [],
-                "Télépilote FR",
+                "Télépilote FR – Flight",
+                ["Flight zones", [], "Area", "Weather", []],
+                "Télépilote FR – Data",
                 ["Regulation", ["zicad"], "Obstacles and buildings", ["power_lines"]],
                 "Mine",
                 "Télépilote FR – Background",
@@ -106,7 +111,7 @@ def test_flypath_stays_on_top(project):
     group.setCustomProperty("flypath_group", True)
     for what in ("weather", "zones", "area"):
         _make(project, what)
-    assert _names(project) == ["FlyPath", "Flight zones", "Area", "Weather"]
+    assert _names(project) == ["FlyPath", "Télépilote FR – Flight"]
 
 
 def test_above_the_base_maps_of_the_user_only(project):
@@ -123,7 +128,16 @@ def test_groups_renamed_and_moved_are_used(project):
     root = project.layerTreeRoot()
     for what in ("layers", "zones", "weather", "models"):
         _make(project, what)
-    keys = ("zones", "weather", "data", "obstacles", "ground", "models", "base")
+    keys = (
+        "flights",
+        "zones",
+        "weather",
+        "data",
+        "obstacles",
+        "ground",
+        "models",
+        "base",
+    )
     for key in keys:
         layer_tree.find(project, key).setName(f"My {key}")
     site = root.addGroup("Site")
@@ -157,8 +171,8 @@ def test_a_project_made_before(project):
     layer_tree.group(project, "regulation")
     layer_tree.group(project, layer_tree.ZONES)
     assert _tree(root) == [
-        "Flight zones",
-        [],
+        "Télépilote FR – Flight",
+        ["Flight zones", []],
         "Télépilote FR – modèles d'altitude",
         [],
         "Télépilote FR",
@@ -197,3 +211,157 @@ def test_every_theme_has_a_place():
     # The page of the layers shows the themes in the order of the tree.
     themes = [key for key in layer_tree.ORDER if key in catalog.GROUP_ORDER]
     assert themes == list(catalog.GROUP_ORDER)
+
+
+def test_the_weather_of_an_older_project_goes_below_its_zones(project):
+    zones = project.layerTreeRoot().addGroup("Flight zones")
+    zones.setCustomProperty("telepilote_fr_flight_zones", True)
+    layer_tree.group(project, layer_tree.AROME)
+    assert _tree(project.layerTreeRoot()) == [
+        "Flight zones",
+        [],
+        "Télépilote FR – Flight",
+        ["Weather", ["AROME maps", []]],
+    ]
+
+
+def test_one_base_map_at_a_time(project):
+    def add(*ids):
+        layer_loader.add_layers(
+            ids,
+            project,
+            factory=lambda source, _folder: (
+                QgsVectorLayer("Point?crs=EPSG:4326", source.id, "memory"),
+                None,
+            ),
+        )
+
+    def shown():
+        group = layer_tree.find(project, "base")
+        return [n.name() for n in group.children() if n.isVisible()]
+
+    # Two at once: the first of the page. Then the last one asked for.
+    add("osm", "plan_ign")
+    assert shown() == ["osm"]
+    add("osm", "orthophotos")
+    assert shown() == ["orthophotos"]
+    # An option of the group: the user can show several.
+    layer_tree.find(project, "base").setIsMutuallyExclusive(False)
+    for node in layer_tree.find(project, "base").children():
+        node.setItemVisibilityChecked(True)
+    add("clc18")
+    assert len(shown()) == 4
+
+
+def test_themes_folded(project):
+    _make(project, "layers")
+    assert not layer_tree.find(project, "obstacles").isExpanded()
+    assert layer_tree.find(project, "base").isExpanded()
+
+
+def _marked(project, name, mark, value=True):
+    layer = _layer(project, name)
+    layer.setCustomProperty(mark, value)
+    return layer
+
+
+def _untidy(project):
+    """A project of 0.3.0: a base map loaded after the zones, two groups for
+    the same thing, layers moved by the user."""
+    root = project.layerTreeRoot()
+    models = root.addGroup("Télépilote FR – modèles d'altitude")
+    models.addLayer(_layer(project, "MNT")).setItemVisibilityChecked(False)
+    old = root.addGroup("Télépilote FR")
+    old.addLayer(_layer(project, "Mine, in the group"))
+    for theme, layer_id in (("obstacles", "power_lines"), ("base", "osm")):
+        group = old.addGroup(theme)
+        group.setCustomProperty("telepilote_fr/theme", theme)
+        group.addLayer(_marked(project, layer_id, "telepilote_fr/layer_id", layer_id))
+    old.children()[2].addLayer(
+        _marked(project, "plan_ign", "telepilote_fr/layer_id", "plan_ign")
+    )
+    root.addLayer(_layer(project, "Plots"))
+    zones = root.addGroup("My zones")
+    zones.setCustomProperty("telepilote_fr_flight_zones", True)
+    zones.addLayer(_marked(project, "Outlines", "telepilote_fr_flight_zones"))
+    site = root.addGroup("Site")
+    again = site.addGroup("Flight zones")
+    again.setCustomProperty("telepilote_fr_flight_zones", True)
+    again.addLayer(_marked(project, "Take-offs", "telepilote_fr_flight_zones"))
+    site.addLayer(_marked(project, "zicad", "telepilote_fr/layer_id", "zicad"))
+    site.addLayer(_marked(project, "Log", "telepilote_fr_flight_log"))
+    weather = root.insertGroup(0, "Weather")
+    weather.setCustomProperty("telepilote_fr_weather", True)
+    weather.addLayer(_marked(project, "Rain", "telepilote_fr_weather_map", "rain"))
+    weather.addLayer(_marked(project, "Wind", "telepilote_fr_wind_map"))
+    root.addLayer(_tiles(project, "Aerial"))
+    flypath = root.insertGroup(3, "FlyPath")
+    flypath.setCustomProperty("flypath_group", True)
+
+
+TIDY = [
+    "FlyPath",
+    [],
+    "Télépilote FR – Flight",
+    [
+        "My zones",
+        ["Outlines", "Take-offs"],
+        "Log",
+        "Weather",
+        ["Wind", "AROME maps", ["Rain"]],
+    ],
+    "Télépilote FR – Data",
+    ["Mine, in the group", "Regulation", ["zicad"], "obstacles", ["power_lines"]],
+    "Plots",
+    "Site",
+    [],
+    "Télépilote FR – Background",
+    ["Downloaded models", ["MNT"], "base", ["osm", "plan_ign"]],
+    "Aerial",
+]
+
+
+def test_tidy(project, qgis_app):
+    _untidy(project)
+    layers = set(project.mapLayers())
+    assert layer_tree.tidy(project)
+    # What the registry of the project does later, for the nodes removed.
+    qgis_app.processEvents()
+    root = project.layerTreeRoot()
+    names = _tree(root)
+    assert names == TIDY
+    # No layer lost, the ticks kept, one base map shown.
+    assert set(project.mapLayers()) == layers
+    assert len(root.findLayers()) == len(layers)
+    shown = {node.name(): node.itemVisibilityChecked() for node in root.findLayers()}
+    assert not shown["MNT"] and shown["osm"] and not shown["plan_ign"]
+    assert shown["Outlines"] and shown["zicad"]
+    # Nothing left to do.
+    assert not layer_tree.tidy(project)
+    assert _tree(root) == names
+
+
+def test_tidy_leaves_the_projects_of_others(project):
+    root = project.layerTreeRoot()
+    root.addGroup("Site").addLayer(_layer(project, "Plots"))
+    root.addLayer(_tiles(project, "Aerial"))
+    before = _tree(root)
+    assert not layer_tree.tidy(project)
+    assert _tree(root) == before
+
+
+def test_tidy_from_the_tab(project):
+    page = LayersPage(project=project)
+    try:
+        _untidy(project)
+        assert page.tidy() and not page.tidy()
+        assert layer_tree.find(project, "base").isMutuallyExclusive()
+    finally:
+        destroy(page)
+
+
+def test_the_offline_area_leaves_no_empty_group(project):
+    area_layer.show(project, QgsRectangle(0, 0, 10, 10), "Area", (0, 0, 200))
+    assert _names(project) == ["Télépilote FR – Flight"]
+    area_layer.remove(project)
+    assert _names(project) == [] and not project.isDirty()

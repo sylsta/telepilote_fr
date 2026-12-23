@@ -4,10 +4,9 @@
 
 The layers go into one sub-group per theme (*Regulation*, *Obstacles and
 buildings*… :data:`Telepilot_FR.core.layer_catalog.GROUP_ORDER`), made with
-its first layer: the data in the group *Télépilote FR*, near the top of the
-layer tree, the relief and the base maps in the group of the background, at
-its bottom (gui/layer_tree.py). Inside a sub-group, they are in a fixed order
-(vectors above images). Each layer carries:
+its first layer: the data near the top of the layer tree, the relief and the
+base maps at its bottom (gui/layer_tree.py). Inside a sub-group, they are in a
+fixed order (vectors above images). Each layer carries:
 
 * a custom property ``telepilote_fr/layer_id`` with its catalogue
   identifier, so that a layer already in the project is recognised (and
@@ -48,10 +47,8 @@ from Telepilot_FR.gui.layer_styles import (
     set_range_min_scale,
     unfold_range_legend,
 )
+from Telepilot_FR.gui.layer_tree import LAYER_ID_PROPERTY
 from Telepilot_FR.toolbelt import preferences
-
-#: Custom property holding the catalogue identifier of a layer.
-LAYER_ID_PROPERTY = "telepilote_fr/layer_id"
 
 #: CRS given to an empty project when layers are added: RGF93 v1 /
 #: Lambert-93, the official projection of metropolitan France.
@@ -194,24 +191,6 @@ def _prepare(layer, source: catalog.LayerSource) -> None:
     _describe(layer, source)
 
 
-def _position(group, layer_id: str) -> int:
-    """Where to insert ``layer_id`` in its sub-group, in the draw order.
-
-    Layers of the sub-group that are not from the catalogue (added there by
-    the user) count as "above everything": they keep their place on top.
-    """
-    order = catalog.draw_order(list(catalog.BY_ID))
-    rank = order.index(layer_id)
-    position = 0
-    for index, child in enumerate(group.children()):
-        layer = getattr(child, "layer", lambda: None)()
-        other = layer.customProperty(LAYER_ID_PROPERTY) if layer is not None else None
-        if other in catalog.BY_ID and order.index(other) > rank:
-            break
-        position = index + 1
-    return position
-
-
 class _FirstLayerSetupPause:
     """Keep QGIS from setting up the map for the first layers itself.
 
@@ -302,6 +281,7 @@ def add_layers(
         if canvas is not None:
             frame_france(canvas)
         report.framed_france = True
+    base_map = None
     for layer_id in catalog.draw_order(ids):
         source = catalog.BY_ID[layer_id]
         if layer_id in present:
@@ -329,7 +309,9 @@ def add_layers(
             report.sia_status = sia.status(effective, date.today())
         project.addMapLayer(layer, False)
         subgroup = layer_tree.group(project, source.theme)
-        node = subgroup.insertLayer(_position(subgroup, layer_id), layer)
+        node = subgroup.insertLayer(
+            layer_tree.layer_position(subgroup, layer_id), layer
+        )
         if source.kind in (catalog.WMTS, catalog.WMS, catalog.XYZ):
             # The legend of an image layer is a large picture from the
             # service: folded by default, unfolded with the arrow when
@@ -338,6 +320,11 @@ def add_layers(
         if source.vector_style == catalog.STYLE_RTK_BASE:
             unfold_range_legend(node)
         report.added.append(title_of(source))
+        if source.theme in layer_tree.EXCLUSIVE and base_map is None:
+            base_map = layer
+    if base_map is not None:
+        # The base map just asked for, rather than the one shown until now.
+        layer_tree.show(project, base_map)
     if pause is not None and not report.added:
         # Nothing reached the layer tree: the bridge will not update the
         # canvas, so its automatic setup is switched on again now.

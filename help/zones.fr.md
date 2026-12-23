@@ -84,8 +84,9 @@ des tiers ressemblent à des ellipses. Changez alors le SCR du projet (en bas
 Les contours et les points de décollage de toutes les zones sont affichés
 dans le groupe **Zones de vol** du projet (couches *Contours* et *Points de
 décollage*), étiquetés avec leur nom ; la zone sélectionnée a un contour
-épais. Une troisième couche, *Exclusion des tiers*, dessine les anneaux
-des zones qui en ont, sous les contours. Le groupe est créé quand vous
+épais. Quand une zone a un [périmètre](#exclusion-des-tiers), une
+troisième couche, *Exclusion des tiers*, en dessine les anneaux, sous les
+contours. Le groupe est créé quand vous
 travaillez dans l'onglet (zone sélectionnée, créée ou modifiée), jamais au
 démarrage de QGIS ni à la validation des réglages, puis mis à jour : le
 style que vous donnez à ses couches est gardé. **Zoomer** amène la

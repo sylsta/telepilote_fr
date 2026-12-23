@@ -119,7 +119,7 @@ def test_add_layers_in_theme_subgroups(page, project):
     # The data at the top, what covers the map at the bottom.
     root = project.layerTreeRoot()
     assert [g.name() for g in root.children()] == [
-        "Télépilote FR",
+        "Télépilote FR – Data",
         "Télépilote FR – Background",
     ]
     group = layer_tree.find(project, layer_tree.DATA)

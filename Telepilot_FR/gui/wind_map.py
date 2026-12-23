@@ -224,5 +224,7 @@ def show(
         features.append(feature)
     provider.addFeatures(features)
     layer.updateExtents()
+    if add:  # asked for: shown, even if it was unticked since
+        layer_tree.show(project, layer)
     layer.triggerRepaint()
     return layer

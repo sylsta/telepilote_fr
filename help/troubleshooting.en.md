@@ -104,9 +104,10 @@ Géoplateforme did not answer: search again later.
 ## A base map hides my zones or my layers
 
 In the layer tree, what is higher hides what is lower. The base maps added
-before version 0.3.1 could end up on top. A layer already in the project is
-never moved: drag the *Base maps* sub-group to the very bottom of the tree;
-it stays there and is used for the base maps added later.
+before version 0.3.1 could end up on top. Click **Tidy up** in the *Layers*
+tab: the layers of Télépilote FR take
+[their place](layers.md#where-the-layers-go-in-the-project) again, yours do
+not move.
 
 ## The layers of the zones are not found when a project is opened
 

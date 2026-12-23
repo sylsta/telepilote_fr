@@ -5,7 +5,8 @@ In the field there is often no network. Before leaving, prepare an
 and the project can then use these copies without network. Add the layers
 you need to the project first, from the **Layers** tab, then open the
 **Field** section of the [Mission](mission.md) tab, page **Offline layers**. The **visible** layers of the project are taken (those
-ticked in the layer tree; the ticks of the Layers tab do not count):
+ticked in the layer tree, so [one base
+map](layers.md#where-the-layers-go-in-the-project) by default; the ticks of the Layers tab do not count):
 untick the ones you do not need in the field, the estimate follows.
 
 The top of the page tells whether the project uses the online services or

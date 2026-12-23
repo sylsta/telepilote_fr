@@ -226,7 +226,11 @@ layers without a group from top to bottom, whatever tab makes them and
 whatever the order of the clicks. `group(project, key)` gives a group: the one
 that exists, recognised by a custom property wherever the user moved it and
 whatever its name, or a new one in its place. **No other module calls
-`insertGroup`**, and nothing already in a project is moved.
+`insertGroup`**, and nothing already in a project is moved, except by `tidy`,
+asked with the button of the Layers tab. A node of the tree cannot be moved:
+a copy is inserted, then the node removed, so no reference to a node is kept
+from one step to the next. The groups of `EXCLUSIVE` show one layer at a time
+(an option of the groups of QGIS, set when they are made).
 
 `gui/layer_loader.py` adds the layers of the catalogue to the group of their
 theme (custom property `telepilote_fr/theme`), each in a fixed draw
@@ -327,7 +331,7 @@ in one request (lists of coordinates: `grid_points`, `grid_url`,
 `parse_grid`), and `gui/wind_map.py` puts it in a memory layer of the
 project (custom property `telepilote_fr_wind_map`), in the group *Weather*
 it shares with the coloured maps (`weather_group`, custom property
-`telepilote_fr_weather`), for the hour selected
+`telepilote_fr_weather`), above the group of the AROME maps, for the hour selected
 in the table and the height chosen: the arrows are placed at the points
 asked, not at the centre of the model cell given back. The layer and its
 rule-based renderer are made once; another hour or height only replaces
@@ -524,7 +528,7 @@ projected in metres (`exclusion.metric_crs`: Lambert-93 in metropolitan
 France, the UTM zone elsewhere), buffered at the outer edge of each ring
 minus the buffer at its inner edge, projected back to WGS 84; `show_zones`
 puts them in a third layer of the group, *Third-party exclusion*, made
-once (added to an older group when missing), styled by kind.
+with the first perimeter (never empty in a new project), styled by kind.
 `zone_map.exclusion_outer` gives the outer edge in Web Mercator;
 `core/crossing.find` asks the WFS for `troncon_de_route`,
 `troncon_de_voie_ferree` and `batiment` in its box (`wfs_box_url`), keeps

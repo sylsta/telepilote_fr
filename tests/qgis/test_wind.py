@@ -5,6 +5,7 @@ Météo-France come from fakes."""
 
 import json
 from datetime import datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -13,6 +14,7 @@ from qgis.gui import QgsMapCanvas
 from qt_helpers import destroy
 
 from Telepilot_FR.core import offline, wind
+from Telepilot_FR.gui import layer_tree
 from Telepilot_FR.gui.wind_page import WindPage
 from Telepilot_FR.toolbelt import preferences
 
@@ -490,10 +492,26 @@ def test_arome_coloured_maps(qgis_app, personal_root, project, canvas, meteofran
         assert len(service.urls) == asked + 1
         assert layer.isValid() and layer.source() == source
         # Under the wind arrows.
-        (group,) = project.layerTreeRoot().children()
-        assert group.name() == "Weather"
-        order = [node.layerId() for node in group.children()]
-        assert order == [wind_layer.id(), layer.id()]
+        group = layer_tree.find(project, layer_tree.WEATHER)
+        arrows, maps = group.children()
+        assert arrows.layerId() == wind_layer.id() and maps.name() == "AROME maps"
+        assert [node.layerId() for node in maps.children()] == [layer.id()]
+        # One map at a time: the one asked for last.
+        rain = weather_map.show(
+            arome.KIND_PRECIPITATION, Path(layer.source()), "2026-12-22T14:00", project
+        )
+        assert [n.itemVisibilityChecked() for n in maps.children()] == [False, True]
+        weather_map.show(
+            arome.KIND_TEMPERATURE,
+            Path(layer.source()),
+            "2026-12-22T14:00",
+            project,
+            add=False,  # a refresh does not change what is shown
+        )
+        assert [n.itemVisibilityChecked() for n in maps.children()] == [False, True]
+        project.removeMapLayer(rain.id())
+        assert page.make_arome_map()
+        assert maps.children()[0].itemVisibilityChecked()
 
         # Another hour: the same layer, the opacity of the user kept.
         layer.renderer().setOpacity(0.3)
@@ -569,13 +587,13 @@ def test_the_weather_group_follows_the_user(qgis_app, project):
     cell = wind.GridCell(LON, LAT, 20.0, 30.0, 225.0, wind.CALM)
     layer = wind_map.show([cell], "2026-12-22T14:00", 10, 36, project)
     group = root.findLayer(layer.id()).parent()
-    assert [g.name() for g in root.findGroups()] == ["Weather", "Other"]
+    assert [g.name() for g in root.findGroups()] == ["Télépilote FR – Flight", "Other"]
     # Renamed and moved in another group, the arrows removed: still used.
     group.setName("My weather")
     moved = group.clone()
     other.insertChildNode(0, moved)
-    root.removeChildNode(group)
+    group.parent().removeChildNode(group)
     project.removeMapLayer(layer.id())
     layer = wind_map.show([cell], "2026-12-22T15:00", 10, 36, project)
     assert root.findLayer(layer.id()).parent().name() == "My weather"
-    assert [g.name() for g in root.findGroups()] == ["Other"]
+    assert [g.name() for g in root.findGroups()] == ["Télépilote FR – Flight", "Other"]

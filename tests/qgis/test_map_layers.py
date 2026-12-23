@@ -107,11 +107,11 @@ def test_nothing_added_at_start(qgis_app, personal_root, projects):
         assert not project.mapLayers()
         # A zone selected by the user: its layers.
         page.tree.setCurrentItem(page.tree.topLevelItem(0))
-        assert len(project.mapLayers()) == 3
+        assert len(project.mapLayers()) == 2
         # Removed, the zone still selected: Zoom puts them back.
         project.removeAllMapLayers()
         assert page.zoom_to_selected()
-        assert len(project.mapLayers()) == 3
+        assert len(project.mapLayers()) == 2
     finally:
         _close(page)
         destroy(canvas)
@@ -280,7 +280,7 @@ def test_old_temporary_layers_are_replaced(qgis_app, personal_root, projects):
     page = _page(project)
     try:
         _create(page)
-        assert len(project.mapLayers()) == 3
+        assert len(project.mapLayers()) == 2
         assert _layer(project, "outlines").providerType() == "ogr"
     finally:
         _close(page)
@@ -419,6 +419,6 @@ def test_project_opened_where_the_file_is_not(
         assert outlines.isValid() and outlines.readOnly()
         assert _names(outlines) == ["Vignes"]
         assert outlines.renderer().type() == "RuleRenderer"
-        assert len(again.mapLayers()) == 3
+        assert len(again.mapLayers()) == 2
     finally:
         _close(page)

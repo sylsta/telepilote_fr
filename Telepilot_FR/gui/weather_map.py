@@ -26,7 +26,6 @@ from pathlib import Path
 from qgis.core import (
     QgsColorRampShader,
     QgsCoordinateReferenceSystem,
-    QgsLayerTreeLayer,
     QgsProject,
     QgsRasterLayer,
     QgsRasterShader,
@@ -36,7 +35,7 @@ from qgis.PyQt.QtCore import QCoreApplication, QLocale
 from qgis.PyQt.QtGui import QColor
 
 from Telepilot_FR.core import arome, wind
-from Telepilot_FR.gui import wind_map
+from Telepilot_FR.gui import layer_tree
 from Telepilot_FR.gui.layer_loader import find_by_property
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
@@ -222,19 +221,6 @@ def find_layer(kind: str, project=None):
     return find_by_property(project or QgsProject.instance(), LAYER_PROPERTY, kind)
 
 
-def _position(project, group) -> int:
-    """Where a new layer goes in the group *Weather*: at the top, but under
-    the wind arrows."""
-    wind_layer = wind_map.find_layer(project)
-    if wind_layer is not None:
-        for index, node in enumerate(group.children()):
-            if isinstance(node, QgsLayerTreeLayer) and node.layerId() == (
-                wind_layer.id()
-            ):
-                return index + 1
-    return 0
-
-
 def show(kind: str, path: Path, time: str, project=None, add=True):
     """Put the raster of ``path`` in the layer of this map: the existing one
     is updated, or a new one added when ``add`` is True.
@@ -253,8 +239,7 @@ def show(kind: str, path: Path, time: str, project=None, add=True):
             return None
         layer.setCustomProperty(LAYER_PROPERTY, kind)
         project.addMapLayer(layer, False)
-        group = wind_map.weather_group(project)
-        group.insertLayer(_position(project, group), layer)
+        layer_tree.group(project, layer_tree.AROME).addLayer(layer)
     else:
         if layer.renderer() is not None:
             opacity = layer.renderer().opacity()
@@ -264,5 +249,7 @@ def show(kind: str, path: Path, time: str, project=None, add=True):
         layer.setName(layer_name(kind, time))
     layer.setRenderer(renderer(layer.dataProvider(), kind))
     layer.renderer().setOpacity(opacity)
+    if add:  # asked for: shown instead of the other maps
+        layer_tree.show(project, layer)
     layer.triggerRepaint()
     return layer
