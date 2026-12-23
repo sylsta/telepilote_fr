@@ -34,6 +34,7 @@ sees the same log.
 | Category | A1, A2, A3, or the specific category (standard scenario, PDRA, authorisation); proposed from the class of the drone |
 | Purpose | leisure, pictures, inspection, mapping, training, other |
 | Batteries | number of batteries (or of rotations) |
+| Plan flown | only when a plugin keeps plans in the mission, such as FlyPath Plus: the one that was flown; proposed when there is only one |
 | Checks | the worst result of the checks made before the flight, and when |
 | PDF sheet | the sheet of the checks, if saved |
 | Notes | remarks, incidents |

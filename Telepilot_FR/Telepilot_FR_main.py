@@ -60,7 +60,7 @@ from Telepilot_FR.__about__ import (
     __title__,
     __uri_documentation__,
 )
-from Telepilot_FR.core import annotators, zone_actions
+from Telepilot_FR.core import annotators, flight_details, zone_actions
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.first_steps import Setup
 from Telepilot_FR.core.library import Library
@@ -271,6 +271,9 @@ class TelepiloteFrPlugin:
         # A flight noted changes the totals of the zones, and what is flown.
         self.drones_tab.log.flightsChanged.connect(self.zone_page.missions.refresh)
         self.drones_tab.log.flightsChanged.connect(self.zones_page.flights_changed)
+        # Told to the other plugins, changes of the colleagues included.
+        self.drones_tab.log.flightsChanged.connect(events().flightsChanged)
+        self.zones_page.zonesChanged.connect(events().zonesChanged)
         # What is still to register before a first flight.
         reminder = self.zone_page.reminder
         reminder.stepsRequested.connect(self.show_first_steps)
@@ -735,11 +738,16 @@ class TelepiloteFrPlugin:
         header, missions = self.zone_page.header, self.zone_page.missions
         if report is None and missions.current is None:
             return
+        # The plans of other plugins, of this mission (FlyPath Plus).
+        details = flight_details.of_mission(self.zone_page.mission_context())
         self.dock.show_page(self.drones_tab)
         self.drones_tab.show_log()
         if report is None:
             self.drones_tab.log.new_from_mission(
-                self.zone_page.debrief(), header.category(), missions.mission_id()
+                self.zone_page.debrief(),
+                header.category(),
+                missions.mission_id(),
+                details,
             )
             return
         self.drones_tab.log.new_from_report(
@@ -749,6 +757,7 @@ class TelepiloteFrPlugin:
             header.pilot_name(),
             header.category(),
             missions.mission_id(),
+            details,
         )
 
     def _repeat_flight(self, flight) -> None:

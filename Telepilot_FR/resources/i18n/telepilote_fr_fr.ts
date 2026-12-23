@@ -5477,6 +5477,21 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>{} (worst result of the checks of {})</source>
         <translation>{} (résultat le plus grave des vérifications du {})</translation>
     </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="422"/>
+        <source>Plan flown</source>
+        <translation>Plan volé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="450"/>
+        <source>Not said</source>
+        <translation>Non précisé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="460"/>
+        <source>The plan of this flight, told by the plugin that made it</source>
+        <translation>Le plan de ce vol, donné par l’extension qui l’a préparé</translation>
+    </message>
 </context>
 <context>
     <name>FlightLogPage</name>
@@ -5699,6 +5714,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/flights_page.py" line="656"/>
         <source>Prepare the same flight for another day in the Mission tab: place, drone, pilot, and the FlyPath plan of its mission</source>
         <translation>Préparer le même vol pour un autre jour dans l&apos;onglet Mission : lieu, drone, télépilote, et le plan FlyPath de sa mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="872"/>
+        <source>Plan flown: {}</source>
+        <translation>Plan volé : {}</translation>
     </message>
 </context>
 <context>

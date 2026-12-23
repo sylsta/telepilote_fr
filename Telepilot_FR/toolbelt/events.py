@@ -15,6 +15,9 @@ Signals:
 * ``dronesChanged()``: a drone was added, changed, copied or deleted from
   the Drones list (changes arriving through Nextcloud are only seen when
   the page reads the folders again: they emit nothing);
+* ``zonesChanged()`` and ``flightsChanged()``: the flight zones, or the flight
+  log, were read again, after a change made here or by a colleague (since API
+  version 9);
 * ``cardsCopied(copies)``: flight zones and drones were copied to the library
   of an item that points at them (gui/share.py), as ``[(card, copy), ...]``.
 """
@@ -29,6 +32,8 @@ class Events(QObject):
 
     librariesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
     dronesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
+    zonesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
+    flightsChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
     cardsCopied = pyqtSignal(object)  # noqa: N815 - Qt signal naming
 
 

@@ -44,6 +44,8 @@ Telepilot_FR/
 │   ├── zone_plan.py      procedures of a flight zone: when to ask them from
 │   │                     the days planned, and their state on a day
 │   ├── workdays.py       working days and public holidays of France
+│   ├── flight_details.py the plan flown, said by another plugin when a flight
+│   │                     is noted
 │   ├── links.py          links between items when they are copied from one
 │   │                     library to another (copy_of)
 │   ├── exclusion.py      the perimeter kept free of uninvolved persons around

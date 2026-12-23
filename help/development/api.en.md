@@ -97,6 +97,29 @@ fields are described in the docstring of `Telepilot_FR.core.flight`
 `lon`, `lat`, `area`, `category`, `purpose`, `batteries`,
 `checks_status`, `sheet`, `notes`...).
 
+A plugin that makes the plans says which one was flown (`API_VERSION >= 9`). When
+a flight is noted (**Debrief**), the form offers what it gives for the mission:
+
+```python
+def details(mission):
+    for plan in (mission.data or {}).get("plans", []):
+        yield api.FlightDetail(
+            text=f"{plan['kind']}, {plan['altitude']} m",  # read by everybody
+            data={"plan": plan["id"]},  # for you
+        )
+
+
+api.register_flight_details("my_plugin", details)  # in initGui
+api.unregister_flight_details("my_plugin")  # in unload
+
+for flight, library in api.flights():
+    kept = flight.plugins.get("my_plugin")  # {"text": …, "data": …}, or None
+```
+
+A single plan is chosen in advance; among several, the pilot chooses. The text
+stays in the log for the colleagues who do not have the plugin, and goes in the
+CSV export (`plan`).
+
 ## Flight zones
 
 ```python

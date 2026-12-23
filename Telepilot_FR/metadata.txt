@@ -92,6 +92,7 @@ changelog=
         - Flight zones: the missions of the selected zone are listed under it, and open from there
         - a mission saved in a team library, or copied to it, offers to copy there its flight zone and its drone when the team does not have them; the remote pilot keeps only a name in it
         - other plugins can list what they keep for a flight zone under it (the presets of FlyPath Plus)
+        - flight log: the plan flown, offered by the plugin that made it (FlyPath Plus) when a flight is noted, shown in the log and in the CSV export
         Changed:
         - the layers go in three groups: Flight (flight zones, offline area, flight log, weather), Data (by theme, folded) and Background (downloaded models, relief, base maps)
         - one base map is shown at a time, the last one asked for, and one AROME map (an option of their groups, which can be switched off)

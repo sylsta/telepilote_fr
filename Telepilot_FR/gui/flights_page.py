@@ -78,7 +78,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
-from Telepilot_FR.core import exclusion, links, map_files
+from Telepilot_FR.core import exclusion, flight_details, links, map_files
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import library as library_kinds
 from Telepilot_FR.core.annotators import DroneAnnotation
@@ -287,6 +287,7 @@ class FlightDialog(QDialog):
         parent=None,
         zones: list | None = None,
         pilots: list | None = None,
+        details: dict | None = None,
     ):
         """
         :param drones: ``[(drone, library), ...]`` of the inventory.
@@ -296,6 +297,8 @@ class FlightDialog(QDialog):
         :param pilots: the remote pilots of the team (core/pilot.py): their
             names are offered, and the certificate of the pilot and the
             papers of the drone are checked on the day of the flight.
+        :param details: the plans that may have been flown, by plugin
+            (core/flight_details.py ``of_mission``).
         """
         super().__init__(parent)
         self.flight = flight
@@ -391,6 +394,16 @@ class FlightDialog(QDialog):
         self.notes_edit = QPlainTextEdit(flight.notes)
         self.notes_edit.setPlaceholderText(self.tr("Remarks, incidents…"))
         self.notes_edit.setMaximumHeight(90)
+        #: The plan flown, one list per plugin that says something of it.
+        self.plan_combos: dict[str, QComboBox] = {}
+        # What each row keeps with the flight. Not in the rows themselves: Qt
+        # would convert it.
+        self._plans: dict[str, list] = {}
+        offered = details or {}
+        for key in dict.fromkeys([*flight.plugins, *offered]):
+            self.plan_combos[key], self._plans[key] = self._plan_combo(
+                flight.plugins.get(key), offered.get(key, [])
+            )
         self.library_combo = QComboBox()
         for label, library in libraries or []:
             self.library_combo.addItem(label, library)
@@ -408,6 +421,8 @@ class FlightDialog(QDialog):
         form.addRow(self.tr("Category"), self.category_combo)
         form.addRow(self.tr("Purpose"), self.purpose_combo)
         form.addRow(self.tr("Batteries"), self.batteries_spin)
+        for combo in self.plan_combos.values():
+            form.addRow(self.tr("Plan flown"), combo)
         form.addRow(self.tr("Checks"), self.checks_label)
         form.addRow(self.tr("PDF sheet"), sheet_row)
         form.addRow(self.tr("Notes"), self.notes_edit)
@@ -431,6 +446,26 @@ class FlightDialog(QDialog):
         self.zone_combo.currentIndexChanged.connect(lambda *_: self._zone_changed())
         self.drone_combo.currentIndexChanged.connect(lambda *_: self.update_team())
         self.update_team()
+
+    def _plan_combo(self, kept, offered) -> tuple[QComboBox, list]:
+        """The plan kept with the flight, if any, then those offered, and what
+        each row stands for."""
+        combo, plans = QComboBox(), [None]
+        combo.addItem(self.tr("Not said"))
+        if kept is not None:
+            combo.addItem(flight_details.text_of(kept) or "?")
+            plans.append(kept)
+            combo.setCurrentIndex(1)
+        chosen = flight_details.proposed(offered)
+        for detail in offered:
+            combo.addItem(detail.text)
+            plans.append(detail.to_dict())
+            if kept is None and detail is chosen:
+                combo.setCurrentIndex(combo.count() - 1)
+        combo.setToolTip(
+            self.tr("The plan of this flight, told by the plugin that made it")
+        )
+        return combo, plans
 
     def _choose_sheet(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -529,6 +564,12 @@ class FlightDialog(QDialog):
         flight.batteries = self.batteries_spin.value() or None
         flight.sheet = self.sheet_edit.text().strip()
         flight.notes = self.notes_edit.toPlainText().strip()
+        for key, combo in self.plan_combos.items():
+            plan = self._plans[key][combo.currentIndex()]
+            if plan is None:
+                flight.plugins.pop(key, None)
+            else:
+                flight.plugins[key] = plan
         flight.rename_from_fields()
         return flight
 
@@ -601,6 +642,7 @@ class FlightLogPage(QWidget):
         self._iface = iface
         self._canvas, self._bridge = canvas, bridge
         self._drones = drones or api.drones
+        self._details: dict = {}  # offered in the form of a flight being noted
         self._zones = zones or _zone_list
         self._pilots = pilots or _pilot_list
         self._edit = edit or self._run_dialog
@@ -833,6 +875,8 @@ class FlightLogPage(QWidget):
             subtitle = [self.tr("Synchronisation conflict: keep one of the files")]
         item.setData(COL_FLIGHT, SUBTITLE_ROLE, " · ".join(p for p in subtitle if p))
         tooltip = [flight.name, checks_text(flight)]
+        if flight.plan_text():
+            tooltip.append(self.tr("Plan flown: {}").format(flight.plan_text()))
         if flight.notes:
             tooltip.append(flight.notes)
         item.setToolTip(COL_FLIGHT, style.tooltip("\n".join(tooltip)))
@@ -947,6 +991,7 @@ class FlightLogPage(QWidget):
             self,
             zones=self._zones(),
             pilots=self._pilots(),
+            details=self._details,
         )
         if dialog.exec() != qenum(QDialog, "DialogCode.Accepted"):
             return None
@@ -996,20 +1041,34 @@ class FlightLogPage(QWidget):
         pilot: str = "",
         category: str = "",
         mission_id: str = "",
+        details: dict | None = None,
     ):
         """A new flight filled in from checks ("Debrief"), with the
         pilot and the category of the mission, if chosen."""
         flight = flight_log.from_report(
             report, aircraft, sheet, pilot or preferences.user_name()
         )
-        return self.new_from_mission(flight, category, mission_id)
+        return self.new_from_mission(flight, category, mission_id, details)
 
-    def new_from_mission(self, flight, category: str = "", mission_id: str = ""):
-        """A new flight filled in from the mission open."""
+    def new_from_mission(
+        self,
+        flight,
+        category: str = "",
+        mission_id: str = "",
+        details: dict | None = None,
+    ):
+        """A new flight filled in from the mission open.
+
+        :param details: the plans it may have flown (core/flight_details.py).
+        """
         flight.pilot = flight.pilot or preferences.user_name()
         flight.category = category or flight.category
         flight.mission_id = mission_id
-        return self.new_flight(flight)
+        self._details = details or {}
+        try:
+            return self.new_flight(flight)
+        finally:
+            self._details = {}
 
     def repeat_selected(self) -> bool:
         """Ask the Mission tab to prepare the flight selected again."""

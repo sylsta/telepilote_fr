@@ -9,6 +9,7 @@ from qt_helpers import destroy
 from Telepilot_FR.core import annotators, checks
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.flight import Flight
+from Telepilot_FR.core.flight_details import FlightDetail
 from Telepilot_FR.gui import flights_page
 from Telepilot_FR.gui.flights_page import FlightDialog, FlightLogPage
 from Telepilot_FR.gui.list_view import SUBTITLE_ROLE
@@ -246,3 +247,39 @@ def test_dialog_flight_zone(qgis_app, personal_root):
         assert dialog.apply().zone_id == "z-gone"
     finally:
         destroy(dialog)
+
+
+def test_the_plan_flown(qgis_app, personal_root, project):
+    """Offered by another plugin when a flight is noted from a mission."""
+    details = {
+        "x": [FlightDetail("Nadir", 1)],
+        "y": [FlightDetail("A"), FlightDetail("B")],
+    }
+    dialog = FlightDialog(Flight.new(), [], details=details)
+    try:
+        assert dialog.plan_combos["x"].currentText() == "Nadir"
+        assert dialog.plan_combos["y"].currentIndex() == 0  # the pilot says
+        flight = dialog.apply()
+        assert flight.plugins == {"x": {"text": "Nadir", "data": 1}}
+    finally:
+        destroy(dialog)
+    # Edited later, without the plugin: kept, or taken off.
+    dialog = FlightDialog(flight.copy(), [])
+    try:
+        assert dialog.apply().plugins == flight.plugins
+        dialog.plan_combos["x"].setCurrentIndex(0)
+        assert dialog.apply().plugins == {}
+    finally:
+        destroy(dialog)
+
+    page = _page(personal_root, project, Drone(name="Mavic"))
+    try:
+        seen = []
+        edit = page._edit
+        page._edit = lambda *args: seen.append(page._details) or edit(*args)
+        assert page.new_from_mission(flight, details=details) is not None
+        assert seen == [details] and page._details == {}
+        assert "Plan flown: Nadir" in page.tree.topLevelItem(0).toolTip(0)
+    finally:
+        page.shutdown()
+        destroy(page)

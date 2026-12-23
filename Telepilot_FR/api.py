@@ -33,6 +33,8 @@ about each drone in the Drones list (see
 **Flight log**: :func:`flights` reads the flights of every available
 library (:class:`~Telepilot_FR.core.flight.Flight` objects, newest first;
 a flight points at its drone by ``drone_id``). Since API version 2.
+:func:`register_flight_details` lets a plugin say which plan was flown, when a
+flight is noted. Since API version 9.
 
 **Flight zones**: :func:`zones` and :func:`find_zone` read the flight
 zones of every available library
@@ -66,8 +68,9 @@ menu of the Flight zones tab, called with the zone selected (see
 removes it. Since API version 4.
 
 **Signals**: :func:`events` returns the object emitting
-``librariesChanged`` (settings applied) and ``dronesChanged`` (inventory
-changed from the Drones list).
+``librariesChanged`` (settings applied), ``dronesChanged`` (inventory
+changed from the Drones list), and since API version 9 ``zonesChanged`` and
+``flightsChanged``.
 
 **Panel**: :func:`show_drones` shows the Drones list (optionally on one
 drone), :func:`open_settings` opens the settings page. Both do nothing
@@ -94,12 +97,14 @@ from dataclasses import replace as _replace
 from typing import Any
 
 from Telepilot_FR.core import annotators as _annotators
+from Telepilot_FR.core import flight_details as _flight_details
 from Telepilot_FR.core import links as _links
 from Telepilot_FR.core import mission_actions as _mission_actions
 from Telepilot_FR.core import zone_actions as _zone_actions
 from Telepilot_FR.core.annotators import DroneAnnotation, ZoneAnnotation
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.flight import Flight
+from Telepilot_FR.core.flight_details import FlightDetail
 from Telepilot_FR.core.library import Library, register_item_folder
 from Telepilot_FR.core.mission import Mission
 from Telepilot_FR.core.mission_actions import MissionAction, MissionContext
@@ -113,7 +118,7 @@ from Telepilot_FR.toolbelt.events import events
 #: Version of this interface (1: libraries, drones, annotators, signals;
 #: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots; 6: missions;
 #: 7: mission actions and data; 8: terrain models; 9: links kept by the copies
-#: between libraries, annotators of the flight zones).
+#: between libraries, annotators of the flight zones, plan flown).
 API_VERSION = 9
 
 __all__ = [
@@ -121,6 +126,7 @@ __all__ = [
     "Drone",
     "DroneAnnotation",
     "Flight",
+    "FlightDetail",
     "FlightZone",
     "Library",
     "Mission",
@@ -148,6 +154,7 @@ __all__ = [
     "find_pilot",
     "link_ids",
     "register_drone_annotator",
+    "register_flight_details",
     "register_item_folder",
     "register_mission_action",
     "register_zone_action",
@@ -161,6 +168,7 @@ __all__ = [
     "terrain_layer",
     "terrain_model",
     "unregister_drone_annotator",
+    "unregister_flight_details",
     "unregister_mission_action",
     "unregister_zone_action",
     "unregister_zone_annotator",
@@ -474,6 +482,24 @@ def register_zone_action(
 def unregister_zone_action(key: str) -> None:
     """Remove the action of ``key`` (call it from the plugin's unload)."""
     _zone_actions.unregister(key)
+
+
+def register_flight_details(key: str, details) -> None:
+    """Offer the plans of the calling plugin when a flight is noted
+    (*Debrief*). Since API version 9.
+
+    :param key: the plugin, as in :func:`save_mission_data`; what is chosen is
+        in ``flight.plugins[key]`` (``text``, ``data``).
+    :param details: ``details(mission) -> [FlightDetail]``, called with the
+        :class:`MissionContext` of the mission noted (see
+        :mod:`Telepilot_FR.core.flight_details`).
+    """
+    _flight_details.register(key, details)
+
+
+def unregister_flight_details(key: str) -> None:
+    """Remove the function of ``key`` (call it from the plugin's unload)."""
+    _flight_details.unregister(key)
 
 
 def register_mission_action(

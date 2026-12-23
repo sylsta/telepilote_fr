@@ -37,6 +37,7 @@ même carnet.
 | Catégorie | A1, A2, A3, ou la catégorie Spécifique (scénario standard, PDRA, autorisation) ; proposée d'après la classe du drone |
 | Objet | loisir, prises de vue, inspection, cartographie, formation, autre |
 | Batteries | nombre de batteries (ou de rotations) |
+| Plan volé | seulement si une extension garde des plans dans la mission, comme FlyPath Plus : celui qui a été volé ; proposé quand il n'y en a qu'un |
 | Vérifications | le résultat le plus grave des vérifications faites avant le vol, et leur date |
 | Fiche PDF | la fiche des vérifications, si elle a été enregistrée |
 | Remarques | remarques, incidents |

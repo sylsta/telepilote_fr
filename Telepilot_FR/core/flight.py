@@ -35,6 +35,10 @@ File format (``format`` = ``telepilote-flight``, ``format_version`` = 1)::
       "checks_date": "2026-12-21T13:05:00+00:00",
       "sheet": "/…/Telepilote_FR_point_2026-12-21.pdf",
       "notes": "",
+      "plugins": {"flypath_plus": {"text": "Oblique, 60 m", "data": {…}}},
+                                           the plan flown, said by another
+                                            plugin (core/flight_details.py),
+                                            only written when there is one
       "created": "…", "modified": "…", "modified_by": "…"
     }
 
@@ -62,6 +66,7 @@ from pathlib import Path
 from typing import Any
 
 from Telepilot_FR.core import drone as drone_rules
+from Telepilot_FR.core.flight_details import text_of
 from Telepilot_FR.core.item import (
     ItemFormatError,
     new_id,
@@ -122,6 +127,7 @@ _KNOWN_KEYS = {
     "checks_date",
     "sheet",
     "notes",
+    "plugins",
     "created",
     "modified",
     "modified_by",
@@ -189,6 +195,8 @@ class Flight:
     checks_date: str = ""
     sheet: str = ""
     notes: str = ""
+    #: What other plugins say of the flight (core/flight_details.py), by key.
+    plugins: dict[str, Any] = field(default_factory=dict)
     id: str = field(default_factory=new_id)
     created: str = field(default_factory=now_iso)
     modified: str = field(default_factory=now_iso)
@@ -282,7 +290,14 @@ class Flight:
                 "modified_by": self.modified_by,
             }
         )
+        if self.plugins:
+            data["plugins"] = copy.deepcopy(self.plugins)
         return data
+
+    def plan_text(self) -> str:
+        """The plan flown, in words, "" if it was not said."""
+        texts = (text_of(kept) for kept in self.plugins.values())
+        return ", ".join(text for text in texts if text)
 
     @classmethod
     def from_dict(cls, data: Any, path: Path | None = None) -> Flight:
@@ -342,6 +357,9 @@ class Flight:
             checks_date=text("checks_date"),
             sheet=text("sheet"),
             notes=text("notes"),
+            plugins=(
+                dict(data["plugins"]) if isinstance(data.get("plugins"), dict) else {}
+            ),
             id=item_id,
             created=text("created") or now_iso(),
             modified=text("modified") or text("created") or now_iso(),
@@ -496,6 +514,9 @@ def sum_totals(totals: dict[str, Totals], ids: Iterable[str]) -> Totals:
     return found
 
 
+#: The plan flown, in words (:meth:`Flight.plan_text`).
+PLAN_COLUMN = "plan"
+
 #: Columns of the CSV export, in order.
 CSV_COLUMNS = (
     "start",
@@ -514,6 +535,7 @@ CSV_COLUMNS = (
     "notes",
     "id",
     "drone_id",
+    PLAN_COLUMN,
 )
 
 
@@ -526,7 +548,7 @@ def to_csv(flights: Iterable[Flight], delimiter: str = ";") -> str:
     writer = csv.writer(out, delimiter=delimiter, lineterminator="\r\n")
     writer.writerow(CSV_COLUMNS)
     for flight in sorted(flights, key=lambda f: f.start, reverse=True):
-        data = flight.to_dict()
+        data = {**flight.to_dict(), PLAN_COLUMN: flight.plan_text()}
         writer.writerow(["" if data[c] is None else data[c] for c in CSV_COLUMNS])
     return out.getvalue()
 
