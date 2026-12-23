@@ -162,6 +162,7 @@ changelog=
         - interface and documentation in English and French
         - for testers, `make profile` in the source repository creates a lean QGIS profile with Télépilote FR, FlyPath and FlyPath Plus
         - Flight zones: a box for each zone shows or hides it on the map, which frames the ticked zones
+        - Mission tab: a line for the third-party exclusion of the flight zone, marking a drone, category or height different from the ones it was computed for
         Changed:
         - Mission tab: the sections are in the order Checks, Field, Profile, Weather
         - data to keep: the layers added to the project are ticked, and the map goes to them when it shows another place

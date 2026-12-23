@@ -238,6 +238,7 @@ class TelepiloteFrPlugin:
         # Flight zones tab.
         self.zones_page.zonesChanged.connect(self._zones_changed)
         self.zone_page.proceduresRequested.connect(self._show_procedures)
+        self.zone_page.exclusionRequested.connect(self._show_exclusion)
         self._mission_zone = ""
         self.zone_page.picker.changed.connect(lambda: self._show_mission_zone())
         self.zones_page.pointRequested.connect(self._use_zone_point)
@@ -694,6 +695,12 @@ class TelepiloteFrPlugin:
         if zone is not None and self.zones_page.select_zone(zone.id):
             self.dock.show_page(self.zones_page)
             self.zones_page.edit_procedures()
+
+    def _show_exclusion(self, zone) -> None:
+        """The third-party exclusion of the flight zone of the mission."""
+        if zone is not None and self.zones_page.select_zone(zone.id):
+            self.dock.show_page(self.zones_page)
+            self.zones_page.edit_exclusion()
 
     def _log_flight(self, report, aircraft, sheet: str) -> None:
         """Show the flight log, on a new flight filled in from checks, or from

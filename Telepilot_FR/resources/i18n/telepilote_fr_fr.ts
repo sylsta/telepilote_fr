@@ -4799,6 +4799,51 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>The place of this flight is not known: choose it.</source>
         <translation>Le lieu de ce vol n&apos;est pas connu : le choisir.</translation>
     </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="527"/>
+        <source>Third-party exclusion: not set</source>
+        <translation>Exclusion des tiers : non définie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="529"/>
+        <source>Third-party exclusion: {}</source>
+        <translation>Exclusion des tiers : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="535"/>
+        <source>What crosses it: not searched yet</source>
+        <translation>Ce qui la traverse : pas encore recherché</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="538"/>
+        <source>Crossing it: {}</source>
+        <translation>Ce qui la traverse : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="544"/>
+        <source>Computed for the drone {}, not {}</source>
+        <translation>Calculée pour le drone {}, pas {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="552"/>
+        <source>Computed for the category {}, not {}</source>
+        <translation>Calculée pour la catégorie {}, pas {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="560"/>
+        <source>Computed for {:.0f} m, the height limit of the zone is {:.0f} m</source>
+        <translation>Calculée pour {:.0f} m, la hauteur maximale de la zone est {:.0f} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="579"/>
+        <source>Set…</source>
+        <translation>Définir…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="579"/>
+        <source>Edit…</source>
+        <translation>Modifier…</translation>
+    </message>
 </context>
 <context>
     <name>CheckSheet</name>

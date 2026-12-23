@@ -86,6 +86,8 @@ class ZonePage(QWidget):
 
     #: "Procedures…" clicked: the flight zone of the place.
     proceduresRequested = pyqtSignal(object)  # noqa: N815 - Qt naming
+    #: Open the third-party exclusion of this flight zone.
+    exclusionRequested = pyqtSignal(object)  # noqa: N815 - Qt naming
 
     def __init__(
         self,
@@ -206,6 +208,14 @@ class ZonePage(QWidget):
             lambda *_: self.proceduresRequested.emit(self.picker.zone())
         )
         self.procedures_label.hide()
+        # The third-party exclusion of the zone, and where this flight
+        # differs from the one it was computed for.
+        self.exclusion_label = style.WrappedHelpLabel("")
+        self.exclusion_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
+        self.exclusion_label.linkActivated.connect(
+            lambda *_: self.exclusionRequested.emit(self.picker.zone())
+        )
+        self.exclusion_label.hide()
         self.actions_row = MissionActionsRow(self.mission_context)
         self.missions = MissionBar(
             self.choices, self.apply_mission, self, flights=flights
@@ -225,6 +235,7 @@ class ZonePage(QWidget):
         layout.addWidget(self.picker)
         layout.addWidget(self.header)
         layout.addWidget(self.procedures_label)
+        layout.addWidget(self.exclusion_label)
         layout.addWidget(self.actions_row)
         layout.addWidget(self.sections, 1)
         self.sections.currentChanged.connect(lambda *_: self._section_changed())
@@ -485,7 +496,9 @@ class ZonePage(QWidget):
 
     def show_procedures(self) -> None:
         """The procedures the flight zone still needs for the day chosen: the
-        most urgent one, all of them in the tooltip."""
+        most urgent one, all of them in the tooltip. Also refreshes the line of
+        its third-party exclusion."""
+        self.show_exclusion()
         zone = self.picker.zone()
         today = date.today()
         lines = []
@@ -504,6 +517,70 @@ class ZonePage(QWidget):
         self.procedures_label.setText(text)
         self.procedures_label.setToolTip(style.tooltip("\n".join(lines)))
         self.procedures_label.setVisible(bool(lines))
+
+    def exclusion_lines(self, zone) -> list[str]:
+        """The third-party exclusion of ``zone`` for the flight prepared: its
+        perimeter, what crosses it, then each difference with the drone, the
+        category or the height it was computed for (marked ⚠)."""
+        plan = zone.exclusion
+        if plan is None:
+            return [self.tr("Third-party exclusion: not set")]
+        lines = [
+            self.tr("Third-party exclusion: {}").format(
+                messages.exclusion_summary(plan)
+            )
+        ]
+        found = plan.crossing
+        if found is None:
+            lines.append(self.tr("What crosses it: not searched yet"))
+        else:
+            crossed = found.roads or found.paths or found.railways or found.buildings
+            line = self.tr("Crossing it: {}").format(messages.crossing_summary(found))
+            lines.append(("⚠ " if crossed else "") + line)
+        drone = self.header.drone()
+        if plan.drone_id and drone is not None and drone.id != plan.drone_id:
+            lines.append(
+                "⚠ "
+                + self.tr("Computed for the drone {}, not {}").format(
+                    plan.drone_name or "?", drone.name
+                )
+            )
+        category = self.header.category()
+        if category and category != plan.category:
+            lines.append(
+                "⚠ "
+                + self.tr("Computed for the category {}, not {}").format(
+                    messages.category_label(plan.category),
+                    messages.category_label(category),
+                )
+            )
+        if zone.max_height_m and zone.max_height_m > plan.height_m:
+            lines.append(
+                "⚠ "
+                + self.tr(
+                    "Computed for {:.0f} m, the height limit of the zone is {:.0f} m"
+                ).format(plan.height_m, zone.max_height_m)
+            )
+        return lines
+
+    def show_exclusion(self) -> None:
+        """The line of the third-party exclusion, for a zone with an outline."""
+        zone = self.picker.zone()
+        shown = zone is not None and zone.has_outline
+        text = ""
+        if shown:
+            colour = style.css(style.warning_color(self))
+            parts = []
+            for line in self.exclusion_lines(zone):
+                part = html.escape(line)
+                if line.startswith("⚠"):
+                    part = f'<span style="color:{colour}">{part}</span>'
+                parts.append(part)
+            link = self.tr("Set…") if zone.exclusion is None else self.tr("Edit…")
+            parts[0] += f' <a href="exclusion">{html.escape(link)}</a>'
+            text = "<br>".join(parts)
+        self.exclusion_label.setText(text)
+        self.exclusion_label.setVisible(shown)
 
     def _section_changed(self) -> None:
         """The outline shows what the section shown takes: offline areas

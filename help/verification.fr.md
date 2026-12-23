@@ -39,6 +39,12 @@ vérifications sont gardées avec elle (résultat et jour), et les démarches
 trouvées qui sont une demande à quelqu'un sont ajoutées à ses
 [démarches](zones.md#demarches-et-echeances).
 
+Pour une zone avec contour, une ligne **Exclusion des tiers**, au-dessus des
+sous-onglets, donne le périmètre et ce qui le traverse, et signale par ⚠ un
+vol différent de celui du calcul : autre drone, autre catégorie, ou hauteur
+maximale de la zone supérieure. **Définir…** ou **Modifier…** ouvre le
+[calcul](zones.md#exclusion-des-tiers).
+
 Chaque vérification est un encadré, marqué par son statut ; les encadrés
 sont empilés, les plus graves d'abord, le soleil en dernier, sous une
 ligne qui compte chaque statut :

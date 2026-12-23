@@ -190,6 +190,12 @@ def test_the_mission_follows_the_only_ticked_zone(iface, personal_root):
         assert mission.picker.zone().id == vines.id
         assert mission.header.drone().id == card.id
         assert mission.header.category() == "A2"
+        # The line of the exclusion, and a flight that differs from it.
+        lines = mission.exclusion_lines(mission.picker.zone())
+        assert not any("not A3" in line for line in lines)
+        vines.max_height_m = 120.0
+        assert any("height limit" in x for x in mission.exclusion_lines(vines))
+        assert 'href="exclusion"' in mission.exclusion_label.text()
 
         # A saved mission keeps its place.
         mission.missions.current = Mission(name="Saved")
