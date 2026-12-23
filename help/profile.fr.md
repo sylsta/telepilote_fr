@@ -20,7 +20,7 @@ avec les obstacles rencontrés.
    relit la mission de FlyPath après une modification.
 3. Vérifiez la **hauteur** : la hauteur du drone au-dessus du point de
    décollage pour les points de passage dont FlyPath ne donne pas la
-   hauteur (sans suivi de terrain, FlyPath n'écrit pas de hauteur sur ses
+   hauteur (sans suivi du terrain, FlyPath n'écrit pas de hauteur sur ses
    points : tous volent à l'altitude réglée dans FlyPath, lue ici par
    défaut).
 4. Cliquez sur **Calculer le profil**. Les requêtes partent en arrière-plan
@@ -65,7 +65,7 @@ hauteur qu'elle laisse le long du trajet. Un avertissement, en rouge,
 signale où le drone dépasse la hauteur maximale (de quel point à quel
 point du trajet, et jusqu'à quelle hauteur, ou de combien il dépasse
 l'altitude de l'aérodrome), quand le sol ou la surface passe au-dessus de
-lui (un trajet qui entre dans une pente : suivi de terrain désactivé), et
+lui (un trajet qui entre dans une pente : suivi du terrain désactivé), et
 une ligne dit ce qui n'a pas pu être lu.
 
 ## Dans la zone de vol

@@ -14,7 +14,7 @@ d'équipe, tout le monde travaille sur les mêmes sites.
 - **Dessiner sur la carte** : cliquez les sommets du contour ; double-clic
   pour terminer (trois sommets au moins). Le clic droit (ou Retour arrière)
   retire le dernier sommet, Échap abandonne.
-- **Depuis la mission FlyPath** : la zone de levé de la mission affichée
+- **Depuis la mission FlyPath** : la zone à survoler de la mission affichée
   dans FlyPath devient le contour, et chacune de ses zones de décollage un
   point de décollage (*Décollage 1*, *Décollage 2*…).
 - **Depuis l'objet sélectionné** : le premier objet sélectionné dans la
@@ -34,8 +34,8 @@ Un formulaire demande alors son nom et sa bibliothèque :
 | --- | --- |
 | Nom | le nom de la zone dans la liste (rendu unique dans sa bibliothèque) |
 | Description | la parcelle, l'ouvrage, le but du site |
-| Catégorie | la catégorie des vols prévus : A1, A2, A3, ou la catégorie spécifique |
-| Hauteur maximale | au-dessus du sol ; 120 m par défaut (catégorie ouverte), moins près d'un aérodrome ou dans certaines zones UAS ; « aucune » la laisse vide |
+| Catégorie | la catégorie des vols prévus : A1, A2, A3, ou la catégorie Spécifique |
+| Hauteur maximale | au-dessus du sol ; 120 m par défaut (catégorie Ouverte), moins près d'un aérodrome ou dans certaines zones UAS ; « aucune » la laisse vide |
 | Notes | accès, stationnement, personnes à prévenir… |
 | Bibliothèque | où la zone est enregistrée |
 
@@ -131,8 +131,8 @@ La catégorie prévue de la zone et son prochain jour de vol sont repris avec
 elle.
 
 D'autres extensions peuvent ajouter leurs propres entrées après ces deux
-là : avec FlyPath Plus, **Comme zone de levé (FlyPath)** donne le contour
-de la zone à FlyPath.
+là : avec FlyPath Plus, **Comme zone à survoler (FlyPath)** donne le
+contour de la zone à FlyPath.
 
 La zone peut aussi être choisie dans cet onglet (**Zone de vol**). Les
 vérifications d'une zone sont gardées avec elle : leur résultat et leur
@@ -202,7 +202,7 @@ quand il est modifié :
 
 Une **marge supplémentaire** à vous est le dernier anneau : la zone doit
 aussi couvrir une chute après une perte d'alimentation, le retour
-automatique et le vent (guide de la DSAC sur la catégorie spécifique,
+automatique et le vent (guide de la DSAC sur la catégorie Spécifique,
 § 22.3). La fenêtre montre les anneaux avec leurs largeurs, ce qui est à
 vérifier (une masse inconnue : la colonne au-delà de 10 kg est prise ; un
 STS-02 sans la distance du fabricant…) et les sources. **Retirer** enlève
@@ -218,7 +218,7 @@ vifs iraient au-delà de la distance à chaque sommet.
 !!! note "Indicatif"
     Ce sont les minimums réglementaires, lus le 22 décembre 2026 dans le
     règlement (UE) 2019/947 (UAS.OPEN.030 et 040), le guide de la DSAC sur
-    la catégorie spécifique (annexe 5) et le guide SORA de la DSAC ; la
+    la catégorie Spécifique (annexe 5) et le guide SORA de la DSAC ; la
     méthode de votre manuel d'exploitation (MANEX) décide.
 
 ### Ce qui la traverse

@@ -39,8 +39,8 @@ vérifications sont gardées avec elle (résultat et jour), et les démarches
 trouvées qui sont une demande à quelqu'un sont ajoutées à ses
 [démarches](zones.md#demarches-et-echeances).
 
-Chaque vérification est une carte, marquée par son statut ; les cartes
-sont empilées, les plus graves d'abord, le soleil en dernier, sous une
+Chaque vérification est un encadré, marqué par son statut ; les encadrés
+sont empilés, les plus graves d'abord, le soleil en dernier, sous une
 ligne qui compte chaque statut :
 
 | Marque | Sens |
@@ -51,8 +51,8 @@ ligne qui compte chaque statut :
 | ○ | rien trouvé dans cette source |
 | ? | la source n'a pas pu être lue (pas de réseau, service en panne, zones UAS non importées) : rien ne peut être dit |
 
-Chaque carte donne ce qui a été trouvé, puis le détail (zones, sites,
-distances). Survolez une carte pour la source où elle a été lue. Un
+Chaque encadré donne ce qui a été trouvé, puis le détail (zones, sites,
+distances). Survolez un encadré pour la source où elle a été lue. Un
 détail qui a une page (la fiche INPN d'un espace protégé, le site de
 l'autorité d'une zone UAS) est un lien. Rien n'est conservé : relancez
 les vérifications le jour du vol.
@@ -94,8 +94,8 @@ Les vérifications demandent du réseau. Sur le terrain sans réseau :
 
 - si le lieu a déjà été vérifié depuis l'ouverture de la mission, ces résultats
   restent affichés, avec leur heure ;
-- sinon, les zones UAS et le soleil sont toujours donnés, les autres cartes sont
-  marquées ?.
+- sinon, les zones UAS et le soleil sont toujours donnés, les autres encadrés
+  sont marqués ?.
 
 Dans les deux cas, le dernier résultat gardé avec la mission et la zone de vol
 n'est pas remplacé.
@@ -157,8 +157,8 @@ textes officiels font foi.
 | Forêt publique | prises de vue diffusées ou commerciales (ou toute opération de communication) : accord écrit de l'ONF, obtenu avant toute autre demande, demandé au moins deux mois avant ; prises de vue privées dispensées ; des règles locales peuvent interdire décollage ou survol (réserves, Natura 2000) | [démarche ONF, forêts de l'Est francilien](https://demarche.numerique.gouv.fr/commencer/gestiondesautorisationsenforet) ; ailleurs, l'agence ONF de la forêt |
 | Zone UAS soumise à conditions ou interdite | ses conditions et son autorité, d'après le jeu de données | SIA |
 | Vol interdit sur la carte des restrictions | seulement hors catégorie Ouverte (catégorie Spécifique) ; une interdiction due au réseau militaire à très basse altitude (RTBA) ne vaut que pendant ses horaires d'activité, publiés la veille (cartes AZBA du SIA) | [catégorie Spécifique](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-specifique) |
-| Agglomération (remarque de la carte) | en agglomération ou à moins de 50 m, la catégorie Ouverte ne permet qu'un vol pour une activité professionnelle, déclaré au préfet de 10 à 30 jours ouvrables avant le premier jour des vols (sans compter dimanches et jours fériés ; CERFA 15476, AlphaTango en catégorie spécifique ; arrêté du 23 décembre 2025) ; le préfet peut l'interdire ou l'encadrer ; en loisir, jamais en espace public | [CERFA 15476](https://entreprendre.service-public.fr/vosdroits/R42699), [guide DSAC catégorie spécifique, § 19.5](https://www.ecologie.gouv.fr/sites/default/files/documents/Guide_categorie_Specifique_0.pdf) |
-| Zone de vol à basse hauteur militaire (remarque de la carte) | un drone de plus de 900 g (ou non choisi) est notifié au ministère des Armées sur AlphaTango : au plus tôt deux jours avant le vol à 4 h, au plus tard le jour même à 4 h (heure de Paris), 12 heures au plus par notification ; active du lundi au vendredi ; les autres restrictions restent applicables : là où la carte interdit le vol, cette notification ne lève pas l'interdiction | [guide DSAC catégorie spécifique, § 18.1 c et 19.6](https://www.ecologie.gouv.fr/sites/default/files/documents/Guide_categorie_Specifique_0.pdf) |
+| Agglomération (remarque de la carte) | en agglomération ou à moins de 50 m, la catégorie Ouverte ne permet qu'un vol pour une activité professionnelle, déclaré au préfet de 10 à 30 jours ouvrables avant le premier jour des vols (sans compter dimanches et jours fériés ; CERFA 15476, AlphaTango en catégorie Spécifique ; arrêté du 23 décembre 2025) ; le préfet peut l'interdire ou l'encadrer ; en loisir, jamais en espace public | [CERFA 15476](https://entreprendre.service-public.fr/vosdroits/R42699), [guide DSAC catégorie Spécifique, § 19.5](https://www.ecologie.gouv.fr/sites/default/files/documents/Guide_categorie_Specifique_0.pdf) |
+| Zone de vol à basse hauteur militaire (remarque de la carte) | un drone de plus de 900 g (ou non choisi) est notifié au ministère des Armées sur AlphaTango : au plus tôt deux jours avant le vol à 4 h, au plus tard le jour même à 4 h (heure de Paris), 12 heures au plus par notification ; active du lundi au vendredi ; les autres restrictions restent applicables : là où la carte interdit le vol, cette notification ne lève pas l'interdiction | [guide DSAC catégorie Spécifique, § 18.1 c et 19.6](https://www.ecologie.gouv.fr/sites/default/files/documents/Guide_categorie_Specifique_0.pdf) |
 | Zone d'habitation à moins de 150 m | selon la classe : A1 en C0 ou C1 ; A2 en C2 avec le certificat A2 (30 m des tiers, 5 m en mode basse vitesse) ; sinon l'A3 exige les 150 m | [catégorie Ouverte](https://www.ecologie.gouv.fr/politiques-publiques/exploitation-drones-categorie-ouverte) |
 | Toujours | pas de vol de nuit en catégorie Ouverte ; dérogation du préfet au moins 30 jours avant | [fiche réflexe catégorie Ouverte](https://www.ecologie.gouv.fr/sites/default/files/documents/Fiche_Reflexe_categorie_Ouverte.pdf) |
 | Toujours | arrêtés du préfet : certains départements soumettent le décollage et le vol dans les espaces naturels à autorisation (par exemple l'[arrêté de l'Ariège du 28 juillet 2026](https://www.parc-pyrenees-ariegeoises.fr/wp-content/uploads/2026/08/2026_AP_ARIEGE_reglementation-survol-drones-espaces-nat.pdf) : massifs au-dessus de 1 000 m, réserves, Natura 2000), et des interdictions temporaires sont prises (prisons, événements), publiées au recueil des actes administratifs de la préfecture et dans aucun jeu de données ; les départements des communes et forêts trouvées sont nommés | [les préfectures](https://www.interieur.gouv.fr/prefectures) |

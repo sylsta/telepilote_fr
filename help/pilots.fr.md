@@ -34,7 +34,7 @@ La validité de 5 ans a été lue le 22 décembre 2026 dans la cartographie
 des examens théoriques de la DGAC
 ([PDF](https://www.ecologie.gouv.fr/sites/default/files/documents/Cartographie_examens_theoriques_telepilotes_0.pdf)),
 et les règles des scénarios standard dans le guide de la DSAC sur la
-catégorie spécifique, édition 2 version 1.1 du 9 mars 2026, § 2.2, 13 et
+catégorie Spécifique, édition 2 version 1.1 du 9 mars 2026, § 2.2, 13 et
 15.1 ([PDF](https://www.ecologie.gouv.fr/sites/default/files/documents/Guide_categorie_Specifique_0.pdf)).
 
 Dans la liste, chaque télépilote montre ses certificats : ⚠ pour un

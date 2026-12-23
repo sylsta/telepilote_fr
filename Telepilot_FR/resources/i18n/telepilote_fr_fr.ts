@@ -69,7 +69,7 @@
     <message>
         <location filename="../../gui/drone_dialog.py" line="92"/>
         <source>e.g. Mavic 3E n°2 (lab)</source>
-        <translation>ex. Mavic 3E n°2 (labo)</translation>
+        <translation>par ex. Mavic 3E n°2 (labo)</translation>
     </message>
     <message>
         <location filename="../../gui/drone_dialog.py" line="94"/>
@@ -462,7 +462,7 @@
     <message>
         <location filename="../../gui/drones_page.py" line="635"/>
         <source>&apos;{}&apos; was changed by {} on {} since you opened it. Overwrite their changes with yours?</source>
-        <translation>« {} » a été modifié par {} le {} depuis que vous l'avez ouvert. Écraser ses modifications avec les vôtres ?</translation>
+        <translation>« {} » a été modifié par {} le {} depuis que vous l'avez ouvert. Remplacer ses modifications par les vôtres ?</translation>
     </message>
     <message>
         <location filename="../../gui/drones_page.py" line="638"/>
@@ -3948,7 +3948,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="398"/>
         <source>Checked at {}, with the data of the services at that time. Hover a card for its source.</source>
-        <translation>Vérifié à {}, avec les données des services à ce moment. Survoler une carte pour sa source.</translation>
+        <translation>Vérifié à {}, avec les données des services à ce moment. Survoler un encadré pour sa source.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="578"/>
@@ -4173,7 +4173,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="1049"/>
         <source>Flying at night is forbidden in the open category; a derogation of the prefect is asked at least {} days before. The times of the sun are in the Sun card.</source>
-        <translation>Le vol de nuit est interdit en catégorie Ouverte ; une dérogation du préfet se demande au moins {} jours avant. Les heures du soleil sont dans la carte Soleil.</translation>
+        <translation>Le vol de nuit est interdit en catégorie Ouverte ; une dérogation du préfet se demande au moins {} jours avant. Les heures du soleil sont dans l&apos;encadré Soleil.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1054"/>
@@ -4458,7 +4458,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/verification_page.py" line="1287"/>
         <source>In an agglomeration, or less than 50 m from it, the open category allows only a flight for a professional activity, declared to the prefect: from {} to {} working days before the first day of the flights (Sundays and public holidays not counted), with the CERFA 15476 form (on AlphaTango in the specific category). The prefect may forbid it or set conditions. For leisure, never in public space there.</source>
-        <translation>En agglomération, ou à moins de 50 m, la catégorie Ouverte ne permet qu&apos;un vol pour une activité professionnelle, déclaré au préfet : de {} à {} jours ouvrables avant le premier jour des vols (sans compter les dimanches et jours fériés), avec le formulaire CERFA 15476 (sur AlphaTango en catégorie spécifique). Le préfet peut l&apos;interdire ou l&apos;encadrer. En loisir, jamais en espace public.</translation>
+        <translation>En agglomération, ou à moins de 50 m, la catégorie Ouverte ne permet qu&apos;un vol pour une activité professionnelle, déclaré au préfet : de {} à {} jours ouvrables avant le premier jour des vols (sans compter les dimanches et jours fériés), avec le formulaire CERFA 15476 (sur AlphaTango en catégorie Spécifique). Le préfet peut l&apos;interdire ou l&apos;encadrer. En loisir, jamais en espace public.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1296"/>
@@ -4860,7 +4860,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/profile_page.py" line="578"/>
         <source>Height of the drone above the take-off point, for the waypoints whose height FlyPath does not give (without terrain follow): the altitude set in FlyPath by default</source>
-        <translation>Hauteur du drone au-dessus du point de décollage, pour les points de passage dont FlyPath ne donne pas la hauteur (sans suivi de terrain) : l&apos;altitude réglée dans FlyPath par défaut</translation>
+        <translation>Hauteur du drone au-dessus du point de décollage, pour les points de passage dont FlyPath ne donne pas la hauteur (sans suivi du terrain) : l&apos;altitude réglée dans FlyPath par défaut</translation>
     </message>
     <message>
         <location filename="../../gui/profile_page.py" line="585"/>
@@ -4935,7 +4935,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/profile_page.py" line="739"/>
         <source>The ground is above the drone at {:.0f} m from the start: the path goes into the ground (terrain follow off?).</source>
-        <translation>Le sol est au-dessus du drone à {:.0f} m du départ : le trajet entre dans le relief (suivi de terrain désactivé ?).</translation>
+        <translation>Le sol est au-dessus du drone à {:.0f} m du départ : le trajet entre dans le relief (suivi du terrain désactivé ?).</translation>
     </message>
     <message>
         <location filename="../../gui/profile_page.py" line="754"/>
@@ -5656,7 +5656,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="125"/>
         <source>Height limit of the zone above the ground (120 m in the open category, less near an aerodrome or in some UAS zones)</source>
-        <translation>Hauteur maximale de la zone au-dessus du sol (120 m en catégorie ouverte, moins près d&apos;un aérodrome ou dans certaines zones UAS)</translation>
+        <translation>Hauteur maximale de la zone au-dessus du sol (120 m en catégorie Ouverte, moins près d&apos;un aérodrome ou dans certaines zones UAS)</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="138"/>
@@ -5919,7 +5919,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="613"/>
         <source>This zone was changed by someone else since it was shown. Overwrite their changes with yours?</source>
-        <translation>Cette zone a été modifiée par quelqu&apos;un d&apos;autre depuis son affichage. Écraser ses modifications par les vôtres ?</translation>
+        <translation>Cette zone a été modifiée par quelqu&apos;un d&apos;autre depuis son affichage. Remplacer ses modifications par les vôtres ?</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="623"/>
@@ -5934,7 +5934,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="690"/>
         <source>FlyPath shows no survey area nor take-off area: plan the mission in FlyPath first.</source>
-        <translation>FlyPath n&apos;affiche ni zone de levé ni zone de décollage : préparer d&apos;abord la mission dans FlyPath.</translation>
+        <translation>FlyPath n&apos;affiche ni zone à survoler ni zone de décollage : préparer d&apos;abord la mission dans FlyPath.</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="707"/>
@@ -5994,7 +5994,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="906"/>
         <source>It is in a shared library: it will be deleted for everyone.</source>
-        <translation>Il est dans une bibliothèque partagée : il sera supprimé pour tout le monde.</translation>
+        <translation>Elle est dans une bibliothèque partagée : elle sera supprimée pour tout le monde.</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="909"/>
@@ -6039,7 +6039,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="377"/>
         <source>Days planned for the next flights, and the procedures of the zone with by when to ask them</source>
-        <translation>Jours prévus pour les prochains vols, et les démarches de la zone avec avant quand les demander</translation>
+        <translation>Jours prévus pour les prochains vols, et les démarches de la zone avec la date limite pour les demander</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="533"/>
@@ -6074,7 +6074,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zones_page.py" line="605"/>
         <source>Crossing it: {}</source>
-        <translation>La traversent : {}</translation>
+        <translation>Ce qui la traverse : {}</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="426"/>
@@ -6311,7 +6311,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/pilots_page.py" line="338"/>
         <source>This pilot was changed by someone else since it was shown. Overwrite their changes with yours?</source>
-        <translation>Ce télépilote a été modifié par quelqu&apos;un d&apos;autre depuis son affichage. Écraser ses modifications par les vôtres ?</translation>
+        <translation>Ce télépilote a été modifié par quelqu&apos;un d&apos;autre depuis son affichage. Remplacer ses modifications par les vôtres ?</translation>
     </message>
     <message>
         <location filename="../../gui/pilots_page.py" line="348"/>
@@ -6444,7 +6444,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/zone_procedures.py" line="140"/>
         <source>Dates: typed ({}) or chosen in the calendar. When: by when to ask it, from the first day of the flights</source>
-        <translation>Dates : à saisir ({}) ou à choisir dans le calendrier. Quand : avant quand la demander, depuis le premier jour des vols</translation>
+        <translation>Dates : à saisir ({}) ou à choisir dans le calendrier. Quand : date limite pour la demander, comptée depuis le premier jour des vols</translation>
     </message>
     <message>
         <location filename="../../gui/zone_procedures.py" line="322"/>
@@ -6487,7 +6487,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/exclusion_dialog.py" line="113"/>
         <source>Margin of your own beyond the minimums: wind, failures, return to home, latencies (DSAC guide of the specific category, § 22.3)</source>
-        <translation>Marge à vous au-delà des minimums : vent, pannes, retour automatique, latences (guide de la DSAC sur la catégorie spécifique, § 22.3)</translation>
+        <translation>Marge à vous au-delà des minimums : vent, pannes, retour automatique, latences (guide de la DSAC sur la catégorie Spécifique, § 22.3)</translation>
     </message>
     <message>
         <location filename="../../gui/exclusion_dialog.py" line="119"/>
@@ -6699,7 +6699,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/field_page.py" line="66"/>
         <source>What you need without network: layers of the map, elevation models, data to keep.</source>
-        <translation>De quoi travailler sans réseau : couches de la carte, modèles de terrain, données à garder.</translation>
+        <translation>De quoi travailler sans réseau : couches de la carte, modèles d&apos;altitude, données à garder.</translation>
     </message>
 </context>
 <context>
@@ -6900,7 +6900,7 @@ Cette version : modifiée le {} par {}.</translation>
     <message>
         <location filename="../../gui/mission_bar.py" line="844"/>
         <source>It is in a shared library: it will be deleted for everyone.</source>
-        <translation>Il est dans une bibliothèque partagée : il sera supprimé pour tout le monde.</translation>
+        <translation>Elle est dans une bibliothèque partagée : elle sera supprimée pour tout le monde.</translation>
     </message>
     <message>
         <location filename="../../gui/mission_bar.py" line="847"/>
