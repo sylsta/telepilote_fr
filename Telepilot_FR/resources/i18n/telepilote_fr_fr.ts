@@ -2809,6 +2809,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>First steps…</source>
         <translation>Premiers pas…</translation>
     </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="669"/>
+        <source>A mission is open: its place is not changed (&quot;Use&quot; does it).</source>
+        <translation>Une mission est ouverte : son lieu n’est pas modifié (« Utiliser » le fait).</translation>
+    </message>
 </context>
 <context>
     <name>WindPage</name>

@@ -3,13 +3,16 @@
 """The panel, its placement next to FlyPath, menus and toolbar."""
 
 from qgis.core import QgsSettings
+from qgis.core import QgsProject
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QDockWidget
 
 from Telepilot_FR.__about__ import __title__
+from Telepilot_FR.core import exclusion
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.mission import Mission
 from Telepilot_FR.core.pilot import Pilot
+from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.gui import style
 from Telepilot_FR.Telepilot_FR_main import (
     FLYPATH_DOCK,
@@ -163,3 +166,37 @@ def test_menu_toolbar_and_unload(iface):
     assert iface.toolbar_actions == []
     assert submenu.menu().actions() == []
     assert plugin.dock is None
+
+
+def test_the_mission_follows_the_only_ticked_zone(iface, personal_root):
+    """One box left ticked: place, drone and category of the mission; a saved
+    mission is left as it is."""
+    library = preferences.personal_library()
+    card = Drone(name="Neo")
+    library.drone_store().save(card)
+    square = [(3.87, 43.61), (3.88, 43.61), (3.88, 43.62), (3.87, 43.62)]
+    vines = FlightZone(name="Vines", outline=square, category="A3")
+    vines.exclusion = exclusion.plan("A2", card, 50.0)
+    pond = FlightZone(name="Pond", outline=square, category="A3")
+    for zone in (vines, pond):
+        library.zone_store().save(zone)
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    zones_tab, mission = plugin.zones_page, plugin.zone_page
+    try:
+        zones_tab.reload_libraries()
+        boxes = {zone.name: item for item, zone in zones_tab._items()}
+        boxes["Pond"].setCheckState(0, qenum(Qt, "CheckState.Unchecked"))
+        assert mission.picker.zone().id == vines.id
+        assert mission.header.drone().id == card.id
+        assert mission.header.category() == "A2"
+
+        # A saved mission keeps its place.
+        mission.missions.current = Mission(name="Saved")
+        boxes["Pond"].setCheckState(0, qenum(Qt, "CheckState.Checked"))
+        boxes["Vines"].setCheckState(0, qenum(Qt, "CheckState.Unchecked"))
+        assert mission.picker.zone().id == vines.id
+        assert "not changed" in zones_tab.status_label.text()
+    finally:
+        plugin.unload()
+        QgsProject.instance().clear()  # the layers of the zones

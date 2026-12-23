@@ -217,6 +217,8 @@ class ZonesPage(QWidget):
     pointRequested = pyqtSignal(object)  # noqa: N815
     #: Use the zone at the Mission tab (its polygon).
     areaRequested = pyqtSignal(object)  # noqa: N815
+    #: The user left one box, and one only, ticked: the Mission tab follows.
+    soleZoneTicked = pyqtSignal(object)  # noqa: N815
 
     def __init__(
         self,
@@ -783,6 +785,7 @@ class ZonesPage(QWidget):
         if shown != (zone.id not in preferences.hidden_zones()):
             self._set_shown({zone.id: shown})
             self._frame_ticked()
+            self._announce_sole()
 
     def _tick_all(self) -> None:
         """Every zone listed ticked, or none if they all were."""
@@ -792,6 +795,15 @@ class ZonesPage(QWidget):
         self._set_shown({zone.id: shown for zone in listed})
         self._update_all_check()
         self._frame_ticked()
+        self._announce_sole()
+
+    def _announce_sole(self) -> None:
+        """Tell the only ticked zone, listed or not (after a tick of the
+        user, never when the list is only read again)."""
+        hidden = preferences.hidden_zones()
+        ticked = [zone for _item, zone in self._items() if zone.id not in hidden]
+        if len(ticked) == 1:
+            self.soleZoneTicked.emit(ticked[0])
 
     def _update_all_check(self) -> None:
         hidden = preferences.hidden_zones()

@@ -64,6 +64,16 @@ The choice is yours: it is remembered on your computer, and changes nothing in
 the libraries. A new zone is ticked, as is the zone chosen for the mission or
 the one asked for with **Zoom**.
 
+### One zone ticked: the mission follows
+
+When you leave **one zone only ticked**, it becomes the place of the
+[mission](verification.md) being prepared (its polygon, or its take-off point
+without outline), without leaving the tab. The mission takes the drone and the
+category of its [third-party exclusion](#third-party-exclusion) (otherwise its
+planned category, the drone unchanged) and its next planned day. What you
+change afterwards is kept as long as the zone of the mission stays the same. A
+saved mission that is open is not changed: use **Use** to change its place.
+
 ## Outline and take-off points
 
 - **Edit the outline**: the outline goes to a temporary layer, in editing

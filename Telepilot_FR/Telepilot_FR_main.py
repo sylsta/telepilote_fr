@@ -242,6 +242,7 @@ class TelepiloteFrPlugin:
         self.zone_page.picker.changed.connect(lambda: self._show_mission_zone())
         self.zones_page.pointRequested.connect(self._use_zone_point)
         self.zones_page.areaRequested.connect(self._use_zone_area)
+        self.zones_page.soleZoneTicked.connect(self._follow_zone)
         self._zones_changed()
         # "<New drone>" and "<New pilot>" of the mission: the forms of the Team
         # tab, the mission staying in view.
@@ -659,6 +660,25 @@ class TelepiloteFrPlugin:
         """The polygon of a flight zone at the Mission tab."""
         if self.zone_page.picker.set_zone(zone):
             self.dock.show_page(self.zone_page)
+
+    def _follow_zone(self, zone) -> None:
+        """The only zone ticked in the Flight zones tab becomes the place of
+        the mission being prepared, without leaving the tab. A saved mission
+        is left as it is: ticking a zone to look at it must not change it."""
+        status = self.zones_page.status_label
+        kept = self.tr('A mission is open: its place is not changed ("Use" does it).')
+        if status.text() == kept:
+            status.setText("")
+        picker = self.zone_page.picker
+        current = picker.zone()
+        if current is not None and current.id == zone.id:
+            return  # what was changed by hand since is kept
+        if self.zone_page.missions.current is not None:
+            status.setText(kept)
+        elif zone.has_outline:
+            picker.set_zone(zone)
+        elif zone.takeoff() is not None:
+            picker.set_takeoff(zone)
 
     def _show_mission_zone(self) -> None:
         """A flight zone newly chosen for the mission is drawn, even if it was

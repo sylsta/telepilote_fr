@@ -69,6 +69,17 @@ Le choix est le vôtre : il est mémorisé sur votre poste, sans rien changer
 dans les bibliothèques. Une zone nouvelle est cochée, comme la zone choisie
 pour la mission ou celle que vous demandez avec **Zoomer**.
 
+### Une seule zone cochée : la mission la suit
+
+Quand vous ne laissez **qu'une zone cochée**, elle devient le lieu de la
+[mission](verification.md) en préparation (son polygone, ou son point de
+décollage sans contour), sans changer d'onglet. La mission prend le drone et la
+catégorie de son [exclusion des tiers](#exclusion-des-tiers) (sinon sa
+catégorie envisagée, le drone ne changeant pas) et son prochain jour prévu. Ce
+que vous modifiez ensuite est gardé tant que la zone de la mission reste la
+même. Une mission enregistrée, ouverte, n'est pas modifiée : utilisez
+**Utiliser** pour changer son lieu.
+
 ## Contour et points de décollage
 
 - **Modifier le contour** : le contour passe dans une couche temporaire,

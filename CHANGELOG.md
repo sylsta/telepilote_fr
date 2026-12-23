@@ -95,5 +95,6 @@ Added: Flight zones: a box for each zone shows or hides it on the map, which fra
 Changed: Flight zones: the third-party exclusion has its own line under the description of the zone, with its button, instead of an entry in the ⋯ menu
 Changed: Third-party exclusion dialog: the DSAC guide of the specific category is always listed in the sources, under its full title
 Changed: Third-party exclusion dialog: the sources are listed one a line under "Sources:"
+Changed: Flight zones: a single ticked zone becomes the place of the mission being prepared, with the drone and category of its third-party exclusion
 
 <!-- --8<-- [end:changes] -->

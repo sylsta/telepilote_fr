@@ -344,15 +344,23 @@ class MissionHeader(QWidget):
 
     def use_zone(self, zone) -> None:
         """The flight zone of the place (or None): when it is another one, its
-        next day planned and its category are taken."""
+        next day planned is taken, with the drone and the category of its
+        third-party exclusion, or else its planned category."""
         zone_id = zone.id if zone is not None else ""
         if zone_id == self._zone_id:
             return
         self._zone_id = zone_id
         if zone is None:
             return
-        if zone.category and zone.category != self.category():
-            self._select_category(zone.category)
+        plan = zone.exclusion
+        # The drone first: the category follows its class until one is set.
+        if plan is not None and plan.drone_id:
+            index = self.drone_combo.findData(plan.drone_id)
+            if index >= 0:  # in the libraries of this computer
+                self.drone_combo.setCurrentIndex(index)
+        category = (plan.category if plan is not None else "") or zone.category
+        if category:
+            self._select_category(category)
             self._category_chosen = True
         planned = next_day(zone.planned_from, zone.planned_to, date.today())
         if planned is not None:
