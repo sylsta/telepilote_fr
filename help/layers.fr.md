@@ -24,15 +24,32 @@ des couches de QGIS, et la page est dans ses propriétés (*Métadonnées*,
 *Liens*). La fenêtre *À propos* (**?**) liste toutes les sources. L'estompage et les
 courbes de niveau n'en ont pas : leur producteur n'a pas de page dédiée.
 
-Les couches vont dans le groupe **Télépilote FR** en haut de l'arbre des
-couches, dans un sous-groupe par thème : *Réglementation*, *Espaces
-protégés*, *Population et sites sensibles*, *Obstacles et bâtiments*, *RTK et géodésie*, *Cadastre et Limites administratives*, *Relief* et *Fonds de carte*,
-de haut en bas, pour que la réglementation et les obstacles restent
-visibles au-dessus des fonds. La page présente les thèmes dans le même
-ordre, **repliés** : la flèche déplie un thème, et le nombre à côté de son nom,
-« (2/6) », dit combien de ses couches sont cochées. Un sous-groupe est créé
-avec sa première couche ; vous pouvez le renommer ou le déplacer, il reste utilisé pour les
-couches ajoutées ensuite.
+La page présente les thèmes **repliés** : la flèche déplie un thème, et le
+nombre à côté de son nom, « (2/6) », dit combien de ses couches sont cochées.
+
+### Où vont les couches dans le projet
+
+Dans l'arbre des couches de QGIS, ce qui est en haut cache ce qui est en
+dessous. La place d'une couche dépend donc de ce qu'elle est, pas du moment
+où vous l'ajoutez. De haut en bas :
+
+1. **ce que vous préparez** : [zones de vol](zones.md), zone hors ligne,
+   carnet de vol, [météo](weather.md) ;
+2. **les données à consulter**, dans le groupe **Télépilote FR**, un
+   sous-groupe par thème : *Réglementation*, *Espaces protégés*, *Population
+   et sites sensibles*, *Obstacles et bâtiments*, *RTK et géodésie*,
+   *Cadastre et Limites administratives* ;
+3. **vos propres couches** ;
+4. **ce qui recouvre toute la carte**, dans le groupe **Télépilote FR –
+   Fonds**, en bas du projet : *Modèles téléchargés*, *Relief*, *Fonds de
+   carte*. Si le bas de votre projet contient déjà des fonds de carte en
+   ligne, le groupe se place juste au-dessus d'eux.
+
+Le groupe de FlyPath reste tout en haut : FlyPath l'y remet lui-même.
+
+Un groupe est créé avec sa première couche. Vous pouvez le renommer ou le
+déplacer, même dans un autre groupe : il reste utilisé pour les couches
+ajoutées ensuite. Une couche déjà dans le projet n'est jamais déplacée.
 
 Quand le projet est **vide**, il passe d'abord dans la projection française
 RGF93 v1 / Lambert-93 (EPSG:2154) et la carte est cadrée sur la France

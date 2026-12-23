@@ -9,7 +9,8 @@ from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsRectangle
 from qt_helpers import destroy
 
 from Telepilot_FR.core import lidar
-from Telepilot_FR.gui.download_page import DownloadPage, downloads_group
+from Telepilot_FR.gui import layer_tree
+from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.lidar_download import LidarDownloadTask
 from Telepilot_FR.toolbelt import preferences
 
@@ -142,7 +143,7 @@ def test_task_point_clouds_written_to_files(qgis_app, tmp_path):
     assert task.result.failed == [("0771_6280.copc.laz", "timeout")]
 
 
-def test_task_bd_topo_into_one_geopackage(qgis_app, tmp_path):
+def test_task_bd_topo_into_one_geopackage(page, project, tmp_path):
     # Each BD TOPO layer of the catalogue becomes a table of one file; a
     # layer whose service fails is reported. No index, no tiles.
     from qgis.core import QgsFeature, QgsGeometry, QgsPointXY, QgsVectorLayer
@@ -178,6 +179,14 @@ def test_task_bd_topo_into_one_geopackage(qgis_app, tmp_path):
     assert len(tables) == len(lidar.BD_TOPO_IDS) - 1
     buildings = QgsVectorLayer(f"{gpkg}|layername=buildings", "b", "ogr")
     assert buildings.isValid() and buildings.featureCount() == 1
+    # In the project, with the data of their theme rather than the models,
+    # the lines and the points above the buildings.
+    page.add_to_project(record)
+    group = layer_tree.find(project, "obstacles")
+    names = [node.name() for node in group.children()]
+    assert names[0] == "Power lines – Topo" and "Buildings – Topo" in names
+    assert names.index("Aerodromes – Topo") > names.index("Buildings – Topo")
+    assert layer_tree.find(project, layer_tree.MODELS) is None
 
 
 def test_task_index_failed_or_cancelled(qgis_app, tmp_path):
@@ -238,7 +247,7 @@ def test_page_estimate_download_add_delete(page, project, tmp_path, monkeypatch)
     task._pause = 0
     assert _run(task)
     # Added to the project (ticked by default), listed on the page.
-    group = project.layerTreeRoot().findGroup(downloads_group())
+    group = layer_tree.find(project, layer_tree.MODELS)
     assert group is not None and len(group.findLayers()) == 1
     assert page.downloads_tree.topLevelItemCount() == 1
     assert page.selected_download().name == "Montpellier"

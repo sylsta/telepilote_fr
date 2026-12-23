@@ -24,6 +24,7 @@ from qgis.core import (
     QgsVectorLayer,
 )
 
+from Telepilot_FR.gui import layer_tree
 from Telepilot_FR.gui.layer_loader import find_by_property
 
 #: Custom property of the layer.
@@ -59,7 +60,7 @@ def show(project, rect: QgsRectangle, name: str, colour) -> QgsVectorLayer:
         )
         with _without_marking(project):
             project.addMapLayer(layer, False)
-            project.layerTreeRoot().insertLayer(0, layer)
+            layer_tree.insert_layer(project, layer, layer_tree.OFFLINE_AREA)
     feature = QgsFeature()
     feature.setGeometry(QgsGeometry.fromRect(rect))
     provider = layer.dataProvider()

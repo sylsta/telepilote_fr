@@ -60,7 +60,7 @@ from qgis.PyQt.QtGui import QColor
 
 from Telepilot_FR.core import exclusion, map_files, zone_export
 from Telepilot_FR.core.zone import FlightZone, Takeoff
-from Telepilot_FR.gui import map_layers
+from Telepilot_FR.gui import layer_tree, map_layers
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.layer_loader import find_by_property, prepare_empty_project
 from Telepilot_FR.gui.layer_styles import fill_symbol, halo
@@ -264,17 +264,8 @@ def layer_name(kind: str) -> str:
 
 
 def _group(project):
-    """The group *Flight zones*, made once at the top of the layer tree."""
-    root = project.layerTreeRoot()
-    group = next(
-        (g for g in root.findGroups() if g.customProperty(LAYER_PROPERTY)), None
-    )
-    if group is None:
-        group = root.insertGroup(
-            0, QCoreApplication.translate("ZoneMap", "Flight zones")
-        )
-        group.setCustomProperty(LAYER_PROPERTY, True)
-    return group
+    """The group *Flight zones*, made once (gui/layer_tree.py)."""
+    return layer_tree.group(project, layer_tree.ZONES)
 
 
 def _style_outlines(layer) -> None:

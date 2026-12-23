@@ -43,9 +43,11 @@ d'activité) dans un seul GeoPackage, ajoutées au projet avec leurs styles
    téléchargé.
 
 Les dalles de chaque modèle sont assemblées en un raster virtuel (`.vrt`),
-une couche par modèle (les nuages de points : une couche par dalle), ajoutée au projet dans un groupe *Télépilote FR –
-modèles d'altitude* si *Ajouter au projet à la fin* est coché. Les dalles pas encore
-publiées sont signalées.
+une couche par modèle (les nuages de points : une couche par dalle). Si
+*Ajouter au projet à la fin* est coché, elles vont dans le groupe *Modèles
+téléchargés*, [en bas du projet](layers.md#ou-vont-les-couches-dans-le-projet),
+et les couches de la BD TOPO avec les données de leur thème. Les dalles pas
+encore publiées sont signalées.
 
 Les téléchargements sont listés sous le cadre, du plus récent au plus
 ancien, et gardés dans votre bibliothèque personnelle (dossier

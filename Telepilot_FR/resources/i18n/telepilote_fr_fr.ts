@@ -3401,11 +3401,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Impossible de supprimer le téléchargement {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/download_page.py" line="86"/>
-        <source>Télépilote FR – elevation models</source>
-        <translation>Télépilote FR – modèles d&apos;altitude</translation>
-    </message>
-    <message>
         <location filename="../../gui/download_page.py" line="97"/>
         <source>RGE ALTI 1 m</source>
         <translation>RGE ALTI 1 m</translation>
@@ -7191,6 +7186,19 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/first_steps.py" line="251"/>
         <source>Add a pilot…</source>
         <translation>Ajouter un télépilote…</translation>
+    </message>
+</context>
+<context>
+    <name>LayerTree</name>
+    <message>
+        <location filename="../../gui/layer_tree.py" line="109"/>
+        <source>Downloaded models</source>
+        <translation>Modèles téléchargés</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layer_tree.py" line="110"/>
+        <source>Télépilote FR – Background</source>
+        <translation>Télépilote FR – Fonds</translation>
     </message>
 </context>
 </TS>

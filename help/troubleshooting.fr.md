@@ -109,6 +109,14 @@ les couches BD TOPO de l'onglet [Couches](layers.md). « Lecture
 impossible » signifie que la Géoplateforme n'a pas répondu : recherchez à
 nouveau plus tard.
 
+## Un fond de carte cache mes zones ou mes couches
+
+Dans l'arbre des couches, ce qui est en haut cache ce qui est en dessous.
+Les fonds de carte ajoutés avant la version 0.3.1 pouvaient se retrouver
+au-dessus. Une couche déjà dans le projet n'est jamais déplacée : faites
+glisser le sous-groupe *Fonds de carte* tout en bas de l'arbre, il y reste et
+sert aux fonds ajoutés ensuite.
+
 ## Les couches des zones sont introuvables à l'ouverture d'un projet
 
 Le fichier des couches est resté dans le dossier de l'extension d'un autre

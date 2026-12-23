@@ -20,7 +20,7 @@ from qt_helpers import destroy
 from sia_data import NAME, raw_dataset
 
 from Telepilot_FR.core import layer_catalog as catalog
-from Telepilot_FR.gui import layer_loader, sia_files
+from Telepilot_FR.gui import layer_loader, layer_tree, sia_files
 from Telepilot_FR.gui import layers_page as page_module
 from Telepilot_FR.gui.layers_page import KEY_CHECKED, LayersPage, sia_folder
 from Telepilot_FR.toolbelt.compat import qenum
@@ -57,17 +57,17 @@ def _zip(tmp_path):
 
 
 def _tree(project):
-    """``[(theme, [layer ids]), ...]`` of the Télépilote FR group, top first."""
-    group = project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME)
+    """``[(theme, [layer ids]), ...]`` of the project, top first."""
     return [
         (
-            subgroup.customProperty(layer_loader.THEME_PROPERTY),
+            subgroup.customProperty(layer_tree.THEME_PROPERTY),
             [
                 child.layer().customProperty(layer_loader.LAYER_ID_PROPERTY)
                 for child in subgroup.children()
             ],
         )
-        for subgroup in group.children()
+        for subgroup in project.layerTreeRoot().findGroups(True)
+        if subgroup.customProperty(layer_tree.THEME_PROPERTY)
     ]
 
 
@@ -116,11 +116,14 @@ def test_add_layers_in_theme_subgroups(page, project):
         ("obstacles", ["power_lines", "buildings"]),
         ("base", ["plan_ign"]),
     ]
-    group = project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME)
-    assert [g.name() for g in group.children()] == [
-        "Obstacles and buildings",
-        "Base maps",
+    # The data at the top, what covers the map at the bottom.
+    root = project.layerTreeRoot()
+    assert [g.name() for g in root.children()] == [
+        "Télépilote FR",
+        "Télépilote FR – Background",
     ]
+    group = layer_tree.find(project, layer_tree.DATA)
+    assert [g.name() for g in group.children()] == ["Obstacles and buildings"]
     buildings = layer_loader.layer_ids_in(project)["buildings"]
     assert buildings.hasScaleBasedVisibility()
     assert buildings.minimumScale() == 10_000
@@ -190,7 +193,7 @@ def test_failed_layer_is_reported(page, project):
     page.set_checked(["plan_ign"])
     report = page.add_checked()
     assert report.failed and not report.added
-    assert project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME) is None
+    assert not project.layerTreeRoot().children()
 
 
 def test_selection_buttons(page, project):
@@ -200,14 +203,14 @@ def test_selection_buttons(page, project):
     page.select_none_button.click()
     assert page.checked_ids() == []
     # Only ticks: nothing is added to the project.
-    assert project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME) is None
+    assert not project.layerTreeRoot().children()
     # The empty selection is remembered.
     again = LayersPage(factory=fake_factory)
     assert again.checked_ids() == []
     destroy(again)
     page.select_default_button.click()
     assert page.checked_ids() == catalog.flight_prep_ids()
-    assert project.layerTreeRoot().findGroup(layer_loader.GROUP_NAME) is None
+    assert not project.layerTreeRoot().children()
     assert page.select_all_button.toolTip() == "Select all"
     for button in (
         page.select_all_button,

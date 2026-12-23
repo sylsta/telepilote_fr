@@ -10,6 +10,12 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
+## 0.3.1 - 2026-12-23
+
+Fixed: a base map, a relief or a downloaded model no longer hides the flight zones, the FlyPath route or the layers of the user, whatever the order in which they are added: they go to the bottom of the project, in the group "Télépilote FR – Background" (projects already made are left as they are)
+Fixed: a group renamed or moved into another group is found again, instead of a second one being made
+Changed: the downloaded layers of the BD TOPO go with the data of their theme
+
 ## 0.3.0 - 2026-12-23
 
 Added: First steps, a window opened once when no drone and no remote pilot is registered: the library of the team found in Nextcloud, added in one click, then the pilot and the drone; also in the menu of the "?" button

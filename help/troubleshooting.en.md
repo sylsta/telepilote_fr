@@ -101,6 +101,13 @@ Narrow the rings or the zone, or look at the BD TOPO layers of the
 [Layers](layers.md) tab on the map. "Could not be read" means the
 Géoplateforme did not answer: search again later.
 
+## A base map hides my zones or my layers
+
+In the layer tree, what is higher hides what is lower. The base maps added
+before version 0.3.1 could end up on top. A layer already in the project is
+never moved: drag the *Base maps* sub-group to the very bottom of the tree;
+it stays there and is used for the base maps added later.
+
 ## The layers of the zones are not found when a project is opened
 
 The file of the layers stayed in the folder of the plugin of another

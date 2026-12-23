@@ -12,8 +12,8 @@ The weather is the one of a point, written at the top of the section: the
 point chosen as the place, the first take-off point of the flight zone, or
 the centre of the area.
 
-All the weather layers are in a **Weather** group of the layer tree, made at
-the top: one click hides them all. You can move it or rename it, the next
+All the weather layers are in a **Weather** group of the layer tree, below
+the flight zones: one click hides them all. You can move it or rename it, the next
 layers still go there. The layers of a project saved before this group stay
 where they are.
 

@@ -85,7 +85,7 @@ from Telepilot_FR.core.annotators import DroneAnnotation
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
-from Telepilot_FR.gui import map_layers, messages, style
+from Telepilot_FR.gui import layer_tree, map_layers, messages, style
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.layer_loader import find_by_property, prepare_empty_project
 from Telepilot_FR.gui.layer_styles import halo
@@ -259,7 +259,7 @@ def show_on_map(
         layer.setCustomProperty(LAYER_PROPERTY, True)
         _style(layer)
         project.addMapLayer(layer, False)
-        project.layerTreeRoot().insertLayer(0, layer)
+        layer_tree.insert_layer(project, layer, layer_tree.FLIGHT_LOG)
         if empty and canvas is not None:
             _frame(canvas, project, records)
     elif not map_layers.point_to(layer, path, TABLE):

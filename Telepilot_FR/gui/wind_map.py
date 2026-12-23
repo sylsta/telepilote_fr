@@ -44,13 +44,12 @@ from qgis.PyQt.QtCore import QCoreApplication
 from qgis.PyQt.QtGui import QColor
 
 from Telepilot_FR.core import wind
+from Telepilot_FR.gui import layer_tree
 from Telepilot_FR.gui.layer_loader import find_by_property
 from Telepilot_FR.gui.layer_styles import halo
 
 #: Custom property marking the wind layer of the plugin in a project.
 LAYER_PROPERTY = "telepilote_fr_wind_map"
-#: Custom property marking the group of the weather layers.
-GROUP_PROPERTY = "telepilote_fr_weather"
 #: Custom property: the limit the classes of the layer were made with.
 LIMIT_PROPERTY = "telepilote_fr_wind_limit"
 
@@ -171,14 +170,7 @@ def weather_group(project):
     """The group *Weather* of the layer tree, holding the arrows and the
     coloured maps (gui/weather_map.py): made once at the top of the tree,
     then found wherever the user moved it and whatever its name."""
-    root = project.layerTreeRoot()
-    group = next(
-        (g for g in root.findGroups(True) if g.customProperty(GROUP_PROPERTY)), None
-    )
-    if group is None:
-        group = root.insertGroup(0, QCoreApplication.translate("WindMap", "Weather"))
-        group.setCustomProperty(GROUP_PROPERTY, True)
-    return group
+    return layer_tree.group(project, layer_tree.WEATHER)
 
 
 def find_layer(project=None):

@@ -22,8 +22,9 @@ from qgis.core import (
 )
 
 from Telepilot_FR.core import lidar, terrain_models
+from Telepilot_FR.gui import layer_tree
 from Telepilot_FR.gui.area_picker import LAMBERT_93
-from Telepilot_FR.gui.download_page import downloads_group, product_title
+from Telepilot_FR.gui.download_page import product_title
 from Telepilot_FR.toolbelt import preferences
 
 
@@ -78,9 +79,7 @@ def layer_of(points, project=None) -> QgsRasterLayer | None:
     )
     if not layer.isValid():
         return None
-    root = project.layerTreeRoot()
-    name = downloads_group()
-    group = root.findGroup(name) or root.insertGroup(0, name)
+    group = layer_tree.group(project, layer_tree.MODELS)
     project.addMapLayer(layer, False)
     # Used for its values: shown, it would hide the map.
     group.addLayer(layer).setItemVisibilityChecked(False)

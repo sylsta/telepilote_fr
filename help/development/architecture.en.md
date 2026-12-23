@@ -90,6 +90,7 @@ Telepilot_FR/
 │   ├── source_indicators.py  info icons of the catalogue layers in the
 │   │                     layer tree
 │   ├── layer_loader.py   adding catalogue layers to the project
+│   ├── layer_tree.py     place of the groups and layers in the project
 │   ├── layer_styles.py   styles of the vector layers
 │   ├── offline.py        offline areas: download task, switch, extents
 │   ├── offline_page.py   the offline section (prepare, list, switch, delete)
@@ -219,9 +220,16 @@ layers always use `restrictToRequestBBOX` (only the extent of the map is
 requested: the Géoplateforme allows 30 requests per second per address).
 Titles and descriptions are marked with `QT_TRANSLATE_NOOP("Layers", …)`.
 
-`gui/layer_loader.py` adds the layers to the *Télépilote FR* group, in
-one sub-group per theme ordered by `GROUP_ORDER` (found again through the
-custom property `telepilote_fr/theme`, even renamed), each in a fixed draw
+`gui/layer_tree.py` decides where everything the plugin adds goes in the
+layer tree, which is also the drawing order: `ORDER` lists the groups and the
+layers without a group from top to bottom, whatever tab makes them and
+whatever the order of the clicks. `group(project, key)` gives a group: the one
+that exists, recognised by a custom property wherever the user moved it and
+whatever its name, or a new one in its place. **No other module calls
+`insertGroup`**, and nothing already in a project is moved.
+
+`gui/layer_loader.py` adds the layers of the catalogue to the group of their
+theme (custom property `telepilote_fr/theme`), each in a fixed draw
 order (vectors above images), sets an empty project to Lambert-93
 (`FRANCE_CRS`; the page then frames `FRANCE_EXTENT` on the map canvas),
 removes the legend of the layers whose service only publishes a

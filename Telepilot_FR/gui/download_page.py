@@ -64,7 +64,7 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import lidar, terrain_models
-from Telepilot_FR.gui import dialogs, layer_loader, messages, style
+from Telepilot_FR.gui import dialogs, layer_loader, layer_tree, messages, style
 from Telepilot_FR.gui.area_picker import AreaPicker
 from Telepilot_FR.gui.layer_styles import apply_labels, apply_style
 from Telepilot_FR.gui.lidar_download import LidarDownloadTask, LidarResult
@@ -76,13 +76,6 @@ from Telepilot_FR.toolbelt.log_handler import (
     WARNING,
     PlgLogger,
 )
-
-
-def downloads_group() -> str:
-    """Group of the layer tree where downloaded models are added."""
-    return QCoreApplication.translate(
-        "DownloadPage", "Télépilote FR – elevation models"
-    )
 
 
 def product_title(product: str) -> str:
@@ -526,15 +519,13 @@ class DownloadPage(QWidget):
 
     def add_to_project(self, record: lidar.Download | None = None) -> list:
         """Add the models of ``record`` (the selected download by default)
-        to the project: one layer per product, its virtual raster, in a
-        group of the layer tree."""
+        to the project: one layer per product, its virtual raster, in the
+        group of the models, and those of the BD TOPO with the data
+        (gui/layer_tree.py)."""
         record = record or self.selected_download()
         if record is None:
             return []
         project = self.project()
-        root = project.layerTreeRoot()
-        name = downloads_group()
-        group = root.findGroup(name) or root.insertGroup(0, name)
         added = []
         # Point clouds: one layer per tile (COPC files are read directly).
         for relative in record.files.get(lidar.POINT_CLOUD, []):
@@ -546,13 +537,14 @@ class DownloadPage(QWidget):
             if not layer.isValid():
                 continue
             project.addMapLayer(layer, False)
-            group.addLayer(layer)
+            layer_tree.group(project, layer_tree.MODELS).addLayer(layer)
             added.append(layer)
         # BD TOPO: one layer per table of the GeoPackage, styled as the
-        # catalogue layer, in the order of the catalogue.
+        # catalogue layer and in the group of its theme, in the order of the
+        # catalogue (each one is put above those of the next ones).
         if record.files.get(lidar.BD_TOPO):
             gpkg = record.path(lidar.BD_TOPO_FILE)
-            for layer_id in lidar.BD_TOPO_IDS:
+            for layer_id in reversed(catalog.draw_order(lidar.BD_TOPO_IDS)):
                 source = catalog.BY_ID[layer_id]
                 layer = QgsVectorLayer(
                     f"{gpkg}|layername={layer_id}",
@@ -565,7 +557,7 @@ class DownloadPage(QWidget):
                 if source.label_field:
                     apply_labels(layer, source.label_field, source.vector_style)
                 project.addMapLayer(layer, False)
-                group.addLayer(layer)
+                layer_tree.group(project, source.theme).insertLayer(0, layer)
                 added.append(layer)
         for product in lidar.ALL_PRODUCTS:
             vrt = record.vrts.get(product)
@@ -576,7 +568,7 @@ class DownloadPage(QWidget):
             if not layer.isValid():
                 continue
             project.addMapLayer(layer, False)
-            group.addLayer(layer)
+            layer_tree.group(project, layer_tree.MODELS).addLayer(layer)
             added.append(layer)
         if added:
             PlgLogger.log(

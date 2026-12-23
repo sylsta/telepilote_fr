@@ -2,14 +2,12 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """Adding the layers of the catalogue to the QGIS project.
 
-The layers go into the group *Télépilote FR*, at the top of the layer
-tree, in one sub-group per theme (*Regulation*, *Obstacles and
-buildings*, *Geodesy and RTK*, *Cadastre*, *Relief*, *Base maps*, in that
-order from the top: :data:`Telepilot_FR.core.layer_catalog.GROUP_ORDER`),
-and inside a sub-group in a fixed order (vectors above images). Sub-groups
-are created when their first layer is added. Each sub-group carries a
-custom property ``telepilote_fr/theme``, so that it is found again even if
-the user renamed it. Each layer carries:
+The layers go into one sub-group per theme (*Regulation*, *Obstacles and
+buildings*… :data:`Telepilot_FR.core.layer_catalog.GROUP_ORDER`), made with
+its first layer: the data in the group *Télépilote FR*, near the top of the
+layer tree, the relief and the base maps in the group of the background, at
+its bottom (gui/layer_tree.py). Inside a sub-group, they are in a fixed order
+(vectors above images). Each layer carries:
 
 * a custom property ``telepilote_fr/layer_id`` with its catalogue
   identifier, so that a layer already in the project is recognised (and
@@ -43,6 +41,7 @@ from qgis.PyQt.QtCore import QCoreApplication
 
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import sia
+from Telepilot_FR.gui import layer_tree
 from Telepilot_FR.gui.layer_styles import (
     apply_labels,
     apply_style,
@@ -50,9 +49,6 @@ from Telepilot_FR.gui.layer_styles import (
     unfold_range_legend,
 )
 from Telepilot_FR.toolbelt import preferences
-
-#: Name of the group of the layer tree (not translated: it names the plugin).
-GROUP_NAME = "Télépilote FR"
 
 #: Custom property holding the catalogue identifier of a layer.
 LAYER_ID_PROPERTY = "telepilote_fr/layer_id"
@@ -64,9 +60,6 @@ FRANCE_CRS = "EPSG:2154"
 #: Extent of metropolitan France (Corsica included) in Lambert-93, with a
 #: small margin: what the map shows when layers go into an empty project.
 FRANCE_EXTENT = (99_000.0, 6_040_000.0, 1_243_000.0, 7_111_000.0)
-
-#: Custom property holding the theme key of a sub-group.
-THEME_PROPERTY = "telepilote_fr/theme"
 
 
 def title_of(source: catalog.LayerSource) -> str:
@@ -201,42 +194,6 @@ def _prepare(layer, source: catalog.LayerSource) -> None:
     _describe(layer, source)
 
 
-def _group(project):
-    """The *Télépilote FR* group, created at the top of the tree if needed."""
-    root = project.layerTreeRoot()
-    group = root.findGroup(GROUP_NAME)
-    if group is None:
-        group = root.insertGroup(0, GROUP_NAME)
-    return group
-
-
-def _theme_title(theme: str) -> str:
-    """Translated title of a theme key."""
-    title = dict(catalog.THEMES)[theme]
-    return QCoreApplication.translate(catalog.CONTEXT, title)
-
-
-def _theme_group(group, theme: str):
-    """The sub-group of ``theme`` in ``group``, created in its place.
-
-    Sub-groups are ordered by :data:`GROUP_ORDER`; anything else the user
-    put in the group (layers, groups of their own) keeps its place on top.
-    """
-    for child in group.children():
-        if child.customProperty(THEME_PROPERTY) == theme:
-            return child
-    rank = catalog.GROUP_ORDER.index(theme)
-    position = 0
-    for index, child in enumerate(group.children()):
-        other = child.customProperty(THEME_PROPERTY)
-        if other in catalog.GROUP_ORDER and catalog.GROUP_ORDER.index(other) > rank:
-            break
-        position = index + 1
-    subgroup = group.insertGroup(position, _theme_title(theme))
-    subgroup.setCustomProperty(THEME_PROPERTY, theme)
-    return subgroup
-
-
 def _position(group, layer_id: str) -> int:
     """Where to insert ``layer_id`` in its sub-group, in the draw order.
 
@@ -345,7 +302,6 @@ def add_layers(
         if canvas is not None:
             frame_france(canvas)
         report.framed_france = True
-    group = None
     for layer_id in catalog.draw_order(ids):
         source = catalog.BY_ID[layer_id]
         if layer_id in present:
@@ -372,8 +328,7 @@ def add_layers(
         if effective is not None:
             report.sia_status = sia.status(effective, date.today())
         project.addMapLayer(layer, False)
-        group = group or _group(project)
-        subgroup = _theme_group(group, source.theme)
+        subgroup = layer_tree.group(project, source.theme)
         node = subgroup.insertLayer(_position(subgroup, layer_id), layer)
         if source.kind in (catalog.WMTS, catalog.WMS, catalog.XYZ):
             # The legend of an image layer is a large picture from the

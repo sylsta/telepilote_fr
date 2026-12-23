@@ -23,16 +23,33 @@ page is in its properties (*Metadata*, *Links*). The *About* window (**?**) list
 the sources. The hillshade and the contour lines have none: their producer
 has no page of its own for them.
 
-The layers go into the **Télépilote FR** group at the top of the layer
-tree, in one sub-group per theme: *Regulation*, *Protected areas*,
-*Population and sensitive sites*, *Obstacles and buildings*,
-*RTK and geodesy*, *Cadastre and administrative boundaries*, *Relief* and *Base maps*, from the top down,
-so that the regulation and the obstacles stay visible above the base maps.
-The page lists the themes in the same order, **folded**: the arrow unfolds a
-theme, and the number beside its name, "(2/6)", tells how many of its layers
-are ticked.
-A sub-group is created with its first layer; you can rename or move it,
-it is still used for the layers added later.
+The page lists the themes **folded**: the arrow unfolds a theme, and the
+number beside its name, "(2/6)", tells how many of its layers are ticked.
+
+### Where the layers go in the project
+
+In the layer tree of QGIS, what is higher hides what is lower. The place of a
+layer therefore depends on what it is, not on when you add it. From the top
+down:
+
+1. **what you prepare**: [flight zones](zones.md), offline area, flight log,
+   [weather](weather.md);
+2. **the data to read**, in the **Télépilote FR** group, one sub-group per
+   theme: *Regulation*, *Protected areas*, *Population and sensitive sites*,
+   *Obstacles and buildings*, *RTK and geodesy*, *Cadastre and administrative
+   boundaries*;
+3. **your own layers**;
+4. **what covers the whole map**, in the **Télépilote FR – Background**
+   group, at the bottom of the project: *Downloaded models*, *Relief*, *Base
+   maps*. If the bottom of your project already holds online base maps, the
+   group goes just above them.
+
+The group of FlyPath stays at the very top: FlyPath puts it back there
+itself.
+
+A group is created with its first layer. You can rename it or move it, even
+into another group: it is still used for the layers added later. A layer
+already in the project is never moved.
 
 When the project is **empty**, it is first set to the French projection
 RGF93 v1 / Lambert-93 (EPSG:2154) and the map to metropolitan France, and

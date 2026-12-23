@@ -38,8 +38,10 @@ areas) into one GeoPackage, added to the project with their styles
    a time; **Cancel the download** removes what was already downloaded.
 
 The tiles of each model are assembled into a virtual raster (`.vrt`), one
-layer per model (the point clouds: one layer per tile), added to the project in a *Télépilote FR – elevation
-models* group when *Add to the project when done* is ticked. The tiles not
+layer per model (the point clouds: one layer per tile). When *Add to the
+project when done* is ticked, they go in the *Downloaded models* group, [at
+the bottom of the project](layers.md#where-the-layers-go-in-the-project), and
+the layers of the BD TOPO with the data of their theme. The tiles not
 published yet are reported.
 
 The downloads are listed under the frame, newest first, and kept in your

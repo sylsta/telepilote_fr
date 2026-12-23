@@ -13,7 +13,7 @@ comme lieu, le premier point de décollage de la zone de vol, ou le centre de
 la zone.
 
 Toutes les couches météo sont rangées dans un groupe **Météo** de l'arbre des
-couches, créé en haut : un clic les masque toutes. Vous pouvez le déplacer ou
+couches, sous les zones de vol : un clic les masque toutes. Vous pouvez le déplacer ou
 le renommer, les couches suivantes y vont quand même. Les couches d'un projet
 enregistré avant ce groupe restent où elles sont.
 
