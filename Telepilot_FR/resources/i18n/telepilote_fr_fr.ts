@@ -6269,6 +6269,16 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>What crosses it: not searched yet</source>
         <translation>Ce qui la traverse : pas encore recherché</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="745"/>
+        <source>Missions: {}</source>
+        <translation>Missions : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="752"/>
+        <source>(and {} more)</source>
+        <translation>(et {} de plus)</translation>
+    </message>
 </context>
 <context>
     <name>LayerFeatureDialog</name>

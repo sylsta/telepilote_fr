@@ -1043,6 +1043,30 @@ class MissionBar(QWidget):
         self._data = kept  # written when the copy is saved
         self.opened.emit()  # the data are shown
 
+    def of_zone(self, zone_id: str) -> list[Mission]:
+        """Every mission of the libraries whose place is this flight zone (or
+        a take-off point of it), those to come first."""
+        found = [
+            e.item
+            for e, _lib in self._entries
+            if e.ok
+            and not e.is_conflict
+            and e.item.place is not None
+            and e.item.place.zone_id == zone_id
+        ]
+        return missions.sort_missions(found, self._today())
+
+    def open_by_id(self, mission_id: str) -> bool:
+        """Open this mission, the changes of the one open offered to be saved;
+        False if it is not there or the one open could not be left."""
+        self.refresh()
+        if self.current is not None and self.current.id == mission_id:
+            return True
+        entry = next(
+            (e for e, _lib in self._entries if e.ok and e.item.id == mission_id), None
+        )
+        return entry is not None and self._leave() and self.open(entry.path)
+
     def repeat(self, mission_id: str) -> list[str] | None:
         """Prepare again a mission already flown: a copy of it.
 

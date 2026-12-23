@@ -53,6 +53,10 @@ for its next flights and its procedures with their deadlines (see
 [third-party exclusion](#third-party-exclusion) with what crosses it.
 **Procedures…**, next to **Edit…**, opens the procedures.
 
+Below, **Missions** lists those prepared for this zone (or one of its take-off
+points) in the libraries, the next ones first; a click on a name opens the
+mission in the Mission tab.
+
 ### The zones shown on the map
 
 Each zone has a **box**: ticked, it is shown on the map (outline, take-off

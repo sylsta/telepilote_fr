@@ -57,6 +57,10 @@ ses démarches avec leurs échéances (voir
 [exclusion des tiers](#exclusion-des-tiers) avec ce qui la traverse.
 **Démarches…**, à côté de **Modifier…**, ouvre les démarches.
 
+Plus bas, **Missions** liste celles préparées pour cette zone (ou un de ses
+points de décollage) dans les bibliothèques, les prochaines d'abord ; un clic
+sur un nom ouvre la mission dans l'onglet Mission.
+
 ### Les zones affichées sur la carte
 
 Chaque zone a une **case** : cochée, elle est affichée sur la carte (contour,

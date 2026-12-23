@@ -57,6 +57,7 @@ layer *Third-party exclusion* of the group (gui/zone_map.py).
 from __future__ import annotations
 
 import contextlib
+import html
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
@@ -219,6 +220,8 @@ class ZonesPage(QWidget):
     areaRequested = pyqtSignal(object)  # noqa: N815
     #: The user left one box, and one only, ticked: the Mission tab follows.
     soleZoneTicked = pyqtSignal(object)  # noqa: N815
+    #: Open this mission (its identifier) in the Mission tab.
+    missionRequested = pyqtSignal(str)  # noqa: N815
 
     def __init__(
         self,
@@ -439,6 +442,13 @@ class ZonesPage(QWidget):
                 "for a category, a drone and a height"
             )
         )
+        # The missions prepared for the zone (given by set_missions).
+        self._missions_of: Callable | None = None
+        self.missions_label = QLabel()
+        self.missions_label.setWordWrap(True)
+        self.missions_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
+        self.missions_label.hide()
+        self.missions_label.linkActivated.connect(self.missionRequested.emit)
         # The third-party exclusion has its own line under the description:
         # it is checked before flying, and a missing one must be seen.
         self.exclusion_label = QLabel()
@@ -495,6 +505,7 @@ class ZonesPage(QWidget):
         layout.addWidget(self.description_label)
         layout.addWidget(self.exclusion_row)
         layout.addWidget(self.details_label)
+        layout.addWidget(self.missions_label)
         layout.addLayout(geometry_form)
         layout.addLayout(actions)
         layout.addWidget(self.status_label)
@@ -715,6 +726,33 @@ class ZonesPage(QWidget):
         line = self.tr("Crossing it: {}").format(messages.crossing_summary(found))
         return text + "\n" + ("⚠ " if crossed else "") + line, crossed
 
+    #: Missions listed under a zone; the others are counted.
+    MISSIONS_SHOWN = 5
+
+    def set_missions(self, missions_of: Callable) -> None:
+        """``missions_of(zone_id) -> [Mission]`` (Mission tab)."""
+        self._missions_of = missions_of
+        self.show_missions()
+
+    def show_missions(self) -> None:
+        """The missions of the zone selected, each a link that opens it."""
+        zone = self.selected_zone()
+        found = []
+        if zone is not None and self._missions_of is not None:
+            found = self._missions_of(zone.id)
+        lines = []
+        if found:
+            lines.append(html.escape(self.tr("Missions: {}").format(len(found))))
+            lines += [
+                f'<a href="{html.escape(m.id)}">{html.escape(m.name)}</a>'
+                for m in found[: self.MISSIONS_SHOWN]
+            ]
+            rest = len(found) - self.MISSIONS_SHOWN
+            if rest > 0:
+                lines.append(html.escape(self.tr("(and {} more)").format(rest)))
+        self.missions_label.setText("<br>".join(lines))
+        self.missions_label.setVisible(bool(lines))
+
     def _show_details(self, zone: FlightZone | None) -> None:
         """Under the list: description, third-party exclusion, the rest."""
         description = zone.description if zone else ""
@@ -722,6 +760,7 @@ class ZonesPage(QWidget):
         self.description_label.setVisible(bool(description))
         self.details_label.setText(self.details(zone) if zone else "")
         self.exclusion_row.setVisible(zone is not None)
+        self.show_missions()
         if zone is None:
             return
         text, crossed = self.exclusion_text(zone)

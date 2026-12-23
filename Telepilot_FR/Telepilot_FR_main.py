@@ -251,6 +251,10 @@ class TelepiloteFrPlugin:
         self.zone_page.header.newPilotRequested.connect(self._new_pilot)
         # "Mission" or "Missions", after those saved.
         self.zone_page.missions.missionsListed.connect(self._update_mission_title)
+        # The missions of a flight zone, listed under it.
+        self.zones_page.set_missions(self.zone_page.missions.of_zone)
+        self.zone_page.missions.missionsListed.connect(self.zones_page.show_missions)
+        self.zones_page.missionRequested.connect(self._open_mission)
         self._update_mission_title()
         # The pages follow the settings page; other plugins connect to the
         # same signal through Telepilot_FR.api.
@@ -701,6 +705,11 @@ class TelepiloteFrPlugin:
         if zone is not None and self.zones_page.select_zone(zone.id):
             self.dock.show_page(self.zones_page)
             self.zones_page.edit_exclusion()
+
+    def _open_mission(self, mission_id: str) -> None:
+        """A mission listed under a flight zone, at the Mission tab."""
+        if self.zone_page.missions.open_by_id(mission_id):
+            self.dock.show_page(self.zone_page)
 
     def _log_flight(self, report, aircraft, sheet: str) -> None:
         """Show the flight log, on a new flight filled in from checks, or from

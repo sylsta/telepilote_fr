@@ -2,15 +2,14 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """The panel, its placement next to FlyPath, menus and toolbar."""
 
-from qgis.core import QgsSettings
-from qgis.core import QgsProject
+from qgis.core import QgsProject, QgsSettings
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QDockWidget
 
 from Telepilot_FR.__about__ import __title__
 from Telepilot_FR.core import exclusion
 from Telepilot_FR.core.drone import Drone
-from Telepilot_FR.core.mission import Mission
+from Telepilot_FR.core.mission import Mission, Place
 from Telepilot_FR.core.pilot import Pilot
 from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.gui import style
@@ -197,7 +196,18 @@ def test_the_mission_follows_the_only_ticked_zone(iface, personal_root):
         assert any("height limit" in x for x in mission.exclusion_lines(vines))
         assert 'href="exclusion"' in mission.exclusion_label.text()
 
-        # A saved mission keeps its place.
+        # The missions of a zone are listed under it, and open from there.
+        saved = Mission(name="Over <the> vines", place=Place("zone", zone_id=vines.id))
+        library.mission_store().save(saved)
+        mission.missions.refresh()
+        assert zones_tab.select_zone(vines.id)
+        assert "Over &lt;the&gt; vines" in zones_tab.missions_label.text()
+        zones_tab.missionRequested.emit(saved.id)
+        assert mission.missions.current.id == saved.id
+        mission.missions.current = None
+
+        # A saved mission keeps its place (the list was read again).
+        boxes = {zone.name: item for item, zone in zones_tab._items()}
         mission.missions.current = Mission(name="Saved")
         boxes["Pond"].setCheckState(0, qenum(Qt, "CheckState.Checked"))
         boxes["Vines"].setCheckState(0, qenum(Qt, "CheckState.Unchecked"))
