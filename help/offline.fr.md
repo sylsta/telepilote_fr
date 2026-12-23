@@ -26,7 +26,8 @@ Dans **Préparer une zone** :
    comprise, est **entourée de pointillés bleus sur la carte** (couche *Zone hors ligne*,
    que l'on peut décocher) : ce qui est entouré
    est ce qui est téléchargé.
-2. **Nommez** la zone (par défaut *Zone* et la date).
+2. **Nommez** la zone (rempli avec le nom de la zone de vol ou de la mission
+   FlyPath ; pour un autre lieu, par défaut *Zone* et la date).
 3. Lisez l'estimation (taille de la zone, nombre de couches, tuiles,
    volume, durée ; survolez-la pour le détail par couche, de la plus
    lourde à la plus légère) et cliquez sur **Préparer la zone**. Le téléchargement se

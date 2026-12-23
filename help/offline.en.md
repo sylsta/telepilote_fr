@@ -23,7 +23,8 @@ In **Prepare an area**:
    **outlined with a blue dashed line on the map** (layer *Offline area*,
    which can be unticked): what is outlined is what is
    downloaded.
-2. **Name** the area (by default *Area* and the date).
+2. **Name** the area (filled in with the name of the flight zone or of the FlyPath
+   mission; for another place, by default *Area* and the date).
 3. Read the estimate (size of the area, number of layers, tiles, volume,
    duration; hover it for the detail per layer, heaviest first) and click **Prepare the area**. The download runs in the
    background: a progress bar and **Cancel the download** replace the

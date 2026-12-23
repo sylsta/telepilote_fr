@@ -2,14 +2,21 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """The Mission page: one place for the checks, the weather and the data."""
 
+import types
+
 import pytest
+import qgis.utils
 from qgis.core import (
     QgsCoordinateReferenceSystem,
+    QgsFeature,
+    QgsGeometry,
+    QgsPointXY,
     QgsProject,
     QgsRectangle,
     QgsVectorLayer,
 )
 from qgis.gui import QgsMapCanvas
+from qgis.PyQt.QtWidgets import QComboBox, QLineEdit
 from qt_helpers import destroy
 
 from Telepilot_FR.core import offline
@@ -292,3 +299,103 @@ def test_forecast_of_another_place_is_said(mission):
     assert "another place" not in page.wind.status_label.text()
     page.picker.set_point(2.35, 48.85)
     assert "Forecast of another place" in page.wind.status_label.text()
+
+
+def _named_zone(name):
+    from Telepilot_FR.core.zone import FlightZone, Takeoff
+
+    outline = ((3.870, 43.610), (3.880, 43.610), (3.880, 43.616), (3.870, 43.616))
+    return FlightZone(
+        name=name, outline=outline, takeoffs=(Takeoff(3.875, 43.615, "North"),)
+    )
+
+
+def _names(page):
+    return page.offline.name_edit.text(), page.data.name_edit.text()
+
+
+def test_the_flight_zone_names_the_downloads(mission):
+    page, _asked, _forecasts = mission
+    vines, mill = _named_zone("Vines"), _named_zone("Mill")
+    page.picker.set_zones([vines, mill])
+    assert _names(page) == ("", "")  # a map view has no name
+
+    assert page.picker.set_zone(vines)
+    assert _names(page) == ("Vines", "Vines")
+    assert page.offline.area_name() == "Vines"
+    # What is typed is kept, the other field follows the place.
+    page.offline.name_edit.setText("Vines, summer")
+    page.picker.set_zone(mill)
+    assert _names(page) == ("Vines, summer", "Mill")
+    # A take-off point of a zone has its name.
+    page.picker.set_takeoff(vines)
+    assert _names(page) == ("Vines, summer", "Vines")
+    # Emptied: it follows the place again.
+    page.offline.name_edit.clear()
+    page.picker.set_zone(mill)
+    assert _names(page) == ("Mill", "Mill")
+    # A place without a name takes it away: the date is proposed.
+    page.picker.set_point(3.0, 43.0)
+    assert _names(page) == ("", "")
+    assert page.offline.area_name().startswith("Area ")
+    # A name typed is for one download.
+    page.picker.set_zone(vines)
+    page.data.name_edit.setText("Once")
+    page.data.place_name.used()
+    assert _names(page) == ("Vines", "Vines")
+
+
+def test_the_name_of_the_flypath_mission(mission, project, monkeypatch):
+    page, _asked, _forecasts = mission
+    picker = page.picker
+    panel = types.SimpleNamespace(
+        droneModelCombo=QComboBox(), missionNameEdit=QLineEdit("North <field>")
+    )
+    monkeypatch.setitem(
+        qgis.utils.plugins, "FlyPath", types.SimpleNamespace(panel=panel)
+    )
+    page.show()
+    picker.combo.setCurrentIndex(picker.combo.findData("flypath"))
+    assert picker.flypath_label.isVisible() and not picker.draw_button.isVisible()
+    assert picker.flypath_label.text() == "no mission shown"
+    assert _names(page) == ("", "")
+
+    # FlyPath shows its mission while the tab is open.
+    changes = []
+    picker.changed.connect(lambda: changes.append(picker.box()))
+    layer = QgsVectorLayer("Point?crs=EPSG:4326", "waypoints", "memory")
+    feature = QgsFeature()
+    feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(3.87, 43.61)))
+    layer.dataProvider().addFeatures([feature])
+    layer.updateExtents()
+    project.addMapLayer(layer, False)
+    group = project.layerTreeRoot().insertGroup(0, "FlyPath")
+    group.setCustomProperty("flypath_group", True)
+    group.addLayer(layer)
+    assert picker._flypath_timer.isActive()
+    picker._flypath_timer.stop()
+    picker._flypath_layers_changed()
+    assert len(changes) == 1 and changes[0] is not None
+    assert picker.flypath_label.text() == "North <field>"
+    assert _names(page) == ("North <field>", "North <field>")
+
+    # Typed in FlyPath: followed.
+    panel.missionNameEdit.setText("South field")
+    assert picker.flypath_label.text() == "South field"
+    assert _names(page) == ("South field", "South field")
+    panel.missionNameEdit.clear()
+    assert picker.flypath_label.text() == "mission without a name"
+    assert _names(page) == ("", "")
+    # FlyPath reloaded: its new field is followed, the destroyed one left.
+    old = panel.missionNameEdit
+    panel.missionNameEdit = QLineEdit("Again")
+    destroy(old)
+    page.hide()
+    page.show()
+    assert picker.flypath_label.text() == "Again"
+
+    # Another kind of place: the name typed in FlyPath changes nothing.
+    picker.set_point(3.0, 43.0)
+    assert not picker.flypath_label.isVisible()
+    panel.missionNameEdit.setText("Elsewhere")
+    assert _names(page) == ("", "")

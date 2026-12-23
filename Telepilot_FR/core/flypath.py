@@ -6,7 +6,8 @@ Télépilote FR works without FlyPath. When FlyPath is loaded, the drone
 dialog offers FlyPath's list of drone models, so that the model of a card
 is written exactly as FlyPath names it (handy for anything linking a
 FlyPath mission to a drone of the inventory). The profile of a mission
-(Mission tab) also reads the flight altitude set in FlyPath (:func:`altitude`).
+(Mission tab) also reads the flight altitude set in FlyPath (:func:`altitude`),
+and the Mission tab shows the name typed there (:func:`mission_name`).
 Nothing else is read from the panel, and nothing of FlyPath is ever
 changed.
 
@@ -73,6 +74,30 @@ def _panel(plugins: dict[str, Any]) -> Any | None:
         if getattr(panel, "droneModelCombo", None) is combo:
             return panel
     return None
+
+
+def name_field(utils: Any = None) -> Any | None:
+    """FlyPath's *Mission Name* field (its ``missionNameEdit``, a
+    ``QLineEdit``), to follow what is typed there; None when FlyPath is not
+    loaded, or has no such field."""
+    if utils is None:
+        from qgis import utils  # lazy: keeps the module importable in tests
+    plugins = getattr(utils, "plugins", None) or {}
+    try:
+        field = getattr(_panel(dict(plugins)), "missionNameEdit", None)
+    except (AttributeError, RuntimeError, TypeError):
+        return None
+    return field if callable(getattr(field, "text", None)) else None
+
+
+def mission_name(utils: Any = None) -> str:
+    """The name of the mission in FlyPath, "" when it has none (FlyPath
+    writes its own default name in the files it exports)."""
+    try:
+        return str(name_field(utils).text()).strip()
+    except (AttributeError, RuntimeError, TypeError):
+        # None, or a widget destroyed with FlyPath.
+        return ""
 
 
 def altitude(utils: Any = None) -> float | None:

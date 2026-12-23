@@ -85,6 +85,8 @@ changelog=
     0.4.0 (2026-12-23)
         Added:
         - "Tidy up", in the Layers tab, puts the layers of Télépilote FR of a project back in order, for the projects of earlier versions or after moving things around; the layers of the user do not move
+        - Mission tab: the name of the FlyPath mission is shown beside the place, as the one of a flight zone
+        - the name of the flight zone, or of the FlyPath mission, fills the name of the offline layers and of the data to keep; a name typed is kept
         Changed:
         - the layers go in three groups: Flight (flight zones, offline area, flight log, weather), Data (by theme, folded) and Background (downloaded models, relief, base maps)
         - one base map is shown at a time, the last one asked for, and one AROME map (an option of their groups, which can be switched off)

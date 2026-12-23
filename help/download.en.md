@@ -29,7 +29,8 @@ areas) into one GeoPackage, added to the project with their styles
 1. Choose the **area** at the top of the [Mission](mission.md) tab: a rectangle
    drawn on the map (**Draw**), the map view, or the FlyPath mission. It
    is outlined on the map, without margin, while the section is shown.
-2. Give it a **name** and tick the **models** you want.
+2. Give it a **name** (filled in with the one of the flight zone or of the FlyPath
+   mission) and tick the **models** you want.
 3. The estimate gives the number of tiles of the grid and the volume at
    most (16 MB per tile and per LiDAR HD model, 4 MB for the RGE ALTI).
    It is compared with the limits of the [settings](settings.md): above

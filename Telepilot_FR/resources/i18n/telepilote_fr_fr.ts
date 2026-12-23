@@ -3649,6 +3649,35 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The objects selected do not make one line: select objects that follow each other.</source>
         <translation>Les objets sélectionnés ne forment pas une seule ligne : sélectionner des objets qui se suivent.</translation>
     </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="485"/>
+        <source>{}
+
+The mission shown by FlyPath: its name is the one typed in the panel of FlyPath (Mission Name)</source>
+        <translation>{}
+
+La mission affichée par FlyPath : son nom est celui saisi dans le panneau de FlyPath (Mission Name)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="490"/>
+        <source>Its name can be typed in the panel of FlyPath (Mission Name)</source>
+        <translation>Son nom peut être saisi dans le panneau de FlyPath (Mission Name)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="494"/>
+        <source>Plan the mission in FlyPath, then preview it</source>
+        <translation>Préparer la mission dans FlyPath, puis afficher son aperçu</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="498"/>
+        <source>mission without a name</source>
+        <translation>mission sans nom</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="500"/>
+        <source>no mission shown</source>
+        <translation>aucune mission affichée</translation>
+    </message>
 </context>
 <context>
     <name>LidarDownload</name>
@@ -7234,6 +7263,14 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/layer_tree.py" line="135"/>
         <source>Télépilote FR – Data</source>
         <translation>Télépilote FR – Données</translation>
+    </message>
+</context>
+<context>
+    <name>PlaceName</name>
+    <message>
+        <location filename="../../gui/area_picker.py" line="784"/>
+        <source>Filled in with the name of the flight zone or of the FlyPath mission; what you type is kept</source>
+        <translation>Rempli avec le nom de la zone de vol ou de la mission FlyPath ; ce que vous saisissez est gardé</translation>
     </message>
 </context>
 </TS>

@@ -65,7 +65,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import lidar, terrain_models
 from Telepilot_FR.gui import dialogs, layer_loader, layer_tree, messages, style
-from Telepilot_FR.gui.area_picker import AreaPicker
+from Telepilot_FR.gui.area_picker import AreaPicker, PlaceName
 from Telepilot_FR.gui.layer_styles import apply_labels, apply_style
 from Telepilot_FR.gui.lidar_download import LidarDownloadTask, LidarResult
 from Telepilot_FR.gui.list_view import PATH_ROLE, SUBTITLE_ROLE, setup_two_line_tree
@@ -163,6 +163,7 @@ class DownloadPage(QWidget):
         self.name_edit.setPlaceholderText(
             self.tr("LiDAR {}").format(date.today().isoformat())
         )
+        self.place_name = PlaceName(self.name_edit, self.picker)
         self.product_checks: dict[str, QCheckBox] = {}
         # Two columns: a single row would widen the whole panel.
         products = QGridLayout()
@@ -439,8 +440,10 @@ class DownloadPage(QWidget):
                     WARNING,
                     push=True,
                 )
-            if self.add_check.isChecked() and asked_by is None:
-                self.add_to_project(record)
+            if asked_by is None:
+                self.place_name.used()
+                if self.add_check.isChecked():
+                    self.add_to_project(record)
         for name, reason in result.failed:
             PlgLogger.log(
                 self.tr("Not downloaded: {} ({}).").format(name, reason), WARNING

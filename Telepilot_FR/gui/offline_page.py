@@ -75,7 +75,7 @@ from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import offline
 from Telepilot_FR.gui import area_picker, dialogs, layer_loader, messages, style
 from Telepilot_FR.gui import offline as offline_gui
-from Telepilot_FR.gui.area_picker import AreaPicker
+from Telepilot_FR.gui.area_picker import AreaPicker, PlaceName
 from Telepilot_FR.gui.list_view import (
     PATH_ROLE,
     STATE_CONFLICT,
@@ -203,6 +203,7 @@ class OfflinePage(QWidget):
         self.name_edit.setPlaceholderText(
             self.tr("Area {}").format(date.today().isoformat())
         )
+        self.place_name = PlaceName(self.name_edit, self.picker)
         self.photo_check = QCheckBox(self.tr("Aerial photographs up to zoom 18"))
         self.photo_check.setToolTip(
             self.tr(
@@ -528,6 +529,7 @@ class OfflinePage(QWidget):
                 SUCCESS,
                 push=True,
             )
+            self.place_name.used()
         for layer_id, reason in result.failed:
             PlgLogger.log(
                 self.tr("Not downloaded: {} ({}).").format(

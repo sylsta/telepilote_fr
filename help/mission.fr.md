@@ -89,7 +89,8 @@ mission. Sans extension de ce genre, rien ne s'affiche.
   la carte autour de la zone de vol) ;
 - *Vue de la carte* : toute la fenêtre de la carte, souvent bien plus
   grande que la zone de vol ;
-- *Mission FlyPath* : la mission affichée par FlyPath dans le projet ;
+- *Mission FlyPath* : la mission affichée par FlyPath dans le projet ; son nom
+  (*Mission Name*, dans le panneau de FlyPath) est écrit à côté ;
 - *Zone de vol* : une [zone de vol](zones.md) avec contour, choisie dans
   une seconde liste ;
 - *Ligne* : une route, un cours d'eau, une haie… (voir
@@ -109,6 +110,10 @@ Quand le lieu est une zone de vol, ou un point de décollage d'une zone, les
 vérifications gardent la zone : elle est écrite sur la fiche PDF, proposée
 avec le vol noté, et leur résultat devient les dernières vérifications de la
 zone.
+
+Le nom de la zone de vol, ou de la mission FlyPath, remplit aussi le **Nom** des
+[couches hors ligne](offline.md) et des [données à garder](download.md) ; un nom
+que vous avez saisi est gardé.
 
 Tant que l'onglet est affiché, le lieu est **entouré de pointillés bleus
 sur la carte** (le polygone et le rectangle pour une zone de vol). Pour les

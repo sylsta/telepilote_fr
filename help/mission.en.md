@@ -87,7 +87,8 @@ nothing is shown.
   around the flight area);
 - *Map view*: the whole map window, often much larger than the flight
   area;
-- *FlyPath mission*: the mission shown by FlyPath in the project;
+- *FlyPath mission*: the mission shown by FlyPath in the project; its name
+  (*Mission Name*, in the panel of FlyPath) is written beside it;
 - *Flight zone*: a [flight zone](zones.md) with an outline, chosen in a
   second list;
 - *Line*: a road, a river, a hedge… (see [below](#a-line));
@@ -105,6 +106,10 @@ Each section takes what it needs from the place:
 When the place is a flight zone, or a take-off point of a zone, the checks
 keep the zone: it is written on the PDF sheet, proposed with the flight
 logged, and their result becomes the last checks of the zone.
+
+The name of the flight zone, or of the FlyPath mission, also fills the **Name** of
+the [offline layers](offline.md) and of the [data to keep](download.md); a name you
+have typed is kept.
 
 While the tab is shown, the place is **outlined with a blue dashed line on
 the map** (the polygon and the rectangle for a flight zone). For the offline

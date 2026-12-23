@@ -8,6 +8,7 @@ One row of the page::
 
     [Drawn rectangle ▾]  [Draw]
     [Flight zone ▾] [Vignes du Pic ▾]      the zones with an outline
+    [FlyPath mission ▾] North field        the name typed in FlyPath
     [Line ▾]               [Draw]          a corridor:
     [Selected objects]  Half width [20 m]
     [Point ▾]                              gui/point_picker.py below:
@@ -38,6 +39,9 @@ plugins that plan along it (:meth:`AreaPicker.line`).
 A point (the take-off point) is checked as it is; the sections that take a
 rectangle get the square of ``radius_m`` metres around it.
 
+The name of the place (:meth:`AreaPicker.place_name`), when it has one, fills
+the name of the offline areas and of the downloads (:class:`PlaceName`).
+
 The weather is always asked at a point: :class:`PlacePoint` gives the one of
 the place chosen, whatever its kind.
 """
@@ -56,20 +60,21 @@ from qgis.core import (
     QgsRectangle,
 )
 from qgis.gui import QgsMapToolExtent, QgsRubberBand
-from qgis.PyQt.QtCore import QObject, Qt, pyqtSignal
+from qgis.PyQt.QtCore import QObject, Qt, QTimer, pyqtSignal
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import (
     QComboBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QVBoxLayout,
     QWidget,
 )
 
-from Telepilot_FR.core import offline, verification
-from Telepilot_FR.gui import area_layer
+from Telepilot_FR.core import flypath, offline, verification
+from Telepilot_FR.gui import area_layer, style
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt.compat import qenum
@@ -94,11 +99,17 @@ MAX_RADIUS_M = 5_000
 
 LAMBERT_93 = "EPSG:2154"
 
+#: FlyPath adds its layers one after the other, then puts them in its group:
+#: they are looked at once it is done.
+FLYPATH_DELAY_MS = 200
+
 
 class AreaPicker(QWidget):
     """Combo box of the kind of place, and what each kind needs."""
 
     changed = pyqtSignal()
+    #: The name of the place is another one ("": it has none).
+    nameChanged = pyqtSignal(str)  # noqa: N815 - Qt naming
 
     def __init__(
         self,
@@ -138,6 +149,9 @@ class AreaPicker(QWidget):
         self._has_layer = False  # a layer was asked for: to be removed
         self._point_alone = False  # a point is used without its square
         self._zones: list = []  # flight zones with an outline (set_zones)
+        self._name = ""  # the last one given by nameChanged
+        self._flypath_field = None  # FlyPath's Mission Name, followed
+        self._flypath_shown = False  # FlyPath had a mission on the map
 
         self.combo = QComboBox()
         self.combo.addItem(self.tr("Drawn rectangle"), EXTENT_DRAWN)
@@ -159,11 +173,19 @@ class AreaPicker(QWidget):
         self.zone_combo.setToolTip(
             self.tr("The flight zones with an outline (Flight zones tab)")
         )
+        #: The name of the FlyPath mission: a text, there is only one.
+        self.flypath_label = style.plain_label()
+        self.flypath_label.setWordWrap(True)
+        # A long name never widens the panel.
+        self.flypath_label.setSizePolicy(
+            qenum(QSizePolicy, "Policy.Ignored"), qenum(QSizePolicy, "Policy.Preferred")
+        )
         row = QHBoxLayout()
         if label:
             row.addWidget(QLabel(label))
         row.addWidget(self.combo, 1)
         row.addWidget(self.zone_combo, 1)
+        row.addWidget(self.flypath_label, 1)
         row.addWidget(self.draw_button)
         #: The take-off point, shown when the place is a point.
         self.points = PointPicker(self, project, canvas)
@@ -230,7 +252,13 @@ class AreaPicker(QWidget):
             canvas.extentsChanged.connect(self._canvas_moved)
             self.project().readProject.connect(self._project_read)
             self.project().cleared.connect(self._project_cleared)
+            self.project().layersAdded.connect(self._layers_changed)
+            self.project().layersRemoved.connect(self._layers_changed)
 
+        self._flypath_timer = QTimer(self)
+        self._flypath_timer.setSingleShot(True)
+        self._flypath_timer.setInterval(FLYPATH_DELAY_MS)
+        self._flypath_timer.timeout.connect(self._flypath_layers_changed)
         self.combo.currentIndexChanged.connect(lambda *_: self._choice_changed())
         self.zone_combo.currentIndexChanged.connect(lambda *_: self._area_changed())
         self.draw_button.clicked.connect(lambda: self.start_drawing())
@@ -367,7 +395,11 @@ class AreaPicker(QWidget):
         self.line_row.setVisible(is_line)
         is_zone = self.choice() == EXTENT_ZONE
         self.zone_combo.setVisible(is_zone)
-        self.draw_button.setVisible(not is_zone and not self.is_point)
+        is_flypath = self.choice() == EXTENT_FLYPATH
+        self.flypath_label.setVisible(is_flypath)
+        self.draw_button.setVisible(
+            not is_zone and not is_flypath and not self.is_point
+        )
         self.points.setVisible(self.is_point)
         self.radius_row.setVisible(self.is_point and not self._point_alone)
 
@@ -391,6 +423,8 @@ class AreaPicker(QWidget):
         self.zone_combo.blockSignals(False)
         if self.choice() == EXTENT_ZONE:
             self._area_changed()
+        else:
+            self._show_name()  # the zone of the take-off point renamed
 
     def set_zone(self, zone) -> bool:
         """Choose the flight zone ``zone`` (added to the list if missing);
@@ -428,6 +462,84 @@ class AreaPicker(QWidget):
         return next(
             (z for z in [*self._zones, *self.points.zones()] if z.id == zone_id), None
         )
+
+    # ------------------------------------------------------------------
+    # Name of the place
+    # ------------------------------------------------------------------
+    def place_name(self) -> str:
+        """The name of the flight zone (also of a take-off point of it), or of
+        the mission shown by FlyPath; "" for a place without a name."""
+        if self.choice() == EXTENT_FLYPATH:
+            return flypath.mission_name() if self._flypath_shown else ""
+        zone = self.zone()
+        return zone.name if zone is not None else ""
+
+    def _show_name(self) -> None:
+        """Show the name of the FlyPath mission, and say when the name of the
+        place is another one."""
+        if self.choice() == EXTENT_FLYPATH:
+            self._follow_flypath()
+            self._flypath_shown = offline_gui.flypath_box(self.project()) is not None
+            name = self.place_name()
+            if name:
+                tooltip = self.tr(
+                    "{}\n\nThe mission shown by FlyPath: its name is the one typed "
+                    "in the panel of FlyPath (Mission Name)"
+                ).format(name)
+            elif self._flypath_shown:
+                tooltip = self.tr(
+                    "Its name can be typed in the panel of FlyPath (Mission Name)"
+                )
+            else:
+                tooltip = self.tr("Plan the mission in FlyPath, then preview it")
+            self.flypath_label.setText(
+                name
+                or (
+                    self.tr("mission without a name")
+                    if self._flypath_shown
+                    else self.tr("no mission shown")
+                )
+            )
+            self.flypath_label.setToolTip(style.tooltip(tooltip))
+        name = self.place_name()
+        if name != self._name:
+            self._name = name
+            self.nameChanged.emit(name)
+
+    def _follow_flypath(self) -> None:
+        """Hear what is typed in FlyPath's Mission Name (another field when
+        FlyPath was reloaded)."""
+        field = flypath.name_field()
+        if field is self._flypath_field:
+            return
+        self._leave_flypath()
+        if field is not None:
+            # Bound method of this widget: dropped by Qt with either of them.
+            field.textChanged.connect(self._flypath_named)
+        self._flypath_field = field
+
+    def _leave_flypath(self) -> None:
+        if self._flypath_field is not None:
+            # RuntimeError: the field was destroyed with FlyPath.
+            with contextlib.suppress(AttributeError, RuntimeError, TypeError):
+                self._flypath_field.textChanged.disconnect(self._flypath_named)
+            self._flypath_field = None
+
+    def _flypath_named(self, _text: str = "") -> None:
+        if self.choice() == EXTENT_FLYPATH:
+            self._show_name()
+
+    def _layers_changed(self, *_args) -> None:
+        if self.choice() == EXTENT_FLYPATH:
+            self._flypath_timer.start()
+
+    def _flypath_layers_changed(self) -> None:
+        """FlyPath now shows a mission, or no longer does."""
+        if self.choice() != EXTENT_FLYPATH:
+            return
+        shown = offline_gui.flypath_box(self.project()) is not None
+        if shown != self._flypath_shown:
+            self._area_changed()
 
     def start_drawing(self) -> None:
         """Let the user drag the rectangle, or draw the line, on the map."""
@@ -543,9 +655,12 @@ class AreaPicker(QWidget):
         """Outline the area on the map (while the page is shown)."""
         self._outline_wanted = visible
         self._show_outline()
+        if visible:
+            self._show_name()  # FlyPath may have changed meanwhile
 
     def _area_changed(self) -> None:
         self._show_outline()
+        self._show_name()
         self.changed.emit()
 
     def _project_read(self, *_args) -> None:
@@ -619,10 +734,14 @@ class AreaPicker(QWidget):
     def shutdown(self) -> None:
         """Remove the outline and give the map tool back."""
         self.points.shutdown()
+        self._flypath_timer.stop()
+        self._leave_flypath()
         if self.rubber_band is not None:  # connected with a canvas
             for signal, slot in (
                 ("readProject", self._project_read),
                 ("cleared", self._project_cleared),
+                ("layersAdded", self._layers_changed),
+                ("layersRemoved", self._layers_changed),
             ):
                 with contextlib.suppress(TypeError, RuntimeError):
                     getattr(self.project(), signal).disconnect(slot)
@@ -643,6 +762,45 @@ class AreaPicker(QWidget):
         if self._line_tool is not None:
             self._line_tool.remove_band()
             self._line_tool = None
+
+
+class PlaceName(QObject):
+    """Fills a *Name* field with the name of the place chosen in an
+    :class:`AreaPicker`: the flight zone or the FlyPath mission.
+
+    What the user types is never replaced: only an empty field, or a name put
+    there by this class, follows the place."""
+
+    def __init__(self, edit, picker: AreaPicker):
+        """
+        :param edit: the ``QLineEdit`` to fill.
+        :param picker: the picker of the place.
+        """
+        super().__init__(edit)
+        self._edit = edit
+        self._picker = picker
+        self._proposed = ""
+        edit.setToolTip(
+            self.tr(
+                "Filled in with the name of the flight zone or of the FlyPath "
+                "mission; what you type is kept"
+            )
+        )
+        picker.nameChanged.connect(self._propose)
+        self._propose(picker.place_name())
+
+    def _propose(self, name: str) -> None:
+        if self._edit.text().strip() in ("", self._proposed):
+            self._fill(name)
+
+    def _fill(self, name: str) -> None:
+        self._edit.setText(name)
+        self._edit.setCursorPosition(0)  # a long name is read from its start
+        self._proposed = name
+
+    def used(self) -> None:
+        """What was typed has been used: back to the name of the place."""
+        self._fill(self._picker.place_name())
 
 
 class PlacePoint(QObject):

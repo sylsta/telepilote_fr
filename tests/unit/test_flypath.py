@@ -4,7 +4,7 @@
 
 import types
 
-from Telepilot_FR.core.flypath import altitude, drone_models
+from Telepilot_FR.core.flypath import altitude, drone_models, mission_name
 
 
 class FakeCombo:
@@ -67,3 +67,24 @@ def test_flight_altitude():
     # An older FlyPath without the spin box.
     panel = types.SimpleNamespace(droneModelCombo=FakeCombo([], ""))
     assert altitude(_utils(FlyPath=types.SimpleNamespace(panel=panel))) is None
+
+
+def test_mission_name():
+    class Field:
+        def __init__(self, text):
+            self._text = text
+
+        def text(self):
+            if self._text is None:
+                raise RuntimeError("wrapped C/C++ object has been deleted")
+            return self._text
+
+    def named(**attributes):
+        panel = types.SimpleNamespace(droneModelCombo=FakeCombo([], ""), **attributes)
+        return mission_name(_utils(FlyPath=types.SimpleNamespace(panel=panel)))
+
+    assert mission_name(_utils()) == ""
+    assert named(missionNameEdit=Field(" North field ")) == "North field"
+    assert named(missionNameEdit=Field("")) == ""
+    assert named(missionNameEdit=Field(None)) == ""  # FlyPath unloaded
+    assert named() == "" and named(missionNameEdit=object()) == ""

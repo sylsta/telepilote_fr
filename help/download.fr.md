@@ -32,7 +32,8 @@ d'activité) dans un seul GeoPackage, ajoutées au projet avec leurs styles
    rectangle tracé sur la carte (**Tracer**), la vue de la carte, ou la
    mission FlyPath. Elle est entourée sur la carte, sans marge, tant que la
    section est affichée.
-2. Donnez-lui un **nom** et cochez les **modèles** voulus.
+2. Donnez-lui un **nom** (rempli avec celui de la zone de vol ou de la mission
+   FlyPath) et cochez les **modèles** voulus.
 3. L'estimation donne le nombre de dalles de la grille et le volume au
    plus (16 Mo par dalle et par modèle LiDAR HD, 4 Mo pour le RGE ALTI).
    Elle est comparée aux limites des [réglages](settings.md) : au-delà de
