@@ -120,7 +120,7 @@ nouveau plus tard.
 ## Un fond de carte cache mes zones ou mes couches
 
 Dans l'arbre des couches, ce qui est en haut cache ce qui est en dessous.
-Les fonds de carte ajoutés avant la version 0.3.1 pouvaient se retrouver
+Les fonds de carte ajoutés avant la version 0.4.0 pouvaient se retrouver
 au-dessus. Cliquez sur **Ranger** dans l'onglet *Couches* : les couches de
 Télépilote FR reprennent [leur place](layers.md#ou-vont-les-couches-dans-le-projet),
 les vôtres ne bougent pas.

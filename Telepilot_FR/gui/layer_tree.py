@@ -48,7 +48,7 @@ THEME_PROPERTY = "telepilote_fr/theme"
 LAYER_ID_PROPERTY = "telepilote_fr/layer_id"
 
 #: Name of the group of the data before 0.4.0. It had no property before
-#: 0.3.1 and is then known by its name.
+#: 0.4.0 and is then known by its name.
 GROUP_NAME = "Télépilote FR"
 
 #: Groups and layers of the plugin.
@@ -115,7 +115,7 @@ _HOMES = {
     "telepilote_fr_weather_map": AROME,
 }
 
-#: Names of the group of the downloaded models before 0.3.1.
+#: Names of the group of the downloaded models before 0.4.0.
 _OLD_MODELS_NAMES = (
     "Télépilote FR – elevation models",
     "Télépilote FR – modèles d'altitude",

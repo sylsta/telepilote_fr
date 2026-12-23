@@ -112,7 +112,7 @@ Géoplateforme did not answer: search again later.
 ## A base map hides my zones or my layers
 
 In the layer tree, what is higher hides what is lower. The base maps added
-before version 0.3.1 could end up on top. Click **Tidy up** in the *Layers*
+before version 0.4.0 could end up on top. Click **Tidy up** in the *Layers*
 tab: the layers of Télépilote FR take
 [their place](layers.md#where-the-layers-go-in-the-project) again, yours do
 not move.
