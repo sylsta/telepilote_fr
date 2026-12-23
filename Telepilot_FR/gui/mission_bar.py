@@ -309,6 +309,8 @@ class MissionBar(QWidget):
 
     #: Another mission is open, or none (New mission).
     opened = pyqtSignal()
+    #: "New mission" was picked in the list (not a copy of another one).
+    started = pyqtSignal()
     #: The missions were read again (:meth:`count`).
     missionsListed = pyqtSignal()  # noqa: N815 - Qt naming
 
@@ -535,6 +537,7 @@ class MissionBar(QWidget):
             return
         if data == NEW:
             self.new()
+            self.started.emit()
             return
         entry = next((e for e, _lib in self._entries if str(e.path) == data), None)
         if entry is not None:

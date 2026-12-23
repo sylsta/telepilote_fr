@@ -739,3 +739,15 @@ def test_names_are_never_read_as_html(world):
     assert style.tooltip("A & B") == "A & B"  # no tag: plain for Qt
     assert style.menu_text(name) == "<b>A && B</b>"
     assert bar_text(f"{name}\nline 2") == "&lt;b&gt;A &amp; B&lt;/b&gt;<br>line 2"
+
+
+def test_a_new_mission_is_for_today(world):
+    page = world.make()
+    page.picker.set_point(LON, LAT)
+    page.header.day_edit.setDate(QDate.currentDate().addDays(30))
+    assert page.missions.save()
+    combo = page.missions.combo
+    combo.setCurrentIndex(0)  # "New mission", as picked by the user
+    page.missions._picked()
+    assert page.missions.current is None
+    assert page.header.day_edit.date() == QDate.currentDate()

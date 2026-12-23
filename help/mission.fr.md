@@ -29,6 +29,7 @@ Un vol préparé peut être [enregistré](#enregistrer-une-mission) comme une
 En haut de l'onglet, la liste **Mission** contient :
 
 - **Nouvelle mission** : rien n'est enregistré, l'onglet s'utilise tel quel ;
+  son jour est celui d'aujourd'hui, les autres choix sont conservés ;
 - les missions **à venir** et pas encore volées, la plus proche d'abord ;
 - celles des 7 derniers jours sans vol dans le carnet, marquées
   **(à débriefer)** ;

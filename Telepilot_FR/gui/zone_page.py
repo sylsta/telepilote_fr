@@ -234,6 +234,11 @@ class ZonePage(QWidget):
         # The flight of a mission saved can be noted without new checks.
         self.checks.can_log = lambda: self.missions.current is not None
         self.missions.opened.connect(lambda: self.checks.reset())
+        # A new mission is for today: not the day of the one just closed. A
+        # copy keeps its choices.
+        self.missions.started.connect(
+            lambda: self.header.day_edit.setDate(QDate.currentDate())
+        )
         self.missions.missionsListed.connect(lambda: self.checks.update_log_button())
         self.checks.checksDone.connect(
             lambda report: self.missions.record_checks(

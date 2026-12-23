@@ -96,7 +96,7 @@ changelog=
         Fixed:
         - Profile: with a flight zone chosen and no FlyPath mission, the message says that the zone gives no flight path, instead of speaking of FlyPath only
         - Profile: the mission of a DJI Enterprise drone (Matrice 4E…) was not found, FlyPath drawing only its take-off point among the waypoints: the flight is read along its path; a mission planned while the section is shown appears by itself
-        - French texts: the question before deleting a zone or a mission of a shared library spoke of it in the masculine; one name for one thing (survey area, terrain following, categories, elevation models, the boxes of the checks)
+        - Mission tab: a new mission is for today, not for the day of the mission open before it\nFixed: French texts: the question before deleting a zone or a mission of a shared library spoke of it in the masculine; one name for one thing (survey area, terrain following, categories, elevation models, the boxes of the checks)
     0.3.1 (2026-12-23)
         Fixed:
         - a base map, a relief or a downloaded model no longer hides the flight zones, the FlyPath route or the layers of the user, whatever the order in which they are added: they go to the bottom of the project, in the group "Télépilote FR – Background" (projects already made are left as they are)

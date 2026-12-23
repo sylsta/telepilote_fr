@@ -28,7 +28,8 @@ again later and shared with the team.
 
 At the top of the tab, the **Mission** list holds:
 
-- **New mission**: nothing is saved, the tab works as it is;
+- **New mission**: nothing is saved, the tab works as it is; its day is
+  today, the other choices are kept;
 - the missions **to come** and not flown yet, the nearest first;
 - those of the last 7 days without a flight in the log, marked
   **(to debrief)**;
