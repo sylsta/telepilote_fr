@@ -337,12 +337,11 @@ class ExclusionDialog(QDialog):
         links = [
             f'<a href="{exclusion.SOURCES[key][1]}">'
             f"{html.escape(exclusion.SOURCES[key][0])}</a>"
-            for key in sorted(sources)
+            for key in exclusion.SOURCES  # the regulation first
+            if key in sources
         ]
-        self.sources_label.setText(
-            self.tr("Sources: {}").format("; ".join(links)) if links else ""
-        )
-        self.sources_label.setVisible(bool(links))
+        # A heading, then one source a line (never empty: see "specific").
+        self.sources_label.setText("<br>".join([self.tr("Sources:"), *links]))
         self._show_crossing(found)
 
     # What crosses it --------------------------------------------------------

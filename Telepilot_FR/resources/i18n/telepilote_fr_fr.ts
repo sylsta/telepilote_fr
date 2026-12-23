@@ -6638,11 +6638,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>{} ({}) :</translation>
     </message>
     <message>
-        <location filename="../../gui/exclusion_dialog.py" line="222"/>
-        <source>Sources: {}</source>
-        <translation>Sources : {}</translation>
-    </message>
-    <message>
         <location filename="../../gui/exclusion_dialog.py" line="70"/>
         <source>Télépilote FR: what crosses the perimeter</source>
         <translation>Télépilote FR : ce qui traverse le périmètre</translation>
@@ -6691,6 +6686,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/exclusion_dialog.py" line="323"/>
         <source>{}:</source>
         <translation>{} :</translation>
+    </message>
+    <message>
+        <location filename="../../gui/exclusion_dialog.py" line="344"/>
+        <source>Sources:</source>
+        <translation>Sources :</translation>
     </message>
 </context>
 <context>
