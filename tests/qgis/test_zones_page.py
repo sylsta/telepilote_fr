@@ -742,3 +742,17 @@ def test_zones_ticked_are_drawn_and_framed(
     finally:
         preferences.set_hidden_zones(set())
         destroy(page)
+
+
+def test_the_specific_guide_is_always_a_source(qgis_app):
+    """Listed in the exclusion dialog even for the open category."""
+    from Telepilot_FR.core import exclusion
+    from Telepilot_FR.gui.exclusion_dialog import ExclusionDialog
+
+    zone = FlightZone(name="Source", outline=SQUARE)
+    dialog = ExclusionDialog(zone, [])
+    try:
+        dialog.category_combo.setCurrentIndex(dialog.category_combo.findData("A3"))
+        assert exclusion.SOURCES["specific"][1] in dialog.sources_label.text()
+    finally:
+        dialog.deleteLater()

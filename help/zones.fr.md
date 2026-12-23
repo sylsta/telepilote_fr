@@ -235,7 +235,9 @@ vifs iraient au-delà de la distance à chaque sommet.
     Ce sont les minimums réglementaires, lus le 22 décembre 2026 dans le
     règlement (UE) 2019/947 (UAS.OPEN.030 et 040), le guide de la DSAC sur
     la catégorie Spécifique (annexe 5) et le guide SORA de la DSAC ; la
-    méthode de votre manuel d'exploitation (MANEX) décide.
+    méthode de votre manuel d'exploitation (MANEX) décide. La fenêtre cite
+    les sources des anneaux et, dans tous les cas, le guide de la catégorie
+    Spécifique.
 
 ### Ce qui la traverse
 

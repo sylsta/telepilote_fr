@@ -118,8 +118,9 @@ SOURCES = {
         "https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj",
     ),
     "specific": (
-        "Guide DSAC catégorie spécifique, édition 2 version 1.1 du 9 mars "
-        "2026, annexe 5 (zone contrôlée au sol) et § 22.3",
+        "Guide « Usages des aéronefs sans équipage à bord : Catégorie "
+        "Spécifique » (DGAC / DSAC), édition 2 version 1.1 du 9 mars 2026, "
+        "annexe 5 (zone contrôlée au sol) et § 22.3",
         "https://www.ecologie.gouv.fr/sites/default/files/documents/"
         "Guide_categorie_Specifique_0.pdf",
     ),

@@ -222,7 +222,8 @@ the distance at every vertex.
     These are the regulatory minimums, read on 22 December 2026 in
     Regulation (EU) 2019/947 (UAS.OPEN.030 and 040), the DSAC guide of the
     specific category (annex 5) and the DSAC SORA guide; the method of
-    your operations manual (MANEX) decides.
+    your operations manual (MANEX) decides. The dialog lists the sources of the
+    rings and, in every case, the guide of the specific category.
 
 ### What crosses it
 

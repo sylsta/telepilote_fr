@@ -93,5 +93,6 @@ Changed: AROME temperature and precipitation maps: the legend is computed from t
 Changed: AROME precipitation and visibility maps: the cells with nothing to report (dry, visibility above 10 km) are very pale green instead of invisible
 Added: Flight zones: a box for each zone shows or hides it on the map, which frames the ticked zones
 Changed: Flight zones: the third-party exclusion has its own line under the description of the zone, with its button, instead of an entry in the ⋯ menu
+Changed: Third-party exclusion dialog: the DSAC guide of the specific category is always listed in the sources, under its full title
 
 <!-- --8<-- [end:changes] -->

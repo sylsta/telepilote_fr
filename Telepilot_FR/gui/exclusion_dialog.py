@@ -330,7 +330,10 @@ class ExclusionDialog(QDialog):
         issues = [messages.exclusion_issue_text(code) for code in found.issues]
         self.issues_label.setText("\n".join("⚠ " + text for text in issues))
         self.issues_label.setVisible(bool(issues))
+        # The DSAC guide of the specific category is always listed, even when
+        # no ring of the perimeter comes from it.
         sources = {ring.source for ring in found.rings if ring.source}
+        sources.add("specific")
         links = [
             f'<a href="{exclusion.SOURCES[key][1]}">'
             f"{html.escape(exclusion.SOURCES[key][0])}</a>"
