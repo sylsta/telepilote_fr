@@ -22,6 +22,9 @@ Added: the name of the flight zone, or of the FlyPath mission, fills the name of
 Changed: data to keep: a download named as an earlier one, over ground that it shares, completes it; only the models, tiles and BD TOPO that it lacks are downloaded
 Fixed: Profile: with a flight zone chosen and no FlyPath mission, the message says that the zone gives no flight path, instead of speaking of FlyPath only
 Fixed: Profile: the mission of a DJI Enterprise drone (Matrice 4E…) was not found, FlyPath drawing only its take-off point among the waypoints: the flight is read along its path; a mission planned while the section is shown appears by itself
+Changed: Missions: a map view or FlyPath mission is kept with its origin and name; the name window sums up what is saved; what is not saved is said
+Fixed: Missions: a saved place is never erased silently, a moved FlyPath mission can be saved, a mission without place opens without place
+Fixed: Mission tab: opening another mission clears the profile computed
 Fixed: Mission tab: a new mission is for today, not for the day of the mission open before it\nFixed: French texts: the question before deleting a zone or a mission of a shared library spoke of it in the masculine; one name for one thing (survey area, terrain following, categories, elevation models, the boxes of the checks)
 
 ## 0.3.1 - 2026-12-23

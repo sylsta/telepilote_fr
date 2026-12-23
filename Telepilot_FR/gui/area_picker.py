@@ -74,6 +74,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR.core import flypath, offline, verification
+from Telepilot_FR.core.mission import FROM_FLYPATH, FROM_MAP
 from Telepilot_FR.gui import area_layer, style
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.point_picker import PointPicker
@@ -152,6 +153,10 @@ class AreaPicker(QWidget):
         self._name = ""  # the last one given by nameChanged
         self._flypath_field = None  # FlyPath's Mission Name, followed
         self._flypath_shown = False  # FlyPath had a mission on the map
+        self._flypath_box = None  # its extent when the area was last read
+        # Where the drawn rectangle comes from, when it was not drawn here: a
+        # mission reopened ("map" or "flypath") and the name of the latter.
+        self._origin = ("", "")
 
         self.combo = QComboBox()
         self.combo.addItem(self.tr("Drawn rectangle"), EXTENT_DRAWN)
@@ -396,7 +401,9 @@ class AreaPicker(QWidget):
         is_zone = self.choice() == EXTENT_ZONE
         self.zone_combo.setVisible(is_zone)
         is_flypath = self.choice() == EXTENT_FLYPATH
-        self.flypath_label.setVisible(is_flypath)
+        self.flypath_label.setVisible(
+            is_flypath or (self.choice() == EXTENT_DRAWN and bool(self._origin[0]))
+        )
         self.draw_button.setVisible(
             not is_zone and not is_flypath and not self.is_point
         )
@@ -471,6 +478,8 @@ class AreaPicker(QWidget):
         the mission shown by FlyPath; "" for a place without a name."""
         if self.choice() == EXTENT_FLYPATH:
             return flypath.mission_name() if self._flypath_shown else ""
+        if self.choice() == EXTENT_DRAWN and self._origin[0]:
+            return self._origin[1]
         zone = self.zone()
         return zone.name if zone is not None else ""
 
@@ -501,6 +510,23 @@ class AreaPicker(QWidget):
                 )
             )
             self.flypath_label.setToolTip(style.tooltip(tooltip))
+        if self.choice() == EXTENT_DRAWN and self._origin[0]:
+            source, of = self._origin
+            if source == FROM_MAP:
+                text = self.tr("from the map view")
+            elif of:
+                text = self.tr("from FlyPath: {}").format(of)
+            else:
+                text = self.tr("from FlyPath")
+            self.flypath_label.setText(text)
+            self.flypath_label.setToolTip(
+                style.tooltip(
+                    self.tr(
+                        "{}\n\nThe rectangle kept in the mission; what it came "
+                        "from is not shown any more"
+                    ).format(text)
+                )
+            )
         name = self.place_name()
         if name != self._name:
             self._name = name
@@ -537,8 +563,8 @@ class AreaPicker(QWidget):
         """FlyPath now shows a mission, or no longer does."""
         if self.choice() != EXTENT_FLYPATH:
             return
-        shown = offline_gui.flypath_box(self.project()) is not None
-        if shown != self._flypath_shown:
+        # A mission shown, removed, or planned again elsewhere.
+        if offline_gui.flypath_box(self.project()) != self._flypath_box:
             self._area_changed()
 
     def start_drawing(self) -> None:
@@ -628,8 +654,41 @@ class AreaPicker(QWidget):
         if self.choice() == EXTENT_LINE:
             self._area_changed()
 
-    def set_drawn_extent(self, rect: QgsRectangle, crs) -> None:
-        """Use ``rect`` (in ``crs``) as the drawn area."""
+    def origin(self) -> tuple[str, str]:
+        """``(source, name)`` of a rectangle not drawn by the user: the map
+        view, a FlyPath mission (core/mission.py); ``("", "")`` otherwise."""
+        if self.choice() == EXTENT_MAP:
+            return FROM_MAP, ""
+        if self.choice() == EXTENT_FLYPATH:
+            return FROM_FLYPATH, self.place_name()
+        return self._origin if self.choice() == EXTENT_DRAWN else ("", "")
+
+    def use_flypath_mission(self, name: str, box: offline.Box) -> bool:
+        """Choose "FlyPath mission" if the one FlyPath shows is still the one
+        named ``name`` over ``box`` (to about a metre); False otherwise."""
+        shown = offline_gui.flypath_box(self.project())
+        if shown is None or flypath.mission_name() != name:
+            return False
+        edges = ("xmin", "ymin", "xmax", "ymax")
+        if any(abs(getattr(shown, e) - getattr(box, e)) > 2 for e in edges):
+            return False
+        self._set_choice(EXTENT_FLYPATH)
+        self._area_changed()
+        return True
+
+    def clear_place(self) -> None:
+        """No place chosen (a mission saved without one)."""
+        self._drawn_box = None
+        self._origin = ("", "")
+        self._set_choice(EXTENT_DRAWN)
+        self._area_changed()
+
+    def set_drawn_extent(
+        self, rect: QgsRectangle, crs, source: str = "", name: str = ""
+    ) -> None:
+        """Use ``rect`` (in ``crs``) as the drawn area; ``source`` and
+        ``name`` say what it came from (:meth:`origin`)."""
+        self._origin = (source, name)
         self._drawn_box = offline_gui.to_box(rect, crs, self.project())
         self._set_choice(EXTENT_DRAWN)
         self._area_changed()
@@ -659,6 +718,8 @@ class AreaPicker(QWidget):
             self._show_name()  # FlyPath may have changed meanwhile
 
     def _area_changed(self) -> None:
+        if self.choice() == EXTENT_FLYPATH:
+            self._flypath_box = offline_gui.flypath_box(self.project())
         self._show_outline()
         self._show_name()
         self.changed.emit()

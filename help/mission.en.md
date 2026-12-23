@@ -37,9 +37,11 @@ At the top of the tab, the **Mission** list holds:
   (*Past, no flight logged* among others), the state of the checks and the
   number of flights.
 
-**Save** keeps the place, the day, the category, the drone and the pilot. A
-new mission asks its name (proposed from the day, the flight zone and the
-drone, then kept up to date until you change it), notes and, when there are
+**Save** keeps the place, the day, the category, the drone and the pilot. The
+name window sums them up: check the place there. A line below the list then
+says what is not saved. A new mission asks its name (proposed from the day, the
+place — flight zone or FlyPath mission — and the drone, then kept up to date
+until you change it), notes and, when there are
 several, its [library](settings.md#libraries): in a team library, everyone
 sees the mission. The button is greyed when there is nothing to save. Opening
 another mission with changes not saved offers to keep them.
@@ -56,7 +58,13 @@ flights stay in the log).
     removes this result.
 
 - A *map view* or a *FlyPath mission* is kept as the rectangle of the
-  moment.
+  moment, with where it comes from and, for FlyPath, its name (not the flight
+  path). On opening, *FlyPath mission* is chosen again if FlyPath shows the
+  same one; otherwise the rectangle is taken, its origin written beside it.
+- If the place chosen no longer gives anything (FlyPath no longer shows the
+  mission), the saved place is kept, never erased.
+- A mission saved without a place opens without a place.
+- Opening another mission clears the [profile](profile.md) computed.
 - A flight zone or a drone that is not in your libraries (those of the
   personal library of a colleague) is said: the place is then the one kept
   with the mission.

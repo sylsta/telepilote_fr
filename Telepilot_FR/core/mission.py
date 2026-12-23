@@ -26,8 +26,10 @@ JSON layout (format version 1)::
         "takeoff": "North",                name of the take-off point
         "box": [3.86, 43.60, 3.88, 43.62], west, south, east, north
         "line": [[3.86, 43.60], …],        a line only: its vertices,
-        "half_width_m": 20                 and the band on each side
-      },
+        "half_width_m": 20,                and the band on each side
+        "source": "flypath",               a rectangle only, when it was not
+        "name": "Vineyard north"           drawn: map view or FlyPath mission
+      },                                   (and the name of that mission)
       "last_checks": {"status": "limited", "date": "…", "day": "2026-12-23"},
       "sheet": "/home/…/sheet.pdf",
       "notes": "",
@@ -77,6 +79,9 @@ ID_NAMESPACE = "telepilote-mission"
 #: with a band on each side (a version that does not know it keeps it as is).
 ZONE, POINT, AREA, LINE = "zone", "point", "area", "line"
 KINDS = (ZONE, POINT, AREA, LINE)
+
+#: Where a rectangle comes from, when the user did not draw it.
+FROM_MAP, FROM_FLYPATH = "map", "flypath"
 
 _KNOWN_KEYS = {
     "format",
@@ -135,6 +140,11 @@ class Place:
     takeoff: str = ""
     line: tuple[tuple[float, float], ...] = ()
     half_width_m: float | None = None
+    #: A rectangle only: FROM_MAP, FROM_FLYPATH, or "" (drawn). Not part of
+    #: :meth:`key`: the same rectangle is the same place for the checks.
+    source: str = ""
+    #: The name of the FlyPath mission the rectangle comes from.
+    name: str = ""
 
     def __post_init__(self):
         for name in ("lon", "lat"):
@@ -171,6 +181,9 @@ class Place:
         if self.line:
             data["line"] = [list(vertex) for vertex in self.line]
             data["half_width_m"] = self.half_width_m
+        if self.source:
+            data["source"] = self.source
+            data["name"] = self.name
         return data
 
     @classmethod
@@ -197,6 +210,8 @@ class Place:
             _text(data.get("takeoff")),
             line,
             _float(data.get("half_width_m")),
+            _text(data.get("source")),
+            _text(data.get("name")),
         )
         if found.kind == LINE and (len(line) < 2 or not found.half_width_m):
             return None
@@ -247,9 +262,12 @@ class Mission:
         return zone_plan.parse_day(self.day)
 
     def proposed_name(self) -> str:
-        """The name made of its day, flight zone and drone."""
-        zone = self.place.zone_name if self.place is not None else ""
-        return default_name(self.day, zone, self.drone_name)
+        """The name made of its day, place (flight zone or FlyPath mission)
+        and drone."""
+        place = ""
+        if self.place is not None:
+            place = self.place.zone_name or self.place.name
+        return default_name(self.day, place, self.drone_name)
 
     def is_upcoming(self, today: date) -> bool:
         """Today or later (a mission without a day too)."""

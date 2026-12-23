@@ -27,7 +27,7 @@ The bar does not know the fields: the page gives ``read`` (the choices, as a
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from qgis.PyQt.QtCore import QCoreApplication, Qt, pyqtSignal
@@ -86,13 +86,17 @@ class Choices:
     place: Place | None = None
 
     def key(self) -> tuple:
-        """What is compared to know if something changed."""
+        """What is compared to know if something changed. The origin of the
+        place is apart from the place itself: renaming a FlyPath mission is a
+        change to save, but its checks stay those of the same place."""
+        place = self.place
         return (
             self.day,
             self.category,
             self.drone_id,
             self.pilot,
-            self.place.key() if self.place is not None else None,
+            place.key() if place is not None else None,
+            (place.source, place.name) if place is not None else None,
         )
 
 
@@ -102,8 +106,63 @@ def library_label(library: Library) -> str:
     return library.name
 
 
+def place_text(place: Place | None) -> str:
+    """The place of a mission, in words."""
+    if place is None:
+        return QCoreApplication.translate("MissionBar", "none")
+    if place.kind == missions.ZONE:
+        return QCoreApplication.translate("MissionBar", "flight zone “{}”").format(
+            place.zone_name
+        )
+    if place.kind == missions.POINT:
+        text = QCoreApplication.translate("MissionBar", "point {}, {}").format(
+            f"{place.lat:.5f}", f"{place.lon:.5f}"
+        )
+        return f"{text} ({place.zone_name})" if place.zone_name else text
+    if place.kind == missions.LINE:
+        return QCoreApplication.translate("MissionBar", "line of {} vertices").format(
+            len(place.line)
+        )
+    if place.source == missions.FROM_FLYPATH:
+        if place.name:
+            return QCoreApplication.translate(
+                "MissionBar", "FlyPath mission “{}”"
+            ).format(place.name)
+        return QCoreApplication.translate(
+            "MissionBar", "FlyPath mission without a name"
+        )
+    if place.source == missions.FROM_MAP:
+        return QCoreApplication.translate("MissionBar", "map view")
+    return QCoreApplication.translate("MissionBar", "drawn rectangle")
+
+
+def mission_summary(mission: Mission) -> str:
+    """What a mission keeps of the tab, one line per choice."""
+    none = "—"
+    return "\n".join(
+        (
+            QCoreApplication.translate("MissionBar", "Place: {}").format(
+                place_text(mission.place)
+            ),
+            QCoreApplication.translate("MissionBar", "Day: {}").format(
+                messages.day_text(mission.day) or none
+            ),
+            QCoreApplication.translate("MissionBar", "Category: {}").format(
+                mission.category or none
+            ),
+            QCoreApplication.translate("MissionBar", "Drone: {}").format(
+                mission.drone_name or none
+            ),
+            QCoreApplication.translate("MissionBar", "Pilot: {}").format(
+                mission.pilot or none
+            ),
+        )
+    )
+
+
 class MissionDialog(QDialog):
-    """Name, notes and library (new mission) of a mission."""
+    """Name, notes and library (new mission) of a mission, with what it
+    keeps of the tab."""
 
     def __init__(self, mission: Mission, libraries=(), default=None, parent=None):
         super().__init__(parent)
@@ -121,6 +180,11 @@ class MissionDialog(QDialog):
         if libraries:
             form.addRow(self.tr("Library"), self.library_combo)
         form.addRow(self.tr("Notes"), self.notes_edit)
+        # What is kept, to see before saving (a place missing above all).
+        self.summary_label = style.plain_label()
+        self.summary_label.setWordWrap(True)
+        self.summary_label.setText(mission_summary(mission))
+        form.addRow(self.tr("Kept"), self.summary_label)
         self.buttons = QDialogButtonBox(
             qenum(QDialogButtonBox, "StandardButton.Ok")
             | qenum(QDialogButtonBox, "StandardButton.Cancel")
@@ -556,7 +620,7 @@ class MissionBar(QWidget):
         if self.current is None:
             return False
         return (
-            self._read().key() != self._baseline
+            self._effective().key() != self._baseline
             or self._checks is not None
             or self._sheet != ""
             or bool(self._data)
@@ -575,6 +639,15 @@ class MissionBar(QWidget):
             action.setEnabled(saved)
         self.copy_action.setVisible(len(self._available()) > 1)
         lines = list(self._missing)
+        if saved and self._read().place is None and self.current.place is not None:
+            lines.append(
+                self.tr(
+                    "No place is given here: the mission keeps the one saved ({})."
+                ).format(place_text(self.current.place))
+            )
+        unsaved = self._unsaved()
+        if unsaved:
+            lines.append(self.tr("Not saved: {}.").format(", ".join(unsaved)))
         if self._stale:
             lines.append(self._stale)
         if saved:
@@ -611,6 +684,39 @@ class MissionBar(QWidget):
         self.status_label.setText("\n".join(lines))
         self.status_label.setVisible(bool(lines))
         self.status_label.setToolTip(style.tooltip(self.current.notes) if saved else "")
+
+    def _effective(self) -> Choices:
+        """The choices of the tab, as saving would take them: when the place
+        chosen gives nothing (a FlyPath mission no longer shown, a rectangle
+        not drawn), the saved place is never erased."""
+        choices = self._read()
+        if (
+            choices.place is None
+            and self.current is not None
+            and self._baseline_place is not None
+        ):
+            return replace(choices, place=self._baseline_place)
+        return choices
+
+    def _unsaved(self) -> list[str]:
+        """What differs from the mission open, in words."""
+        if self.current is None or self._baseline is None:
+            return []
+        now, before = self._effective().key(), self._baseline
+        found = [
+            word
+            for differs, word in (
+                (now[4:] != before[4:], self.tr("place")),
+                (now[0] != before[0], self.tr("day")),
+                (now[1] != before[1], self.tr("category")),
+                (now[2] != before[2], self.tr("drone")),
+                (now[3] != before[3], self.tr("pilot")),
+                (self._checks is not None or bool(self._sheet), self.tr("checks")),
+                (bool(self._data), self.tr("data of other extensions")),
+            )
+            if differs
+        ]
+        return found
 
     def _deleted(self) -> bool:
         return self.current is not None and self._find(self.current.path) is None
@@ -650,7 +756,7 @@ class MissionBar(QWidget):
         return True
 
     def _set_baseline(self) -> None:
-        choices = self._read()
+        choices = self._effective()
         self._baseline = choices.key()
         self._baseline_place = choices.place
 
@@ -671,6 +777,7 @@ class MissionBar(QWidget):
             left without asking.
         """
         self.current = None
+        self._baseline_place = None
         self._library = None
         self._missing = []
         self._stale = ""
@@ -693,6 +800,7 @@ class MissionBar(QWidget):
         self._forget_pending()
         self.opened.emit()  # what the tab shows of another place is removed
         self._missing = self._apply(self.current)
+        self._baseline_place = None  # not the one of the mission left
         self._set_baseline()
         self._fill()
         self.update_state()
@@ -728,7 +836,7 @@ class MissionBar(QWidget):
         """``mission`` with the choices of the tab. A choice not changed since
         it was opened is kept as it is in the file: its flight zone or its
         drone may not be in the libraries of this computer."""
-        choices = self._read()
+        choices = self._effective()
         now = choices.key()
         before = self._baseline if self.current is not None else None
         automatic = mission.name == mission.proposed_name()

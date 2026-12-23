@@ -751,3 +751,126 @@ def test_a_new_mission_is_for_today(world):
     page.missions._picked()
     assert page.missions.current is None
     assert page.header.day_edit.date() == QDate.currentDate()
+
+
+def _flypath(world, monkeypatch, lon=LON, name="Vineyard"):
+    """What FlyPath shows: a mission of two waypoints, and its name."""
+    from qgis.core import QgsFeature, QgsGeometry, QgsPointXY, QgsVectorLayer
+
+    from Telepilot_FR.core import flypath
+
+    monkeypatch.setattr(flypath, "mission_name", lambda *_: name)
+    world.project.removeAllMapLayers()
+    world.project.layerTreeRoot().removeAllChildren()
+    group = world.project.layerTreeRoot().addGroup("FlyPath")
+    group.setCustomProperty("flypath_group", True)
+    layer = QgsVectorLayer("Point?crs=EPSG:4326", "Waypoints", "memory")
+    features = []
+    for x, y in ((lon, LAT), (lon + 0.002, LAT + 0.002)):
+        feature = QgsFeature()
+        feature.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(x, y)))
+        features.append(feature)
+    layer.dataProvider().addFeatures(features)
+    layer.updateExtents()
+    world.project.addMapLayer(layer, False)
+    group.addLayer(layer)
+
+
+def _choose(page, choice):
+    page.picker.combo.setCurrentIndex(page.picker.combo.findData(choice))
+
+
+def test_a_flypath_mission_is_kept_with_its_name(world, monkeypatch):
+    page = world.make()
+    _flypath(world, monkeypatch)
+    _choose(page, "flypath")
+    path = page.missions.save()
+    place = page.missions.current.place
+    assert (place.source, place.name) == ("flypath", "Vineyard")
+    assert "Vineyard" in page.missions.current.name
+    assert not page.missions.save_button.isEnabled()
+
+    # Still shown: chosen again. No longer shown: its rectangle, and whose.
+    page.missions.new()
+    assert page.missions.open(path) and page.picker.choice() == "flypath"
+    world.project.removeAllMapLayers()
+    page.missions.new()
+    assert page.missions.open(path) and page.picker.choice() == "drawn"
+    assert page.picker.flypath_label.text() == "from FlyPath: Vineyard"
+    assert not page.missions.is_changed()
+    page.header.pilot_combo.setEditText("Bob")
+    page.missions.save()
+    assert page.missions.current.place == place
+
+
+def test_a_flypath_mission_moved_can_be_saved(world, monkeypatch):
+    page = world.make()
+    _flypath(world, monkeypatch)
+    _choose(page, "flypath")
+    page.missions.save()
+    before = page.missions.current.place
+    _flypath(world, monkeypatch, lon=LON + 0.1)
+    page.picker._flypath_layers_changed()  # after its delay
+    assert page.missions.save_button.isEnabled()
+    assert "Not saved: place." in page.missions.status_label.text()
+    page.missions.save()
+    assert page.missions.current.place.box != before.box
+
+
+def test_a_saved_place_is_never_erased(world, monkeypatch):
+    page = world.make()
+    _flypath(world, monkeypatch)
+    _choose(page, "flypath")
+    page.missions.save()
+    place = page.missions.current.place
+    world.project.removeAllMapLayers()
+    page.picker._flypath_layers_changed()
+    assert not page.missions.is_changed()
+    assert "keeps the one saved" in page.missions.status_label.text()
+    page.header.pilot_combo.setEditText("Bob")
+    page.missions.save()
+    assert page.missions.current.place == place
+
+
+def test_a_mission_without_place_opens_without_place(world):
+    page = world.make()
+    path = page.missions.save()
+    assert page.missions.current.place is None
+    page.missions.new()
+    page.picker.set_point(LON, LAT)
+    assert page.missions.open(path)
+    assert page.picker.box() is None and not page.picker.is_point
+
+
+def test_the_map_view_is_said_when_opened_again(world):
+    page = world.make()
+    _choose(page, "map")
+    path = page.missions.save()
+    page.missions.new()
+    assert page.missions.open(path)
+    assert page.picker.flypath_label.text() == "from the map view"
+    assert not page.missions.is_changed()
+
+
+def test_the_dialog_shows_what_is_kept(world):
+    from Telepilot_FR.core.mission import Mission
+    from Telepilot_FR.gui.mission_bar import MissionDialog
+
+    dialog = MissionDialog(Mission(name="x", day=_iso(0)))
+    assert "Place: none" in dialog.summary_label.text()
+    destroy(dialog)
+
+
+def test_another_mission_clears_the_profile(world):
+    page = world.make()
+    profile = page.profile
+    cleared = []
+    profile.chart.set_profile = lambda value, *_: cleared.append(value)
+    profile.summary_label.setText("Flight path of 200 m.")
+    page.missions.new()
+    assert profile.profile is None and cleared == [None]
+    assert profile.summary_label.text() == ""
+    # A profile asked for the mission left is not shown.
+    profile._busy = True
+    profile._received(object(), "", profile._generation - 1)
+    assert profile.profile is None and not profile._busy

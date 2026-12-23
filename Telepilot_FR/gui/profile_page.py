@@ -683,6 +683,7 @@ class ProfilePage(QWidget):
         self._flypath_altitude: float | None = None
         self._busy = False
         self._closed = False
+        self._generation = 0  # of the mission: see :meth:`reset`
         self.profile: profile.Profile | None = None
         #: The limit and the zone of the profile shown, and how its path
         #: fits in the zone (None without zone).
@@ -834,6 +835,20 @@ class ProfilePage(QWidget):
         if not self._busy:
             self.read_mission()
 
+    def reset(self) -> None:
+        """Another mission: forget the profile computed, and ignore the one
+        still being computed for the previous mission."""
+        self._generation += 1
+        self.profile = None
+        self.zone = self.fit = self._limits = None
+        self.flight_number = 0
+        self.chart.set_profile(None)
+        self.warning_label.clear()
+        self.warning_label.setVisible(False)
+        self.summary_label.clear()
+        self.status_label.clear()
+        self.read_mission()
+
     # Computing ------------------------------------------------------------
     def compute(self) -> bool:
         """Compute the profile of the flight chosen (in the background).
@@ -852,13 +867,22 @@ class ProfilePage(QWidget):
         self._heights_unknown = getattr(flight, "heights_unknown", False)
         self.refresh_state()
         self.status_label.setText(self.tr("Asking the services…"))
-        self._runner(flight, self.height_spin.value(), self._received)
+        generation = self._generation
+        self._runner(
+            flight,
+            self.height_spin.value(),
+            lambda result, error: self._received(result, error, generation),
+        )
         return True
 
-    def _received(self, result, error: str) -> None:
+    def _received(self, result, error: str, generation: int) -> None:
         if self._closed:
             return  # the plugin was unloaded meanwhile
         self._busy = False
+        if generation != self._generation:
+            self.status_label.clear()  # asked for the mission left
+            self.refresh_state()
+            return
         self.refresh_state()
         if result is None:
             self.status_label.setText(

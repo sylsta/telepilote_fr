@@ -54,6 +54,7 @@ from Telepilot_FR.core import offline, profile, verification, zone_plan
 from Telepilot_FR.core.flight import Flight, from_mission
 from Telepilot_FR.core.mission import (
     AREA,
+    FROM_FLYPATH,
     LINE,
     POINT,
     ZONE,
@@ -230,10 +231,14 @@ class ZonePage(QWidget):
         self.field.currentChanged.connect(lambda: self._section_changed())
         # Another flight zone: its day planned and its category.
         self.picker.changed.connect(lambda: self._place_changed())
+        # Its name typed in FlyPath is part of what a mission keeps.
+        self.picker.nameChanged.connect(lambda *_: self._choices_changed())
         self.header.changed.connect(lambda: self._choices_changed())
         # The flight of a mission saved can be noted without new checks.
         self.checks.can_log = lambda: self.missions.current is not None
         self.missions.opened.connect(lambda: self.checks.reset())
+        # Nor the profile computed for the mission left.
+        self.missions.opened.connect(lambda: self.profile.reset())
         # A new mission is for today: not the day of the one just closed. A
         # copy keeps its choices.
         self.missions.started.connect(
@@ -296,7 +301,7 @@ class ZonePage(QWidget):
             name=current.name if current is not None else "",
             proposed_name=default_name(
                 self.header.day().isoformat(),
-                zone.name if zone is not None else "",
+                self.picker.place_name(),
                 self.header.drone().name if self.header.drone() else "",
             ),
             day=self.header.day().isoformat(),
@@ -357,7 +362,16 @@ class ZonePage(QWidget):
             )
         if zone is not None:
             centre = zone.takeoff() or centre
-        return Place(kind, *centre, (west, south, east, north), zone_id, zone_name)
+        source, name = self.picker.origin() if kind == AREA else ("", "")
+        return Place(
+            kind,
+            *centre,
+            (west, south, east, north),
+            zone_id,
+            zone_name,
+            source=source,
+            name=name,
+        )
 
     def repeat_flight(self, flight) -> list[str] | None:
         """Prepare again a flight of the log, for today: a copy of its mission,
@@ -420,7 +434,9 @@ class ZonePage(QWidget):
         missing = []
         self._applying = True
         try:
-            if mission.place is not None and not self._apply_place(mission.place):
+            if mission.place is None:
+                self.picker.clear_place()
+            elif not self._apply_place(mission.place):
                 missing.append(
                     self.tr(
                         "The flight zone {} is not in your libraries: the place "
@@ -456,10 +472,15 @@ class ZonePage(QWidget):
         elif place.box is not None:
             xmin, ymin = offline.lonlat_to_mercator(place.box[0], place.box[1])
             xmax, ymax = offline.lonlat_to_mercator(place.box[2], place.box[3])
-            self.picker.set_drawn_extent(
-                QgsRectangle(xmin, ymin, xmax, ymax),
-                QgsCoordinateReferenceSystem("EPSG:3857"),
-            )
+            if place.source != FROM_FLYPATH or not self.picker.use_flypath_mission(
+                place.name, offline.Box(xmin, ymin, xmax, ymax)
+            ):
+                self.picker.set_drawn_extent(
+                    QgsRectangle(xmin, ymin, xmax, ymax),
+                    QgsCoordinateReferenceSystem("EPSG:3857"),
+                    place.source,
+                    place.name,
+                )
         return not place.zone_id or (place.kind == POINT and zone is not None)
 
     def show_procedures(self) -> None:

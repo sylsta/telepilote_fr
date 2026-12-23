@@ -38,8 +38,10 @@ En haut de l'onglet, la liste **Mission** contient :
   et le nombre de vols.
 
 **Enregistrer** garde le lieu, le jour, la catégorie, le drone et le
-télépilote. Une nouvelle mission demande son nom (proposé d'après le jour, la
-zone de vol et le drone, puis tenu à jour tant que vous ne le changez pas),
+télépilote. La fenêtre du nom les récapitule : vérifiez-y le lieu. Une ligne
+sous la liste dit ensuite ce qui n'est pas enregistré. Une nouvelle mission
+demande son nom (proposé d'après le jour, le lieu — zone de vol ou mission
+FlyPath — et le drone, puis tenu à jour tant que vous ne le changez pas),
 des notes et, s'il y en a plusieurs, sa [bibliothèque](settings.md#bibliotheques) :
 dans une bibliothèque d'équipe, tout le monde voit la mission. Le bouton est
 grisé quand il n'y a rien à enregistrer. Changer de mission avec des
@@ -57,7 +59,13 @@ qu'elle n'est pas enregistrée, changer de mission le demande), **Copier vers un
     lieu d'une mission efface ce résultat.
 
 - Une *vue de la carte* ou une *mission FlyPath* est gardée comme le
-  rectangle du moment.
+  rectangle du moment, avec son origine et, pour FlyPath, son nom (pas le
+  trajet). À l'ouverture, *Mission FlyPath* est de nouveau choisi si FlyPath
+  affiche la même ; sinon le rectangle est repris, avec son origine à côté.
+- Si le lieu choisi ne donne plus rien (FlyPath n'affiche plus la mission),
+  le lieu enregistré est conservé, jamais effacé.
+- Une mission enregistrée sans lieu s'ouvre sans lieu.
+- Changer de mission efface le [profil](profile.md) calculé.
 - Une zone de vol ou un drone absents de vos bibliothèques (ceux de la
   bibliothèque personnelle d'un collègue) sont signalés : le lieu est alors
   celui gardé avec la mission.

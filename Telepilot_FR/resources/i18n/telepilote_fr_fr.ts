@@ -3693,6 +3693,30 @@ La mission affichée par FlyPath : son nom est celui saisi dans le panneau de Fl
         <source>no mission shown</source>
         <translation>aucune mission affichée</translation>
     </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="516"/>
+        <source>from the map view</source>
+        <translation>d&apos;après la vue de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="518"/>
+        <source>from FlyPath: {}</source>
+        <translation>d&apos;après FlyPath : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="520"/>
+        <source>from FlyPath</source>
+        <translation>d&apos;après FlyPath</translation>
+    </message>
+    <message>
+        <location filename="../../gui/area_picker.py" line="524"/>
+        <source>{}
+
+The rectangle kept in the mission; what it came from is not shown any more</source>
+        <translation>{}
+
+Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché</translation>
+    </message>
 </context>
 <context>
     <name>LidarDownload</name>
@@ -6986,6 +7010,116 @@ La mission affichée par FlyPath : son nom est celui saisi dans le panneau de Fl
         <source>Save the copy of &apos;{}&apos; first?</source>
         <translation>Enregistrer d&apos;abord la copie de « {} » ?</translation>
     </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="112"/>
+        <source>none</source>
+        <translation>aucun</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="114"/>
+        <source>flight zone “{}”</source>
+        <translation>zone de vol « {} »</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="118"/>
+        <source>point {}, {}</source>
+        <translation>point {}, {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="123"/>
+        <source>line of {} vertices</source>
+        <translation>ligne de {} sommets</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="128"/>
+        <source>FlyPath mission “{}”</source>
+        <translation>mission FlyPath « {} »</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="131"/>
+        <source>FlyPath mission without a name</source>
+        <translation>mission FlyPath sans nom</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="135"/>
+        <source>map view</source>
+        <translation>vue de la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="136"/>
+        <source>drawn rectangle</source>
+        <translation>rectangle tracé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="144"/>
+        <source>Place: {}</source>
+        <translation>Lieu : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="147"/>
+        <source>Day: {}</source>
+        <translation>Jour : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="150"/>
+        <source>Category: {}</source>
+        <translation>Catégorie : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="153"/>
+        <source>Drone: {}</source>
+        <translation>Drone : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="156"/>
+        <source>Pilot: {}</source>
+        <translation>Télépilote : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="644"/>
+        <source>No place is given here: the mission keeps the one saved ({}).</source>
+        <translation>Aucun lieu n&apos;est donné ici : la mission conserve celui enregistré ({}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="650"/>
+        <source>Not saved: {}.</source>
+        <translation>Non enregistré : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="709"/>
+        <source>place</source>
+        <translation>lieu</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="710"/>
+        <source>day</source>
+        <translation>jour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="711"/>
+        <source>category</source>
+        <translation>catégorie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="712"/>
+        <source>drone</source>
+        <translation>drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="713"/>
+        <source>pilot</source>
+        <translation>télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="714"/>
+        <source>checks</source>
+        <translation>vérifications</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="715"/>
+        <source>data of other extensions</source>
+        <translation>données d&apos;autres extensions</translation>
+    </message>
 </context>
 <context>
     <name>MissionDialog</name>
@@ -7008,6 +7142,11 @@ La mission affichée par FlyPath : son nom est celui saisi dans le panneau de Fl
         <location filename="../../gui/mission_bar.py" line="122"/>
         <source>Notes</source>
         <translation>Remarques</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="187"/>
+        <source>Kept</source>
+        <translation>Gardé</translation>
     </message>
 </context>
 <context>
