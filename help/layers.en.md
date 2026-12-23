@@ -49,8 +49,7 @@ Télépilote FR – Background     what covers the whole map
 - **One base map is shown at a time**, the last one asked for, and one AROME
   map: on top of each other, they hide each other. To see several: right-click
   the group, *Mutually Exclusive Group*.
-- The themes of *Data* come folded, and the downloaded models unticked: tick
-  them to see them.
+- The themes of *Data* come folded; the downloaded models come ticked.
 - If the bottom of your project already holds online base maps, the
   *Background* group goes just above them.
 - A group is created with its first layer. You can rename it or move it, even

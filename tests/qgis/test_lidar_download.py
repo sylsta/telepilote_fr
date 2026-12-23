@@ -6,6 +6,7 @@ tile index and the tiles are given by the tests (small GeoTIFF files)."""
 import pytest
 from osgeo import gdal
 from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsRectangle
+from qgis.gui import QgsMapCanvas
 from qt_helpers import destroy
 
 from Telepilot_FR.core import lidar
@@ -308,6 +309,18 @@ def test_page_same_name_adds_only_what_is_missing(page, project, tmp_path, monke
     group = layer_tree.find(project, layer_tree.MODELS)
     assert len(group.findLayers()) == 2
     assert page.add_to_project(record) == []
+    # Asked again, unticked layers are shown again, and the map goes there.
+    for node in group.findLayers():
+        node.setItemVisibilityChecked(False)
+    group.setItemVisibilityChecked(False)
+    canvas = QgsMapCanvas()
+    canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:2154"))
+    canvas.setExtent(QgsRectangle(0, 0, 1000, 1000))
+    monkeypatch.setattr(page, "_canvas", canvas)
+    assert page.add_to_project(record) == []
+    assert all(node.isVisible() for node in group.findLayers())
+    extent = group.findLayers()[0].layer().extent()
+    assert canvas.extent().intersects(extent)
 
 
 def test_page_same_name_larger_area_then_cancelled(

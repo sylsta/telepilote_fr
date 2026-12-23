@@ -47,13 +47,15 @@ Les dalles de chaque modèle sont assemblées en un raster virtuel (`.vrt`),
 une couche par modèle (les nuages de points : une couche par dalle). Si
 *Ajouter au projet à la fin* est coché, elles vont dans le groupe *Modèles
 téléchargés*, [en bas du projet](layers.md#ou-vont-les-couches-dans-le-projet),
-**décochées** (elles cachent les fonds de carte : cochez celle que vous voulez voir),
-et les couches de la BD TOPO avec les données de leur thème. Les dalles pas
+**cochées** (elles recouvrent les fonds de carte : décochez-les pour les revoir),
+et les couches de la BD TOPO avec les données de leur thème. Si la carte montre
+un autre endroit, elle est recentrée sur les données. Les dalles pas
 encore publiées sont signalées.
 
 Les téléchargements sont listés sous le cadre, du plus récent au plus
 ancien, et gardés dans votre bibliothèque personnelle (dossier
-`downloads`) : **Ajouter au projet**, **Ouvrir le dossier**, **Supprimer**.
+`downloads`) : **Ajouter au projet** (qui recoche aussi les couches déjà dans
+le projet), **Ouvrir le dossier**, **Supprimer**.
 
 Le tableau d'assemblage est la couche `IGNF_LIDAR-HD_METADONNEE:metadata`
 de la Géoplateforme ; le RGE ALTI est demandé dalle par dalle à son WMS

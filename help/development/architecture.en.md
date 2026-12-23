@@ -100,7 +100,7 @@ Telepilot_FR/
 │   ├── area_picker.py    the place of the mission (area or point),
 │   │                     shared by the sections of the Mission tab
 │   ├── zone_page.py      the Mission tab: the place, the header, Checks,
-│   │                     Weather, Profile and Field sections
+│   │                     Field, Profile and Weather sections
 │   ├── mission_header.py day, category, drone and pilot of the flight, and
 │   │                     what they lack that day (`team_issues`)
 │   ├── mission_bar.py    the missions saved: list, save, all missions

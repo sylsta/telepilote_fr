@@ -61,9 +61,9 @@ def test_one_area_for_both_sections(qgis_app, personal_root, project, canvas):
         assert not page.data.isAncestorOf(page.picker)
         assert [page.sections.tabText(i) for i in range(4)] == [
             "Checks",
-            "Weather",
-            "Profile",
             "Field",
+            "Profile",
+            "Weather",
         ]
         _show(page, page.offline)
 

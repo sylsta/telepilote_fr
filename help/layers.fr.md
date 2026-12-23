@@ -51,8 +51,8 @@ Télépilote FR – Fonds          ce qui recouvre toute la carte
 - **Un seul fond de carte est affiché à la fois**, le dernier demandé, et une
   seule carte AROME : superposés, ils se cachent. Pour en voir plusieurs :
   clic droit sur le groupe, *Groupe mutuellement exclusif*.
-- Les thèmes de *Données* arrivent repliés, et les modèles téléchargés
-  décochés : cochez-les pour les voir.
+- Les thèmes de *Données* arrivent repliés ; les modèles téléchargés
+  arrivent cochés.
 - Si le bas de votre projet contient déjà des fonds de carte en ligne, le
   groupe *Fonds* se place juste au-dessus d'eux.
 - Un groupe est créé avec sa première couche. Vous pouvez le renommer ou le

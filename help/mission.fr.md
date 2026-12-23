@@ -6,13 +6,13 @@ servent :
 
 - **Vérifications** : [ce que disent les données](verification.md) sur le
   lieu, les démarches à prévoir et les contacts ;
-- **Météo** : la [prévision](weather.md) heure par heure et les cartes ;
+- **Terrain** : les [couches hors ligne](offline.md), pour travailler sans
+  réseau, et les [données à garder](download.md) : modèles et nuages de
+  points LiDAR HD, RGE ALTI, BD TOPO ;
 - **Profil** : [le sol, les bâtiments et les arbres, et le drone](profile.md)
   le long du trajet de la mission FlyPath (il lit la mission elle-même,
   pas le lieu choisi) ;
-- **Terrain** : les [couches hors ligne](offline.md), pour travailler sans
-  réseau, et les [données à garder](download.md) : modèles et nuages de
-  points LiDAR HD, RGE ALTI, BD TOPO.
+- **Météo** : la [prévision](weather.md) heure par heure et les cartes.
 
 Changer un choix ne déclenche aucune requête : chaque section a son bouton,
 car chacune interroge d'autres services.
@@ -109,12 +109,12 @@ dans FlyPath. Sans extension de ce genre, rien ne s'affiche.
 
 Chaque section prend du lieu ce qu'il lui faut :
 
-| Lieu | Vérifications | Météo | Terrain |
+| Lieu | Vérifications | Terrain | Météo |
 | --- | --- | --- | --- |
-| Rectangle, vue, mission FlyPath | le rectangle | son centre | le rectangle |
-| Zone de vol | son polygone | son premier point de décollage, sinon le centre de son contour | son rectangle englobant |
-| Ligne | la bande autour de la ligne | le centre de son rectangle englobant | son rectangle englobant |
-| Point | le point | le point | un carré autour du point |
+| Rectangle, vue, mission FlyPath | le rectangle | le rectangle | son centre |
+| Zone de vol | son polygone | son rectangle englobant | son premier point de décollage, sinon le centre de son contour |
+| Ligne | la bande autour de la ligne | son rectangle englobant | le centre de son rectangle englobant |
+| Point | le point | un carré autour du point | le point |
 
 Quand le lieu est une zone de vol, ou un point de décollage d'une zone, les
 vérifications gardent la zone : elle est écrite sur la fiche PDF, proposée

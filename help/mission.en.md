@@ -6,13 +6,13 @@ sections:
 
 - **Checks**: [what the data say](verification.md) at the place, the
   procedures to plan and the contacts;
-- **Weather**: the [forecast](weather.md) hour by hour, and the maps;
+- **Field**: the [offline layers](offline.md), to work without network, and
+  the [data to keep](download.md): LiDAR HD models and point clouds, RGE
+  ALTI, BD TOPO;
 - **Profile**: the [ground, the buildings and trees and the drone](profile.md)
   along the flight path of the FlyPath mission (it reads the mission
   itself, not the place chosen);
-- **Field**: the [offline layers](offline.md), to work without network, and
-  the [data to keep](download.md): LiDAR HD models and point clouds, RGE
-  ALTI, BD TOPO.
+- **Weather**: the [forecast](weather.md) hour by hour, and the maps.
 
 Changing a choice asks nothing: each section has its own button, because each
 asks other services.
@@ -105,12 +105,12 @@ Without such a plugin, nothing is shown.
 
 Each section takes what it needs from the place:
 
-| Place | Checks | Weather | Field |
+| Place | Checks | Field | Weather |
 | --- | --- | --- | --- |
-| Rectangle, view, FlyPath mission | the rectangle | its centre | the rectangle |
-| Flight zone | its polygon | its first take-off point, else the centre of its outline | its bounding rectangle |
-| Line | the band around the line | the centre of its bounding rectangle | its bounding rectangle |
-| Point | the point | the point | a square around the point |
+| Rectangle, view, FlyPath mission | the rectangle | the rectangle | its centre |
+| Flight zone | its polygon | its bounding rectangle | its first take-off point, else the centre of its outline |
+| Line | the band around the line | its bounding rectangle | the centre of its bounding rectangle |
+| Point | the point | a square around the point | the point |
 
 When the place is a flight zone, or a take-off point of a zone, the checks
 keep the zone: it is written on the PDF sheet, proposed with the flight

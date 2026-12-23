@@ -42,13 +42,14 @@ The tiles of each model are assembled into a virtual raster (`.vrt`), one
 layer per model (the point clouds: one layer per tile). When *Add to the
 project when done* is ticked, they go in the *Downloaded models* group, [at
 the bottom of the project](layers.md#where-the-layers-go-in-the-project),
-**unticked** (they hide the base maps: tick the one you want to see), and
-the layers of the BD TOPO with the data of their theme. The tiles not
+**ticked** (they cover the base maps: untick them to see these again), and
+the layers of the BD TOPO with the data of their theme. If the map shows
+another place, it goes to the data. The tiles not
 published yet are reported.
 
 The downloads are listed under the frame, newest first, and kept in your
-personal library (`downloads` folder): **Add to project**, **Open
-folder**, **Delete**.
+personal library (`downloads` folder): **Add to project** (which also ticks
+again the layers already in the project), **Open folder**, **Delete**.
 
 The tile index is the layer `IGNF_LIDAR-HD_METADONNEE:metadata` of the
 Géoplateforme; the RGE ALTI is asked tile by tile from its raster WMS

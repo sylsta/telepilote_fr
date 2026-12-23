@@ -10,7 +10,7 @@ Layout (narrow panel)::
     Day   [21/12/2026]  Category [A3 ▾]                    the map
     Drone [Mavic 3E ▾]  Pilot    [Sylvain Théry ▾]
     [Prepare in FlyPath |▾]            actions of other plugins, if any
-    ┌ Checks ┬ Weather ┬ Profile ┬ Field ┐
+    ┌ Checks ┬ Field ┬ Profile ┬ Weather ┐
     │ (gui/verification_page.py, gui/wind_page.py,         │
     │  gui/profile_page.py or gui/field_page.py)           │
     └──────────────────────────────────────────────────────┘
@@ -81,7 +81,7 @@ from Telepilot_FR.toolbelt.compat import qenum
 
 
 class ZonePage(QWidget):
-    """The place and the team of the mission, with the Checks, Weather,
+    """The place and the team of the mission, with the Checks, Field,
     Profile and Field sections."""
 
     #: "Procedures…" clicked: the flight zone of the place.
@@ -179,9 +179,9 @@ class ZonePage(QWidget):
                 self.tr("What the data say at the place, and the procedures to plan"),
             ),
             (
-                self.wind,
-                self.tr("Weather"),
-                self.tr("Forecast hour by hour, and weather maps"),
+                self.field,
+                self.tr("Field"),
+                self.tr("Layers for the field without network, data to keep"),
             ),
             (
                 style.scrolled(self.profile),
@@ -192,9 +192,9 @@ class ZonePage(QWidget):
                 ),
             ),
             (
-                self.field,
-                self.tr("Field"),
-                self.tr("Layers for the field without network, data to keep"),
+                self.wind,
+                self.tr("Weather"),
+                self.tr("Forecast hour by hour, and weather maps"),
             ),
         ):
             index = self.sections.addTab(page, title)

@@ -45,9 +45,12 @@ from pathlib import Path
 
 from qgis.core import (
     QgsApplication,
+    QgsCoordinateTransform,
+    QgsCsException,
     QgsPointCloudLayer,
     QgsProject,
     QgsRasterLayer,
+    QgsRectangle,
     QgsVectorLayer,
 )
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl
@@ -606,8 +609,10 @@ class DownloadPage(QWidget):
         to the project: one layer per product, its virtual raster, in the
         group of the models, and those of the BD TOPO with the data
         (gui/layer_tree.py). A layer already in the project is not added a
-        second time.
+        second time. Every layer asked for is ticked, even one already there,
+        and the map goes to them when it shows another place.
 
+        :return: the layers added (not those already in the project).
         :param products: only these products (all of them by default).
         """
         record = record or self.selected_download()
@@ -616,13 +621,19 @@ class DownloadPage(QWidget):
         if products is None:
             products = lidar.ALL_PRODUCTS
         project = self.project()
-        present = {_key(layer.source()) for layer in project.mapLayers().values()}
+        present = {
+            _key(layer.source()): layer for layer in project.mapLayers().values()
+        }
         added = []
+        already = []  # asked again: shown again
         # Point clouds: one layer per tile (COPC files are read directly).
         clouds = record.files.get(lidar.POINT_CLOUD, [])
         for relative in clouds if lidar.POINT_CLOUD in products else []:
             path = record.path(relative)
-            if not path.is_file() or _key(str(path)) in present:
+            if not path.is_file():
+                continue
+            if _key(str(path)) in present:
+                already.append(present[_key(str(path))])
                 continue
             name = f"{product_title(lidar.POINT_CLOUD)} – {path.stem.split('.')[0]}"
             layer = QgsPointCloudLayer(str(path), name, "copc")
@@ -638,7 +649,9 @@ class DownloadPage(QWidget):
             gpkg = record.path(record.files[lidar.BD_TOPO][0])
             for layer_id in reversed(catalog.draw_order(lidar.BD_TOPO_IDS)):
                 source = catalog.BY_ID[layer_id]
-                if _key(f"{gpkg}|layername={layer_id}") in present:
+                uri = _key(f"{gpkg}|layername={layer_id}")
+                if uri in present:
+                    already.append(present[uri])
                     continue
                 layer = QgsVectorLayer(
                     f"{gpkg}|layername={layer_id}",
@@ -655,11 +668,10 @@ class DownloadPage(QWidget):
                 added.append(layer)
         for product in lidar.ALL_PRODUCTS:
             vrt = record.vrts.get(product) if product in products else None
-            if (
-                not vrt
-                or not record.path(vrt).is_file()
-                or _key(str(record.path(vrt))) in present
-            ):
+            if not vrt or not record.path(vrt).is_file():
+                continue
+            if _key(str(record.path(vrt))) in present:
+                already.append(present[_key(str(record.path(vrt)))])
                 continue
             name = f"{product_title(product)} – {record.name}"
             layer = QgsRasterLayer(str(record.path(vrt)), name, "gdal")
@@ -675,15 +687,39 @@ class DownloadPage(QWidget):
                 ),
                 SUCCESS,
             )
+        self._show_layers(project, added + already)
         return added
 
     @staticmethod
     def _add_model(project, layer) -> None:
-        """In the group of the models, not ticked: it covers the map, and a
-        model is mostly used for its values."""
+        """In the group of the models, folded (their legends are long)."""
         node = layer_tree.group(project, layer_tree.MODELS).addLayer(layer)
-        node.setItemVisibilityChecked(False)
         node.setExpanded(False)
+
+    def _show_layers(self, project, layers) -> None:
+        """Tick ``layers`` and their groups; go to them if the map shows none
+        of their ground (an earlier download, the map moved since)."""
+        root = project.layerTreeRoot()
+        extent = QgsRectangle()
+        extent.setMinimal()
+        for layer in layers:
+            node = root.findLayer(layer.id())
+            if node is not None:
+                node.setItemVisibilityCheckedParentRecursive(True)
+            if self._canvas is None or layer.extent().isEmpty():
+                continue
+            transform = QgsCoordinateTransform(
+                layer.crs(), self._canvas.mapSettings().destinationCrs(), project
+            )
+            try:
+                extent.combineExtentWith(transform.transformBoundingBox(layer.extent()))
+            except QgsCsException:
+                continue
+        if extent.isEmpty() or self._canvas.extent().intersects(extent):
+            return
+        extent.scale(1.1)
+        self._canvas.setExtent(extent)
+        self._canvas.refresh()
 
     def open_folder(self) -> None:
         folder = self.selected_folder()
