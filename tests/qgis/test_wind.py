@@ -561,6 +561,7 @@ def _legend(tmp_path, kind, rows):
 
 def test_arome_legend_from_the_values_of_the_map(qgis_app, tmp_path):
     from Telepilot_FR.core import arome
+    from Telepilot_FR.gui import weather_map
 
     values, labels = _legend(tmp_path, arome.KIND_TEMPERATURE, [[8, 11], [9, 14]])
     assert values == pytest.approx([8, 9, 10, 11, 12, 13, 14])
@@ -576,6 +577,15 @@ def test_arome_legend_from_the_values_of_the_map(qgis_app, tmp_path):
         _values, labels = _legend(tmp_path, arome.KIND_VISIBILITY, rows)
         assert labels[0] == "Up to 1 km" and labels[-1] == "Above 10 km"
         assert len(labels) == 5
+    # Nothing to report is coloured too, never invisible.
+    path = tmp_path / "fine.tif"
+    weather_map.write_raster(path, [[20000]], (3.0, 0.01, 0, 44.0, 0, -0.01))
+    layer = QgsRasterLayer(str(path), "map", "gdal")
+    for kind in (arome.KIND_VISIBILITY, arome.KIND_PRECIPITATION):
+        renderer = weather_map.renderer(layer.dataProvider(), kind)
+        function = renderer.shader().rasterShaderFunction()
+        value = 20000.0 if kind == arome.KIND_VISIBILITY else 0.0
+        assert function.shade(value)[-1] == 255
 
 
 def test_arome_map_chosen_while_waiting(

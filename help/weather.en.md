@@ -141,14 +141,15 @@ large FlyPath mission), below the wind arrows.
 | Map | What it shows | Colours |
 | --- | --- | --- |
 | Temperature | at 2 m, at the hour chosen | from blue to red, between the lowest and the highest of the map |
-| Precipitation | total of the hour ending at the hour chosen (rain and snow, mm) | transparent up to 0.1 mm, then light blue to red, up to the highest of the map |
-| Visibility | the lowest of that same hour | red up to 1 km, orange, yellow, grey up to 10 km, transparent above |
+| Precipitation | total of the hour ending at the hour chosen (rain and snow, mm) | very pale green up to 0.1 mm, then light blue to red, up to the highest of the map |
+| Visibility | the lowest of that same hour | red up to 1 km, orange, yellow, grey up to 10 km, very pale green above |
 
 The legend of the temperature and the precipitation is **computed for each
 map**, from its real values: one colour does not mean the same value from one
 map or hour to another, read the legend. The one of the visibility is fixed.
 
-An **empty** precipitation or visibility layer is therefore good news. The
+A precipitation or visibility layer **all in pale green** is therefore good
+news. The
 status line gives the numbers: the value at the point and the extremes on the
 map (the model caps the visibility around 20 km). The opacity of the layer
 (60 %) is set in its properties, and yours is kept.

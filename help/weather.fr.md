@@ -146,16 +146,16 @@ d'environ 1 km), ajoutées au projet sur **30 km de côté** autour du point
 | Carte | Ce qu'elle montre | Couleurs |
 | --- | --- | --- |
 | Température | à 2 m, à l'heure choisie | du bleu au rouge, entre le minimum et le maximum de la carte |
-| Précipitations | cumul de l'heure qui finit à l'heure choisie (pluie et neige, en mm) | transparent jusqu'à 0,1 mm, puis du bleu clair au rouge, jusqu'au maximum de la carte |
-| Visibilité | la plus faible de cette même heure | rouge jusqu'à 1 km, orange, jaune, gris jusqu'à 10 km, transparent au-delà |
+| Précipitations | cumul de l'heure qui finit à l'heure choisie (pluie et neige, en mm) | vert très pâle jusqu'à 0,1 mm, puis du bleu clair au rouge, jusqu'au maximum de la carte |
+| Visibilité | la plus faible de cette même heure | rouge jusqu'à 1 km, orange, jaune, gris jusqu'à 10 km, vert très pâle au-delà |
 
 La légende de la température et des précipitations est **recalculée sur chaque
 carte**, entre ses valeurs réelles : une même couleur ne veut pas dire la même
 valeur d'une carte ou d'une heure à l'autre, lisez la légende. Celle de la
 visibilité est fixe.
 
-Une couche de précipitations ou de visibilité **vide est donc un bon
-signe**. La ligne d'état donne les chiffres : la valeur au point et les
+Une couche de précipitations ou de visibilité **toute en vert pâle est
+donc un bon signe**. La ligne d'état donne les chiffres : la valeur au point et les
 extrêmes sur la carte (le modèle plafonne la visibilité vers 20 km).
 L'opacité de la couche (60 %) se règle dans ses propriétés, et vos réglages
 d'opacité sont conservés.

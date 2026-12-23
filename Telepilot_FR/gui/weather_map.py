@@ -15,8 +15,8 @@ One raster layer per map, made from the GeoTIFF of Météo-France
   the highest value of each raster**, so that the differences over the area
   show (a colour does not mean the same value from one map to another: read
   the legend); those of the visibility are **fixed**. Rain below 0.1 mm and
-  visibility above 10 km are transparent, so that an empty map is a fine
-  one;
+  visibility above 10 km are very pale green (:data:`FINE_COLOUR`), so that
+  a pale map is a fine one;
 * half transparent (the opacity chosen by the user is kept), placed under
   the wind arrows in the group *Weather* of the layer tree.
 """
@@ -50,9 +50,12 @@ KEPT_DAYS = 30
 #: Opacity of a new layer.
 OPACITY = 0.6
 
-#: Below this (mm in the hour) a cell is dry: transparent.
+#: Colour of the cells with nothing to report (dry, good visibility): very
+#: pale green, to tell them from a map not drawn.
+FINE_COLOUR = "210,238,205"
+#: Below this (mm in the hour) a cell is dry.
 DRY_MM = 0.1
-#: Above this (metres) the visibility is good: transparent.
+#: Above this (metres) the visibility is good.
 GOOD_VISIBILITY_M = 10_000
 
 #: Colours of the temperature, from the lowest to the highest of the map.
@@ -74,9 +77,8 @@ PRECIPITATION_COLOURS = (
     "200,30,40",
 )
 #: Upper bound (mm in the hour) and colour of the classes of precipitation;
-#: None: no colour.
 PRECIPITATION_CLASSES = (
-    (DRY_MM, None),
+    (DRY_MM, FINE_COLOUR),
     (0.5, "158,202,225"),
     (2, "66,146,198"),
     (5, "8,69,148"),
@@ -89,7 +91,7 @@ VISIBILITY_CLASSES = (
     (3000, "230,130,0"),
     (5000, "240,200,0"),
     (GOOD_VISIBILITY_M, "160,160,160"),
-    (float("inf"), None),
+    (float("inf"), FINE_COLOUR),
 )
 
 
@@ -98,9 +100,7 @@ def _number(value: float) -> str:
     return QLocale().toString(float(value), "g", 3)
 
 
-def _colour(text: str | None) -> QColor:
-    if text is None:
-        return QColor(0, 0, 0, 0)
+def _colour(text: str) -> QColor:
     return QColor(*(int(part) for part in text.split(",")))
 
 
@@ -157,7 +157,7 @@ def _precipitation_items(high: float) -> list:
         return _class_items(PRECIPITATION_CLASSES, 1, "mm")
     dry = QgsColorRampShader.ColorRampItem(
         DRY_MM,
-        _colour(None),
+        _colour(FINE_COLOUR),
         QCoreApplication.translate("WeatherMap", "Up to {} {}").format(
             _number(DRY_MM), "mm"
         ),
