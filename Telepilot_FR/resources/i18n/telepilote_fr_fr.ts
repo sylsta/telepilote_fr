@@ -7666,4 +7666,92 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <translation>Personnelle</translation>
     </message>
 </context>
+<context>
+    <name>ObstacleBlock</name>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="145"/>
+        <source>Find the tallest obstacle of the area</source>
+        <translation>Chercher l&apos;obstacle le plus haut de la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="147"/>
+        <source>Highest object of the LiDAR HD height model (MNH) over the whole area, without needing a flight path</source>
+        <translation>Objet le plus haut du modèle de hauteur LiDAR HD (MNH) sur toute la zone, sans avoir besoin d&apos;un trajet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="193"/>
+        <source>Choose an area as the place (a flight zone, a rectangle…).</source>
+        <translation>Choisir une zone comme lieu (zone de vol, rectangle…).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="243"/>
+        <source>No height model (MNH) downloaded covers the area: in Field &gt; Data to keep, tick “Height (MNH)” and download it.</source>
+        <translation>Aucun modèle de hauteur (MNH) téléchargé ne couvre la zone : dans Terrain &gt; Données à garder, cocher « Hauteur (MNH) » et le télécharger.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="261"/>
+        <source>Reading the models…</source>
+        <translation>Lecture des modèles…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="275"/>
+        <source>The area is too large: {:.0f} km² at most around it.</source>
+        <translation>La zone est trop grande : elle doit tenir dans {:.0f} km².</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="281"/>
+        <source>The models could not be read: {}.</source>
+        <translation>Les modèles n&apos;ont pas pu être lus : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="302"/>
+        <source>Tallest object: {:.0f} m above the ground under it.</source>
+        <translation>Objet le plus haut : {:.0f} m au-dessus du sol sous lui.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="305"/>
+        <source>Following the terrain, fly at {} m or higher ({} m of margin).</source>
+        <translation>Avec suivi du terrain : voler à {} m au moins ({} m de marge).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="314"/>
+        <source>Without terrain following, from take-off point “{}”: {} m or higher (the highest top is {:.0f} m above it).</source>
+        <translation>Sans suivi du terrain, depuis le point de décollage « {} » : {} m au moins (le sommet le plus haut est {:.0f} m au-dessus).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="325"/>
+        <source>Above the height limit of {:.0f} m: the whole area cannot be flown over with this margin.</source>
+        <translation>Au-dessus de la hauteur maximale de {:.0f} m : toute la zone ne peut pas être survolée avec cette marge.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="332"/>
+        <source>The model covers {} % of the area only: taller objects may stand elsewhere.</source>
+        <translation>Le modèle ne couvre que {} % de la zone : des objets plus hauts peuvent se trouver ailleurs.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="339"/>
+        <source>The surface model (MNS) covers a part of the area only: from the take-off points, higher tops may stand elsewhere.</source>
+        <translation>Le modèle de surface (MNS) ne couvre qu&apos;une partie de la zone : depuis les points de décollage, des sommets plus hauts peuvent se trouver ailleurs.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="346"/>
+        <source>For the height from the take-off points, download the surface model (MNS) too.</source>
+        <translation>Pour la hauteur depuis les points de décollage, télécharger aussi le modèle de surface (MNS).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="352"/>
+        <source>Thin wires, cables and masts may be missing from the model: look at the place.</source>
+        <translation>Des fils, des câbles et des mâts fins peuvent manquer dans le modèle : aller voir les lieux.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="366"/>
+        <source>Show it on the map</source>
+        <translation>Le montrer sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/obstacle_block.py" line="374"/>
+        <source>Tallest obstacle of the area</source>
+        <translation>Obstacle le plus haut de la zone</translation>
+    </message>
+</context>
 </TS>

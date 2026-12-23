@@ -73,6 +73,7 @@ from Telepilot_FR.gui.first_steps import SetupReminder
 from Telepilot_FR.gui.mission_actions_row import MissionActionsRow
 from Telepilot_FR.gui.mission_bar import Choices, MissionBar
 from Telepilot_FR.gui.mission_header import MissionHeader
+from Telepilot_FR.gui.obstacle_block import ObstacleBlock
 from Telepilot_FR.gui.offline_page import OfflinePage
 from Telepilot_FR.gui.profile_page import ProfilePage
 from Telepilot_FR.gui.verification_page import VerificationPage
@@ -102,6 +103,7 @@ class ZonePage(QWidget):
         drones=None,
         pilots=None,
         flights=None,
+        obstacle_runner=None,
     ):
         """
         :param task_manager: where the downloads run (QGIS's task manager
@@ -113,6 +115,7 @@ class ZonePage(QWidget):
         :param drones: the drones offered (MissionHeader; tests).
         :param pilots: the pilots offered (MissionHeader; tests).
         :param flights: the flights logged (MissionBar; tests).
+        :param obstacle_runner: runner of the tallest obstacle (tests).
         """
         super().__init__(parent)
         self.picker = AreaPicker(
@@ -162,7 +165,21 @@ class ZonePage(QWidget):
             restriction_height=lambda: self._restriction_height(),
             restriction_ceiling=lambda: self._restriction_ceiling(),
         )
+        # The tallest object of the area, above the profile of the path: it
+        # needs no flight path.
+        self.obstacles = ObstacleBlock(
+            self._obstacle_place,
+            project=project,
+            canvas=canvas,
+            runner=obstacle_runner,
+        )
+        self.profile_section = QWidget()
+        section = QVBoxLayout(self.profile_section)
+        section.setContentsMargins(0, 0, 0, 0)
+        section.addWidget(self.obstacles)
+        section.addWidget(self.profile, 1)
         self.checks.extra_parts = lambda: [
+            self.obstacles.sheet_part(),
             self.profile.sheet_part(),
             exclusion_sheet_part(self.picker.zone()),
         ]
@@ -186,7 +203,7 @@ class ZonePage(QWidget):
                 self.tr("Layers for the field without network, data to keep"),
             ),
             (
-                style.scrolled(self.profile),
+                style.scrolled(self.profile_section),
                 self.tr("Profile"),
                 self.tr(
                     "Ground, buildings and trees, and the drone along the flight "
@@ -270,6 +287,10 @@ class ZonePage(QWidget):
         self.picker.changed.connect(lambda: self.profile.refresh_limits())
         # Its message without FlyPath mission names the flight zone chosen.
         self.picker.changed.connect(lambda: self.profile.refresh_state())
+        # A tallest obstacle is the one of one place.
+        self.picker.changed.connect(lambda: self.obstacles.refresh())
+        self.checks.checksDone.connect(lambda *_: self.obstacles.refresh())
+        self.missions.opened.connect(lambda: self.obstacles.reset())
         self.missions.opened.connect(lambda: self.actions_row.refresh())
         self._applying = False
         self.actions_row.refresh()
@@ -294,16 +315,7 @@ class ZonePage(QWidget):
         if not hasattr(self, "missions"):  # being built
             return MissionContext()
         current = self.missions.current
-        area = self.checks.target_area() if not self.picker.is_point else None
-        outline = ()
-        if area is not None:
-            west, south, east, north = area.lonlat()
-            outline = tuple(area.outline_lonlat()) or (
-                (west, south),
-                (east, south),
-                (east, north),
-                (west, north),
-            )
+        outline = self._outline()
         zone = self.picker.zone()
         limit = profile.height_limit(
             zone.max_height_m if zone is not None else None,
@@ -674,6 +686,25 @@ class ZonePage(QWidget):
     #: the order of the tabs.
     SECTIONS = ("checks", "field", "profile", "weather")
 
+    def _outline(self) -> tuple:
+        """The ``(lon, lat)`` outline of the area chosen, or ``()`` without
+        area."""
+        area = None if self.picker.is_point else self.checks.target_area()
+        if area is None:
+            return ()
+        west, south, east, north = area.lonlat()
+        return tuple(area.outline_lonlat()) or (
+            (west, south),
+            (east, south),
+            (east, north),
+            (west, north),
+        )
+
+    def _obstacle_place(self) -> tuple:
+        """What the tallest obstacle is looked for: the outline of the area,
+        its flight zone and the height limit of the restrictions found."""
+        return self._outline(), self.picker.zone(), self._restriction_height()
+
     def show_section(self, name: str) -> None:
         if name in self.SECTIONS:
             self.sections.setCurrentIndex(self.SECTIONS.index(name))
@@ -724,6 +755,7 @@ class ZonePage(QWidget):
         """The plugin is unloaded: downloads cancelled, outline and drawing
         tool off the map."""
         self.missions.shutdown()
+        self.obstacles.shutdown()
         self.offline.shutdown()
         self.data.shutdown()
         self.checks.shutdown()

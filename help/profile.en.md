@@ -10,6 +10,29 @@ drone, with the obstacles met on the way.
     obstacles of the BD TOPO (incomplete: a new line or a crane is not
     there). Look at the place before flying, and keep a safe margin.
 
+## The tallest obstacle of the area
+
+At the top of the section, **Find the tallest obstacle of the area** needs no
+flight path: it looks at the whole area of the mission (flight zone, rectangle,
+band around a line…) in the LiDAR HD **height model (MNH)**, to download first
+in [Data to keep](download.md). It gives:
+
+- the height of the tallest object (tree, building, pylon) above the ground
+  **under it**, and "Show it on the map";
+- the height advised **following the terrain**: that object plus 10 m;
+- **without terrain following**, the height from each take-off point of the
+  flight zone: the highest top of the area above the ground of the take-off,
+  plus 10 m. In hilly places it can be much larger. It also needs the
+  **surface model (MNS)**.
+
+A warning, in red, tells of a height above the limit (120 m, flight zone or
+drone restriction), or of a model covering a part of the area only. The result
+is in the PDF sheet of the checks. The area must fit in a rectangle of 25 km².
+
+!!! warning "What the model does not see"
+    Thin wires, cables or masts may be missing, as well as what was built or
+    grew since the survey. Look at the place.
+
 ## Use
 
 1. Plan the mission in FlyPath: its flight path and its waypoints are on

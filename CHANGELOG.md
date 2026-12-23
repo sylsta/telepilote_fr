@@ -29,6 +29,7 @@ Changed: interface for other plugins, version 10: data and files kept with a mis
 Fixed: Profile: the mission of a DJI Enterprise drone (Matrice 4E…) was not found
 Fixed: missions: a saved place is never erased silently; a moved FlyPath mission can be saved; a new mission is for today
 Fixed: French texts: wording and agreements
+Added: Profile: the tallest obstacle of the whole area of a mission, from the LiDAR HD height model, with the height to fly following the terrain, or from each take-off point without it
 
 ## 0.3.0 - 2026-12-23
 

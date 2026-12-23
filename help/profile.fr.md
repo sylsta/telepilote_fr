@@ -11,6 +11,30 @@ avec les obstacles rencontrés.
     récente ou une grue n'y est pas). Allez voir les lieux avant de voler,
     et gardez une marge de sécurité.
 
+## L'obstacle le plus haut de la zone
+
+En haut de la section, **Chercher l'obstacle le plus haut de la zone** n'a pas
+besoin de trajet : le bouton regarde toute la zone de la mission (zone de vol,
+rectangle, bande autour d'une ligne…) dans le **modèle de hauteur (MNH)** du
+LiDAR HD, à télécharger d'abord dans [Données à garder](download.md). Il donne :
+
+- la hauteur de l'objet le plus haut (arbre, bâtiment, pylône) au-dessus du sol
+  **sous lui**, et « Le montrer sur la carte » ;
+- la hauteur conseillée **avec suivi du terrain** : cet objet plus 10 m ;
+- **sans suivi du terrain**, la hauteur à partir de chaque point de décollage
+  de la zone de vol : le sommet le plus haut de la zone, au-dessus du sol du
+  décollage, plus 10 m. En relief, elle peut être bien plus grande. Elle
+  demande aussi le **modèle de surface (MNS)**.
+
+Un avertissement, en rouge, signale une hauteur au-dessus de la limite (120 m,
+zone de vol ou restriction drones), ou un modèle qui ne couvre qu'une partie de
+la zone. Le résultat figure dans la fiche PDF des vérifications. La zone doit
+tenir dans un rectangle de 25 km².
+
+!!! warning "Ce que le modèle ne voit pas"
+    Des fils, des câbles ou des mâts fins peuvent manquer, comme tout ce qui a
+    été construit ou a poussé depuis le relevé. Allez voir les lieux.
+
 ## Utilisation
 
 1. Préparez la mission dans FlyPath : son trajet et ses points de passage
