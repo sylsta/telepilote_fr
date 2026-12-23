@@ -455,7 +455,8 @@ def current_mission(plugin: str = "") -> MissionContext | None:
 
 def save_mission_data(plugin: str, data) -> bool:
     """Keep ``data`` (JSON values; None removes it) in the mission of the
-    Mission tab, with its choices. A mission not saved yet asks its name; a
+    Mission tab, with its choices. A mission not saved yet asks its name
+    (offered: the one typed in FlyPath, if any); a
     mission changed by a colleague asks before overwriting.
 
     :param plugin: the name the keys of the plugin's actions start with.

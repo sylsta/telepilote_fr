@@ -874,3 +874,17 @@ def test_another_mission_clears_the_profile(world):
     profile._busy = True
     profile._received(object(), "", profile._generation - 1)
     assert profile.profile is None and not profile._busy
+
+
+def test_a_plan_kept_in_a_new_mission_is_named_as_in_flypath(world, monkeypatch):
+    from Telepilot_FR.core import flypath
+
+    page = world.make()
+    monkeypatch.setattr(flypath, "mission_name", lambda *_: "North vineyard")
+    assert page.missions.save_data("plugin", {"a": 1})
+    assert page.missions.current.name == "North vineyard"
+    # A name made by Télépilote FR, maybe of another day: made again.
+    page.missions.new()
+    monkeypatch.setattr(flypath, "mission_name", lambda *_: "2020-01-01 – Mavic")
+    assert page.missions.save_data("plugin", {"a": 1})
+    assert page.missions.current.name.startswith(_iso(0))

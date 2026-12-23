@@ -90,7 +90,8 @@ D'autres extensions peuvent ajouter un bouton sous les choix. Avec
 FlyPath Plus, **Préparer dans FlyPath** donne à FlyPath le lieu (zone, ligne ou
 point), le drone, le nom de la mission et le [modèle de terrain](download.md)
 téléchargé ; sa flèche règle le point de décollage et garde le plan dans la
-mission. Sans extension de ce genre, rien ne s'affiche.
+mission. Une nouvelle mission enregistrée ainsi se voit proposer le nom saisi
+dans FlyPath. Sans extension de ce genre, rien ne s'affiche.
 
 ## Choisir le lieu
 

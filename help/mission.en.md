@@ -87,8 +87,8 @@ the Flight zones tab.
 Other plugins may add a button below the choices. With FlyPath Plus, **Prepare
 in FlyPath** gives FlyPath the place (area, line or point), the drone, the name
 of the mission and the [terrain model](download.md) downloaded; its arrow sets
-the take-off point and keeps the plan in the mission. Without such a plugin,
-nothing is shown.
+the take-off point and keeps the plan in the mission. A new mission saved that way is offered the name typed in FlyPath.
+Without such a plugin, nothing is shown.
 
 ## Choosing the place
 

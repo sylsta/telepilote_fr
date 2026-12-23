@@ -26,6 +26,7 @@ The bar does not know the fields: the page gives ``read`` (the choices, as a
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date
@@ -53,6 +54,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
+from Telepilot_FR.core import flypath
 from Telepilot_FR.core import library as library_kinds
 from Telepilot_FR.core import mission as missions
 from Telepilot_FR.core.item import now_iso
@@ -158,6 +160,13 @@ def mission_summary(mission: Mission) -> str:
             ),
         )
     )
+
+
+def _flypath_name() -> str:
+    """The name of the mission in FlyPath, "" when it has none or one made by
+    Télépilote FR (it starts with a day, which may be out of date)."""
+    name = flypath.mission_name()
+    return "" if re.match(r"\d{4}-\d{2}-\d{2}( –|$)", name) else name
 
 
 class MissionDialog(QDialog):
@@ -879,7 +888,9 @@ class MissionBar(QWidget):
         """
         before = dict(self._data)  # of a copy not saved yet
         self._data[key] = value
-        if self.save() is not None:
+        # A plugin keeps the FlyPath plan in a new mission: named as in
+        # FlyPath. Not a copy: FlyPath may still hold the name of the original.
+        if self.save("" if self._copy_of else _flypath_name()) is not None:
             return True
         self._data = before
         self.update_state()
@@ -912,17 +923,21 @@ class MissionBar(QWidget):
         finally:
             dialog.deleteLater()
 
-    def save(self):
-        """Write the mission open, or a new one; the path, or None."""
+    def save(self, default_name: str = ""):
+        """Write the mission open, or a new one; the path, or None.
+
+        :param default_name: the name offered for a new mission, instead of
+            the one made of its day, place and drone.
+        """
         if self.current is None:
-            return self._save_new()
+            return self._save_new(default_name)
         mission = self._with_choices(self.current.copy())
         return self._written(self._write(mission, self._library))
 
-    def _save_new(self):
+    def _save_new(self, default_name: str = ""):
         mission = Mission(name="")
         mission = self._with_choices(mission)
-        mission.name = mission.proposed_name()
+        mission.name = default_name or mission.proposed_name()
         libraries = self._available()
         result = self._run_dialog(
             mission,
