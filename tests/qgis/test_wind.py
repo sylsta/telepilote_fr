@@ -569,13 +569,13 @@ def test_arome_legend_from_the_values_of_the_map(qgis_app, tmp_path):
     values, labels = _legend(tmp_path, arome.KIND_PRECIPITATION, [[0, 1], [2, 2.6]])
     assert values[:2] == pytest.approx([0.1, 0.6])
     assert labels[0] == "Up to 0.1 mm" and labels[-1] == "2.1 to 2.6 mm"
-    assert _legend(tmp_path, arome.KIND_PRECIPITATION, [[0, 0]])[1] == ["Up to 0.1 mm"]
 
-    _values, labels = _legend(tmp_path, arome.KIND_VISIBILITY, [[2000, 20000]])
-    assert labels[0] == "2 to 4 km" and labels[-1] == "Above 10 km"
-    _values, labels = _legend(tmp_path, arome.KIND_VISIBILITY, [[800, 1600]])
-    assert labels == ["0.8 to 1 km", "1 to 1.2 km", "1.2 to 1.4 km", "1.4 to 1.6 km"]
-    assert _legend(tmp_path, arome.KIND_VISIBILITY, [[20000]])[1] == ["Above 10 km"]
+    # A dry map and the visibility keep the fixed classes, with their colours.
+    assert len(_legend(tmp_path, arome.KIND_PRECIPITATION, [[0, 0]])[1]) == 6
+    for rows in ([[800, 1600]], [[20000]]):
+        _values, labels = _legend(tmp_path, arome.KIND_VISIBILITY, rows)
+        assert labels[0] == "Up to 1 km" and labels[-1] == "Above 10 km"
+        assert len(labels) == 5
 
 
 def test_arome_map_chosen_while_waiting(

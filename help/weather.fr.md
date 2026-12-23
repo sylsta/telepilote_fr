@@ -147,12 +147,12 @@ d'environ 1 km), ajoutées au projet sur **30 km de côté** autour du point
 | --- | --- | --- |
 | Température | à 2 m, à l'heure choisie | du bleu au rouge, entre le minimum et le maximum de la carte |
 | Précipitations | cumul de l'heure qui finit à l'heure choisie (pluie et neige, en mm) | transparent jusqu'à 0,1 mm, puis du bleu clair au rouge, jusqu'au maximum de la carte |
-| Visibilité | la plus faible de cette même heure | du rouge (la plus faible de la carte) au gris, jusqu'à 10 km ; transparent au-delà |
+| Visibilité | la plus faible de cette même heure | rouge jusqu'à 1 km, orange, jaune, gris jusqu'à 10 km, transparent au-delà |
 
-La légende est **recalculée sur chaque carte**, entre ses valeurs réelles : les
-écarts sur la zone se voient, mais une même couleur ne veut pas dire la même
-valeur d'une carte ou d'une heure à l'autre. Un rouge n'est pas forcément un
-danger : lisez les valeurs de la légende.
+La légende de la température et des précipitations est **recalculée sur chaque
+carte**, entre ses valeurs réelles : une même couleur ne veut pas dire la même
+valeur d'une carte ou d'une heure à l'autre, lisez la légende. Celle de la
+visibilité est fixe.
 
 Une couche de précipitations ou de visibilité **vide est donc un bon
 signe**. La ligne d'état donne les chiffres : la valeur au point et les
