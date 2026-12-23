@@ -324,6 +324,13 @@ class MissionHeader(QWidget):
         if index >= 0:
             self.drone_combo.setCurrentIndex(index)
 
+    def replace_drone(self, drone) -> None:
+        """Another card of the drone chosen: the category stays."""
+        chosen = self._category_chosen
+        self._category_chosen = True
+        self.refresh(drone.id)
+        self._category_chosen = chosen
+
     def choose_pilot(self, name: str) -> None:
         """Read the lists again and choose this pilot (just created)."""
         self.refresh()

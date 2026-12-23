@@ -218,7 +218,11 @@ class ZonePage(QWidget):
         self.exclusion_label.hide()
         self.actions_row = MissionActionsRow(self.mission_context)
         self.missions = MissionBar(
-            self.choices, self.apply_mission, self, flights=flights
+            self.choices,
+            self.apply_mission,
+            self,
+            flights=flights,
+            point_at=self.point_at,
         )
         layout = QVBoxLayout(self)
         self.intro_label = style.intro_label(
@@ -471,6 +475,26 @@ class ZonePage(QWidget):
         self.show_procedures()
         self.actions_row.refresh()
         return missing
+
+    def point_at(self, cards: dict) -> None:
+        """Go on with other cards of the flight zone and of the drone chosen
+        (their copies in the library of the mission): the place, the day and
+        the results of the checks stay.
+
+        :param cards: ``{identifier: card}`` (gui/share.py).
+        """
+        self._applying = True
+        try:
+            zone = self.picker.zone()
+            if zone is not None and zone.id in cards:
+                self.picker.replace_zone(cards[zone.id])
+                self.header.follow(self.picker.zone())
+            drone = self.header.drone()
+            if drone is not None and drone.id in cards:
+                self.header.replace_drone(cards[drone.id])
+        finally:
+            self._applying = False
+        self._choices_changed()
 
     def _apply_place(self, place: Place) -> bool:
         """The place of a mission; False if its flight zone is not found (the

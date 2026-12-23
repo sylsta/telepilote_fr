@@ -43,7 +43,11 @@ says what is not saved. A new mission asks its name (proposed from the day, the
 place — flight zone or FlyPath mission — and the drone, then kept up to date
 until you change it), notes and, when there are
 several, its [library](settings.md#libraries): in a team library, everyone
-sees the mission. The button is greyed when there is nothing to save. Opening
+sees the mission. The button is greyed when there is nothing to save. If
+the team library lacks the flight zone or the drone, Télépilote FR offers to copy
+them there too, so that your colleagues find them: the tab then goes on with the
+cards of the team, and your zone is unticked on the map in favour of its copy.
+The card of the remote pilot is never copied, only the name is kept. Opening
 another mission with changes not saved offers to keep them.
 
 The **⋯** menu: **Name and notes…**, **Duplicate for another day** (the same

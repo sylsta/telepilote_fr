@@ -44,7 +44,11 @@ demande son nom (proposé d'après le jour, le lieu — zone de vol ou mission
 FlyPath — et le drone, puis tenu à jour tant que vous ne le changez pas),
 des notes et, s'il y en a plusieurs, sa [bibliothèque](settings.md#bibliotheques) :
 dans une bibliothèque d'équipe, tout le monde voit la mission. Le bouton est
-grisé quand il n'y a rien à enregistrer. Changer de mission avec des
+grisé quand il n'y a rien à enregistrer. Si la zone de vol ou le drone ne
+sont pas dans cette bibliothèque d'équipe, Télépilote FR propose de les y
+copier aussi, pour que vos collègues les retrouvent : l'onglet continue alors
+avec les fiches de l'équipe, et votre zone est décochée sur la carte au profit
+de sa copie. La fiche du télépilote n'est jamais copiée, seul son nom est gardé. Changer de mission avec des
 changements non enregistrés propose de les garder.
 
 Le menu **⋯** : **Nom et notes…**, **Dupliquer pour un autre jour** (mêmes

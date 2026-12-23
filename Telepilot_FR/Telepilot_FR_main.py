@@ -61,10 +61,12 @@ from Telepilot_FR.__about__ import (
     __uri_documentation__,
 )
 from Telepilot_FR.core import annotators, zone_actions
+from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.first_steps import Setup
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.library_info import discover_libraries, find_moved
 from Telepilot_FR.core.nextcloud import pending_files, read_sync_folders
+from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.gui import style
 from Telepilot_FR.gui.about_page import AboutDialog
 from Telepilot_FR.gui.dock import TelepiloteDock
@@ -260,6 +262,7 @@ class TelepiloteFrPlugin:
         # same signal through Telepilot_FR.api.
         events().librariesChanged.connect(self.drones_tab.reload_libraries)
         events().librariesChanged.connect(self.zones_page.reload_libraries)
+        events().cardsCopied.connect(self._cards_copied)
         # Keys and limit of the weather, set in the settings.
         events().librariesChanged.connect(self.zone_page.wind.refresh_state)
         events().librariesChanged.connect(self.zone_page.missions.reload_libraries)
@@ -367,6 +370,8 @@ class TelepiloteFrPlugin:
         api._set_plugin(None)
         annotators.set_error_handler(None)
         zone_actions.set_error_handler(None)
+        with contextlib.suppress(TypeError, RuntimeError):
+            events().cardsCopied.disconnect(self._cards_copied)
         if getattr(self, "zones_page", None) is not None:
             with contextlib.suppress(TypeError, RuntimeError):
                 events().librariesChanged.disconnect(self.zones_page.reload_libraries)
@@ -684,6 +689,17 @@ class TelepiloteFrPlugin:
             picker.set_zone(zone)
         elif zone.takeoff() is not None:
             picker.set_takeoff(zone)
+
+    def _cards_copied(self, copies) -> None:
+        """Flight zones and drones were copied to the library of a mission, or
+        of an item of another plugin (gui/share.py): the lists show them."""
+        kinds = {type(card) for card, _copy in copies}
+        if FlightZone in kinds:
+            self.zones_page.cards_copied(
+                {c.id: copy.id for c, copy in copies if isinstance(c, FlightZone)}
+            )
+        if Drone in kinds:
+            self.drones_page.cards_copied()
 
     def _show_mission_zone(self) -> None:
         """A flight zone newly chosen for the mission is drawn, even if it was

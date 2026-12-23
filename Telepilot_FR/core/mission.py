@@ -56,7 +56,7 @@ from __future__ import annotations
 import copy
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -294,6 +294,18 @@ class Mission:
 
     def copy(self) -> Mission:
         return copy.deepcopy(self)
+
+    def point_at(self, cards: dict[str, Any]) -> None:
+        """Change the flight zone and the drone for other cards of them.
+
+        :param cards: ``{identifier: card}`` (gui/share.py ``share_links``).
+        """
+        if self.place is not None and self.place.zone_id in cards:
+            zone = cards[self.place.zone_id]
+            self.place = replace(self.place, zone_id=zone.id, zone_name=zone.name)
+        if self.drone_id in cards:
+            drone = cards[self.drone_id]
+            self.drone_id, self.drone_name = drone.id, drone.name
 
     def as_new(self) -> Mission:
         clone = self.copy()

@@ -150,6 +150,7 @@ __all__ = [
     "save_mission_data",
     "set_default_library",
     "set_user_name",
+    "share_links",
     "show_drones",
     "terrain_download_size",
     "terrain_layer",
@@ -279,6 +280,27 @@ def link_ids(item, items=()) -> frozenset[str]:
     of its copies among ``items`` (those of :func:`drones` or :func:`zones`,
     read once). Since API version 9."""
     return _links.ids_of(item, items)
+
+
+def share_links(library: Library, zone_id: str = "", drone_ids=(), ask=None) -> dict:
+    """For an item saved in ``library`` that points at a flight zone and at
+    drones: when it is a team library that does not hold them, offer to copy
+    them there, as the missions do. Since API version 9.
+
+    :param ask: ``ask(title, text) -> bool``, a Yes/No box by default.
+    :return: ``{identifier: card}`` of the links to change in the item, which
+        is yours to change: the cards of the library to point at instead.
+    """
+    from Telepilot_FR.gui import share
+    from Telepilot_FR.gui.dialogs import ask_yes_no
+
+    if ask is None:
+        parent = getattr(_plugin, "dock", None)
+
+        def ask(title, text):
+            return ask_yes_no(parent, title, text)
+
+    return share.share_links(library, ask, zone_id, drone_ids)
 
 
 # ----------------------------------------------------------------------

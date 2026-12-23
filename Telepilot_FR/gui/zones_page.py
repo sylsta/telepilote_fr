@@ -554,6 +554,21 @@ class ZonesPage(QWidget):
         finally:
             self._relocate = False
 
+    def cards_copied(self, copies: dict[str, str]) -> None:
+        """Zones were copied to a team library: each copy is drawn in place of
+        its zone, not over it.
+
+        :param copies: ``{identifier of the zone: identifier of its copy}``.
+        """
+        hidden = preferences.hidden_zones()
+        for zone_id, copy_id in copies.items():
+            if zone_id in hidden:
+                hidden |= {copy_id}
+            else:
+                hidden |= {zone_id}
+        preferences.set_hidden_zones(hidden)
+        self._without_adding(self.refresh)
+
     def library_label(self, library: Library) -> str:
         return self.tr("Personal") if library.personal else library.name
 

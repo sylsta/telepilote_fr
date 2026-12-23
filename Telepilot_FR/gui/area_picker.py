@@ -450,6 +450,14 @@ class AreaPicker(QWidget):
         self._area_changed()
         return True
 
+    def replace_zone(self, zone) -> None:
+        """Another card of the zone chosen, at the same place."""
+        if self.is_point:
+            points = self.points
+            points.set_point(*points.point(), zone, points.takeoff_name())
+        else:
+            self.set_zone(zone)
+
     def set_takeoff(self, zone, index: int = 0) -> bool:
         """Choose the take-off point ``index`` of ``zone``; False if it has
         neither a take-off point nor an outline."""

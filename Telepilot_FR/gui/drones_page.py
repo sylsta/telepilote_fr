@@ -359,6 +359,10 @@ class DronesPage(QWidget):
         self.libraries = preferences.libraries()
         self.refresh(self._selected_path())
 
+    def cards_copied(self) -> None:
+        """Drones were copied to a team library by another page."""
+        self._changed(self._selected_path())
+
     def library_label(self, library: Library) -> str:
         """Name shown for a library (the personal one is translated)."""
         return self.tr("Personal") if library.personal else library.name

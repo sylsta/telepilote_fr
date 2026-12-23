@@ -14,7 +14,9 @@ Signals:
   the user name changed (the settings page was applied);
 * ``dronesChanged()``: a drone was added, changed, copied or deleted from
   the Drones list (changes arriving through Nextcloud are only seen when
-  the page reads the folders again: they emit nothing).
+  the page reads the folders again: they emit nothing);
+* ``cardsCopied(copies)``: flight zones and drones were copied to the library
+  of an item that points at them (gui/share.py), as ``[(card, copy), ...]``.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ class Events(QObject):
 
     librariesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
     dronesChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
+    cardsCopied = pyqtSignal(object)  # noqa: N815 - Qt signal naming
 
 
 _events: Events | None = None

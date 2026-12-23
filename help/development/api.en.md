@@ -68,6 +68,15 @@ mine = [p for p in presets if p.drone_id in api.link_ids(drone, cards)]
 The mission given to the actions has them too: `mission.drone_ids`,
 `mission.zone_ids`.
 
+An item of yours saved in a team library should not point at the personal
+cards of its author. This offers to copy them to the library, as the missions
+do, and gives the cards to point at instead (`API_VERSION >= 9`):
+
+```python
+cards = api.share_links(library, zone_id=item.zone_id, drone_ids=item.drones)
+item.drones = [cards[i].id if i in cards else i for i in item.drones]
+```
+
 Refer to a drone by its `id`: names and files change. `api.drones()` reads
 the folders: call it once per refresh. The fields of a drone are described
 in the docstring of `Telepilot_FR.core.drone` (`name`, `manufacturer`,

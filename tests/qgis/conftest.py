@@ -142,6 +142,7 @@ _KEYS = (
     preferences.KEY_ANNOUNCED,
     preferences.KEY_FIRST_STEPS,
     preferences.KEY_MISSION,
+    preferences.KEY_HIDDEN_ZONES,
     preferences.KEY_MAP_LOCATION,
     preferences.KEY_MAP_PERSONAL_ID,
     preferences.KEY_OFFLINE_WARN_MB,

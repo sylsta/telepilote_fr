@@ -9,6 +9,7 @@ from qgis.PyQt.QtWidgets import QDockWidget
 from Telepilot_FR.__about__ import __title__
 from Telepilot_FR.core import exclusion
 from Telepilot_FR.core.drone import Drone
+from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.mission import Mission, Place
 from Telepilot_FR.core.pilot import Pilot
 from Telepilot_FR.core.zone import FlightZone
@@ -216,3 +217,79 @@ def test_the_mission_follows_the_only_ticked_zone(iface, personal_root):
     finally:
         plugin.unload()
         QgsProject.instance().clear()  # the layers of the zones
+
+
+def test_a_mission_for_the_team_takes_its_zone_and_drone(
+    iface, personal_root, tmp_path, monkeypatch
+):
+    """Saved in a team library: the zone and the drone are offered to it, and
+    the tab goes on with the cards of the team."""
+    (tmp_path / "team").mkdir()
+    team = Library("Team", tmp_path / "team")
+    personal = preferences.personal_library()
+    monkeypatch.setattr(preferences, "libraries", lambda: [personal, team])
+    card = Drone(name="Neo", class_mark="C2")
+    personal.drone_store().save(card)
+    square = [(3.87, 43.61), (3.88, 43.61), (3.88, 43.62), (3.87, 43.62)]
+    vines = FlightZone(name="Vines", outline=square)
+    personal.zone_store().save(vines)
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    zones_tab, mission = plugin.zones_page, plugin.zone_page
+    questions = []
+    answers = [False, True]
+    missions = mission.missions
+    missions._ask = lambda _title, text: questions.append(text) or answers.pop(0)
+    missions._run_dialog = lambda m, libs, _default: (m.name, "", libs[-1])
+    try:
+        zones_tab.reload_libraries()
+        mission.header.refresh(card.id)
+        mission.header.category_combo.setCurrentIndex(
+            mission.header.category_combo.findData("A3")
+        )
+        mission.header._category_picked()
+        mission.picker.set_zone(vines)
+        # Refused: the mission is saved all the same, as it is.
+        path = missions.save()
+        assert path.parent == team.missions_dir
+        assert "flight zone Vines" in questions[0] and "drone Neo" in questions[0]
+        assert missions.current.place.zone_id == vines.id
+        assert not team.zones_dir.exists()
+        # Not asked again for the same choices.
+        mission.header.day_edit.setDate(mission.header.day_edit.date().addDays(1))
+        assert missions.save() is not None and len(questions) == 1
+
+        missions.new()
+        assert missions.save() is not None and len(questions) == 2
+        zone, drone = mission.picker.zone(), mission.header.drone()
+        assert zone.path.parent == team.zones_dir and zone.copy_of == vines.id
+        assert drone.path.parent == team.drones_dir and drone.copy_of == card.id
+        saved = missions.current
+        assert (saved.place.zone_id, saved.drone_id) == (zone.id, drone.id)
+        assert mission.header.category() == "A3" and not missions.is_changed()
+        # The copy is drawn in place of the zone, and both are listed.
+        assert preferences.hidden_zones() == {vines.id}
+        assert len(zones_tab.zones()) == 2
+        assert len(plugin.drones_page.drones()) == 2
+
+        # The library has them now: another mission takes them, unasked.
+        missions.new()
+        mission.picker.set_zone(vines)
+        assert missions.save() is not None and len(questions) == 2
+        assert missions.current.place.zone_id == zone.id
+        # A copy from the personal library is pointed at the team's cards too.
+        missions._run_dialog = lambda m, libs, _default: (m.name, "", libs[0])
+        missions.new()
+        mission.picker.set_zone(vines)
+        mission.header.refresh(card.id)
+        assert missions.save().parent == personal.missions_dir
+        assert missions.current.place.zone_id == vines.id
+        missions._choose_library = lambda libraries: libraries[0]
+        copied = team.mission_store().load(missions.copy_to_library())
+        assert (copied.place.zone_id, copied.drone_id) == (zone.id, drone.id)
+        assert mission.picker.zone().id == vines.id  # the one open is the same
+        assert len(questions) == 2
+    finally:
+        plugin.unload()
+        preferences.set_hidden_zones(())
+        QgsProject.instance().clear()

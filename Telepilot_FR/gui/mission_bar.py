@@ -64,6 +64,7 @@ from Telepilot_FR.core.mission import Mission, Place
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.library_watcher import LibraryWatcher
+from Telepilot_FR.gui.share import share_links
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.log_handler import CRITICAL, WARNING, PlgLogger
@@ -106,6 +107,13 @@ def library_label(library: Library) -> str:
     if library.personal:
         return QCoreApplication.translate("MissionBar", "Personal library")
     return library.name
+
+
+def _links_of(mission: Mission, drones: bool = False) -> tuple:
+    """The identifiers of the flight zone and of the drone of a mission; the
+    drone in a list if ``drones``."""
+    zone_id = mission.place.zone_id if mission.place is not None else ""
+    return zone_id, ([mission.drone_id] if drones else mission.drone_id)
 
 
 def place_text(place: Place | None) -> str:
@@ -396,6 +404,7 @@ class MissionBar(QWidget):
         flights: Callable | None = None,
         today: Callable[[], date] = date.today,
         ask: Callable | None = None,
+        point_at: Callable | None = None,
     ):
         """
         :param read: the choices of the tab.
@@ -404,8 +413,11 @@ class MissionBar(QWidget):
         :param libraries: the libraries (``preferences.libraries``).
         :param flights: ``[(flight, library), ...]`` (``api.flights``).
         :param ask: ``ask(title, text) -> bool`` (a Yes/No box).
+        :param point_at: ``point_at(cards)``: the tab takes other cards of its
+            flight zone and drone (gui/share.py).
         """
         super().__init__(parent)
+        self._point_at = point_at or (lambda _cards: None)
         self._read = read
         self._apply = apply
         self._libraries = libraries or preferences.libraries
@@ -931,8 +943,21 @@ class MissionBar(QWidget):
         """
         if self.current is None:
             return self._save_new(default_name)
-        mission = self._with_choices(self.current.copy())
+        before = self.current
+        mission = self._with_choices(before.copy())
+        # Asked once: not again at each save of a mission left as it is.
+        links = _links_of(mission)
+        if any(link and link not in _links_of(before) for link in links):
+            self._share(mission, self._library)
         return self._written(self._write(mission, self._library))
+
+    def _share(self, mission: Mission, library: Library) -> None:
+        """A mission for a team: what it points at is offered to it too, and
+        the tab goes on with the cards of the team."""
+        cards = share_links(library, self._ask, *_links_of(mission, drones=True))
+        if cards:
+            mission.point_at(cards)
+            self._point_at(cards)
 
     def _save_new(self, default_name: str = ""):
         mission = Mission(name="")
@@ -953,6 +978,7 @@ class MissionBar(QWidget):
         mission.modified_by = preferences.user_name()
         mission.name = library.mission_store().unique_name(mission.name)
         self._library = library
+        self._share(mission, library)
         return self._written(self._write(mission, library))
 
     def _write(self, mission: Mission, library: Library) -> Mission | None:
@@ -1106,9 +1132,12 @@ class MissionBar(QWidget):
         library = self._choose_library(others) if others else None
         if library is None:
             return None
+        mission = self.current.copy()
+        links = _links_of(mission, drones=True)
+        mission.point_at(share_links(library, self._ask, *links))
         try:
             path = library.mission_store().add_copy(
-                self.current, modified_by=preferences.user_name()
+                mission, modified_by=preferences.user_name()
             )
         except (OSError, ItemStoreError) as exc:
             PlgLogger.log(str(exc), WARNING, push=True)

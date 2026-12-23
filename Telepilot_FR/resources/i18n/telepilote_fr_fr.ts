@@ -7522,4 +7522,38 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Rempli avec le nom de la zone de vol ou de la mission FlyPath ; ce que vous saisissez est gardé</translation>
     </message>
 </context>
+<context>
+    <name>ShareLinks</name>
+    <message>
+        <location filename="../../gui/share.py" line="70"/>
+        <source>flight zone {}</source>
+        <translation>zone de vol {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/share.py" line="77"/>
+        <source>drone {}</source>
+        <translation>drone {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/share.py" line="89"/>
+        <source>The library {} does not hold:
+{}
+
+Your colleagues may not find it. Copy it there too?</source>
+        <translation>La bibliothèque {} ne contient pas :
+{}
+
+Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliothèque ?</translation>
+    </message>
+    <message>
+        <location filename="../../gui/share.py" line="94"/>
+        <source>Share what goes with it</source>
+        <translation>Partager ce qui va avec</translation>
+    </message>
+    <message>
+        <location filename="../../gui/share.py" line="105"/>
+        <source>Could not copy the {}: {}</source>
+        <translation>Impossible de copier : {} ({})</translation>
+    </message>
+</context>
 </TS>
