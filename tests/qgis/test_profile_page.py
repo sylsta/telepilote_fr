@@ -22,6 +22,7 @@ from qgis.PyQt.QtGui import QImage, QPainter
 from qt_helpers import destroy
 
 from Telepilot_FR.core import lidar, profile, verification
+from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.gui import profile_page
 from Telepilot_FR.gui.profile_page import ProfilePage
 from Telepilot_FR.toolbelt.compat import qenum
@@ -183,6 +184,12 @@ def test_page_without_mission_or_network(qgis_app):
         assert "No FlyPath mission shown" in page.status_label.text()
         assert page.height_spin.value() == profile_page.DEFAULT_HEIGHT_M
         assert not page.compute()
+    finally:
+        destroy(page)
+    zone = FlightZone(name="Bosquet <b>")
+    page = ProfilePage(flights=list, altitude=lambda: None, zone=lambda: zone)
+    try:
+        assert "flight zone “Bosquet <b>” alone" in page.status_label.text()
     finally:
         destroy(page)
     flights = [[profile.Waypoint(LON, LAT), profile.Waypoint(EAST, LAT)]]

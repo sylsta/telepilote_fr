@@ -20,6 +20,7 @@ Changed: the layer of the third-party exclusion is added with the first perimete
 Added: Mission tab: the name of the FlyPath mission is shown beside the place, as the one of a flight zone
 Added: the name of the flight zone, or of the FlyPath mission, fills the name of the offline layers and of the data to keep; a name typed is kept
 Changed: data to keep: a download named as an earlier one, over ground that it shares, completes it; only the models, tiles and BD TOPO that it lacks are downloaded
+Fixed: Profile: with a flight zone chosen and no FlyPath mission, the message says that the zone gives no flight path, instead of speaking of FlyPath only
 Fixed: French texts: the question before deleting a zone or a mission of a shared library spoke of it in the masculine; one name for one thing (survey area, terrain following, categories, elevation models, the boxes of the checks)
 
 ## 0.3.1 - 2026-12-23

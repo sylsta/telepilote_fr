@@ -245,6 +245,8 @@ class ZonePage(QWidget):
         # The limits of a profile computed are those of the place chosen.
         self.checks.checksDone.connect(lambda *_: self.profile.refresh_limits())
         self.picker.changed.connect(lambda: self.profile.refresh_limits())
+        # Its message without FlyPath mission names the flight zone chosen.
+        self.picker.changed.connect(lambda: self.profile.refresh_state())
         self.missions.opened.connect(lambda: self.actions_row.refresh())
         self._applying = False
         self.actions_row.refresh()

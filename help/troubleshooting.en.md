@@ -65,6 +65,10 @@ mission of FlyPath older than its version 7 may not name its waypoint
 layer: the section then looks for a layer with `seq` and `mission` fields
 in FlyPath's group.
 
+When the place is a **flight zone**, the message says it otherwise: the zone
+gives an outline, not a flight path. Plan the mission over that zone in
+FlyPath, then read it again with ⟳.
+
 ## A Show button of the weather is greyed
 
 Below the table, the **wind arrows** use the hours of the table: click

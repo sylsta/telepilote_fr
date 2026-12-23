@@ -5096,6 +5096,11 @@ La mission affichée par FlyPath : son nom est celui saisi dans le panneau de Fl
         <source>The data have an accuracy of a few metres.</source>
         <translation>Les données sont précises à quelques mètres près.</translation>
     </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="731"/>
+        <source>The profile follows a flight path, which the flight zone “{}” alone does not give: plan the mission over it in FlyPath (its flight path and waypoints on the map), then read it again.</source>
+        <translation>Le profil suit un trajet de vol, que la zone de vol « {} » ne donne pas à elle seule : préparer la mission sur cette zone dans FlyPath (son trajet et ses points de passage sur la carte), puis la relire.</translation>
+    </message>
 </context>
 <context>
     <name>ProfileChart</name>

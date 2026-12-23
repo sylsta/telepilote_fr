@@ -667,6 +667,8 @@ class ProfilePage(QWidget):
         self.warning_label.setVisible(False)
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
+        # It may quote the name of a flight zone, written by a colleague.
+        self.status_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
         layout = QVBoxLayout(self)
         layout.addWidget(self.caveat_label)
         layout.addLayout(form)
@@ -713,14 +715,24 @@ class ProfilePage(QWidget):
         self.flight_combo.setEnabled(has_flight)
         self.compute_button.setEnabled(has_flight and not self._busy)
         if not has_flight and not self._busy:
-            self.status_label.setText(
-                self.tr(
-                    "No FlyPath mission shown: plan one in FlyPath (its flight "
-                    "path and waypoints on the map), then read it again."
-                )
-            )
+            self.status_label.setText(self._no_flight_text())
         elif not self._busy and self.profile is None:
             self.status_label.setText("")
+
+    def _no_flight_text(self) -> str:
+        """Why there is nothing to compute. With a flight zone chosen above,
+        say that the zone is not enough: the profile follows a path."""
+        zone = self._zone()
+        if zone is None:
+            return self.tr(
+                "No FlyPath mission shown: plan one in FlyPath (its flight "
+                "path and waypoints on the map), then read it again."
+            )
+        return self.tr(
+            "The profile follows a flight path, which the flight zone “{}” alone "
+            "does not give: plan the mission over it in FlyPath (its flight path "
+            "and waypoints on the map), then read it again."
+        ).format(zone.name)
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)

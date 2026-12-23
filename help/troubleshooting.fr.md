@@ -70,6 +70,10 @@ cliquez sur ⟳. Une mission d'un FlyPath antérieur à sa version 7 peut ne
 pas nommer sa couche de points de passage : la section cherche alors une
 couche avec des champs `seq` et `mission` dans le groupe de FlyPath.
 
+Quand le lieu est une **zone de vol**, le message le dit autrement : la zone
+donne un contour, pas un trajet. Il faut préparer la mission sur cette zone
+dans FlyPath, puis la relire avec ⟳.
+
 ## Un bouton Afficher de la météo est grisé
 
 Sous le tableau, les **flèches du vent** utilisent les heures du tableau :
