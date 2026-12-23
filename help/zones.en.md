@@ -184,7 +184,10 @@ owner…).
 
 ## Third-party exclusion
 
-**Third-party exclusion…** (⋯ menu, for a zone with an outline) keeps in
+Under the description of the zone, the line **Third-party exclusion** says
+whether a perimeter is set and what crosses it; it is marked with ⚠ when
+something does. Its button, **Set…** then **Edit…** (enabled for a zone with an
+outline), keeps in
 the zone the perimeter free of uninvolved persons around it, for a
 category of flights, a drone of the inventory and a height (the height
 limit of the zone by default). Its rings are drawn around the outline in
@@ -242,8 +245,6 @@ map extract when it is shown.
 
 In the ⋯ menu:
 
-- **Third-party exclusion…**: the perimeter free of uninvolved persons
-  (see [above](#third-party-exclusion));
 - **Export the zones…**: the zones listed (the filter counts), with their
   take-off points and third-party exclusion, in a GeoPackage (three
   layers), GeoJSON or KML file (Google Earth, flight applications), for

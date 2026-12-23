@@ -197,7 +197,10 @@ du propriétaire…).
 
 ## Exclusion des tiers
 
-**Exclusion des tiers…** (menu ⋯, pour une zone avec contour) garde dans
+Sous la description de la zone, la ligne **Exclusion des tiers** dit si un
+périmètre est défini et ce qui le traverse ; elle est signalée par ⚠ quand
+quelque chose le traverse. Son bouton, **Définir…** puis **Modifier…** (actif
+pour une zone avec contour), garde dans
 la zone le périmètre sans tiers autour d'elle, pour une catégorie de vols,
 un drone de l'inventaire et une hauteur (la hauteur maximale de la zone
 par défaut). Ses anneaux sont dessinés autour du contour dans la couche
@@ -256,8 +259,6 @@ dessinée sur son extrait de carte quand elle est affichée.
 
 Dans le menu ⋯ :
 
-- **Exclusion des tiers…** : le périmètre sans personnes non impliquées
-  (voir [plus haut](#exclusion-des-tiers)) ;
 - **Exporter les zones…** : les zones de la liste (le filtre compte), avec
   leurs points de décollage et leur exclusion des tiers, dans un fichier
   GeoPackage (trois couches), GeoJSON ou KML (Google Earth, applications de

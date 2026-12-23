@@ -47,7 +47,8 @@ flights and where each procedure stands; by when to ask it follows from
 the first day (core/zone_plan.py). The list marks a zone with a procedure
 late (✕) or due within 14 days (⚠).
 
-*Third-party exclusion…* (⋯ menu, gui/exclusion_dialog.py) keeps in the zone
+The line *Third-party exclusion*, under the description, and its button
+*Set…* or *Edit…* (gui/exclusion_dialog.py) keep in the zone
 the perimeter free of uninvolved persons for a category, a drone and a
 height (core/exclusion.py); its rings are drawn around the outline in the
 layer *Third-party exclusion* of the group (gui/zone_map.py).
@@ -359,6 +360,9 @@ class ZonesPage(QWidget):
         self.details_label = QLabel()
         self.details_label.setWordWrap(True)
         self.details_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+        self.description_label = QLabel()
+        self.description_label.setWordWrap(True)
+        self.description_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
 
         self.edit_outline_button = QPushButton(self.tr("Edit the outline"))
         self.edit_outline_button.setToolTip(
@@ -426,13 +430,23 @@ class ZonesPage(QWidget):
         )
         self.zoom_button = QPushButton(self.tr("Zoom"))
         self.zoom_button.setToolTip(self.tr("Zoom the map to the zone"))
-        self.exclusion_action = QAction(self.tr("Third-party exclusion…"), self)
-        self.exclusion_action.setToolTip(
+        self.exclusion_button = QPushButton(self.tr("Set…"))
+        self.exclusion_button.setToolTip(
             self.tr(
                 "The perimeter kept free of uninvolved persons around the zone, "
                 "for a category, a drone and a height"
             )
         )
+        # The third-party exclusion has its own line under the description:
+        # it is checked before flying, and a missing one must be seen.
+        self.exclusion_label = QLabel()
+        self.exclusion_label.setWordWrap(True)
+        self.exclusion_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+        self.exclusion_row = QWidget()
+        row = QHBoxLayout(self.exclusion_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.exclusion_label, 1)
+        row.addWidget(self.exclusion_button)
         self.duplicate_action = QAction(self.tr("Duplicate…"), self)
         self.copy_action = QAction(self.tr("Copy to another library…"), self)
         self.delete_action = QAction(self.tr("Delete…"), self)
@@ -444,8 +458,6 @@ class ZonesPage(QWidget):
             )
         )
         more = QMenu(self)
-        more.addAction(self.exclusion_action)
-        more.addSeparator()
         for action in (self.duplicate_action, self.copy_action, self.delete_action):
             more.addAction(action)
         more.addSeparator()
@@ -478,6 +490,8 @@ class ZonesPage(QWidget):
         layout.addWidget(self.all_check)
         layout.addWidget(self.tree, 1)
         layout.addWidget(self.empty_label)
+        layout.addWidget(self.description_label)
+        layout.addWidget(self.exclusion_row)
         layout.addWidget(self.details_label)
         layout.addLayout(geometry_form)
         layout.addLayout(actions)
@@ -506,7 +520,7 @@ class ZonesPage(QWidget):
         self.use_point_action.triggered.connect(lambda *_: self.use_as_point())
         self.use_area_action.triggered.connect(lambda *_: self.use_as_area())
         self.use_menu.aboutToShow.connect(lambda: self._fill_use_menu())
-        self.exclusion_action.triggered.connect(lambda *_: self.edit_exclusion())
+        self.exclusion_button.clicked.connect(lambda *_: self.edit_exclusion())
         self.duplicate_action.triggered.connect(lambda *_: self.duplicate_selected())
         self.copy_action.triggered.connect(lambda *_: self.copy_selected())
         self.delete_action.triggered.connect(lambda *_: self.delete_selected())
@@ -627,10 +641,9 @@ class ZonesPage(QWidget):
         return " · ".join(parts)
 
     def details(self, zone: FlightZone) -> str:
-        """The details shown under the list."""
+        """The details shown under the description and the third-party
+        exclusion."""
         lines = []
-        if zone.description:
-            lines.append(zone.description)
         area, perimeter = zone.area_ha(), zone.perimeter_m()
         if area is not None:
             lines.append(
@@ -666,18 +679,6 @@ class ZonesPage(QWidget):
                     totals.flights, totals.hours
                 )
             )
-        if zone.exclusion is not None:
-            lines.append(
-                self.tr("Third-party exclusion: {}").format(
-                    messages.exclusion_summary(zone.exclusion)
-                )
-            )
-            if zone.exclusion.crossing is not None:
-                lines.append(
-                    self.tr("Crossing it: {}").format(
-                        messages.crossing_summary(zone.exclusion.crossing)
-                    )
-                )
         first, last = zone_plan.planned_days(zone)
         if first is not None:
             lines.append(
@@ -693,6 +694,41 @@ class ZonesPage(QWidget):
         if zone.notes:
             lines.append(zone.notes)
         return "\n".join(lines)
+
+    def exclusion_text(self, zone: FlightZone) -> tuple[str, bool]:
+        """The line of the third-party exclusion, and whether something was
+        found crossing it."""
+        if not zone.has_outline:
+            text = self.tr("Third-party exclusion: draw the outline first")
+            return text, False
+        if zone.exclusion is None:
+            return self.tr("Third-party exclusion: not set"), False
+        text = self.tr("Third-party exclusion: {}").format(
+            messages.exclusion_summary(zone.exclusion)
+        )
+        found = zone.exclusion.crossing
+        if found is None:
+            return text + "\n" + self.tr("What crosses it: not searched yet"), False
+        crossed = bool(found.roads or found.paths or found.railways or found.buildings)
+        line = self.tr("Crossing it: {}").format(messages.crossing_summary(found))
+        return text + "\n" + ("⚠ " if crossed else "") + line, crossed
+
+    def _show_details(self, zone: FlightZone | None) -> None:
+        """Under the list: description, third-party exclusion, the rest."""
+        description = zone.description if zone else ""
+        self.description_label.setText(description)
+        self.description_label.setVisible(bool(description))
+        self.details_label.setText(self.details(zone) if zone else "")
+        self.exclusion_row.setVisible(zone is not None)
+        if zone is None:
+            return
+        text, crossed = self.exclusion_text(zone)
+        self.exclusion_label.setText(text)
+        colour = style.css(style.warning_color(self)) if crossed else ""
+        self.exclusion_label.setStyleSheet(f"color: {colour};" if colour else "")
+        self.exclusion_button.setText(
+            self.tr("Edit…") if zone.exclusion is not None else self.tr("Set…")
+        )
 
     def _apply_filter(self) -> None:
         text = self.filter_edit.text().strip().casefold()
@@ -813,7 +849,7 @@ class ZonesPage(QWidget):
     def _selection_changed(self) -> None:
         selected = self._selected()
         zone = selected[0] if selected else None
-        self.details_label.setText(self.details(zone) if zone else "")
+        self._show_details(zone)
         self.takeoff_list.clear()
         for takeoff in zone.takeoffs if zone else []:
             item = QListWidgetItem(
@@ -852,7 +888,7 @@ class ZonesPage(QWidget):
         self.export_action.setEnabled(exportable)
         self.use_point_action.setEnabled(has and zone.takeoff() is not None)
         self.use_area_action.setEnabled(has and zone.has_outline)
-        self.exclusion_action.setEnabled(has and zone.has_outline)
+        self.exclusion_button.setEnabled(has and zone.has_outline)
         self.new_button.setEnabled(not editing)
         self.draw_action.setEnabled(self._canvas is not None)
 

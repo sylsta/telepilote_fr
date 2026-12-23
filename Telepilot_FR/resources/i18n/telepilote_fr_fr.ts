@@ -6135,11 +6135,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Vols prévus du {} au {}</translation>
     </message>
     <message>
-        <location filename="../../gui/zones_page.py" line="395"/>
-        <source>Third-party exclusion…</source>
-        <translation>Exclusion des tiers…</translation>
-    </message>
-    <message>
         <location filename="../../gui/zones_page.py" line="397"/>
         <source>The perimeter kept free of uninvolved persons around the zone, for a category, a drone and a height</source>
         <translation>Le périmètre sans personnes non impliquées autour de la zone, pour une catégorie, un drone et une hauteur</translation>
@@ -6203,6 +6198,26 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/zones_page.py" line="341"/>
         <source>Tick or untick the zones listed: the map frames those ticked. Each zone has its own box.</source>
         <translation>Cocher ou décocher les zones listées : la carte cadre celles qui sont cochées. Chaque zone a sa case.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="433"/>
+        <source>Set…</source>
+        <translation>Définir…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="702"/>
+        <source>Third-party exclusion: draw the outline first</source>
+        <translation>Exclusion des tiers : tracer d’abord le contour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="705"/>
+        <source>Third-party exclusion: not set</source>
+        <translation>Exclusion des tiers : non définie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="711"/>
+        <source>What crosses it: not searched yet</source>
+        <translation>Ce qui la traverse : pas encore recherché</translation>
     </message>
 </context>
 <context>
