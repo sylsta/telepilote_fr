@@ -503,6 +503,7 @@ def show_zones(
     force: bool = False,
     canvas=None,
     bridge=None,
+    hidden=(),
 ) -> Shown | None:
     """Put ``zones`` in the GeoPackage of the flight zones and show it in the
     layers of the group (made once, then updated).
@@ -517,6 +518,8 @@ def show_zones(
     :param canvas: map canvas, and ``bridge``
         (``iface.layerTreeCanvasBridge()``): a project with no layer yet is
         set to a CRS in metres before the layers are added.
+    :param hidden: identifiers of the zones not to draw. They stay in the
+        file (a project of a team holds them all): the layers filter them.
     :return: None when the project has no layers and gets none.
     :raises map_layers.MapFileError: when the file cannot be written.
     """
@@ -572,6 +575,9 @@ def show_zones(
         elif not map_layers.point_to(layer, path, table):
             _STYLES[kind](layer)
         map_layers.reload(layer)
+    for layer in layers.values():
+        if layer is not None:
+            _hide(layer, hidden)
     if layers[EXCLUSION] is not None:
         _list_present_rings(project, layers[EXCLUSION], records)
     outlines = layers[OUTLINES]
@@ -584,6 +590,22 @@ def show_zones(
         foreign,
         map_files.save_needed(preferences.map_location(), project.fileName()),
     )
+
+
+#: Start of the filter of a layer of the zones: another one is the user's.
+_HIDDEN_FILTER = '"id" NOT IN ('
+
+
+def _hide(layer, ids) -> None:
+    """Filter the zones ``ids`` out of ``layer``."""
+    wanted = ""
+    if ids:
+        quoted = ", ".join("'{}'".format(i.replace("'", "''")) for i in sorted(ids))
+        wanted = f"{_HIDDEN_FILTER}{quoted})"
+    current = layer.subsetString()
+    if current != wanted and (wanted or current.startswith(_HIDDEN_FILTER)):
+        layer.setSubsetString(wanted)
+        layer.triggerRepaint()
 
 
 def _list_present_rings(project, layer, records: dict) -> None:

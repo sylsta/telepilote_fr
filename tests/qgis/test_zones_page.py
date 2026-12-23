@@ -5,6 +5,7 @@
 import pytest
 from qgis.core import (
     QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
     QgsExpressionContextUtils,
     QgsFeature,
     QgsGeometry,
@@ -684,3 +685,55 @@ def test_what_crosses_the_perimeter(qgis_app):
     assert "What crosses it:" in lines
     assert any(line.startswith("Roads (1)") for line in lines)
     assert sheet_part(FlightZone(name="Bare")) is None and sheet_part(None) is None
+
+
+def test_zones_ticked_are_drawn_and_framed(
+    qgis_app, personal_root, project, canvas, monkeypatch
+):
+    from Telepilot_FR.toolbelt import preferences
+
+    preferences.set_hidden_zones(set())
+    canvas.setDestinationCrs(QgsCoordinateReferenceSystem("EPSG:4326"))
+    form = Form()
+    page = _page(project, canvas, form)
+    try:
+        for name, lon in (("West", 3.0), ("East", 5.0)):
+            form.name = name
+            square = [(lon, 43), (lon + 0.01, 43), (lon + 0.01, 43.01)]
+            assert page.create(square, [], "drawn")
+        east, west = [page.tree.topLevelItem(i) for i in range(2)]
+
+        def framed(lon):
+            """Whether the map shows the zone at this longitude."""
+            to_map = QgsCoordinateTransform(
+                QgsCoordinateReferenceSystem("EPSG:4326"),
+                canvas.mapSettings().destinationCrs(),
+                project,
+            )
+            return canvas.extent().contains(to_map.transform(QgsPointXY(lon, 43.005)))
+
+        checked, unchecked = east.checkState(0), None
+        layer = _layer(project, zone_map.OUTLINES)
+        assert layer.featureCount() == 2
+
+        page.all_check.click()  # all were ticked: none
+        assert layer.featureCount() == 0
+        unchecked = east.checkState(0)
+        assert unchecked != checked
+        west.setCheckState(0, checked)
+        assert layer.featureCount() == 1
+        assert framed(3.005)
+        assert not framed(5.005)
+        east.setCheckState(0, checked)
+        assert layer.featureCount() == 2 and layer.subsetString() == ""
+        assert framed(5.005)
+        # Remembered, and ticked again when the zone is asked for.
+        east.setCheckState(0, unchecked)
+        page.refresh()
+        east = page.tree.topLevelItem(0)
+        assert east.checkState(0) == unchecked and layer.featureCount() == 1
+        page.show_zone(page._items()[0][1].id)
+        assert east.checkState(0) == checked and layer.featureCount() == 2
+    finally:
+        preferences.set_hidden_zones(set())
+        destroy(page)

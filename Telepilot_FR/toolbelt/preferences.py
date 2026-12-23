@@ -52,6 +52,7 @@ KEY_RANGE_MIN_SCALE = f"{__slug__}/layers/rtk_range_min_scale"
 KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
 KEY_AROME_HAS_KEY = f"{__slug__}/wind/has_meteofrance_key"
 KEY_MISSION = f"{__slug__}/mission"
+KEY_HIDDEN_ZONES = "telepilote_fr/zones/hidden"
 KEY_MAP_LOCATION = f"{__slug__}/map/location"
 KEY_MAP_PERSONAL_ID = f"{__slug__}/map/personal_id"
 #: Key of the Open-Meteo API key in QGIS's authentication database
@@ -156,6 +157,17 @@ def map_location() -> str:
 
 def set_map_location(location: str) -> None:
     QgsSettings().setValue(KEY_MAP_LOCATION, location)
+
+
+def hidden_zones() -> set[str]:
+    """Identifiers of the flight zones unticked in the Flight zones tab: not
+    shown on the map of this user (the others are, new ones included)."""
+    raw = QgsSettings().value(KEY_HIDDEN_ZONES, "", type=str)
+    return {item for item in raw.split(",") if item}
+
+
+def set_hidden_zones(ids) -> None:
+    QgsSettings().setValue(KEY_HIDDEN_ZONES, ",".join(sorted(ids)))
 
 
 def library_token(library: Library) -> str:

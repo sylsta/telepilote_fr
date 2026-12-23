@@ -33,6 +33,9 @@ Layout (narrow panel)::
   listed in a GeoPackage, GeoJSON or KML file;
 * the number of flights and hours of each zone come from the flight log.
 
+Each zone has a box: ticked, it is drawn on the map, which frames the ticked
+ones; the choice is the user's (preferences), not the library's.
+
 *Use* gives the zone to the Mission tab as its place: its first take-off
 point or its polygon, through ``pointRequested`` and ``areaRequested``,
 or to the actions registered by other plugins (core/zone_actions.py);
@@ -66,6 +69,7 @@ from qgis.core import (
 from qgis.gui import QgsMapToolEmitPoint
 from qgis.PyQt.QtCore import Qt, pyqtSignal
 from qgis.PyQt.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -332,6 +336,14 @@ class ZonesPage(QWidget):
         top = QHBoxLayout()
         top.addWidget(self.new_button)
         top.addWidget(self.filter_edit, 1)
+        self.all_check = QCheckBox(self.tr("Show all on the map"))
+        self.all_check.setToolTip(
+            self.tr(
+                "Tick or untick the zones listed: the map frames those ticked. "
+                "Each zone has its own box."
+            )
+        )
+        self.all_check.setTristate(True)
 
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels([self.tr("Zone"), self.tr("Library")])
@@ -463,6 +475,7 @@ class ZonesPage(QWidget):
         )
         layout.addWidget(self.intro_label)
         layout.addLayout(top)
+        layout.addWidget(self.all_check)
         layout.addWidget(self.tree, 1)
         layout.addWidget(self.empty_label)
         layout.addWidget(self.details_label)
@@ -477,6 +490,8 @@ class ZonesPage(QWidget):
         self.selection_action.triggered.connect(lambda *_: self.new_from_selection())
         self.layer_action.triggered.connect(lambda *_: self.new_from_layer())
         self.filter_edit.textChanged.connect(lambda *_: self._apply_filter())
+        self.tree.itemChanged.connect(lambda item, _column: self._ticked(item))
+        self.all_check.clicked.connect(lambda *_: self._tick_all())
         self.tree.itemSelectionChanged.connect(lambda: self._selection_changed())
         self.tree.itemDoubleClicked.connect(lambda *_: self.edit_selected())
         self.edit_outline_button.clicked.connect(lambda: self.edit_outline())
@@ -573,6 +588,10 @@ class ZonesPage(QWidget):
             return item
         zone = entry.item
         item.setText(COL_ZONE, zone.name)
+        if not entry.is_conflict:
+            item.setCheckState(
+                COL_ZONE, _check_state(zone.id not in preferences.hidden_zones())
+            )
         if entry.is_conflict:
             subtitle = self.tr("Synchronisation conflict: keep one of the files")
         else:
@@ -686,6 +705,74 @@ class ZonesPage(QWidget):
             if entry is not None and entry.ok:
                 haystack += " " + entry.item.description + " " + entry.item.notes
             item.setHidden(bool(text) and text not in haystack.casefold())
+        self._update_all_check()
+
+    # The zones shown on the map -------------------------------------------
+    def _items(self) -> list:
+        """``[(item, zone)]`` of the rows that have a box."""
+        found = []
+        for index in range(self.tree.topLevelItemCount()):
+            item = self.tree.topLevelItem(index)
+            entry, _library = self._entries.get(
+                item.data(COL_ZONE, PATH_ROLE), (None, None)
+            )
+            if entry is not None and entry.ok and not entry.is_conflict:
+                found.append((item, entry.item))
+        return found
+
+    def _set_shown(self, zones: dict) -> None:
+        """``{zone id: shown}``: remembered, ticked and drawn."""
+        hidden = preferences.hidden_zones()
+        changed = hidden.difference(i for i, shown in zones.items() if shown)
+        changed.update(i for i, shown in zones.items() if not shown)
+        if changed == hidden:
+            return
+        preferences.set_hidden_zones(changed)
+        self.tree.blockSignals(True)
+        for item, zone in self._items():
+            item.setCheckState(COL_ZONE, _check_state(zone.id not in changed))
+        self.tree.blockSignals(False)
+        self._update_all_check()
+        self.show_on_map()
+
+    def show_zone(self, zone_id: str) -> None:
+        """Tick a zone asked for elsewhere (the one of the mission)."""
+        self._set_shown({zone_id: True})
+
+    def _ticked(self, item) -> None:
+        zone = next((zone for other, zone in self._items() if other is item), None)
+        if zone is None:
+            return
+        shown = item.checkState(COL_ZONE) == _check_state(True)
+        if shown != (zone.id not in preferences.hidden_zones()):
+            self._set_shown({zone.id: shown})
+            self._frame_ticked()
+
+    def _tick_all(self) -> None:
+        """Every zone listed ticked, or none if they all were."""
+        listed = [zone for item, zone in self._items() if not item.isHidden()]
+        hidden = preferences.hidden_zones()
+        shown = any(zone.id in hidden for zone in listed)
+        self._set_shown({zone.id: shown for zone in listed})
+        self._update_all_check()
+        self._frame_ticked()
+
+    def _update_all_check(self) -> None:
+        hidden = preferences.hidden_zones()
+        states = {
+            zone.id not in hidden for item, zone in self._items() if not item.isHidden()
+        }
+        self.all_check.setEnabled(bool(states))
+        self.all_check.setCheckState(
+            qenum(Qt, "CheckState.PartiallyChecked")
+            if len(states) == 2
+            else _check_state(states == {True})
+        )
+
+    def _frame_ticked(self) -> bool:
+        """Move the map to the ticked zones; nowhere if there is none."""
+        hidden = preferences.hidden_zones()
+        return self._frame([z for _i, z in self._items() if z.id not in hidden])
 
     def _selected(self):
         """``(zone or None, library, entry)`` of the row selected, or None."""
@@ -718,7 +805,10 @@ class ZonesPage(QWidget):
         self.filter_edit.clear()
         self.refresh(path)
         zone = self.selected_zone()
-        return zone is not None and zone.id == zone_id
+        if zone is None or zone.id != zone_id:
+            return False
+        self.show_zone(zone_id)
+        return True
 
     def _selection_changed(self) -> None:
         selected = self._selected()
@@ -797,6 +887,7 @@ class ZonesPage(QWidget):
                 create=self._add_layers,
                 relocate=self._relocate,
                 force=force,
+                hidden=preferences.hidden_zones(),
                 canvas=self._canvas,
                 bridge=self._bridge,
             )
@@ -1293,29 +1384,41 @@ class ZonesPage(QWidget):
             return False
         # Asked for by the user: the layers come back if they were removed, or
         # are added when the zone was selected before the project was opened.
+        self.show_zone(self.selected_zone().id)
         self.show_on_map()
         return self._frame_selected()
 
     def _frame_selected(self) -> bool:
         """Move the map to the selected zone, its perimeter included."""
         zone = self.selected_zone()
-        bounds = zone.bounds() if zone else None
-        if bounds is None or self._canvas is None:
+        return self._frame([zone] if zone else [])
+
+    def _frame(self, zones) -> bool:
+        """Move the map to ``zones``, their perimeters included."""
+        if self._canvas is None:
             return False
-        west, south, east, north = bounds
-        rect = QgsRectangle(west, south, east, north)
         crs = self._canvas.mapSettings().destinationCrs()
         transform = QgsCoordinateTransform(
             QgsCoordinateReferenceSystem("EPSG:4326"), crs, self.project()
         )
-        rect = transform.transformBoundingBox(rect)
-        if rect.width() == 0 or rect.height() == 0:
-            rect.grow(250 if rect.width() > 1 else 0.003)  # a point: some room
-        else:
-            rect.scale(1.3)
-        if zone.exclusion is not None and not crs.isGeographic():
-            rect.grow(zone.exclusion.total_m())
-        self._canvas.setExtent(rect)
+        total = None
+        for zone in zones:
+            bounds = zone.bounds()
+            if bounds is None:
+                continue
+            rect = transform.transformBoundingBox(QgsRectangle(*bounds))
+            if rect.width() == 0 or rect.height() == 0:
+                rect.grow(250 if rect.width() > 1 else 0.003)  # a point: some room
+            if zone.exclusion is not None and not crs.isGeographic():
+                rect.grow(zone.exclusion.total_m())
+            if total is None:
+                total = rect
+            else:
+                total.combineExtentWith(rect)
+        if total is None:
+            return False
+        total.scale(1.3)
+        self._canvas.setExtent(total)
         self._canvas.refresh()
         return True
 
@@ -1455,6 +1558,10 @@ class ZonesPage(QWidget):
         if self._draw_tool is not None:
             with contextlib.suppress(RuntimeError):
                 self._draw_tool.remove_band()
+
+
+def _check_state(checked: bool):
+    return qenum(Qt, "CheckState.Checked" if checked else "CheckState.Unchecked")
 
 
 def _flight_log():

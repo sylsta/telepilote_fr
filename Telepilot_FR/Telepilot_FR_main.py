@@ -238,6 +238,8 @@ class TelepiloteFrPlugin:
         # Flight zones tab.
         self.zones_page.zonesChanged.connect(self._zones_changed)
         self.zone_page.proceduresRequested.connect(self._show_procedures)
+        self._mission_zone = ""
+        self.zone_page.picker.changed.connect(lambda: self._show_mission_zone())
         self.zones_page.pointRequested.connect(self._use_zone_point)
         self.zones_page.areaRequested.connect(self._use_zone_area)
         self._zones_changed()
@@ -657,6 +659,15 @@ class TelepiloteFrPlugin:
         """The polygon of a flight zone at the Mission tab."""
         if self.zone_page.picker.set_zone(zone):
             self.dock.show_page(self.zone_page)
+
+    def _show_mission_zone(self) -> None:
+        """A flight zone newly chosen for the mission is drawn, even if it was
+        unticked in the Flight zones tab."""
+        zone = self.zone_page.picker.zone()
+        zone_id = zone.id if zone else ""
+        if zone_id and zone_id != self._mission_zone:
+            self.zones_page.show_zone(zone_id)
+        self._mission_zone = zone_id
 
     def _show_procedures(self, zone) -> None:
         """The procedures of the flight zone of the mission, in its tab."""

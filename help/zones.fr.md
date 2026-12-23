@@ -57,6 +57,18 @@ ses démarches avec leurs échéances (voir
 [exclusion des tiers](#exclusion-des-tiers) avec ce qui la traverse.
 **Démarches…**, à côté de **Modifier…**, ouvre les démarches.
 
+### Les zones affichées sur la carte
+
+Chaque zone a une **case** : cochée, elle est affichée sur la carte (contour,
+points de décollage, exclusion des tiers). À chaque coche ou décoche, la carte
+cadre l'ensemble des zones cochées ; s'il n'en reste aucune, elle ne bouge
+pas. **Tout afficher sur la carte** coche ou décoche les zones listées (celles
+que le filtre laisse).
+
+Le choix est le vôtre : il est mémorisé sur votre poste, sans rien changer
+dans les bibliothèques. Une zone nouvelle est cochée, comme la zone choisie
+pour la mission ou celle que vous demandez avec **Zoomer**.
+
 ## Contour et points de décollage
 
 - **Modifier le contour** : le contour passe dans une couche temporaire,
@@ -81,7 +93,8 @@ les distances y sont étirées d'est en ouest, et les arrondis de l'exclusion
 des tiers ressemblent à des ellipses. Changez alors le SCR du projet (en bas
 à droite de QGIS) pour Lambert-93 (EPSG:2154).
 
-Les contours et les points de décollage de toutes les zones sont affichés
+Les contours et les points de décollage des zones
+[cochées](#les-zones-affichees-sur-la-carte) sont affichés
 dans le groupe **Zones de vol** du projet (couches *Contours* et *Points de
 décollage*), étiquetés avec leur nom ; la zone sélectionnée a un contour
 épais. Quand une zone a un [périmètre](#exclusion-des-tiers), une

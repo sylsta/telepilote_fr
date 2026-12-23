@@ -6194,6 +6194,16 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>The sites where your team flies: draw them, follow their procedures, use them for a mission.</source>
         <translation>Les sites où vole votre équipe : tracer, suivre les démarches, utiliser en mission.</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="339"/>
+        <source>Show all on the map</source>
+        <translation>Tout afficher sur la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="341"/>
+        <source>Tick or untick the zones listed: the map frames those ticked. Each zone has its own box.</source>
+        <translation>Cocher ou décocher les zones listées : la carte cadre celles qui sont cochées. Chaque zone a sa case.</translation>
+    </message>
 </context>
 <context>
     <name>LayerFeatureDialog</name>

@@ -53,6 +53,17 @@ for its next flights and its procedures with their deadlines (see
 [third-party exclusion](#third-party-exclusion) with what crosses it.
 **Procedures…**, next to **Edit…**, opens the procedures.
 
+### The zones shown on the map
+
+Each zone has a **box**: ticked, it is shown on the map (outline, take-off
+points, third-party exclusion). Each time a box is ticked or unticked, the map
+frames all the ticked zones; with none left, it does not move. **Show all on
+the map** ticks or unticks the zones listed (those the filter leaves).
+
+The choice is yours: it is remembered on your computer, and changes nothing in
+the libraries. A new zone is ticked, as is the zone chosen for the mission or
+the one asked for with **Zoom**.
+
 ## Outline and take-off points
 
 - **Edit the outline**: the outline goes to a temporary layer, in editing
@@ -75,7 +86,8 @@ distances are stretched east-west there, and the rounded corners of the
 third-party exclusion look like ellipses. Set the project CRS (bottom right
 of QGIS) to Lambert-93 (EPSG:2154) then.
 
-The outlines and take-off points of all the zones are shown in the group
+The outlines and take-off points of the
+[ticked zones](#the-zones-shown-on-the-map) are shown in the group
 **Flight zones** of the project (layers *Outlines* and *Take-off points*),
 labelled with their names; the zone selected has a thick outline. When a
 zone has a [perimeter](#third-party-exclusion), a third layer, *Third-party

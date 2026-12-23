@@ -91,5 +91,6 @@ Changed: Mission tab: the sections are in the order Checks, Field, Profile, Weat
 Changed: data to keep: the layers added to the project are ticked, and the map goes to them when it shows another place
 Changed: AROME temperature and precipitation maps: the legend is computed from the values of each map, instead of fixed scales
 Changed: AROME precipitation and visibility maps: the cells with nothing to report (dry, visibility above 10 km) are very pale green instead of invisible
+Added: Flight zones: a box for each zone shows or hides it on the map, which frames the ticked zones
 
 <!-- --8<-- [end:changes] -->

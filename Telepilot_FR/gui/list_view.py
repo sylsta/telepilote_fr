@@ -122,6 +122,15 @@ class TwoLineDelegate(QStyledItemDelegate):
         rect = opt.rect.adjusted(PADDING, PADDING // 2, -PADDING, -PADDING // 2)
         middle = rect.top() + rect.height() // 2
 
+        # A check box, drawn by the style with the background: texts after it.
+        if opt.features & qenum(
+            QStyleOptionViewItem, "ViewItemFeature.HasCheckIndicator"
+        ):
+            box = current_style.subElementRect(
+                qenum(QStyle, "SubElement.SE_ItemViewItemCheckIndicator"), opt, widget
+            )
+            rect.setLeft(box.right() + PADDING)
+
         # State icon on the left (conflict, unreadable file).
         if state:
             self._paint_icon(painter, "warning", rect.left(), middle, title_color)
