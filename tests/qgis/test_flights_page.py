@@ -81,7 +81,7 @@ def test_log_flights_totals_and_filters(qgis_app, personal_root, project, tmp_pa
         assert "1 flight(s)" in annotation.delete_warning
         assert page.annotation(Drone(name="Other")) is None
         # Filters: one drone, one pilot.
-        assert page.summary_label.text() == "2 flight(s) shown, 0.8 h"
+        assert page.summary_label.text() == "Shown: 2 flight(s), 0.8 h"
         page.drone_filter.setCurrentIndex(page.drone_filter.findData(mavic.id))
         assert [f.place for f in page.flights(visible_only=True)] == ["Lattes"]
         page.drone_filter.setCurrentIndex(0)
@@ -283,3 +283,30 @@ def test_the_plan_flown(qgis_app, personal_root, project):
     finally:
         page.shutdown()
         destroy(page)
+
+
+def test_numbers_and_flights_without_duration():
+    from qgis.PyQt.QtCore import QLocale
+
+    from Telepilot_FR.core import flight as flight_log
+    from Telepilot_FR.gui import messages
+
+    timed = Flight.new("2026-12-21T14:30:00+01:00", "Lattes", duration_min=90)
+    untimed = Flight.new("2026-12-22T14:30:00+01:00", "Lattes")
+
+    def shown(*flights):
+        return messages.flights_text(flight_log.totals_of(flights))
+
+    assert shown(timed) == "1 flight(s), 1.5 h"
+    assert shown(untimed) == "1 flight(s), duration not noted"
+    assert shown(timed, untimed) == "2 flight(s), 1.5 h (1 without duration)"
+    # The numbers follow the language, as the fields where they are typed.
+    before = QLocale()
+    try:
+        QLocale.setDefault(QLocale("fr_FR"))
+        assert f"{messages.number(12.44):.1f} ha" == "12,4 ha"
+        assert f"{messages.number(-0.25):+.1f} m" == "-0,2 m"
+        assert messages.mass_text(4530) == "4,53 kg"
+        assert shown(timed) == "1 flight(s), 1,5 h"
+    finally:
+        QLocale.setDefault(before)

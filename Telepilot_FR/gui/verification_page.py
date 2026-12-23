@@ -214,6 +214,11 @@ class VerificationTask(QgsTask):
 _RUNNING: list[VerificationTask] = []
 
 
+def _gap(value):
+    """A gap of a Centipède base, for display (a number, a text or None)."""
+    return messages.number(value) if isinstance(value, float) else value
+
+
 def task_runner(area, day, sia_folder, on_done) -> None:
     """Start a :class:`VerificationTask` in QGIS's task manager."""
     task = VerificationTask(area, day, sia_folder, on_done)
@@ -534,7 +539,10 @@ class VerificationPage(QWidget):
                     )
                 )
                 self.status_label.setText(
-                    text.format(side / 1000, verification.AREA_MAX_SIDE_M // 1000)
+                    text.format(
+                        messages.number(side / 1000),
+                        verification.AREA_MAX_SIDE_M // 1000,
+                    )
                 )
                 return None
             return area
@@ -1332,7 +1340,7 @@ class VerificationPage(QWidget):
             self.tr("Nearest active base to the centre of the area: {}, at {:.1f} km.")
             if report.is_area
             else self.tr("Nearest active base: {}, at {:.1f} km.")
-        ).format(base["mount_point"], base["distance_km"])
+        ).format(base["mount_point"], messages.number(base["distance_km"]))
         if finding.status == checks.NOTE:
             text += " " + self.tr("Far: the RTK precision drops with the distance.")
         details = []
@@ -1341,7 +1349,9 @@ class VerificationPage(QWidget):
                 (
                     self.tr(
                         "Position control: {} m horizontally, {} m in height"
-                    ).format(base["horizontal_gap_m"], base.get("height_gap_m")),
+                    ).format(
+                        _gap(base["horizontal_gap_m"]), _gap(base.get("height_gap_m"))
+                    ),
                     "",
                     self.tr(
                         "Gap between the declared position of the base and the "

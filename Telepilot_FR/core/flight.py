@@ -463,16 +463,38 @@ class FlightStore(ItemStore):
 # ----------------------------------------------------------------------
 @dataclass(frozen=True)
 class Totals:
-    """Number of flights and minutes flown (flights without a duration
-    are counted, their time is not)."""
+    """Number of flights and minutes flown.
+
+    :ivar untimed: how many of these flights have no duration: their time is
+        not in the minutes.
+    """
 
     flights: int = 0
     minutes: int = 0
     last: str = ""  # start of the latest flight
+    untimed: int = 0
 
     @property
     def hours(self) -> float:
         return self.minutes / 60
+
+
+def totals_of(flights: Iterable[Flight]) -> Totals:
+    """The totals of these flights together."""
+    found = Totals()
+    for flight in flights:
+        found = _with(found, flight)
+    return found
+
+
+def _with(totals: Totals, flight: Flight) -> Totals:
+    """``totals`` with one more flight."""
+    return Totals(
+        totals.flights + 1,
+        totals.minutes + (flight.duration_min or 0),
+        max(totals.last, flight.start),
+        totals.untimed + (0 if flight.duration_min else 1),
+    )
 
 
 def _totals_by(flights: Iterable[Flight], key: str) -> dict[str, Totals]:
@@ -481,12 +503,7 @@ def _totals_by(flights: Iterable[Flight], key: str) -> dict[str, Totals]:
         value = getattr(flight, key)
         if not value:
             continue
-        before = found.get(value, Totals())
-        found[value] = Totals(
-            before.flights + 1,
-            before.minutes + (flight.duration_min or 0),
-            max(before.last, flight.start),
-        )
+        found[value] = _with(found.get(value, Totals()), flight)
     return found
 
 
@@ -510,6 +527,7 @@ def sum_totals(totals: dict[str, Totals], ids: Iterable[str]) -> Totals:
             found.flights + part.flights,
             found.minutes + part.minutes,
             max(found.last, part.last),
+            found.untimed + part.untimed,
         )
     return found
 

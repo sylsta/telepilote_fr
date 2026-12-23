@@ -222,7 +222,14 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
             "CheckSheet",
             "Area from {:.5f}° E, {:.5f}° N to {:.5f}° E, {:.5f}° N "
             "({:.1f} × {:.1f} km)",
-        ).format(west, south, east, north, width / 1000, height / 1000)
+        ).format(
+            west,
+            south,
+            east,
+            north,
+            messages.number(width / 1000),
+            messages.number(height / 1000),
+        )
         if report.area.is_polygon:
             where += " " + QCoreApplication.translate(
                 "CheckSheet", "(polygon of {} vertices, drawn on the map)"

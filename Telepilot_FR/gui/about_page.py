@@ -61,10 +61,13 @@ class AboutPage(QWidget):
                     esc(
                         self.tr(
                             "Prepare drone flights in France with QGIS: the layers "
-                            "useful to prepare a flight, data of an area to "
-                            "download, offline areas for the field, the wind and "
-                            "what the data say at the take-off point, and the "
-                            "team's drone inventory, shared with Nextcloud."
+                            "useful to prepare a flight; the flight zones of the "
+                            "team, with their procedures and the perimeter free of "
+                            "uninvolved persons; the missions, checked against the "
+                            "data, with the weather and the profile of the flight; "
+                            "data and offline layers for the field; the drones, "
+                            "the remote pilots and the flight log of the team, "
+                            "shared with Nextcloud."
                         )
                     )
                 ),

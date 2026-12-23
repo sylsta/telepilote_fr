@@ -37,10 +37,11 @@ request to someone are added to its
 [procedures](zones.md#procedures-and-deadlines).
 
 For a zone with an outline, a line **Third-party exclusion**, above the
-sub-tabs, gives the perimeter and what crosses it, and marks with ⚠ a flight
-that differs from the one computed for: another drone, another category, or a
-higher height limit of the zone. **Set…** or **Edit…** opens the
-[calculation](zones.md#third-party-exclusion).
+sub-tabs, gives the perimeter. A second one marks with ⚠ what crosses it, and a
+flight that differs from the one computed for: another drone, another category,
+or a higher height limit of the zone; hover it for the details. **Set…** or
+**Edit…** opens the [calculation](zones.md#third-party-exclusion); **Take them** gives
+the mission the drone and the category of the calculation.
 
 Each check is a card, marked by its status; the cards are stacked, the
 most serious first, the sun last, under a line counting each status:

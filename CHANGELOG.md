@@ -48,6 +48,10 @@ Added: flight log: the plan flown, offered by the plugin that made it (FlyPath P
 Added: interface for other plugins, version 9: links kept by the copies between libraries, data kept with a drone, plan flown, information under a flight zone, pages of the panel
 Changed: in the lists where a flight zone or a drone is chosen, those of the same name are followed by their library
 Added: documentation: how the cards of the libraries point at each other, with a diagram, and what a copy in another library changes
+Changed: the numbers of the texts are written with the decimal sign of the language (12,4 ha in French); coordinates keep a point
+Changed: flight log: the flights noted without a duration are told apart in the totals, instead of counting for 0.0 h
+Changed: Mission tab: the third-party exclusion takes one line, and one for what is to look at, whole in the tooltip; a link takes its drone and category when the mission has others
+Changed: the About page also tells of the flight zones, the missions, the remote pilots and the flight log
 
 ## 0.3.1 - 2026-12-23
 

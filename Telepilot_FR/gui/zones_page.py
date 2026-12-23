@@ -655,7 +655,7 @@ class ZonesPage(QWidget):
         parts = []
         area = zone.area_ha()
         if area is not None:
-            parts.append(self.tr("{:.1f} ha").format(area))
+            parts.append(self.tr("{:.1f} ha").format(messages.number(area)))
         elif zone.takeoffs:
             parts.append(self.tr("Point only"))
         else:
@@ -684,7 +684,7 @@ class ZonesPage(QWidget):
         if area is not None:
             lines.append(
                 self.tr("Outline: {:.1f} ha, {:.2f} km around").format(
-                    area, perimeter / 1000
+                    messages.number(area), messages.number(perimeter / 1000)
                 )
             )
         else:
@@ -711,9 +711,7 @@ class ZonesPage(QWidget):
         totals = flight_log.sum_totals(self._totals, self.ids_of(zone))
         if totals.flights:
             lines.append(
-                self.tr("Flight log: {} flight(s), {:.1f} h").format(
-                    totals.flights, totals.hours
-                )
+                self.tr("Flight log: {}").format(messages.flights_text(totals))
             )
         first, last = zone_plan.planned_days(zone)
         if first is not None:
@@ -745,7 +743,7 @@ class ZonesPage(QWidget):
         found = zone.exclusion.crossing
         if found is None:
             return text + "\n" + self.tr("What crosses it: not searched yet"), False
-        crossed = bool(found.roads or found.paths or found.railways or found.buildings)
+        crossed = not found.empty
         line = self.tr("Crossing it: {}").format(messages.crossing_summary(found))
         return text + "\n" + ("⚠ " if crossed else "") + line, crossed
 

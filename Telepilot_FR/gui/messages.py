@@ -50,6 +50,43 @@ def pending_label(library_label: str, count: int) -> str:
 # ----------------------------------------------------------------------
 # Dates and numbers
 # ----------------------------------------------------------------------
+class _Shown(float):
+    """A number that is written with the decimal point of the language."""
+
+    def __format__(self, spec: str) -> str:
+        text = super().__format__(spec)
+        point = str(QLocale().decimalPoint())
+        return text.replace(".", point) if point else text
+
+
+def number(value: float) -> float:
+    """``value``, to give to ``format``: ``"{:.1f} ha".format(number(12.4))`` is
+    "12,4 ha" in French, as in the fields where numbers are typed. Not for
+    coordinates, which keep a point: they are read in pairs, and copied into
+    other tools."""
+    return _Shown(value)
+
+
+def flights_text(totals) -> str:
+    """The flights of a drone or of a site, and the hours flown: the flights
+    noted without a duration are told apart, not counted for nothing.
+
+    :param totals: ``core/flight.py`` ``Totals``.
+    """
+    if totals.untimed == totals.flights:
+        return _translate("Messages", "{} flight(s), duration not noted").format(
+            totals.flights
+        )
+    text = _translate("Messages", "{} flight(s), {:.1f} h").format(
+        totals.flights, number(totals.hours)
+    )
+    if totals.untimed:
+        text += " " + _translate("Messages", "({} without duration)").format(
+            totals.untimed
+        )
+    return text
+
+
 def date_format() -> str:
     """The one format of the dates of the interface, texts and fields (Qt
     codes): ISO in English, day first in French. The names of the missions, of
@@ -134,11 +171,7 @@ def mass_text(mass_g: int | None) -> str:
         return ""
     if mass_g < 1000:
         return f"{mass_g} g"
-    text = f"{mass_g / 1000:.3f}".rstrip("0").rstrip(".")
-    point = str(QLocale().decimalPoint())
-    if point and point != ".":
-        text = text.replace(".", point)
-    return f"{text} kg"
+    return f"{number(round(mass_g / 1000, 3)):g} kg"
 
 
 # ----------------------------------------------------------------------
@@ -503,13 +536,18 @@ def exclusion_issue_text(code: str) -> str:
     return texts.get(code, code)
 
 
-def exclusion_summary(plan) -> str:
-    """``STS-01, 60 m, Mavic: 25 m around the zone``."""
+def exclusion_conditions(plan) -> str:
+    """What a third-party exclusion was computed for: ``STS-01, 60 m, Mavic``."""
     parts = [plan.scenario, _translate("Messages", "{:.0f} m").format(plan.height_m)]
     if plan.drone_name:
         parts.append(plan.drone_name)
+    return ", ".join(parts)
+
+
+def exclusion_summary(plan) -> str:
+    """``STS-01, 60 m, Mavic: 25 m around the zone``."""
     return _translate("Messages", "{}: {:.0f} m around the zone").format(
-        ", ".join(parts), plan.total_m()
+        exclusion_conditions(plan), plan.total_m()
     )
 
 

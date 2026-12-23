@@ -34,11 +34,6 @@
         <translation>Sources des données</translation>
     </message>
     <message>
-        <location filename="../../gui/about_page.py" line="53"/>
-        <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight, data of an area to download, offline areas for the field, the wind and what the data say at the take-off point, and the team&apos;s drone inventory, shared with Nextcloud.</source>
-        <translation>Préparer des vols de drone en France avec QGIS : les couches utiles pour préparer un vol, les données d&apos;une zone à télécharger, les zones hors ligne pour le terrain, le vent et ce que disent les données au point de décollage, et l&apos;inventaire des drones de l&apos;équipe, partagé avec Nextcloud.</translation>
-    </message>
-    <message>
         <location filename="../../gui/about_page.py" line="122"/>
         <source>About {}</source>
         <translation>À propos de {}</translation>
@@ -52,6 +47,11 @@
         <location filename="../../gui/about_page.py" line="131"/>
         <source>ground along the flight path in the mission profile (elevation service, RGE ALTI, Licence Ouverte 2.0)</source>
         <translation>sol le long du trajet dans le profil de mission (service de calcul altimétrique, RGE ALTI, Licence Ouverte 2.0)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/about_page.py" line="62"/>
+        <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight; the flight zones of the team, with their procedures and the perimeter free of uninvolved persons; the missions, checked against the data, with the weather and the profile of the flight; data and offline layers for the field; the drones, the remote pilots and the flight log of the team, shared with Nextcloud.</source>
+        <translation>Préparer ses vols de drone en France avec QGIS : les couches utiles pour préparer un vol ; les zones de vol de l’équipe, avec leurs démarches et leur périmètre sans personnes non impliquées ; les missions, vérifiées d’après les données, avec la météo et le profil du vol ; des données et des couches hors ligne pour le terrain ; les drones, les télépilotes et le carnet de vol de l’équipe, partagés avec Nextcloud.</translation>
     </message>
 </context>
 <context>
@@ -1936,6 +1936,21 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/messages.py" line="103"/>
         <source>{}: {}</source>
         <translation>{} : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="77"/>
+        <source>{} flight(s), duration not noted</source>
+        <translation>{} vol(s), durée non notée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="80"/>
+        <source>{} flight(s), {:.1f} h</source>
+        <translation>{} vol(s), {:.1f} h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="84"/>
+        <source>({} without duration)</source>
+        <translation>({} sans durée)</translation>
     </message>
 </context>
 <context>
@@ -4844,6 +4859,41 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>Edit…</source>
         <translation>Modifier…</translation>
     </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="576"/>
+        <source>{} object(s) cross it</source>
+        <translation>{} objet(s) la traversent</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="593"/>
+        <source>another drone</source>
+        <translation>autre drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="603"/>
+        <source>another category</source>
+        <translation>autre catégorie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="613"/>
+        <source>height too low</source>
+        <translation>hauteur trop faible</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="636"/>
+        <source>Third-party exclusion: {:.0f} m ({})</source>
+        <translation>Exclusion des tiers : {:.0f} m ({})</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="652"/>
+        <source>Take them</source>
+        <translation>Reprendre</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="655"/>
+        <source>“Take them”: the mission takes the drone and the category of the calculation.</source>
+        <translation>« Reprendre » : la mission prend le drone et la catégorie du calcul.</translation>
+    </message>
 </context>
 <context>
     <name>CheckSheet</name>
@@ -5616,16 +5666,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Tous les télépilotes</translation>
     </message>
     <message>
-        <location filename="../../gui/flights_page.py" line="668"/>
-        <source>{} flight(s) shown, {:.1f} h</source>
-        <translation>{} vol(s) affiché(s), {:.1f} h</translation>
-    </message>
-    <message>
-        <location filename="../../gui/flights_page.py" line="706"/>
-        <source>{} flight(s), {:.1f} h</source>
-        <translation>{} vol(s), {:.1f} h</translation>
-    </message>
-    <message>
         <location filename="../../gui/flights_page.py" line="710"/>
         <source>Flight log: {}; last flight {}.</source>
         <translation>Carnet de vol : {} ; dernier vol {}.</translation>
@@ -5719,6 +5759,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/flights_page.py" line="872"/>
         <source>Plan flown: {}</source>
         <translation>Plan volé : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="929"/>
+        <source>Shown: {}</source>
+        <translation>Affichés : {}</translation>
     </message>
 </context>
 <context>
@@ -6055,11 +6100,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Dernières vérifications : {} le {}</translation>
     </message>
     <message>
-        <location filename="../../gui/zones_page.py" line="495"/>
-        <source>Flight log: {} flight(s), {:.1f} h</source>
-        <translation>Carnet de vol : {} vol(s), {:.1f} h</translation>
-    </message>
-    <message>
         <location filename="../../gui/zones_page.py" line="612"/>
         <source>Zone changed</source>
         <translation>Zone modifiée</translation>
@@ -6313,6 +6353,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/zones_page.py" line="838"/>
         <source>{} flight(s) of the log refer to this zone: they keep its name.</source>
         <translation>{} vol(s) du carnet désignent cette zone : ils gardent son nom.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="714"/>
+        <source>Flight log: {}</source>
+        <translation>Carnet de vol : {}</translation>
     </message>
 </context>
 <context>

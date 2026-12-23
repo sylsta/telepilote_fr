@@ -911,7 +911,7 @@ class FlightLogPage(QWidget):
     def _apply_filter(self) -> None:
         drone_id = self.drone_filter.currentData()
         pilot = self.pilot_filter.currentData()
-        shown, minutes = 0, 0
+        shown = []
         for index in range(self.tree.topLevelItemCount()):
             item = self.tree.topLevelItem(index)
             entry, _library = self._entries.get(
@@ -924,10 +924,11 @@ class FlightLogPage(QWidget):
             )
             item.setHidden(bool(hidden))
             if flight is not None and not hidden:
-                shown += 1
-                minutes += flight.duration_min or 0
+                shown.append(flight)
         self.summary_label.setText(
-            self.tr("{} flight(s) shown, {:.1f} h").format(shown, minutes / 60)
+            self.tr("Shown: {}").format(
+                messages.flights_text(flight_log.totals_of(shown))
+            )
             if shown
             else ""
         )
@@ -968,7 +969,7 @@ class FlightLogPage(QWidget):
         if not totals.flights:
             return None
         own = self.totals.get(drone.id, flight_log.Totals()).flights
-        badge = self.tr("{} flight(s), {:.1f} h").format(totals.flights, totals.hours)
+        badge = messages.flights_text(totals)
         last = flight_log.flight_name(totals.last)
         return DroneAnnotation(
             badge=badge,

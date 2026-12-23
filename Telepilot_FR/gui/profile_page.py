@@ -68,8 +68,8 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR.core import flypath, lidar, profile
+from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui import offline as offline_gui
-from Telepilot_FR.gui import style
 from Telepilot_FR.gui.list_view import text_flags
 from Telepilot_FR.gui.verification_page import json_get
 from Telepilot_FR.toolbelt import preferences
@@ -517,7 +517,8 @@ class ProfileChart(QWidget):
                 QPointF(px(value), plot.top()), QPointF(px(value), plot.bottom())
             )
             painter.setPen(text_colour)
-            label = f"{value / 1000:g} km" if xmax >= 2000 else f"{value:.0f} m"
+            km = messages.number(value / 1000)
+            label = f"{km:g} km" if xmax >= 2000 else f"{value:.0f} m"
             painter.drawText(
                 QRectF(px(value) - 40, plot.bottom() + 2, 80, bottom - 2),
                 text_flags(

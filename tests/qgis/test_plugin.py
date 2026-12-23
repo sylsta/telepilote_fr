@@ -197,6 +197,27 @@ def test_the_mission_follows_the_only_ticked_zone(iface, personal_root):
         vines.max_height_m = 120.0
         assert any("height limit" in x for x in mission.exclusion_lines(vines))
         assert 'href="exclusion"' in mission.exclusion_label.text()
+        # Two lines at most, whole in the tooltip.
+        vines.max_height_m = 40.0
+        mission.show_exclusion()
+        assert mission.exclusion_label.text().count("<br>") == 1
+        assert 'href="take"' not in mission.exclusion_label.text()
+        mission.header.category_combo.setCurrentIndex(
+            mission.header.category_combo.findData("A3")
+        )
+        mission.header.drone_combo.setCurrentIndex(0)
+        mission.show_exclusion()
+        text = mission.exclusion_label.text()
+        assert text.count("<br>") == 1 and "another category" in text
+        assert "Computed for the category A2, not A3" in (
+            mission.exclusion_label.toolTip()
+        )
+        # The mission flies as the exclusion was computed.
+        mission.exclusion_label.linkActivated.emit("take")
+        assert mission.header.category() == "A2"
+        assert mission.header.drone().id == card.id
+        assert 'href="take"' not in mission.exclusion_label.text()
+        vines.max_height_m = 120.0
 
         # The missions of a zone are listed under it, and open from there.
         saved = Mission(name="Over <the> vines", place=Place("zone", zone_id=vines.id))

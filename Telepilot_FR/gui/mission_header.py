@@ -376,11 +376,8 @@ class MissionHeader(QWidget):
         if zone is None:
             return
         plan = zone.exclusion
-        # The drone first: the category follows its class until one is set.
-        if plan is not None and plan.drone_id:
-            index = self._drone_index(plan.drone_id)
-            if index >= 0:  # in the libraries of this computer
-                self.drone_combo.setCurrentIndex(index)
+        if plan is not None:
+            self._take_perimeter(plan)
         category = (plan.category if plan is not None else "") or zone.category
         if category:
             self._select_category(category)
@@ -390,6 +387,31 @@ class MissionHeader(QWidget):
             self.day_edit.setDate(QDate(planned.year, planned.month, planned.day))
         self.update_team()
         self.changed.emit()
+
+    def _take_perimeter(self, plan) -> None:
+        # The drone first: the category follows its class until one is set.
+        index = self._drone_index(plan.drone_id)
+        if index >= 0:  # in the libraries of this computer
+            self.drone_combo.setCurrentIndex(index)
+        if plan.category:
+            self._select_category(plan.category)
+            self._category_chosen = True
+
+    def take_perimeter(self, plan) -> None:
+        """Fly as the third-party exclusion was computed: its drone and its
+        category."""
+        self._take_perimeter(plan)
+        self.update_team()
+        self.changed.emit()
+
+    def can_take_perimeter(self, plan) -> bool:
+        """Whether :meth:`take_perimeter` would change something."""
+        if plan.category and plan.category != self.category():
+            return True
+        return (
+            self._drone_index(plan.drone_id) >= 0
+            and plan.drone_id not in self.drone_ids()
+        )
 
     # ------------------------------------------------------------------
     # Changes

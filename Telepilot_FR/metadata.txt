@@ -114,6 +114,10 @@ changelog=
         - the flights and hours of a drone, or of a flight zone, add up those noted on its copies in the other libraries
         - before a flight zone is deleted, the question tells how many missions and flights refer to it
         - in the lists where a flight zone or a drone is chosen, those of the same name are followed by their library
+        - the numbers of the texts are written with the decimal sign of the language (12,4 ha in French); coordinates keep a point
+        - flight log: the flights noted without a duration are told apart in the totals, instead of counting for 0.0 h
+        - Mission tab: the third-party exclusion takes one line, and one for what is to look at, whole in the tooltip; a link takes its drone and category when the mission has others
+        - the About page also tells of the flight zones, the missions, the remote pilots and the flight log
         Fixed:
         - Profile: with a flight zone chosen and no FlyPath mission, the message says that the zone gives no flight path, instead of speaking of FlyPath only
         - Profile: the mission of a DJI Enterprise drone (Matrice 4E…) was not found, FlyPath drawing only its take-off point among the waypoints: the flight is read along its path; a mission planned while the section is shown appears by itself

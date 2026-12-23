@@ -212,9 +212,7 @@ class ZonePage(QWidget):
         # differs from the one it was computed for.
         self.exclusion_label = style.WrappedHelpLabel("")
         self.exclusion_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
-        self.exclusion_label.linkActivated.connect(
-            lambda *_: self.exclusionRequested.emit(self.picker.zone())
-        )
+        self.exclusion_label.linkActivated.connect(self._exclusion_link)
         self.exclusion_label.hide()
         self.actions_row = MissionActionsRow(self.mission_context)
         self.missions = MissionBar(
@@ -545,9 +543,9 @@ class ZonePage(QWidget):
         self.procedures_label.setVisible(bool(lines))
 
     def exclusion_lines(self, zone) -> list[str]:
-        """The third-party exclusion of ``zone`` for the flight prepared: its
-        perimeter, what crosses it, then each difference with the drone, the
-        category or the height it was computed for (marked ⚠)."""
+        """The third-party exclusion of ``zone`` for the flight prepared, whole
+        (tooltip): its perimeter, what crosses it, then each difference with the
+        drone, the category or the height it was computed for (marked ⚠)."""
         plan = zone.exclusion
         if plan is None:
             return [self.tr("Third-party exclusion: not set")]
@@ -559,58 +557,117 @@ class ZonePage(QWidget):
         found = plan.crossing
         if found is None:
             lines.append(self.tr("What crosses it: not searched yet"))
-        else:
-            crossed = found.roads or found.paths or found.railways or found.buildings
-            line = self.tr("Crossing it: {}").format(messages.crossing_summary(found))
-            lines.append(("⚠ " if crossed else "") + line)
+        elif found.empty:
+            lines.append(
+                self.tr("Crossing it: {}").format(messages.crossing_summary(found))
+            )
+        return lines + ["⚠ " + text for _short, text in self._exclusion_issues(zone)]
+
+    def _exclusion_issues(self, zone) -> list[tuple[str, str]]:
+        """What to look at in the third-party exclusion, ``(in a few words, in a
+        sentence)``."""
+        plan = zone.exclusion
+        issues = []
+        found = plan.crossing
+        if found is not None and not found.empty:
+            text = messages.crossing_summary(found)
+            issues.append(
+                (
+                    self.tr("{} object(s) cross it").format(
+                        len(found.roads)
+                        + len(found.paths)
+                        + len(found.railways)
+                        + found.building_count
+                    ),
+                    self.tr("Crossing it: {}").format(text),
+                )
+            )
+        if zone.max_height_m and zone.max_height_m > plan.height_m:
+            issues.append(
+                (
+                    self.tr("height too low"),
+                    self.tr(
+                        "Computed for {:.0f} m, the height limit of the zone is "
+                        "{:.0f} m"
+                    ).format(plan.height_m, zone.max_height_m),
+                )
+            )
+        # Last: the link that follows takes these two.
         drone = self.header.drone()
         if (
             plan.drone_id
             and drone is not None
             and plan.drone_id not in self.header.drone_ids()
         ):
-            lines.append(
-                "⚠ "
-                + self.tr("Computed for the drone {}, not {}").format(
-                    plan.drone_name or "?", drone.name
+            issues.append(
+                (
+                    self.tr("another drone"),
+                    self.tr("Computed for the drone {}, not {}").format(
+                        plan.drone_name or "?", drone.name
+                    ),
                 )
             )
         category = self.header.category()
         if category and category != plan.category:
-            lines.append(
-                "⚠ "
-                + self.tr("Computed for the category {}, not {}").format(
-                    messages.category_label(plan.category),
-                    messages.category_label(category),
+            issues.append(
+                (
+                    self.tr("another category"),
+                    self.tr("Computed for the category {}, not {}").format(
+                        messages.category_label(plan.category),
+                        messages.category_label(category),
+                    ),
                 )
             )
-        if zone.max_height_m and zone.max_height_m > plan.height_m:
-            lines.append(
-                "⚠ "
-                + self.tr(
-                    "Computed for {:.0f} m, the height limit of the zone is {:.0f} m"
-                ).format(plan.height_m, zone.max_height_m)
-            )
-        return lines
+        return issues
 
     def show_exclusion(self) -> None:
-        """The line of the third-party exclusion, for a zone with an outline."""
+        """The third-party exclusion of a zone with an outline: one line, and a
+        second one for what is to look at; whole in the tooltip."""
         zone = self.picker.zone()
         shown = zone is not None and zone.has_outline
-        text = ""
-        if shown:
-            colour = style.css(style.warning_color(self))
-            parts = []
-            for line in self.exclusion_lines(zone):
-                part = html.escape(line)
-                if line.startswith("⚠"):
-                    part = f'<span style="color:{colour}">{part}</span>'
-                parts.append(part)
-            link = self.tr("Set…") if zone.exclusion is None else self.tr("Edit…")
-            parts[0] += f' <a href="exclusion">{html.escape(link)}</a>'
-            text = "<br>".join(parts)
-        self.exclusion_label.setText(text)
         self.exclusion_label.setVisible(shown)
+        if not shown:
+            self.exclusion_label.setText("")
+            return
+        plan = zone.exclusion
+        lines = self.exclusion_lines(zone)
+        text, link = lines[0], self.tr("Set…")
+        if plan is not None:
+            link = self.tr("Edit…")
+            text = self.tr("Third-party exclusion: {:.0f} m ({})").format(
+                plan.total_m(), messages.exclusion_conditions(plan)
+            )
+        parts = [f'{html.escape(text)} <a href="exclusion">{html.escape(link)}</a>']
+        if plan is not None:
+            issues = [short for short, _text in self._exclusion_issues(zone)]
+            if issues:
+                parts.append(
+                    '<span style="color:{}">⚠ {}</span>'.format(
+                        style.css(style.warning_color(self)),
+                        html.escape(" · ".join(issues)),
+                    )
+                )
+            elif plan.crossing is None:
+                parts.append(html.escape(lines[1]))
+            if self.header.can_take_perimeter(plan):
+                text = html.escape(self.tr("Take them"))
+                parts[-1] += f' <a href="take">{text}</a>'
+                lines.append(
+                    self.tr(
+                        "“Take them”: the mission takes the drone and the category "
+                        "of the calculation."
+                    )
+                )
+        self.exclusion_label.setText("<br>".join(parts))
+        self.exclusion_label.setToolTip(style.tooltip("\n".join(lines)))
+
+    def _exclusion_link(self, link: str) -> None:
+        """A link of the line of the third-party exclusion."""
+        zone = self.picker.zone()
+        if link == "take" and zone is not None and zone.exclusion is not None:
+            self.header.take_perimeter(zone.exclusion)
+        else:
+            self.exclusionRequested.emit(zone)
 
     #: Names of the sections for the other plugins (api ``show_mission``), in
     #: the order of the tabs.

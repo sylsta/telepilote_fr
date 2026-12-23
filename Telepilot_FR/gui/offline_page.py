@@ -357,8 +357,8 @@ class OfflinePage(QWidget):
                 "{w:.1f} × {h:.1f} km, {n} layers: ≈ {tiles} tiles, {size}, "
                 "about {minutes} min."
             ).format(
-                w=width / 1000,
-                h=height / 1000,
+                w=messages.number(width / 1000),
+                h=messages.number(height / 1000),
                 n=len(self.last_plan.layers),
                 tiles=f"{self.last_plan.tiles:,}".replace(",", " "),
                 size=_megabytes(self.last_plan.bytes),

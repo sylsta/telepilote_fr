@@ -75,7 +75,7 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR.core import flypath, links, offline, verification
 from Telepilot_FR.core.mission import FROM_FLYPATH, FROM_MAP
-from Telepilot_FR.gui import area_layer, style
+from Telepilot_FR.gui import area_layer, messages, style
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.gui.share import names_apart
@@ -767,7 +767,7 @@ class AreaPicker(QWidget):
             project,
             QgsRectangle(box.xmin, box.ymin, box.xmax, box.ymax),
             self.tr("Offline area (margin of {} km)").format(
-                f"{self.margin_m / 1000:g}"
+                f"{messages.number(self.margin_m / 1000):g}"
             ),
             self._colour,
         )
