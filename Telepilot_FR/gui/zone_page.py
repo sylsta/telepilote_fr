@@ -612,6 +612,14 @@ class ZonePage(QWidget):
         self.exclusion_label.setText(text)
         self.exclusion_label.setVisible(shown)
 
+    #: Names of the sections for the other plugins (api ``show_mission``), in
+    #: the order of the tabs.
+    SECTIONS = ("checks", "field", "profile", "weather")
+
+    def show_section(self, name: str) -> None:
+        if name in self.SECTIONS:
+            self.sections.setCurrentIndex(self.SECTIONS.index(name))
+
     def _section_changed(self) -> None:
         """The outline shows what the section shown takes: offline areas
         with their margin, as a layer; downloads and checks without."""

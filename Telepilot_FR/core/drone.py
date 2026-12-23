@@ -155,6 +155,7 @@ _KNOWN_KEYS = {
     "deadlines",
     "fts_distance_m",
     "copy_of",
+    "plugins",
     "created",
     "modified",
     "modified_by",
@@ -221,6 +222,9 @@ class Drone:
     #: The first card this one was copied from, for another library
     #: (core/links.py); "" if it is not such a copy.
     copy_of: str = ""
+    #: What other plugins keep with this drone (api ``save_drone_data``), by
+    #: key: the name FlyPath gives to its model…
+    plugins: dict[str, Any] = field(default_factory=dict)
     id: str = field(default_factory=new_id)
     created: str = field(default_factory=now_iso)
     modified: str = field(default_factory=now_iso)
@@ -306,6 +310,8 @@ class Drone:
             data["fts_distance_m"] = self.fts_distance_m
         if self.copy_of:
             data["copy_of"] = self.copy_of
+        if self.plugins:
+            data["plugins"] = copy.deepcopy(self.plugins)
         # An unreadable original value (see from_dict) is written back as
         # long as the user did not set the field.
         for key in _KEPT_WHEN_UNSET:
@@ -376,6 +382,9 @@ class Drone:
             deadlines=read_deadlines(data.get("deadlines")),
             fts_distance_m=_positive(data.get("fts_distance_m")),
             copy_of=text("copy_of") if valid_id(text("copy_of")) else "",
+            plugins=(
+                dict(data["plugins"]) if isinstance(data.get("plugins"), dict) else {}
+            ),
             id=item_id,
             created=text("created") or now_iso(),
             modified=text("modified") or text("created") or now_iso(),

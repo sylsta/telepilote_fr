@@ -60,7 +60,7 @@ from Telepilot_FR.__about__ import (
     __title__,
     __uri_documentation__,
 )
-from Telepilot_FR.core import annotators, flight_details, zone_actions
+from Telepilot_FR.core import annotators, flight_details, links, zone_actions
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.first_steps import Setup
 from Telepilot_FR.core.library import Library
@@ -721,9 +721,27 @@ class TelepiloteFrPlugin:
 
     def _show_exclusion(self, zone) -> None:
         """The third-party exclusion of the flight zone of the mission."""
-        if zone is not None and self.zones_page.select_zone(zone.id):
-            self.dock.show_page(self.zones_page)
+        if zone is not None:
+            self.show_zone(zone.id, exclusion=True)
+
+    def show_zone(self, zone_id: str, exclusion: bool = False) -> bool:
+        """The Flight zones tab on a zone, or a copy of it (api)."""
+        if self.dock is None or getattr(self, "zones_page", None) is None:
+            return False
+        zone = links.find(self.zones_page.zones(), zone_id)
+        if zone is None or not self.zones_page.select_zone(zone.id):
+            return False
+        self.dock.show_page(self.zones_page)
+        if exclusion:
             self.zones_page.edit_exclusion()
+        return True
+
+    def show_mission(self, section: str = "") -> None:
+        """The Mission tab, on one of its sections (api)."""
+        if self.dock is None or getattr(self, "zone_page", None) is None:
+            return
+        self.dock.show_page(self.zone_page)
+        self.zone_page.show_section(section)
 
     def _open_mission(self, mission_id: str) -> None:
         """A mission listed under a flight zone, at the Mission tab."""

@@ -359,6 +359,38 @@ class DronesPage(QWidget):
         self.libraries = preferences.libraries()
         self.refresh(self._selected_path())
 
+    def save_data(self, drone_id: str, key: str, value) -> bool:
+        """Keep ``value`` (JSON; None removes it) for another plugin with this
+        drone; False if the card was not found or not written."""
+        found = next(
+            (
+                (entry, library)
+                for entry, library in self._entries.values()
+                if entry.ok and not entry.is_conflict and entry.item.id == drone_id
+            ),
+            None,
+        )
+        if found is None:
+            return False
+        entry, library = found
+        store = library.drone_store()
+        try:
+            # As it is now: a colleague may have saved it since the list.
+            drone = store.load(entry.path)
+            if drone.plugins.get(key) == value:
+                return True
+            if value is None:
+                drone.plugins.pop(key, None)
+            else:
+                drone.plugins[key] = value
+            drone.touch(preferences.user_name())
+            store.save(drone)
+        except (OSError, ItemStoreError, ItemFormatError) as exc:
+            PlgLogger.log(str(exc), WARNING, push=True)
+            return False
+        self._changed(self._selected_path())
+        return True
+
     def cards_copied(self) -> None:
         """Drones were copied to a team library by another page."""
         self._changed(self._selected_path())

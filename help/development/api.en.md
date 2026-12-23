@@ -84,6 +84,18 @@ in the docstring of `Telepilot_FR.core.drone` (`name`, `manufacturer`,
 `registration`, `signalling`, `signalling_id`, `notes`, `deadlines`,
 `fts_distance_m`...).
 
+What a plugin knows of a drone, and the drone card does not say, can be kept with
+it, for the whole team when the card is in a team library (`API_VERSION >= 9`):
+
+```python
+api.save_drone_data("my_plugin", drone.id, {"model": "M4E"})  # None removes it
+drone.plugins.get("my_plugin")  # when the drones are read again
+```
+
+`api.show_zone(zone_id)`, `api.show_zone(zone_id, exclusion=True)` and
+`api.show_mission("profile")` (`checks`, `field`, `profile`, `weather`) show the
+right page of the panel (`API_VERSION >= 9`).
+
 ## Flight log
 
 ```python

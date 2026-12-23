@@ -73,8 +73,9 @@ changed from the Drones list), and since API version 9 ``zonesChanged`` and
 ``flightsChanged``.
 
 **Panel**: :func:`show_drones` shows the Drones list (optionally on one
-drone), :func:`open_settings` opens the settings page. Both do nothing
-when Télépilote FR is not loaded.
+drone), :func:`show_zone` and :func:`show_mission` (since API version 9) the
+Flight zones and Mission tabs, :func:`open_settings` opens the settings page.
+They do nothing when Télépilote FR is not loaded.
 
 Example::
 
@@ -159,11 +160,14 @@ __all__ = [
     "register_mission_action",
     "register_zone_action",
     "register_zone_annotator",
+    "save_drone_data",
     "save_mission_data",
     "set_default_library",
     "set_user_name",
     "share_links",
     "show_drones",
+    "show_mission",
+    "show_zone",
     "terrain_download_size",
     "terrain_layer",
     "terrain_model",
@@ -294,6 +298,20 @@ def link_ids(item, items=()) -> frozenset[str]:
     of its copies among ``items`` (those of :func:`drones` or :func:`zones`,
     read once). Since API version 9."""
     return _links.ids_of(item, items)
+
+
+def save_drone_data(plugin: str, drone_id: str, data) -> bool:
+    """Keep ``data`` (JSON values; None removes it) with a drone, seen by the
+    whole team when its card is in a team library: then in
+    ``drone.plugins[plugin]``. Since API version 9.
+
+    :return: True if it is written; False when the card is not there, cannot be
+        written, or when Télépilote FR is not loaded.
+    """
+    page = getattr(_plugin, "drones_page", None)
+    if page is None or not plugin:
+        return False
+    return page.save_data(drone_id, plugin, data)
 
 
 def share_links(library: Library, zone_id: str = "", drone_ids=(), ask=None) -> dict:
@@ -630,6 +648,22 @@ def show_drones(drone_id: str | None = None) -> None:
     """Show the Drones list of the panel, on ``drone_id`` when given."""
     if _plugin is not None:
         _plugin.show_drones(drone_id)
+
+
+def show_mission(section: str = "") -> None:
+    """Show the Mission tab, on one of its sections when given: ``"checks"``,
+    ``"field"``, ``"profile"`` or ``"weather"``. Since API version 9."""
+    if _plugin is not None:
+        _plugin.show_mission(section)
+
+
+def show_zone(zone_id: str, exclusion: bool = False) -> bool:
+    """Show the Flight zones tab on this zone (or its copy); with
+    ``exclusion``, also open its third-party exclusion. Since API version 9.
+
+    :return: False if the zone is not there.
+    """
+    return _plugin is not None and _plugin.show_zone(zone_id, exclusion)
 
 
 def open_settings() -> None:

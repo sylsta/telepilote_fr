@@ -45,6 +45,7 @@ Added: a mission saved in a team library, or copied to it, offers to copy there 
 Added: other plugins can list what they keep for a flight zone under it (the presets of FlyPath Plus)
 Changed: before a flight zone is deleted, the question tells how many missions and flights refer to it
 Added: flight log: the plan flown, offered by the plugin that made it (FlyPath Plus) when a flight is noted, shown in the log and in the CSV export
+Added: interface for other plugins, version 9: links kept by the copies between libraries, data kept with a drone, plan flown, information under a flight zone, pages of the panel
 
 ## 0.3.1 - 2026-12-23
 

@@ -6,6 +6,7 @@ from qgis.core import QgsProject, QgsSettings
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QDockWidget
 
+from Telepilot_FR import api
 from Telepilot_FR.__about__ import __title__
 from Telepilot_FR.core import exclusion
 from Telepilot_FR.core.drone import Drone
@@ -292,4 +293,41 @@ def test_a_mission_for_the_team_takes_its_zone_and_drone(
     finally:
         plugin.unload()
         preferences.set_hidden_zones(())
+        QgsProject.instance().clear()
+
+
+def test_what_other_plugins_ask_of_the_panel(iface, personal_root):
+    """Pages shown, and data kept with a drone (api version 9)."""
+    library = preferences.personal_library()
+    card = Drone(name="Neo")
+    library.drone_store().save(card)
+    square = [(3.87, 43.61), (3.88, 43.61), (3.88, 43.62)]
+    zone = FlightZone(name="Vines", outline=square, copy_of="first")
+    library.zone_store().save(zone)
+    assert not api.save_drone_data("x", card.id, 1)  # not loaded
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    try:
+        plugin.zones_page.reload_libraries()
+        heard = []
+        api.events().dronesChanged.connect(lambda: heard.append(1))
+        assert api.save_drone_data("x", card.id, {"model": "M4E"})
+        assert api.find_drone(card.id)[0].plugins == {"x": {"model": "M4E"}}
+        assert api.save_drone_data("x", card.id, {"model": "M4E"}) and len(heard) == 1
+        assert api.save_drone_data("x", card.id, None)
+        assert api.find_drone(card.id)[0].plugins == {}
+        assert not api.save_drone_data("x", "unknown", 1)
+
+        api.show_mission("profile")
+        assert plugin.dock.tabs.currentWidget() is plugin.zone_page
+        assert plugin.zone_page.sections.tabText(2) == "Profile"
+        assert plugin.zone_page.sections.currentIndex() == 2
+        asked = []
+        plugin.zones_page._edit_exclusion = lambda z: asked.append(z.name)
+        assert api.show_zone("first") and asked == []  # its copy
+        assert plugin.dock.tabs.currentWidget() is plugin.zones_page
+        assert api.show_zone(zone.id, exclusion=True) and asked == ["Vines"]
+        assert not api.show_zone("unknown")
+    finally:
+        plugin.unload()
         QgsProject.instance().clear()
