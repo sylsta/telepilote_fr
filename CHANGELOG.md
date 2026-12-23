@@ -52,6 +52,8 @@ Changed: the numbers of the texts are written with the decimal sign of the langu
 Changed: flight log: the flights noted without a duration are told apart in the totals, instead of counting for 0.0 h
 Changed: Mission tab: the third-party exclusion takes one line, and one for what is to look at, whole in the tooltip; a link takes its drone and category when the mission has others
 Changed: the About page also tells of the flight zones, the missions, the remote pilots and the flight log
+Added: missions: the PDF sheet of the checks saved is also kept next to the mission file, for the team and the other computers; "Open the PDF sheet" in the menu of the mission
+Added: interface for other plugins, version 10: files kept with a mission (FlyPath Plus keeps there the DJI mission file), renamed, copied and deleted with it
 
 ## 0.3.1 - 2026-12-23
 

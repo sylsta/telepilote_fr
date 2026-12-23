@@ -52,7 +52,9 @@ day, category, drone, pilot). Since API version 6.
 :func:`register_mission_action` adds a button to the Mission tab (see
 :mod:`Telepilot_FR.core.mission_actions`), :func:`current_mission` gives the
 mission prepared there and :func:`save_mission_data` keeps what a plugin
-needs in it. Since API version 7.
+needs in it. Since API version 7. A plugin can also keep files next to the
+mission file (a DJI mission file), which follow it: see
+:func:`save_mission_data` and ``MissionContext.file``. Since API version 10.
 
 **Terrain**: :func:`terrain_model` tells which ground model downloaded
 (LiDAR HD, RGE ALTI) covers a place, :func:`terrain_layer` gives it as a layer
@@ -101,6 +103,7 @@ from Telepilot_FR.core import annotators as _annotators
 from Telepilot_FR.core import flight_details as _flight_details
 from Telepilot_FR.core import links as _links
 from Telepilot_FR.core import mission_actions as _mission_actions
+from Telepilot_FR.core import mission_files as _mission_files
 from Telepilot_FR.core import zone_actions as _zone_actions
 from Telepilot_FR.core.annotators import DroneAnnotation, ZoneAnnotation
 from Telepilot_FR.core.drone import Drone
@@ -119,8 +122,9 @@ from Telepilot_FR.toolbelt.events import events
 #: Version of this interface (1: libraries, drones, annotators, signals;
 #: 2: flight log; 3: flight zones; 4: zone actions; 5: pilots; 6: missions;
 #: 7: mission actions and data; 8: terrain models; 9: links kept by the copies
-#: between libraries, annotators of the flight zones, plan flown).
-API_VERSION = 9
+#: between libraries, annotators of the flight zones, plan flown; 10: files
+#: kept with a mission).
+API_VERSION = 10
 
 __all__ = [
     "API_VERSION",
@@ -574,19 +578,31 @@ def current_mission(plugin: str = "") -> MissionContext | None:
     return _replace(context, data=context.all_data.get(plugin))
 
 
-def save_mission_data(plugin: str, data) -> bool:
+def save_mission_data(plugin: str, data, files: dict | None = None) -> bool:
     """Keep ``data`` (JSON values; None removes it) in the mission of the
     Mission tab, with its choices. A mission not saved yet asks its name
     (offered: the one typed in FlyPath, if any); a
     mission changed by a colleague asks before overwriting.
 
     :param plugin: the name the keys of the plugin's actions start with.
-    :return: True if it was written.
+    :param files: files to keep next to the mission file, by their name after
+        it: ``{"_nadir.kmz": "/tmp/x/mission.kmz", "_old.kmz": None}`` (None
+        removes it). A name starts with ``_``, in lower case, with an
+        extension other than ``.json``. They are copied once the mission is
+        written, and read back with ``MissionContext.file``. They follow the
+        mission: renamed, copied and deleted with it; a copy of the mission for
+        another day takes them. Since API version 10.
+    :return: True if the mission was written (a file that could not be
+        copied is reported to the user).
+    :raises ValueError: a name that cannot be used.
     """
     page = getattr(_plugin, "zone_page", None)
     if page is None or not plugin or "." in plugin:
         return False
-    saved = page.missions.save_data(plugin, data)
+    wrong = [name for name in files or {} if not _mission_files.is_plugin_name(name)]
+    if wrong:
+        raise ValueError(f"Invalid names of mission files: {wrong}")
+    saved = page.missions.save_data(plugin, data, files)
     _refresh_mission_actions()
     return saved
 

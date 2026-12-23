@@ -123,7 +123,9 @@ démarche de la catégorie Ouverte. La fiche PDF les emporte sur le terrain.
 ## Fiche PDF
 
 **Fiche PDF…** enregistre ce qui est affiché dans un fichier PDF (A4), à
-emporter ou à joindre à un dossier : jour et heure des vérifications,
+emporter ou à joindre à un dossier (pour une
+[mission enregistrée](mission.md#les-fichiers-gardes-avec-la-mission), une copie
+est aussi gardée avec elle) : jour et heure des vérifications,
 jour du vol, le point ou la zone, le drone choisi, l'avertissement, un
 extrait de la carte du projet (ses couches visibles) avec le point ou la
 zone dessinés dessus, chaque vérification avec son statut en toutes

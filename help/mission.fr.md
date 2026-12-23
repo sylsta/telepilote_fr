@@ -54,11 +54,29 @@ changements non enregistrés propose de les garder.
 Le menu **⋯** : **Nom et notes…**, **Dupliquer pour un autre jour** (mêmes
 choix, et le même plan FlyPath s'il y en a un, dans une nouvelle mission ; tant
 qu'elle n'est pas enregistrée, changer de mission le demande), **Copier vers une autre bibliothèque…**,
-**Supprimer…** (les vols restent dans le carnet).
+**Ouvrir la fiche PDF** (voir ci-dessous), **Supprimer…** (les vols restent
+dans le carnet).
+
+### Les fichiers gardés avec la mission
+
+Quand vous enregistrez la [fiche PDF](verification.md#fiche-pdf) des
+vérifications, où que ce soit, une copie est aussi rangée dans la bibliothèque,
+à côté de la mission : vos collègues, et vos autres ordinateurs, l'ont aussi.
+**Ouvrir la fiche PDF**, dans le menu **⋯**, l'ouvre, et une ligne sous la liste
+dit de quel jour elle date. D'autres extensions peuvent garder là leurs propres
+fichiers (FlyPath Plus : le KMZ DJI du trajet).
+
+Ces fichiers suivent la mission : renommés avec elle (elle change de nom avec le
+jour ou le drone), copiés dans une autre bibliothèque avec elle, supprimés avec
+elle. **Dupliquer pour un autre jour** reprend ceux des extensions, pas la fiche.
+La fiche est retirée quand le lieu de la mission change ; refaire les
+vérifications sans enregistrer de nouvelle fiche garde l'ancienne. Une fiche
+PDF peut porter des noms et des contacts : dans une bibliothèque d'équipe,
+toute l'équipe la lit.
 
 !!! note "Les vérifications sont à refaire"
     Une mission garde seulement le résultat le plus grave de ses dernières
-    vérifications, leur date et leur fiche PDF, pas leur détail : les données
+    vérifications, leur date et leur fiche PDF, pas le reste du détail : les données
     changent. À l'ouverture, refaites **Vérifier** avant le vol. Changer le
     lieu d'une mission efface ce résultat.
 

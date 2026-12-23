@@ -31,7 +31,8 @@ JSON layout (format version 1)::
         "name": "Vineyard north"           drawn: map view or FlyPath mission
       },                                   (and the name of that mission)
       "last_checks": {"status": "limited", "date": "…", "day": "2026-12-23"},
-      "sheet": "/home/…/sheet.pdf",
+      "sheet": "/home/…/sheet.pdf",          on the computer that saved it
+      "sheet_kept": {"sha256": "…", "saved": "…"},   its copy, see below
       "notes": "",
       "plugins": {"flypath_plus": {…}},    kept by other plugins, by key
       "created": "…", "modified": "…", "modified_by": "…"
@@ -41,6 +42,9 @@ JSON layout (format version 1)::
   they were made: the data change, checks are made again before a flight.
 * The box and the point of a flight zone are those of the day it was saved:
   used only when the zone is no longer in the libraries.
+* The PDF sheet saved is also copied next to the mission file, and other
+  plugins may keep files there (:mod:`Telepilot_FR.core.mission_files`): they
+  follow the mission, renamed, copied and deleted with it.
 * The procedures stay in the flight zone (one authorisation often covers
   several outings): :func:`procedure_steps` counts their deadlines from the
   day of the mission.
@@ -61,7 +65,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from Telepilot_FR.core import zone_plan
+from Telepilot_FR.core import mission_files, zone_plan
 from Telepilot_FR.core.item import (
     ItemFormatError,
     new_id,
@@ -96,6 +100,7 @@ _KNOWN_KEYS = {
     "place",
     "last_checks",
     "sheet",
+    "sheet_kept",
     "notes",
     "plugins",
     "created",
@@ -245,6 +250,9 @@ class Mission:
     place: Place | None = None
     last_checks: dict[str, Any] = field(default_factory=dict)
     sheet: str = ""
+    #: The PDF sheet copied next to the mission file: ``{"sha256", "saved"}``,
+    #: or empty. It may be that of earlier checks of the same place.
+    sheet_kept: dict[str, Any] = field(default_factory=dict)
     notes: str = ""
     #: What other plugins keep in the mission, by key (JSON values;
     #: core/mission_actions.py): written back as it is.
@@ -283,6 +291,7 @@ class Mission:
     def forget_checks(self) -> None:
         self.last_checks = {}
         self.sheet = ""
+        self.sheet_kept = {}
 
     # ------------------------------------------------------------------
     # Item
@@ -336,6 +345,8 @@ class Mission:
                 "modified_by": self.modified_by,
             }
         )
+        if self.sheet_kept:
+            data["sheet_kept"] = dict(self.sheet_kept)
         if self.plugins:
             data["plugins"] = copy.deepcopy(self.plugins)
         if self.place is not None:
@@ -383,6 +394,11 @@ class Mission:
             place=place,
             last_checks=dict(last) if isinstance(last, dict) else {},
             sheet=_text(data.get("sheet")),
+            sheet_kept=(
+                dict(data["sheet_kept"])
+                if isinstance(data.get("sheet_kept"), dict)
+                else {}
+            ),
             notes=_text(data.get("notes")),
             plugins=(
                 dict(data["plugins"]) if isinstance(data.get("plugins"), dict) else {}
@@ -403,6 +419,29 @@ class MissionStore(ItemStore):
 
     def __init__(self, directory: Path):
         super().__init__(directory, Mission, slug_fallback="mission")
+
+    # The files kept with a mission follow its file (core/mission_files.py).
+    def add_copy(
+        self,
+        item,
+        name: str | None = None,
+        modified_by: str | None = None,
+        linked: bool = False,
+    ) -> Path:
+        """Copy a mission (from any folder) with its files."""
+        path = super().add_copy(item, name, modified_by, linked)
+        if item.path is not None:
+            mission_files.copy_all(item.path, path)
+        return path
+
+    def delete(self, path: Path) -> None:
+        """Delete a mission file and the files kept with it."""
+        super().delete(path)
+        mission_files.delete_all(path)
+
+    def _after_move(self, item, old_path: Path, new_path: Path) -> None:
+        """Renaming: the files follow."""
+        mission_files.move_all(old_path, new_path)
 
 
 def flown(flights: Iterable[Any]) -> Counter:

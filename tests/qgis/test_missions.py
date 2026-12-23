@@ -930,3 +930,81 @@ def test_a_copy_of_the_drone_is_not_another_drone(world):
         next(d.id for d in page.header._drone_by_id.values() if d.name == "Mini")
     )
     assert any("the drone" in line for line in page.exclusion_lines(w.zone))
+
+
+def test_the_pdf_sheet_is_kept_with_the_mission(world, tmp_path):
+    """Saved anywhere on the computer, it is copied next to the mission file:
+    the team has it, and it follows the mission."""
+    page = world.make()
+    bar = page.missions
+    _fill(world, page)
+    path = bar.save()
+    assert page.checks.check()
+    assert not bar.sheet_action.isVisible()
+    mine = tmp_path / "sheet.pdf"
+    mine.write_bytes(b"%PDF one")
+    page.checks.sheetSaved.emit(str(mine))
+    kept = path.with_suffix(".pdf")
+    assert kept.read_bytes() == b"%PDF one" and bar.kept_sheet() == kept
+    assert bar.sheet_action.isVisible() and not bar.is_changed()
+    assert "kept with the mission" in bar.status_label.text()
+    opened = []
+    bar._open_file = opened.append
+    bar.sheet_action.trigger()
+    assert opened == [str(kept)]
+
+    # On another computer, the flight noted takes the copy.
+    mine.unlink()
+    assert bar.debrief_data()[1] == str(kept)
+
+    # Checked again without a new sheet: the earlier one stays.
+    assert page.checks.check()
+    assert bar.current.sheet == "" and kept.is_file()
+    assert bar.debrief_data()[1] == ""
+
+    # Another day, another name: it follows. So does a copy for the team.
+    page.header.day_edit.setDate(QDate.currentDate().addDays(8))
+    renamed = bar.save()
+    assert renamed != path and renamed.with_suffix(".pdf").is_file()
+    bar._choose_library = lambda libraries: libraries[0]
+    assert bar.copy_to_library().with_suffix(".pdf").is_file()
+
+    # Another place: it is not the sheet of this one.
+    page.picker.set_point(2.35, 48.85)
+    bar.save()
+    assert not bar.current.sheet_kept and not renamed.with_suffix(".pdf").exists()
+
+
+def test_files_of_another_plugin(world, tmp_path, monkeypatch):
+    from Telepilot_FR import api
+
+    page = world.make()
+    bar = page.missions
+    monkeypatch.setattr(api, "_plugin", SimpleNamespace(zone_page=page))
+    _fill(world, page)
+    source = tmp_path / "mission.kmz"
+    source.write_bytes(b"route")
+    with pytest.raises(ValueError):
+        api.save_mission_data("fpp", {}, {"../x.kmz": source})
+    assert api.current_mission().file("_nadir.kmz") is None
+    assert api.save_mission_data("fpp", {"plan": 1}, {"_nadir.kmz": source})
+    first = bar.current.path
+    kept = api.current_mission().file("_nadir.kmz")
+    assert kept == first.parent / f"{first.stem}_nadir.kmz"
+    assert kept.read_bytes() == b"route" and not bar.is_changed()
+
+    # Duplicated for another day: with its files.
+    bar.duplicate()
+    assert api.current_mission().file("_nadir.kmz") is None
+    page.header.day_edit.setDate(QDate.currentDate().addDays(9))
+    second = bar.save()
+    assert second != first and api.current_mission().file("_nadir.kmz").is_file()
+    assert kept.is_file()
+
+    asked = []
+    bar._ask = lambda _title, text: asked.append(text) or True
+    assert api.save_mission_data("fpp", {"plan": 2}, {"_nadir.kmz": None})
+    assert not api.current_mission().file("_nadir.kmz").exists()
+    bar.open(first)
+    assert bar.delete() and "files kept with it" in asked[-1]
+    assert not kept.exists()

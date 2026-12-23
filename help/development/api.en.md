@@ -260,6 +260,24 @@ A mission not saved yet asks its name, and a change of a colleague is never
 overwritten without asking: `save_mission_data` returns False when nothing
 was written. In the file, it is under `plugins`, by plugin.
 
+A plugin can also keep **files** next to the mission file, a DJI mission file for
+instance (`API_VERSION >= 10`). Each has a name after the stem of the mission
+file, starting with `_`, in lower case, with an extension other than `.json`:
+
+```python
+api.save_mission_data(
+    "my_plugin",
+    {"plan": plan},
+    files={"_nadir.kmz": "/tmp/x/mission.kmz", "_old.kmz": None},  # None removes
+)
+api.current_mission("my_plugin").file("_nadir.kmz")  # a Path, or None if unsaved
+```
+
+The files follow the mission: renamed, copied to another library and deleted with
+it, and taken by **Duplicate for another day**. Keep the name after the stem in
+your data, not a path: the stem changes when the mission is renamed. A file may
+be missing (a synchronisation in progress): check it before using it.
+
 ## Terrain model of a place
 
 A plugin that follows the ground asks for the finest **ground** model

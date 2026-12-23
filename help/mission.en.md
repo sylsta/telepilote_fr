@@ -52,12 +52,26 @@ another mission with changes not saved offers to keep them.
 
 The **⋯** menu: **Name and notes…**, **Duplicate for another day** (the same
 choices, and the same FlyPath plan if any, in a new mission; until it is saved,
-opening another mission asks what to do with it), **Copy to another library…**, **Delete…** (the
-flights stay in the log).
+opening another mission asks what to do with it), **Copy to another library…**, **Open the PDF sheet** (see below), **Delete…** (the flights stay in the log).
+
+### The files kept with a mission
+
+When you save the [PDF sheet](verification.md#pdf-sheet) of the checks, wherever
+you save it, a copy is also put in the library, next to the mission: your
+colleagues, and your other computers, have it too. **Open the PDF sheet**, in the
+**⋯** menu, opens it, and a line below the list says which day it is from. Other
+plugins may keep their own files there (FlyPath Plus: the DJI KMZ of the path).
+
+These files follow the mission: renamed with it (its name changes with the day or
+the drone), copied to another library with it, deleted with it. **Duplicate for
+another day** takes those of the plugins, not the sheet. The sheet is removed
+when the place of the mission changes; making the checks again without saving a
+new sheet keeps the old one. A PDF sheet may hold names and contacts: in a team
+library, the whole team reads it.
 
 !!! note "The checks are to be made again"
     A mission only keeps the worst result of its last checks, their date and
-    their PDF sheet, not their details: the data change. After opening it,
+    their PDF sheet, not the rest of their details: the data change. After opening it,
     **Check** again before the flight. Changing the place of a mission
     removes this result.
 

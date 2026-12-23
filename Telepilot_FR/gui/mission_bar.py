@@ -16,7 +16,7 @@ Layout (narrow panel)::
   it is greyed when nothing changed. Opening another mission with changes not
   saved, or a copy not saved yet, asks what to do with them;
 * ⋯: name and notes, duplicate for another day, copy to another library,
-  delete, all missions;
+  the PDF sheet kept with the mission, delete, all missions;
 * the missions are files of the libraries (core/mission.py): a colleague's
   save is seen (gui/library_watcher.py), never overwritten without asking.
 
@@ -26,12 +26,15 @@ The bar does not know the fields: the page gives ``read`` (the choices, as a
 
 from __future__ import annotations
 
+import contextlib
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date
+from pathlib import Path
 
-from qgis.PyQt.QtCore import QCoreApplication, Qt, pyqtSignal
+from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl, pyqtSignal
+from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QComboBox,
     QDialog,
@@ -54,11 +57,11 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
-from Telepilot_FR.core import flypath
+from Telepilot_FR.core import flypath, mission_files
 from Telepilot_FR.core import library as library_kinds
 from Telepilot_FR.core import mission as missions
 from Telepilot_FR.core.item import now_iso
-from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
+from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError, file_hash
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.mission import Mission, Place
 from Telepilot_FR.gui import messages, style
@@ -436,6 +439,8 @@ class MissionBar(QWidget):
         self._checks_place: tuple | None = None
         self._sheet = ""
         self._data: dict = {}  # data of other plugins to write (save_data)
+        self._files: dict = {}  # their files to keep, by name (None: remove)
+        self._files_from: Path | None = None  # of the mission duplicated
         self._copy_of = ""  # what the new mission is a copy of, not saved yet
         self._stale = ""  # who changed the mission open meanwhile
         self._tips: dict[str, str] = {}  # name and library, by path
@@ -469,12 +474,15 @@ class MissionBar(QWidget):
         self.edit_action = QAction(self.tr("Name and notes…"), self)
         self.duplicate_action = QAction(self.tr("Duplicate for another day"), self)
         self.copy_action = QAction(self.tr("Copy to another library…"), self)
+        self.sheet_action = QAction(self.tr("Open the PDF sheet"), self)
+        self.sheet_action.setVisible(False)
         self.delete_action = QAction(self.tr("Delete…"), self)
         self.all_action = QAction(self.tr("All missions…"), self)
         for action in (
             self.edit_action,
             self.duplicate_action,
             self.copy_action,
+            self.sheet_action,
             self.delete_action,
         ):
             menu.addAction(action)
@@ -498,6 +506,7 @@ class MissionBar(QWidget):
         self.edit_action.triggered.connect(lambda *_: self.edit())
         self.duplicate_action.triggered.connect(lambda *_: self.duplicate())
         self.copy_action.triggered.connect(lambda *_: self.copy_to_library())
+        self.sheet_action.triggered.connect(lambda *_: self.open_sheet())
         self.delete_action.triggered.connect(lambda *_: self.delete())
         self.all_action.triggered.connect(lambda *_: self.show_all())
         self._watcher = LibraryWatcher(library_kinds.MISSIONS, self)
@@ -645,6 +654,7 @@ class MissionBar(QWidget):
             or self._checks is not None
             or self._sheet != ""
             or bool(self._data)
+            or bool(self._files)
         )
 
     def update_state(self) -> None:
@@ -659,6 +669,8 @@ class MissionBar(QWidget):
         ):
             action.setEnabled(saved)
         self.copy_action.setVisible(len(self._available()) > 1)
+        kept = self.kept_sheet()
+        self.sheet_action.setVisible(kept is not None)
         lines = list(self._missing)
         if saved and self._read().place is None and self.current.place is not None:
             lines.append(
@@ -686,6 +698,16 @@ class MissionBar(QWidget):
                 )
             else:
                 lines.append(self.tr("Not checked yet."))
+            if self.current.sheet_kept:
+                day = messages.day_text(self.current.sheet_kept.get("saved")) or "?"
+                lines.append(
+                    self.tr("PDF sheet of {} kept with the mission.").format(day)
+                    if kept is not None
+                    else self.tr(
+                        "The PDF sheet of {} kept with the mission is not on this "
+                        "computer."
+                    ).format(day)
+                )
             count = self._flown.get(self.current.id, 0)
             if count:
                 lines.append(self.tr("{} flight(s) logged.").format(count))
@@ -786,6 +808,8 @@ class MissionBar(QWidget):
         self._checks_place = None
         self._sheet = ""
         self._data = {}
+        self._files = {}
+        self._files_from = None
         self._copy_of = ""
 
     # ------------------------------------------------------------------
@@ -879,6 +903,10 @@ class MissionBar(QWidget):
             mission.forget_checks()  # those of another place
         elif self._sheet:
             mission.sheet = self._sheet
+        if self._sheet and mission.sheet == self._sheet:
+            digest = file_hash(Path(self._sheet))
+            if digest:  # copied next to the mission file once it is written
+                mission.sheet_kept = {"sha256": digest, "saved": now_iso()}
         for key, value in self._data.items():
             if value is None:
                 mission.plugins.pop(key, None)
@@ -891,20 +919,21 @@ class MissionBar(QWidget):
     def _drone_changed(self, now: tuple) -> bool:
         return self.current is None or now[2] != self._baseline[2]
 
-    def save_data(self, key: str, value) -> bool:
+    def save_data(self, key: str, value, files: dict | None = None) -> bool:
         """Keep ``value`` (JSON; None removes it) for another plugin in the
         mission open, saved with the choices of the tab; a new mission asks
-        its name.
+        its name. ``files`` are kept next to it (``api.save_mission_data``).
 
         :return: False if it was not saved (cancelled, or refused).
         """
-        before = dict(self._data)  # of a copy not saved yet
+        before = dict(self._data), dict(self._files)  # of a copy not saved yet
         self._data[key] = value
+        self._files.update(files or {})
         # A plugin keeps the FlyPath plan in a new mission: named as in
         # FlyPath. Not a copy: FlyPath may still hold the name of the original.
         if self.save("" if self._copy_of else _flypath_name()) is not None:
             return True
-        self._data = before
+        self._data, self._files = before
         self.update_state()
         return False
 
@@ -921,10 +950,69 @@ class MissionBar(QWidget):
         place."""
         if self.current is None or not self._same_place():
             return {}, ""
-        return (
-            dict(self._checks or self.current.last_checks),
-            self._sheet or self.current.sheet,
-        )
+        sheet = self._sheet or self.current.sheet
+        if sheet and not self._sheet and not Path(sheet).is_file():
+            # Saved on another computer: the copy kept with the mission.
+            sheet = str(self.kept_sheet() or sheet)
+        return dict(self._checks or self.current.last_checks), sheet
+
+    # ------------------------------------------------------------------
+    # Files kept with the mission (core/mission_files.py)
+    # ------------------------------------------------------------------
+    def kept_sheet(self) -> Path | None:
+        """The PDF sheet kept with the mission open, if it is here."""
+        current = self.current
+        if current is None or current.path is None or not current.sheet_kept:
+            return None
+        path = mission_files.path_of(current.path, mission_files.SHEET)
+        return path if path.is_file() else None
+
+    def open_sheet(self) -> None:
+        path = self.kept_sheet()
+        if path is not None:
+            self._open_file(str(path))
+
+    @staticmethod
+    def _open_file(path: str) -> None:
+        """With the program of the computer (replaced in the tests)."""
+        QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+
+    def _keep_files(self, mission: Mission, before: Mission | None) -> None:
+        """The files of a mission just written: its PDF sheet, those of the
+        mission it was duplicated from, and those another plugin gave.
+
+        :param before: the mission as it was, None for a new one.
+        """
+        path = mission.path
+        sheet = mission_files.path_of(path, mission_files.SHEET)
+        failed = []
+        if self._files_from is not None:
+            failed += mission_files.copy_all(self._files_from, path, sheet=False)
+        if mission.sheet_kept and self._sheet and mission.sheet == self._sheet:
+            try:
+                mission_files.copy_file(self._sheet, sheet)
+            except OSError as exc:
+                failed.append(f"{sheet.name} ({exc})")
+        elif before is not None and before.sheet_kept and not mission.sheet_kept:
+            with contextlib.suppress(OSError):  # that of another place
+                sheet.unlink(missing_ok=True)
+        for name, source in self._files.items():
+            target = mission_files.path_of(path, name)
+            try:
+                if source is None:
+                    target.unlink(missing_ok=True)
+                else:
+                    mission_files.copy_file(source, target)
+            except OSError as exc:
+                failed.append(f"{target.name} ({exc})")
+        if failed:
+            PlgLogger.log(
+                self.tr("Not all files could be kept with the mission: {}").format(
+                    ", ".join(failed)
+                ),
+                WARNING,
+                push=True,
+            )
 
     def _run_dialog(self, mission, libraries, default):
         """Name, notes and library asked; None when cancelled."""
@@ -949,7 +1037,10 @@ class MissionBar(QWidget):
         links = _links_of(mission)
         if any(link and link not in _links_of(before) for link in links):
             self._share(mission, self._library)
-        return self._written(self._write(mission, self._library))
+        written = self._write(mission, self._library)
+        if written is not None:
+            self._keep_files(written, before)
+        return self._written(written)
 
     def _share(self, mission: Mission, library: Library) -> None:
         """A mission for a team: what it points at is offered to it too, and
@@ -979,7 +1070,10 @@ class MissionBar(QWidget):
         mission.name = library.mission_store().unique_name(mission.name)
         self._library = library
         self._share(mission, library)
-        return self._written(self._write(mission, library))
+        written = self._write(mission, library)
+        if written is not None:
+            self._keep_files(written, None)
+        return self._written(written)
 
     def _write(self, mission: Mission, library: Library) -> Mission | None:
         """Write a mission (its file follows its name); None if it was not
@@ -1065,8 +1159,10 @@ class MissionBar(QWidget):
         if self.current is None or not self._leave():
             return
         name, kept = self.current.name, dict(self.current.plugins)
+        source = self.current.path
         self.new(copy_of=name)
         self._data = kept  # written when the copy is saved
+        self._files_from = source  # their files too, not the PDF sheet
         self.opened.emit()  # the data are shown
 
     def of_zone(self, zone_ids) -> list[Mission]:
@@ -1155,6 +1251,8 @@ class MissionBar(QWidget):
             "Delete the mission '{}'? This cannot be undone. Its flights stay in "
             "the flight log."
         ).format(entry.display_name)
+        if mission_files.names_of(entry.path):
+            question += "\n\n" + self.tr("The files kept with it are deleted too.")
         if not library.personal:
             question += "\n\n" + self.tr(
                 "It is in a shared library: it will be deleted for everyone."

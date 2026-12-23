@@ -24,9 +24,10 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from pathlib import Path
 from typing import Any
 
-from Telepilot_FR.core import zone_actions
+from Telepilot_FR.core import mission_files, zone_actions
 from Telepilot_FR.core.zone_actions import is_enabled, run  # noqa: F401 - shared
 
 
@@ -58,6 +59,8 @@ class MissionContext:
         counted from the altitude of an aerodrome (the limit above the
         ground then changes along the path: see the Profile section).
     :ivar data: what the plugin of the action keeps in the mission, or None.
+    :ivar mission_file: the file of the mission, "" when it is not saved;
+        :meth:`file` gives those kept next to it. Since API version 10.
     """
 
     mission_id: str = ""
@@ -79,6 +82,14 @@ class MissionContext:
     zone_ids: frozenset[str] = frozenset()
     #: The data of every plugin, by key (see :func:`for_action`).
     all_data: dict[str, Any] = field(default_factory=dict, repr=False)
+    mission_file: str = ""
+
+    def file(self, name: str) -> Path | None:
+        """Where the file ``name`` kept with the mission is (``_nadir.kmz``,
+        see ``api.save_mission_data``), None for a mission not saved."""
+        if not self.mission_file:
+            return None
+        return mission_files.path_of(Path(self.mission_file), name)
 
 
 @dataclass(frozen=True)

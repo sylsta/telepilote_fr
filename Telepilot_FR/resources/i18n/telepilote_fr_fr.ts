@@ -7285,6 +7285,31 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>data of other extensions</source>
         <translation>données d&apos;autres extensions</translation>
     </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="477"/>
+        <source>Open the PDF sheet</source>
+        <translation>Ouvrir la fiche PDF</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="704"/>
+        <source>PDF sheet of {} kept with the mission.</source>
+        <translation>Fiche PDF du {} gardée avec la mission.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="706"/>
+        <source>The PDF sheet of {} kept with the mission is not on this computer.</source>
+        <translation>La fiche PDF du {} gardée avec la mission n&apos;est pas sur cet ordinateur.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="1010"/>
+        <source>Not all files could be kept with the mission: {}</source>
+        <translation>Des fichiers n&apos;ont pas pu être gardés avec la mission : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="1255"/>
+        <source>The files kept with it are deleted too.</source>
+        <translation>Les fichiers gardés avec elle sont supprimés aussi.</translation>
+    </message>
 </context>
 <context>
     <name>MissionDialog</name>

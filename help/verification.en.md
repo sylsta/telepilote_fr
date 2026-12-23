@@ -119,7 +119,9 @@ open category. The PDF sheet takes them along for the field.
 ## PDF sheet
 
 **PDF sheet…** saves what is shown as a PDF file (A4), to take along or
-to attach to a file: day and time of the checks, day of the flight, the
+to attach to a file (for a
+[saved mission](mission.md#the-files-kept-with-a-mission), a copy is also kept
+with it): day and time of the checks, day of the flight, the
 point or the area, the drone chosen, the warning, an extract of the map
 of the project (its visible layers) with the point or the area drawn on
 it, each check with its status in words and its source, and the

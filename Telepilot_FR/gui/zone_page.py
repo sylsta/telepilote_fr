@@ -335,6 +335,7 @@ class ZonePage(QWidget):
             height_limit_m=limit.height_m,
             aerodrome_ceiling=self._restriction_ceiling() is not None,
             all_data=self.missions.plugin_data(),
+            mission_file=str(current.path) if current is not None else "",
         )
 
     def choices(self) -> Choices:
