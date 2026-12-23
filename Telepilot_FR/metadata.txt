@@ -164,3 +164,4 @@ changelog=
         Changed:
         - Mission tab: the sections are in the order Checks, Field, Profile, Weather
         - data to keep: the layers added to the project are ticked, and the map goes to them when it shows another place
+        - AROME maps (temperature, precipitation, visibility): the legend is computed from the lowest and highest values of each map, instead of fixed scales

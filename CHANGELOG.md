@@ -89,5 +89,6 @@ Added: interface and documentation in English and French
 Added: for testers, `make profile` in the source repository creates a lean QGIS profile with Télépilote FR, FlyPath and FlyPath Plus
 Changed: Mission tab: the sections are in the order Checks, Field, Profile, Weather
 Changed: data to keep: the layers added to the project are ticked, and the map goes to them when it shows another place
+Changed: AROME maps (temperature, precipitation, visibility): the legend is computed from the lowest and highest values of each map, instead of fixed scales
 
 <!-- --8<-- [end:changes] -->

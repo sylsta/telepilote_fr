@@ -9,7 +9,13 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
-from qgis.core import QgsCoordinateReferenceSystem, QgsPointXY, QgsProject, QgsRectangle
+from qgis.core import (
+    QgsCoordinateReferenceSystem,
+    QgsPointXY,
+    QgsProject,
+    QgsRasterLayer,
+    QgsRectangle,
+)
 from qgis.gui import QgsMapCanvas
 from qt_helpers import destroy
 
@@ -539,6 +545,37 @@ def test_arome_coloured_maps(qgis_app, personal_root, project, canvas, meteofran
         assert layer.name() != name
     finally:
         destroy(page)
+
+
+def _legend(tmp_path, kind, rows):
+    """(upper values, labels) of the legend of a map of these values."""
+    from Telepilot_FR.gui import weather_map
+
+    path = tmp_path / f"{kind}{len(list(tmp_path.iterdir()))}.tif"
+    weather_map.write_raster(path, rows, (3.0, 0.01, 0, 44.0, 0, -0.01))
+    layer = QgsRasterLayer(str(path), "map", "gdal")
+    renderer = weather_map.renderer(layer.dataProvider(), kind)
+    items = renderer.shader().rasterShaderFunction().colorRampItemList()
+    return [item.value for item in items], [item.label for item in items]
+
+
+def test_arome_legend_from_the_values_of_the_map(qgis_app, tmp_path):
+    from Telepilot_FR.core import arome
+
+    values, labels = _legend(tmp_path, arome.KIND_TEMPERATURE, [[8, 11], [9, 14]])
+    assert values == pytest.approx([8, 9, 10, 11, 12, 13, 14])
+    assert labels[0] == "8 °C" and labels[-1] == "14 °C"
+
+    values, labels = _legend(tmp_path, arome.KIND_PRECIPITATION, [[0, 1], [2, 2.6]])
+    assert values[:2] == pytest.approx([0.1, 0.6])
+    assert labels[0] == "Up to 0.1 mm" and labels[-1] == "2.1 to 2.6 mm"
+    assert _legend(tmp_path, arome.KIND_PRECIPITATION, [[0, 0]])[1] == ["Up to 0.1 mm"]
+
+    _values, labels = _legend(tmp_path, arome.KIND_VISIBILITY, [[2000, 20000]])
+    assert labels[0] == "2 to 4 km" and labels[-1] == "Above 10 km"
+    _values, labels = _legend(tmp_path, arome.KIND_VISIBILITY, [[800, 1600]])
+    assert labels == ["0.8 to 1 km", "1 to 1.2 km", "1.2 to 1.4 km", "1.4 to 1.6 km"]
+    assert _legend(tmp_path, arome.KIND_VISIBILITY, [[20000]])[1] == ["Above 10 km"]
 
 
 def test_arome_map_chosen_while_waiting(

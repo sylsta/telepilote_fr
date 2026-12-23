@@ -11,7 +11,9 @@ One raster layer per map, made from the GeoTIFF of Météo-France
   data; files older than :data:`KEPT_DAYS` days are removed;
 * the layer is recognised by its custom property :data:`LAYER_PROPERTY`
   (value: the kind of map), so another hour updates it;
-* **fixed** colour scales, to compare hours and days: rain below 0.1 mm and
+* colour scales **from the lowest to the highest value of each raster**, so
+  that the differences over the area show (a colour does not mean the same
+  value from one map to another: read the legend); rain below 0.1 mm and
   visibility above 10 km are transparent, so that an empty map is a fine
   one;
 * half transparent (the opacity chosen by the user is kept), placed under
@@ -52,38 +54,26 @@ DRY_MM = 0.1
 #: Above this (metres) the visibility is good: transparent.
 GOOD_VISIBILITY_M = 10_000
 
-#: Temperature (°C) and colour, interpolated in between.
-TEMPERATURE_STOPS = (
-    (-10, "49,54,149"),
-    (-5, "69,117,180"),
-    (0, "145,191,219"),
-    (5, "209,229,240"),
-    (10, "166,217,106"),
-    (15, "254,224,139"),
-    (20, "253,174,97"),
-    (25, "244,109,67"),
-    (30, "215,48,39"),
-    (35, "165,0,38"),
-    (40, "103,0,31"),
+#: Colours of the temperature, from the lowest to the highest of the map.
+TEMPERATURE_COLOURS = (
+    "49,54,149",
+    "69,117,180",
+    "145,191,219",
+    "254,224,139",
+    "253,174,97",
+    "244,109,67",
+    "215,48,39",
 )
-#: Upper bound (mm in the hour) and colour of the classes of precipitation;
-#: None: no colour.
-PRECIPITATION_CLASSES = (
-    (DRY_MM, None),
-    (0.5, "158,202,225"),
-    (2, "66,146,198"),
-    (5, "8,69,148"),
-    (10, "129,15,124"),
-    (float("inf"), "200,30,40"),
+#: Colours of the rain, from just wet to the highest of the map.
+PRECIPITATION_COLOURS = (
+    "158,202,225",
+    "66,146,198",
+    "8,69,148",
+    "129,15,124",
+    "200,30,40",
 )
-#: Upper bound (metres) and colour of the classes of visibility.
-VISIBILITY_CLASSES = (
-    (1000, "200,30,40"),
-    (3000, "230,130,0"),
-    (5000, "240,200,0"),
-    (GOOD_VISIBILITY_M, "160,160,160"),
-    (float("inf"), None),
-)
+#: Colours of the visibility, from the lowest of the map to the best shown.
+VISIBILITY_COLOURS = ("200,30,40", "230,130,0", "240,200,0", "160,160,160")
 
 
 def _number(value: float) -> str:
@@ -97,44 +87,84 @@ def _colour(text: str | None) -> QColor:
     return QColor(*(int(part) for part in text.split(",")))
 
 
-def _class_items(classes, scale: float, unit: str) -> list:
-    """Items of a discrete shader: a value takes the colour of the first
-    class whose upper bound it does not exceed. ``scale`` converts the
-    bounds to the unit of the legend."""
-    items, lower = [], None
-    for upper, colour in classes:
-        if lower is None:
-            label = QCoreApplication.translate("WeatherMap", "Up to {} {}").format(
-                _number(upper / scale), unit
-            )
-        elif upper == float("inf"):
-            label = QCoreApplication.translate("WeatherMap", "Above {} {}").format(
-                _number(lower / scale), unit
-            )
-        else:
-            label = QCoreApplication.translate("WeatherMap", "{} to {} {}").format(
-                _number(lower / scale), _number(upper / scale), unit
-            )
-        items.append(QgsColorRampShader.ColorRampItem(upper, _colour(colour), label))
+def _range_label(low: float, high: float, unit: str) -> str:
+    return QCoreApplication.translate("WeatherMap", "{} to {} {}").format(
+        _number(low), _number(high), unit
+    )
+
+
+def _classes(low: float, high: float, colours, scale: float, unit: str) -> list:
+    """Items of a discrete shader: one class of equal width per colour from
+    ``low`` to ``high``. ``scale`` converts the values to the unit of the
+    legend."""
+    if high - low <= 0:
+        colours = colours[:1]
+    items, lower = [], low
+    for index, colour in enumerate(colours, 1):
+        upper = low + (high - low) * index / len(colours)
+        label = _range_label(lower / scale, upper / scale, unit)
+        # The last class takes everything above: no hole from rounding.
+        value = float("inf") if index == len(colours) else upper
+        items.append(QgsColorRampShader.ColorRampItem(value, _colour(colour), label))
         lower = upper
     return items
 
 
+def _clear(value: float, text: str, limit: float, unit: str):
+    """A transparent class up to ``value``, ``text`` with its limit."""
+    return QgsColorRampShader.ColorRampItem(
+        value, _colour(None), text.format(_number(limit), unit)
+    )
+
+
+def _precipitation_items(high: float) -> list:
+    dry = _clear(
+        DRY_MM, QCoreApplication.translate("WeatherMap", "Up to {} {}"), DRY_MM, "mm"
+    )
+    if high <= DRY_MM:
+        return [dry]
+    return [dry, *_classes(DRY_MM, high, PRECIPITATION_COLOURS, 1, "mm")]
+
+
+def _visibility_items(low: float, high: float) -> list:
+    good = _clear(
+        float("inf"),
+        QCoreApplication.translate("WeatherMap", "Above {} {}"),
+        GOOD_VISIBILITY_M / 1000,
+        "km",
+    )
+    if low >= GOOD_VISIBILITY_M:
+        return [good]
+    items = _classes(low, min(high, GOOD_VISIBILITY_M), VISIBILITY_COLOURS, 1000, "km")
+    if high > GOOD_VISIBILITY_M:
+        items[-1].value = GOOD_VISIBILITY_M
+        items.append(good)
+    return items
+
+
+def _temperature_items(low: float, high: float) -> list:
+    colours = TEMPERATURE_COLOURS if high > low else TEMPERATURE_COLOURS[:1]
+    items = []
+    for index, colour in enumerate(colours):
+        value = low + (high - low) * index / max(1, len(colours) - 1)
+        label = f"{_number(round(value, 1))} °C"
+        items.append(QgsColorRampShader.ColorRampItem(value, _colour(colour), label))
+    return items
+
+
 def renderer(provider, kind: str) -> QgsSingleBandPseudoColorRenderer:
-    """The fixed colour scale of a map."""
+    """The colour scale of a map, from the lowest to the highest value of its
+    raster."""
+    statistics = provider.bandStatistics(1)
+    low, high = statistics.minimumValue, statistics.maximumValue
     if kind == arome.KIND_TEMPERATURE:
-        low, high = TEMPERATURE_STOPS[0][0], TEMPERATURE_STOPS[-1][0]
+        items = _temperature_items(low, high)
         ramp_type = qenum(QgsColorRampShader, "Type.Interpolated")
-        items = [
-            QgsColorRampShader.ColorRampItem(value, _colour(colour), f"{value} °C")
-            for value, colour in TEMPERATURE_STOPS
-        ]
     else:
         if kind == arome.KIND_PRECIPITATION:
-            items = _class_items(PRECIPITATION_CLASSES, 1, "mm")
+            items = _precipitation_items(high)
         else:
-            items = _class_items(VISIBILITY_CLASSES, 1000, "km")
-        low, high = 0, items[-2].value
+            items = _visibility_items(low, high)
         ramp_type = qenum(QgsColorRampShader, "Type.Discrete")
     ramp = QgsColorRampShader(low, high)
     ramp.setColorRampType(ramp_type)
@@ -252,4 +282,5 @@ def show(kind: str, path: Path, time: str, project=None, add=True):
     if add:  # asked for: shown instead of the other maps
         layer_tree.show(project, layer)
     layer.triggerRepaint()
+    layer.legendChanged.emit()  # its values changed with the raster
     return layer

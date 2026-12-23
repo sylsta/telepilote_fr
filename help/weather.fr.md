@@ -143,11 +143,16 @@ Ces trois cartes sont des grilles colorées du modèle AROME (mailles
 d'environ 1 km), ajoutées au projet sur **30 km de côté** autour du point
 (plus pour une grande mission FlyPath), sous les flèches du vent.
 
-| Carte | Ce qu'elle montre | Couleurs (échelle fixe) |
+| Carte | Ce qu'elle montre | Couleurs |
 | --- | --- | --- |
-| Température | à 2 m, à l'heure choisie | tous les 5 °C de -10 à 40 °C, du bleu (froid) au rouge |
-| Précipitations | cumul de l'heure qui finit à l'heure choisie (pluie et neige, en mm) | transparent jusqu'à 0,1 mm, puis du bleu clair au rouge (plus de 10 mm) |
-| Visibilité | la plus faible de cette même heure | rouge jusqu'à 1 km, orange, jaune, gris jusqu'à 10 km, transparent au-delà |
+| Température | à 2 m, à l'heure choisie | du bleu au rouge, entre le minimum et le maximum de la carte |
+| Précipitations | cumul de l'heure qui finit à l'heure choisie (pluie et neige, en mm) | transparent jusqu'à 0,1 mm, puis du bleu clair au rouge, jusqu'au maximum de la carte |
+| Visibilité | la plus faible de cette même heure | du rouge (la plus faible de la carte) au gris, jusqu'à 10 km ; transparent au-delà |
+
+La légende est **recalculée sur chaque carte**, entre ses valeurs réelles : les
+écarts sur la zone se voient, mais une même couleur ne veut pas dire la même
+valeur d'une carte ou d'une heure à l'autre. Un rouge n'est pas forcément un
+danger : lisez les valeurs de la légende.
 
 Une couche de précipitations ou de visibilité **vide est donc un bon
 signe**. La ligne d'état donne les chiffres : la valeur au point et les

@@ -138,11 +138,15 @@ These three maps are coloured grids of the AROME model (cells of about
 1 km), added to the project over **30 km** around the point (more for a
 large FlyPath mission), below the wind arrows.
 
-| Map | What it shows | Colours (fixed scale) |
+| Map | What it shows | Colours |
 | --- | --- | --- |
-| Temperature | at 2 m, at the hour chosen | every 5 °C from -10 to 40 °C, from blue (cold) to red |
-| Precipitation | total of the hour ending at the hour chosen (rain and snow, mm) | transparent up to 0.1 mm, then light blue to red (above 10 mm) |
-| Visibility | the lowest of that same hour | red up to 1 km, orange, yellow, grey up to 10 km, transparent above |
+| Temperature | at 2 m, at the hour chosen | from blue to red, between the lowest and the highest of the map |
+| Precipitation | total of the hour ending at the hour chosen (rain and snow, mm) | transparent up to 0.1 mm, then light blue to red, up to the highest of the map |
+| Visibility | the lowest of that same hour | from red (the lowest of the map) to grey, up to 10 km; transparent above |
+
+The legend is **computed for each map**, from its real values: the differences
+over the area show, but one colour does not mean the same value from one map or
+hour to another. Red is not necessarily a danger: read the values of the legend.
 
 An **empty** precipitation or visibility layer is therefore good news. The
 status line gives the numbers: the value at the point and the extremes on the
