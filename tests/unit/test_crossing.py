@@ -87,9 +87,11 @@ def _answer(features):
 
 
 def test_urls_in_the_box_of_the_outline():
-    found = crossing.urls(OUTLINE)
-    assert set(found) == set(crossing.TYPES)
-    query = parse_qs(urlsplit(found[crossing.ROADS_TYPE]).query)
+    asked = []
+    crossing.find(OUTLINE, lambda url: asked.append(url) or _answer([]))
+    queries = [parse_qs(urlsplit(url).query) for url in asked]
+    assert [q["TYPENAMES"][0] for q in queries] == list(crossing.TYPES)
+    query = queries[0]
     assert query["BBOX"] == ["0.00,0.00,200.00,200.00,EPSG:3857"]
     assert query["SRSNAME"] == ["EPSG:3857"]
 

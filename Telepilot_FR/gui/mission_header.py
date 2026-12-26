@@ -44,6 +44,7 @@ from Telepilot_FR import api
 from Telepilot_FR.core import deadline as deadlines
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import links
+from Telepilot_FR.core.drone import rule_class
 from Telepilot_FR.core.pilot import find_by_name
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui.share import names_apart
@@ -73,7 +74,7 @@ def team_issues(drone, pilot_name: str, category: str, on: date, pilots) -> list
     issues = []
     pilot = find_by_name(pilots, pilot_name) if pilots else None
     if pilot is not None and category:
-        mark = drone.class_mark if drone else ""
+        mark = rule_class(drone)
         code = pilot.issue(category, on, mark)
         if code:
             issues.append(messages.pilot_issue_text(code, pilot.name, category, mark))
@@ -427,7 +428,7 @@ class MissionHeader(QWidget):
         """The category of the class of the drone, unless one was chosen."""
         drone = self.drone()
         if not self._category_chosen and drone is not None:
-            self._select_category(flight_log.default_category(drone.class_mark))
+            self._select_category(flight_log.default_category(rule_class(drone)))
 
     def _category_picked(self) -> None:
         # "Not said": the category follows the drone again (its next change).

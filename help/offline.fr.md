@@ -70,6 +70,12 @@ de 15 km au zoom 18. Au-delà de 250 Mo, une confirmation est demandée ;
 au-delà de 1 Go, le téléchargement est refusé (limites des
 [réglages](settings.md#zones-hors-ligne)).
 
+Une couche images dont il manque plus de 5 % des tuiles est signalée à la fin
+(en dessous, seulement dans le journal des messages) : la mer et le bord des
+données n'en ont pas, mais une coupure du réseau laisse aussi des trous.
+Regardez-la avant de partir. S'il en manque plus de la moitié, la couche
+n'est pas gardée.
+
 Les zones sont conservées dans la bibliothèque personnelle, dossier
 `offline`, un sous-dossier par zone (un fichier MBTiles par couche image,
 un GeoPackage par couche d'objets, et `offline.json`). Une zone de plus de

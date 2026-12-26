@@ -82,6 +82,7 @@ from Telepilot_FR.core import exclusion, flight_details, links, map_files
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import library as library_kinds
 from Telepilot_FR.core.annotators import DroneAnnotation
+from Telepilot_FR.core.drone import rule_class
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
@@ -481,7 +482,7 @@ class FlightDialog(QDialog):
         """A drone chosen: its category proposed if none was set."""
         drone = self.drone()
         if drone is not None and not self.category_combo.currentData():
-            code = flight_log.default_category(drone.class_mark)
+            code = flight_log.default_category(rule_class(drone))
             self.category_combo.setCurrentIndex(
                 max(0, self.category_combo.findData(code))
             )

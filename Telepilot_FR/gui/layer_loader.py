@@ -87,6 +87,17 @@ class AddReport:
     framed_france: bool = False
 
 
+def error_text(layer) -> str:
+    """Why ``layer`` is not valid, as QGIS says it; empty when it does not.
+
+    ``QgsError.summary()`` reads the first message without looking whether
+    there is one: on an empty error it crashes QGIS itself (3.34, vector
+    layers whose service does not answer). So ``isEmpty()`` comes first.
+    """
+    error = layer.error() if hasattr(layer, "error") else None
+    return "" if error is None or error.isEmpty() else error.summary()
+
+
 def find_by_property(project, key: str, value=None):
     """The first layer of ``project`` whose custom property ``key`` is set
     (``value`` None) or equals ``value``; None if there is none.
@@ -293,7 +304,7 @@ def add_layers(
                 report.sia_missing = True
             continue
         if not layer.isValid():
-            error = layer.error().summary() if hasattr(layer, "error") else ""
+            error = error_text(layer)
             report.failed.append(
                 (
                     title_of(source),

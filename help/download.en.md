@@ -58,7 +58,11 @@ under the Licence Ouverte 2.0 (Etalab).
 
 The point clouds are written to the disk as they arrive; they are
 downloaded with Python's own HTTP client, which uses the proxy of the
-environment, not the one of the QGIS settings.
+environment, not the one of the QGIS settings. A file received in part only
+(connection cut) is not kept.
+
+The number of files not received is told at the end, with the reasons in the
+messages log: download again under the same name to complete them.
 
 ## Completing a download
 

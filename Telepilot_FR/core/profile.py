@@ -723,10 +723,8 @@ def run(
         (verification.POINT_STRUCTURES_TYPE, nearby_structures),
     ):
         try:
-            found = verification.features(
-                fetch(verification.wfs_box_url(feature_type, bounds))
-            )
-            profile.truncated |= len(found) >= verification.MAX_OBJECTS
+            found, more = verification.all_features(fetch, feature_type, bounds)
+            profile.truncated |= more
             profile.obstacles.extend(read(samples, found))
         except Exception as exc:  # noqa: BLE001
             profile.errors.append(f"{feature_type}: {exc}")

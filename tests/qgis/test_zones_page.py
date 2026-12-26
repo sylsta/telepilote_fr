@@ -813,3 +813,25 @@ def test_what_other_plugins_keep_for_a_zone(qgis_app, personal_root, project):
         zone_actions.set_error_handler(None)
         page.shutdown()
         destroy(page)
+
+
+@pytest.mark.parametrize("end", ["finish_outline", "cancel_outline"])
+def test_outline_whose_layer_left_the_project(
+    qgis_app, personal_root, project, canvas, end
+):
+    """Another project opened while an outline is edited: QGIS deletes the
+    temporary layer, and neither Finish nor Cancel ended the editing."""
+    page = _page(project, canvas)
+    try:
+        page.create(SQUARE, [], "drawn")
+        page.edit_outline()
+        project.clear()
+        getattr(page, end)()
+        assert page._editor is None and page.tree.isEnabled()
+        assert bool(page.status_label.text()) is (end == "finish_outline")
+        assert page.selected_zone().outline == pytest.approx(SQUARE)
+        assert page.edit_outline()  # and it can start again
+        page.cancel_outline()
+    finally:
+        page.shutdown()
+        destroy(page)

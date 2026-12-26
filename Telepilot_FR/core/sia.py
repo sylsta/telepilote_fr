@@ -28,7 +28,8 @@ each with ``lowerLimit``/``upperLimit`` (metres, ``uomDimensions`` "M"),
 ``lowerVerticalReference``/``upperVerticalReference`` (``AGL`` above the
 ground, ``AMSL`` above the sea) and a ``horizontalProjection`` that is a
 GeoJSON ``Polygon`` (longitude, latitude) or a ``Circle`` (``center``
-longitude/latitude, ``radius`` in metres).
+longitude/latitude, ``radius`` in metres). The ED-269 format also allows feet
+("FT"): they are converted, never read as metres.
 
 Conversion
 ----------
@@ -193,7 +194,7 @@ def circle_ring(lon: float, lat: float, radius_m: float, sides: int = CIRCLE_SID
     return ring
 
 
-def _geometry(projection: Any) -> dict[str, Any] | None:
+def _geometry(projection: Any, metres: float = 1.0) -> dict[str, Any] | None:
     """GeoJSON geometry of a horizontal projection (``None`` if unusable)."""
     if not isinstance(projection, dict):
         return None
@@ -203,7 +204,8 @@ def _geometry(projection: Any) -> dict[str, Any] | None:
     if kind == "Circle":
         center, radius = projection.get("center"), projection.get("radius")
         try:
-            lon, lat, radius = float(center[0]), float(center[1]), float(radius)
+            lon, lat = float(center[0]), float(center[1])
+            radius = float(radius) * metres
         except (TypeError, ValueError, IndexError):
             return None
         if radius <= 0:
@@ -212,9 +214,13 @@ def _geometry(projection: Any) -> dict[str, Any] | None:
     return None
 
 
-def _number(value: Any) -> float | None:
+#: Metres in one unit of ``uomDimensions`` (metres when it is not said).
+_METRES = {"FT": 0.3048}
+
+
+def _number(value: Any, metres: float = 1.0) -> float | None:
     try:
-        return float(value)
+        return float(value) * metres
     except (TypeError, ValueError):
         return None
 
@@ -272,16 +278,20 @@ def to_geojson(dataset: Dataset) -> tuple[dict[str, Any], int]:
         }
         volumes = zone.get("geometry") or []
         for index, volume in enumerate(volumes if isinstance(volumes, list) else []):
+            unit = (
+                _text(volume.get("uomDimensions")) if isinstance(volume, dict) else ""
+            )
+            metres = _METRES.get(unit.upper(), 1.0)
             geometry = (
-                _geometry(volume.get("horizontalProjection"))
+                _geometry(volume.get("horizontalProjection"), metres)
                 if isinstance(volume, dict)
                 else None
             )
             if geometry is None:
                 skipped += 1
                 continue
-            lower = _number(volume.get("lowerLimit"))
-            upper = _number(volume.get("upperLimit"))
+            lower = _number(volume.get("lowerLimit"), metres)
+            upper = _number(volume.get("upperLimit"), metres)
             lower_ref = _text(volume.get("lowerVerticalReference"))
             upper_ref = _text(volume.get("upperVerticalReference"))
             properties = dict(common)

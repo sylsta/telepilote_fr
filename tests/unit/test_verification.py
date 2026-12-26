@@ -437,3 +437,54 @@ def test_another_day_without_asking(tmp_path):
     assert later.result("sia").finding.status == checks.FORBIDDEN
     assert later.result("zicad") is report.result("zicad")
     assert [r.check for r in later.results] == list(verification.ORDER)
+
+
+def _pages(total, inside_at=None):
+    """A service of ``total`` objects 900 m away, one of them on the point."""
+    from urllib.parse import parse_qs, urlsplit
+
+    def fetch(url):
+        start = int(parse_qs(urlsplit(url).query).get("STARTINDEX", ["0"])[0])
+        rows = [
+            {
+                "type": "Feature",
+                "properties": {},
+                "geometry": _square(X if i == inside_at else X + 900 * K, Y, 5),
+            }
+            for i in range(start, min(total, start + verification.MAX_OBJECTS))
+        ]
+        return json.dumps({"type": "FeatureCollection", "features": rows}).encode()
+
+    return fetch
+
+
+def test_objects_are_read_page_after_page(monkeypatch):
+    """The nearest object may be in the second page: 701 residential areas
+    around Montpellier, of which the first 500 only were read."""
+    monkeypatch.setattr(verification, "MAX_OBJECTS", 3)
+    ask = verification.Asker(_pages(7, inside_at=6), verification.Area.point(LON, LAT))
+    near, truncated = ask.around("t", 1000)
+    assert len(near) == 7 and near[0][1] == 0 and not truncated
+
+
+def test_nothing_found_is_not_said_when_objects_are_missing(monkeypatch):
+    monkeypatch.setattr(verification, "MAX_OBJECTS", 1)
+    monkeypatch.setattr(verification, "MAX_PAGES", 2)
+    report = verification.run(LON, LAT, _pages(9), None, date(2026, 12, 21))
+    for check in ("restrictions", "zicad", "protected", "forest", "residential"):
+        assert report.result(check).finding.status == checks.UNKNOWN, check
+        assert "> 2" in report.result(check).error
+
+
+def test_no_zone_in_an_outdated_cycle_is_to_read(tmp_path):
+    collection = {"type": "FeatureCollection", "features": []}
+    path = tmp_path / "UASZones_2026-11-26.geojson"
+    path.write_text(json.dumps(collection), encoding="utf-8")
+    answers = Services(_answers())
+    report = verification.run(LON, LAT, answers, tmp_path, date(2026, 12, 21))
+    assert report.result("sia").finding.status == checks.CLEAR
+    later = verification.with_day(report, tmp_path, date(2026, 12, 28))
+    assert later.sia_status == "outdated"
+    assert later.result("sia").finding.status == checks.NOTE
+    back = verification.with_day(later, tmp_path, date(2026, 12, 21))
+    assert back.result("sia").finding.status == checks.CLEAR

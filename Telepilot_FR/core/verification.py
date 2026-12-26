@@ -87,6 +87,8 @@ CONTAINS_BOX_M = 10
 #: Most objects asked in one request: beyond, the box is too crowded to be
 #: read whole, and the nearest ones may be missed (said in the result).
 MAX_OBJECTS = 500
+#: Pages asked at most (see all_features).
+MAX_PAGES = 10
 
 #: Most objects of a list kept in a result (the nearest).
 MAX_LISTED = 8
@@ -267,9 +269,11 @@ def ground_scale(lat: float) -> float:
     return math.cos(math.radians(lat))
 
 
-def wfs_box_url(feature_type: str, bounds: tuple[float, float, float, float]) -> str:
+def wfs_box_url(
+    feature_type: str, bounds: tuple[float, float, float, float], start: int = 0
+) -> str:
     """GetFeature of the objects of ``feature_type`` in ``bounds`` (Web
-    Mercator ``xmin, ymin, xmax, ymax``), as GeoJSON."""
+    Mercator ``xmin, ymin, xmax, ymax``), as GeoJSON, from object ``start``."""
     box = ",".join(f"{v:.2f}" for v in bounds)
     params = {
         "SERVICE": "WFS",
@@ -281,6 +285,8 @@ def wfs_box_url(feature_type: str, bounds: tuple[float, float, float, float]) ->
         "OUTPUTFORMAT": "application/json",
         "COUNT": str(MAX_OBJECTS),
     }
+    if start:
+        params["STARTINDEX"] = str(start)
     return f"{catalog.GEOPF_WFS}?{urlencode(params, safe=':,')}"
 
 
@@ -320,6 +326,27 @@ def features(content: bytes) -> list[dict[str, Any]]:
 # ----------------------------------------------------------------------
 # Geometry (planar: Web Mercator metres or degrees, as given)
 # ----------------------------------------------------------------------
+def all_features(
+    fetch: Fetch, feature_type: str, bounds: tuple[float, float, float, float]
+) -> tuple[list[dict[str, Any]], bool]:
+    """``(objects, truncated)`` of ``feature_type`` in ``bounds``.
+
+    Asked page after page: a 10 km area may hold more than one page of
+    residential areas (701 around Montpellier, 26 December 2026), and the
+    nearest one is not always in the first. ``truncated`` when there are
+    still more after :data:`MAX_PAGES`.
+    """
+    found: list[dict[str, Any]] = []
+    for page in range(MAX_PAGES):
+        got = features(
+            fetch(wfs_box_url(feature_type, bounds, start=page * MAX_OBJECTS))
+        )
+        found += got
+        if len(got) < MAX_OBJECTS:
+            return found, False
+    return found, True
+
+
 def _rings(geometry: Mapping[str, Any] | None) -> list[list[list[list[float]]]]:
     """Polygons of a geometry as lists of rings (outer first)."""
     if not geometry:
@@ -630,10 +657,7 @@ class Asker:
     def objects(self, feature_type: str, margin_m: float):
         """``(features, truncated)`` in the area grown by ``margin_m``;
         raises on a failed request."""
-        found = features(
-            self.fetch(wfs_box_url(feature_type, self.area.grown(margin_m)))
-        )
-        return found, len(found) >= MAX_OBJECTS
+        return all_features(self.fetch, feature_type, self.area.grown(margin_m))
 
     def touching(self, feature_type: str):
         """Properties of the objects containing the point, or meeting the
@@ -688,10 +712,28 @@ def _sia(area: Area, folder: Path | None, day: date):
         ]
     except (OSError, ValueError, AttributeError) as exc:
         return _unknown(SIA, exc, sources), effective, sia.status(effective, day)
-    return (
-        Result(SIA, checks.sia_zones(zones), sources=sources),
-        effective,
-        sia.status(effective, day),
+    status = sia.status(effective, day)
+    result = Result(SIA, checks.sia_zones(zones), sources=sources)
+    return _aged(result, status), effective, status
+
+
+def _aged(result: Result, status: str) -> Result:
+    """No zone found in a cycle that is not the one in force: something to
+    read (the current cycle is to be imported), not "nothing found"."""
+    finding = result.finding
+    if finding.items or finding.status not in (checks.CLEAR, checks.NOTE):
+        return result
+    wanted = checks.CLEAR if status == sia.CURRENT else checks.NOTE
+    return replace(result, finding=replace(finding, status=wanted))
+
+
+def _certain(result: Result) -> Result:
+    """ "Nothing found" is not said when objects are missing from the answer:
+    the check is then unknown."""
+    if not result.truncated or result.finding.status != checks.CLEAR:
+        return result
+    return _unknown(
+        result.check, ValueError(f"> {MAX_PAGES * MAX_OBJECTS}"), result.sources
     )
 
 
@@ -759,8 +801,8 @@ def with_day(report: Report, sia_folder: Path | None, day: date) -> Report:
     area = report.area or Area.point(report.lon, report.lat)
     best = sia.best_file(sia_folder, day) if sia_folder is not None else None
     if best is not None and best[0] == report.sia_cycle:
-        zones, cycle = report.result(SIA), report.sia_cycle
-        cycle_status = sia.status(cycle, day)
+        cycle, cycle_status = best[0], sia.status(best[0], day)
+        zones = _aged(report.result(SIA), cycle_status)
     else:
         zones, cycle, cycle_status = _sia(area, sia_folder, day)
     changed = {
@@ -811,7 +853,10 @@ def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
     errors = []
     for kind, feature_type in PROTECTED_TYPES.items():
         try:
-            found[kind] = ask.touching(feature_type)[0]
+            inside, truncated = ask.touching(feature_type)
+            found[kind] = None if truncated and not inside else inside
+            if truncated:
+                errors.append(f"{feature_type}: > {MAX_PAGES * MAX_OBJECTS}")
         except Exception as exc:  # noqa: BLE001
             found[kind] = None
             errors.append(f"{feature_type}: {exc}")
@@ -859,7 +904,7 @@ def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
         results.append(
             Result(
                 SENSITIVE,
-                checks.nearby(_listed(near, ("nature", "toponyme"))),
+                checks.nearby(_listed(near, ("nature", "toponyme")), len(near)),
                 sources=(SENSITIVE_TYPE,),
                 truncated=truncated,
             )
@@ -878,7 +923,7 @@ def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
         results.append(
             Result(
                 OBSTACLES,
-                checks.nearby(listed[:MAX_LISTED]),
+                checks.nearby(listed[:MAX_LISTED], len(lines) + len(points)),
                 sources=(POWER_LINES_TYPE, POINT_STRUCTURES_TYPE),
                 truncated=cut1 or cut2,
             )
@@ -924,7 +969,7 @@ def _run(area: Area, fetch, sia_folder, day, progress) -> Report:
         lon,
         lat,
         day,
-        tuple(results),
+        tuple(_certain(result) for result in results),
         times,
         cycle,
         cycle_status,

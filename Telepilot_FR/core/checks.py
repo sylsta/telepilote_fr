@@ -317,11 +317,14 @@ def residential(distance_m: float | None, searched: bool = True) -> Finding:
     return Finding(status, facts={"distance_m": round(distance_m)})
 
 
-def nearby(objects: Iterable[Mapping[str, Any]] | None) -> Finding:
+def nearby(
+    objects: Iterable[Mapping[str, Any]] | None, count: int | None = None
+) -> Finding:
     """Sensitive sites or obstacles within :data:`NEARBY_M`, nearest first.
 
     :param objects: dicts with ``label`` and ``distance_m`` (and anything
         else to show), or ``None`` if the service could not be read.
+    :param count: how many were found, when only the nearest are given.
     """
     if objects is None:
         return Finding(UNKNOWN)
@@ -329,7 +332,11 @@ def nearby(objects: Iterable[Mapping[str, Any]] | None) -> Finding:
         ({**obj, "status": NOTE} for obj in objects),
         key=lambda item: item.get("distance_m") or 0,
     )
-    return Finding(NOTE if items else CLEAR, tuple(items))
+    return Finding(
+        NOTE if items else CLEAR,
+        tuple(items),
+        {"count": max(count or 0, len(items))},
+    )
 
 
 # ----------------------------------------------------------------------

@@ -76,7 +76,7 @@ def test_every_procedure_has_a_dated_source():
         procedures.PARK_CORE,
         procedures.PROTECTED,
         procedures.SIA_ZONE,
-        procedures.OPEN_FORBIDDEN,
+        # Not OPEN_FORBIDDEN: the open category stays possible there.
         procedures.AGGLOMERATION,
         procedures.A3_DISTANCE,
         procedures.NIGHT,
@@ -101,8 +101,8 @@ def test_every_procedure_has_a_dated_source():
 def test_subcategory_by_class():
     report = _report(residential=checks.residential(80))
 
-    def sub(mark):
-        aircraft = Drone(name="d", class_mark=mark, mass_g=200)
+    def sub(mark, mass_g=300):
+        aircraft = Drone(name="d", class_mark=mark, mass_g=mass_g)
         return next(
             p
             for p in procedures.procedures(report, aircraft)
@@ -112,6 +112,9 @@ def test_subcategory_by_class():
     assert sub("C0") == sub("C1") == "A1"
     assert sub("C2") == "A2"
     assert sub("C3") == sub("none") == "A3"
+    # Without a class mark: A1 under 250 g, A3 when the mass is not known.
+    assert sub("none", 249) == "A1"
+    assert sub("none", 250) == sub("none", None) == "A3"
 
 
 def test_drone_reminders():
@@ -229,3 +232,20 @@ def test_military_area_where_the_map_prohibits_the_flight():
     assert procedures.OPEN_FORBIDDEN in codes
     military = next(p for p in found if p.code == procedures.MILITARY_NOTICE)
     assert military.facts["forbidden"]
+
+
+def test_agglomeration_next_to_another_prohibition():
+    """The map draws both as "Vol interdit *"; only the second one puts the
+    flight outside the open category."""
+    town = {"limite": "Vol interdit *", "remarque": "Espace public en agglomération"}
+    airport = {"limite": "Vol interdit *", "remarque": ""}
+
+    def codes(*zones):
+        restrictions = checks.drone_restrictions(zones)
+        assert restrictions.status == checks.FORBIDDEN
+        return _codes(procedures.procedures(_report(restrictions=restrictions)))
+
+    assert procedures.AGGLOMERATION in codes(town)
+    assert procedures.OPEN_FORBIDDEN not in codes(town)
+    both = codes(town, airport)
+    assert procedures.AGGLOMERATION in both and procedures.OPEN_FORBIDDEN in both

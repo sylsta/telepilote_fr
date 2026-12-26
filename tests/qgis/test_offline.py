@@ -128,6 +128,21 @@ def test_missing_tiles_are_reported(qgis_app, tmp_path):
     assert not (tmp_path / "no-tiles" / "plan_ign.mbtiles").exists()
 
 
+def test_holes_in_a_map_are_told(qgis_app, tmp_path):
+    """A map kept with a few tiles missing was announced as whole."""
+    answers = iter([None, None])
+    task = offline_gui.DownloadTask(
+        "Holes",
+        tmp_path / "holes",
+        offline.plan(["plan_ign"], _box()),
+        fetch=lambda url: next(answers, PNG),
+        pause=0,
+    )
+    assert _run(task) and task.result.failed == []
+    ((layer_id, stored, asked),) = task.result.incomplete
+    assert layer_id == "plan_ign" and stored == asked - 2
+
+
 def test_cancelled_download_leaves_nothing(qgis_app, tmp_path):
     folder = tmp_path / "cancelled"
     task = offline_gui.DownloadTask(

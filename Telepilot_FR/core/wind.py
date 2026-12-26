@@ -208,12 +208,17 @@ class Forecast:
         are left out. The hours are in the local time of the point
         (``timezone``); if it is unknown, every hour is kept.
         """
-        try:
-            from zoneinfo import ZoneInfo
+        if self.utc_offset_s is not None:
+            # As given by the service: Windows has no database of the zones,
+            # and without it the past hours of a kept forecast were shown.
+            zone = timezone(timedelta(seconds=self.utc_offset_s))
+        else:
+            try:
+                from zoneinfo import ZoneInfo
 
-            zone = ZoneInfo(self.timezone)
-        except Exception:  # noqa: BLE001 - unknown zone, no tz database
-            return list(self.hours)
+                zone = ZoneInfo(self.timezone)
+            except Exception:  # noqa: BLE001 - unknown zone, no tz database
+                return list(self.hours)
         local = (now or datetime.now(zone)).astimezone(zone).replace(tzinfo=None)
         start = local.replace(minute=0, second=0, microsecond=0)
         kept = []

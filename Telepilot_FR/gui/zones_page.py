@@ -1472,10 +1472,18 @@ class ZonesPage(QWidget):
     def finish_outline(self):
         if self._editor is None:
             return None
+        lost = self._editor.is_lost
         outline = self._editor.finish()
         self._editor = None
         self.tree.setEnabled(True)
-        self.status_label.setText("")
+        self.status_label.setText(
+            self.tr(
+                "The temporary layer of the outline is no longer in the project: "
+                "the zone is not changed."
+            )
+            if lost
+            else ""
+        )
         entry, library = self._entries.get(self._editing_path, (None, None))
         if entry is None or not entry.ok or len(set(outline)) < 3:
             self._update_buttons()

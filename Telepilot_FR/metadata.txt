@@ -1,6 +1,6 @@
 [general]
 name=Télépilote FR
-version=0.4.0
+version=0.4.1
 author=Sylvain Théry - CNRS - UMR 5281 ART-Dev
 email=sylvain.thery@cnrs.fr
 
@@ -82,6 +82,19 @@ about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de dron
 
 
 changelog=
+    0.4.1 (2026-12-26)
+        Changed:
+        - checks: a drone without a class mark lighter than 250 g is in the A1 subcategory, no longer in A3
+        - checks: in an agglomeration, the prohibition of the restriction map no longer says "outside the open category", which contradicted the declaration to the prefect
+        - checks: no UAS zone found in an outdated cycle is "to read", no longer "nothing found"; the number of obstacles and of activity areas is the real one, not that of the nearest listed
+        Fixed:
+        - QGIS could crash when a layer was added while its service did not answer
+        - checks of large areas: only the first 500 objects of each kind were read, and the nearest residential area could be missed
+        - PDF sheet: it was said to be saved when it could not be written (folder read-only, file open elsewhere)
+        - data to keep: a point cloud whose download was cut was kept as a whole one; a full disk is told, and the files not received are counted
+        - offline layers: a map downloaded with holes was announced as whole
+        - flight zones: the edition of an outline could no longer be ended after another project was opened
+        - weather: the past hours of a forecast kept from earlier could still be shown on Windows
     0.4.0 (2026-12-23)
         Added:
         - missions keep their files next to them, for the team and the other computers: the PDF sheet of the checks, and the DJI mission file with FlyPath Plus

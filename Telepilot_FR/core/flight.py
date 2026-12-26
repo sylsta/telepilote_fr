@@ -222,7 +222,9 @@ class Flight:
             place=place,
             drone_id=aircraft.id if aircraft else "",
             drone_name=aircraft.name if aircraft else "",
-            category=default_category(aircraft.class_mark) if aircraft else "",
+            category=default_category(drone_rules.rule_class(aircraft))
+            if aircraft
+            else "",
         )
         for key, value in values.items():
             setattr(flight, key, value)

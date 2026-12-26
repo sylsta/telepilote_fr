@@ -10,10 +10,11 @@ from qt_helpers import destroy
 
 from Telepilot_FR.core.deadline import Deadline
 from Telepilot_FR.core.drone import Drone
+from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.pilot import Pilot
 from Telepilot_FR.core.zone import FlightZone
 from Telepilot_FR.gui import messages
-from Telepilot_FR.gui.mission_header import MissionHeader, next_day
+from Telepilot_FR.gui.mission_header import MissionHeader, next_day, team_issues
 
 TODAY = date.today()
 
@@ -177,3 +178,15 @@ def test_info_mark(qgis_app, monkeypatch):
 def test_a_missing_glyph_is_seen(qgis_app):
     assert messages._has_glyph("A")
     assert not messages._has_glyph("\U0010fffd")  # private use: in no font
+
+
+def test_drone_without_class_under_250_g(qgis_app):
+    """It flies in A1 like a C0: no certificate asked, not the A3 rules."""
+    light = Drone(name="Mini", class_mark="none", mass_g=249)
+    heavy = Drone(name="Phantom", class_mark="none", mass_g=1380)
+    assert Flight.new(aircraft=light).category == "A1"
+    assert Flight.new(aircraft=heavy).category == "A3"
+    pilots = [Pilot(name="Zoé")]
+    day = date(2026, 12, 26)
+    assert team_issues(light, "Zoé", "A1", day, pilots) == []
+    assert team_issues(heavy, "Zoé", "A3", day, pilots)

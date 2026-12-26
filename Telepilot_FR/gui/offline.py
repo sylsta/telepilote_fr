@@ -112,6 +112,9 @@ class DownloadResult:
     cancelled: bool = False
     #: ``(catalogue id, reason)`` of the layers not downloaded.
     failed: list[tuple[str, str]] = field(default_factory=list)
+    #: ``(catalogue id, tiles received, tiles asked)`` of the layers kept
+    #: with holes.
+    incomplete: list[tuple[str, int, int]] = field(default_factory=list)
 
 
 class DownloadTask(QgsTask):
@@ -240,6 +243,8 @@ class DownloadTask(QgsTask):
             return False, QCoreApplication.translate(
                 "Offline", "{} tiles of {} received"
             ).format(stored, layer_plan.tiles)
+        if stored < layer_plan.tiles:
+            self.result.incomplete.append((source.id, stored, layer_plan.tiles))
         return True, ""
 
     def _download_objects(self, source) -> tuple[bool, str]:

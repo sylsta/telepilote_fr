@@ -252,7 +252,7 @@ places to mark or close (tape, cones, barriers, people); occupying public
 space needs the agreement of the commune. The result is saved with the
 rings, with its date, as long as they are not changed after the search
 (otherwise the dialog asks to search again); the details of the zone sum
-it up. A feature type with many objects (more than 500 in the box) is
+it up. A feature type with many objects (more than 5,000 in the box) is
 said: some may be missing.
 
 The rings and what crosses them are printed in the **PDF sheet** of the

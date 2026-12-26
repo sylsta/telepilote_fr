@@ -2268,6 +2268,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>{} layer(s)</source>
         <translation>{} couche(s)</translation>
     </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="549"/>
+        <source>{}: {} tiles of {} received, the map has holes.</source>
+        <translation>{} : {} tuiles reçues sur {}, la carte a des trous.</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -3520,6 +3525,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>Download {} completed: {} new file(s).</source>
         <translation>Téléchargement {} complété : {} nouveau(x) fichier(s).</translation>
     </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="501"/>
+        <source>{} file(s) not received (the reasons are in the messages log): download again under the same name to complete it.</source>
+        <translation>{} fichier(s) non reçu(s) (raisons dans le journal des messages) : télécharger de nouveau sous le même nom pour compléter.</translation>
+    </message>
 </context>
 <context>
     <name>SiaFiles</name>
@@ -4632,6 +4642,16 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/verification_page.py" line="525"/>
         <source>The line spans {:.1f} km: {} km at most can be checked. Draw it in several parts.</source>
         <translation>La ligne s&apos;étend sur {:.1f} km : {} km au plus peuvent être vérifiés. La tracer en plusieurs parties.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1297"/>
+        <source>The nearest {} are listed.</source>
+        <translation>Les {} plus proches sont listées.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1638"/>
+        <source>Closer than 150 m: with this drone without a class mark, under 250 g, the A1 subcategory: never over gatherings of people; overflight of people tolerated.</source>
+        <translation>À moins de 150 m : avec ce drone sans classe de moins de 250 g, la sous-catégorie A1 : jamais au-dessus d&apos;un rassemblement de personnes ; survol de personnes toléré.</translation>
     </message>
 </context>
 <context>
@@ -6373,6 +6393,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/zones_page.py" line="714"/>
         <source>Flight log: {}</source>
         <translation>Carnet de vol : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="1480"/>
+        <source>The temporary layer of the outline is no longer in the project: the zone is not changed.</source>
+        <translation>La couche temporaire du contour n&apos;est plus dans le projet : la zone n&apos;est pas modifiée.</translation>
     </message>
 </context>
 <context>

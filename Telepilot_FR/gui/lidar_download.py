@@ -23,6 +23,7 @@ products that got new tiles, and a cancellation removes the new files only.
 
 from __future__ import annotations
 
+import http.client
 import json
 import shutil
 import time
@@ -79,13 +80,17 @@ def download_to_file(url: str, path: Path, cancelled: Callable[[], bool]):
     For the point clouds: too large to be held in memory, hence Python's
     own HTTP client, which streams (it follows the proxy of the
     environment, not the one of the QGIS settings). ``cancelled()`` is
-    checked between two pieces; a partial file is removed.
+    checked between two pieces; a partial file is removed, also when the
+    connection was cut: Python ends the reading without an error, and a
+    truncated cloud was kept as a whole one.
     """
     request = urllib.request.Request(url, headers={"User-Agent": "telepilote_fr"})
     try:
         # One line, not the parenthesised form (Python 3.10 and later).
         opened = urllib.request.urlopen(request, timeout=60)  # noqa: S310
         with opened as response, path.open("wb") as out:
+            announced = response.headers.get("Content-Length", "")
+            written = 0
             while True:
                 if cancelled():
                     raise InterruptedError
@@ -93,10 +98,14 @@ def download_to_file(url: str, path: Path, cancelled: Callable[[], bool]):
                 if not piece:
                     break
                 out.write(piece)
+                written += len(piece)
+        if announced.isdigit() and written != int(announced):
+            raise OSError(f"{written} / {announced} bytes")
     except InterruptedError:
         path.unlink(missing_ok=True)
         return False, "cancelled"
-    except OSError as exc:  # URLError, HTTPError, timeout, disk
+    except (OSError, http.client.HTTPException) as exc:
+        # URLError, HTTPError, timeout, connection cut, disk
         path.unlink(missing_ok=True)
         return False, str(exc)
     return True, ""
@@ -186,6 +195,17 @@ class LidarDownloadTask(QgsTask):
 
     # -- QgsTask --------------------------------------------------------
     def run(self) -> bool:
+        """The download; an unexpected error (disk, GDAL) is reported like
+        the others instead of leaving the page without an answer."""
+        try:
+            return self._run()
+        except Exception as exc:  # noqa: BLE001 - said by the page
+            self.result.failed.append((self.name, str(exc) or type(exc).__name__))
+            if self.existing is None:
+                shutil.rmtree(self.folder, ignore_errors=True)
+            return False
+
+    def _run(self) -> bool:
         grid = lidar.tile_names(*self.box_l93)
         record = self._record()
         held = {
@@ -251,7 +271,13 @@ class LidarDownloadTask(QgsTask):
                     )
                 )
                 continue
-            target.write_bytes(data)
+            try:
+                target.write_bytes(data)
+            except OSError as exc:  # disk full, folder no longer writable
+                target.unlink(missing_ok=True)
+                self.result.failed.append((name, str(exc)))
+                bd_topo = False
+                break  # the next ones would fail too; the first ones are kept
             self._add_file(record, product, target)
         if bd_topo:
             self._download_bd_topo(record)

@@ -131,7 +131,10 @@ def test_upcoming_hours_only():
     # 14:20 UTC is 15:20 in Paris: from 15:00 on.
     now = datetime(2026, 12, 12, 14, 20, tzinfo=timezone.utc)
     assert [h.time[-5:] for h in forecast.upcoming(now)] == ["15:00", "16:00"]
+    # No database of the time zones (Windows): the offset of the service.
     forecast.timezone = "Nowhere/Unknown"
+    assert [h.time[-5:] for h in forecast.upcoming(now)] == ["15:00", "16:00"]
+    forecast.utc_offset_s = None
     assert len(forecast.upcoming(now)) == 3
 
 

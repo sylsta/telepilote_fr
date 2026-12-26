@@ -463,6 +463,20 @@ REMIND_SIGNALLING_ID = "signalling_id_missing"
 REMIND_CLASS_MASS = "class_mass"
 
 
+def rule_class(drone: Drone | None) -> str:
+    """The class whose rules of the open category apply to ``drone``.
+
+    Its own, except for a drone without a class mark lighter than 250 g: it
+    flies in the A1 subcategory like a C0 (Regulation (EU) 2019/947, article
+    20 and UAS.OPEN.020; page of the ministry on the open category, read on
+    26 December 2026). Heavier, or of unknown mass, it stays in A3.
+    """
+    if drone is None:
+        return ""
+    light = drone.mass_g is not None and drone.mass_g < CLASS_MAX_MASS_G["C0"]
+    return "C0" if drone.class_mark == NO_CLASS and light else drone.class_mark
+
+
 def reminders(drone: Drone) -> list[str]:
     """Indicative reminders about a drone card, as codes.
 

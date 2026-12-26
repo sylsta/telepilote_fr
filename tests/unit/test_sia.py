@@ -178,3 +178,19 @@ def test_write_and_choose_files(tmp_path):
     assert sia.best_file(folder, date(2026, 12, 30))[0] == date(2026, 12, 24)
     assert sia.best_file(folder, date(2026, 1, 1))[0] == date(2026, 11, 26)
     assert sia.best_file(tmp_path / "none") is None
+
+
+def test_limits_in_feet_are_converted():
+    volume = {
+        "uomDimensions": "FT",
+        "lowerLimit": 0,
+        "upperLimit": 1000,
+        "horizontalProjection": {"type": "Circle", "center": [3, 43], "radius": 1000},
+    }
+    data = {"title": "2026-11-26", "features": [{"geometry": [volume]}]}
+    dataset = sia.parse(json.dumps(data).encode(), "x.json")
+    collection, _skipped = sia.to_geojson(dataset)
+    zone = collection["features"][0]
+    assert round(zone["properties"]["upper_m"], 1) == 304.8
+    north = max(lat for _lon, lat in zone["geometry"]["coordinates"][0])
+    assert round((north - 43) * 111195) == 305

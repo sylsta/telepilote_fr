@@ -146,13 +146,6 @@ def bounds(outline: Iterable[tuple[float, float]]) -> tuple[float, float, float,
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def urls(outline) -> dict[str, str]:
-    """The requests of the three feature types in the box of ``outline``
-    (Web Mercator vertices, not closed)."""
-    box = bounds(outline)
-    return {kind: verification.wfs_box_url(kind, box) for kind in TYPES}
-
-
 def _kept(properties: Mapping[str, Any], underground_too: bool = False) -> bool:
     """In service (or state not given), not fictive, not in a tunnel."""
     state = _text(properties.get("etat_de_l_objet"))
@@ -252,13 +245,13 @@ def find(outline, fetch: Callable[[str], bytes]) -> Crossing:
     the others are kept."""
     found: dict[str, list[dict[str, Any]]] = {}
     truncated, errors = [], []
-    for kind, url in urls(outline).items():
+    for kind in TYPES:
         try:
-            features = verification.features(fetch(url))
+            features, more = verification.all_features(fetch, kind, bounds(outline))
         except (OSError, ValueError) as exc:
             errors.append(f"{kind}: {exc}")
             continue
-        if len(features) >= verification.MAX_OBJECTS:
+        if more:
             truncated.append(kind)
         found[kind] = features
     result = summarise(found, outline)

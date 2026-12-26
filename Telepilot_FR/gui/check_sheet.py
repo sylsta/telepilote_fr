@@ -51,6 +51,7 @@ from qgis.PyQt.QtPrintSupport import QPrinter
 
 from Telepilot_FR.__about__ import __title__, __version__
 from Telepilot_FR.core import checks, contacts, procedures, verification
+from Telepilot_FR.core.atomic_file import replacing
 from Telepilot_FR.core.offline import lonlat_to_mercator
 from Telepilot_FR.gui import messages
 from Telepilot_FR.toolbelt.compat import qenum
@@ -388,7 +389,20 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
 
 
 def write_pdf(path: Path, html_text: str) -> Path:
-    """Print the HTML of the sheet to a PDF file (A4)."""
+    """Print the HTML of the sheet to a PDF file (A4).
+
+    Qt says nothing when it cannot write (folder read-only, file open in a
+    PDF reader on Windows): the sheet is printed beside, checked, then put
+    in place, which raises ``OSError`` and leaves the previous file whole.
+    """
+    with replacing(path) as temporary:
+        _print_pdf(temporary, html_text)
+        if not temporary.stat().st_size:
+            raise OSError(f"PDF: {path}")
+    return Path(path)
+
+
+def _print_pdf(path: Path, html_text: str) -> None:
     printer = QPrinter(qenum(QPrinter, "PrinterMode.HighResolution"))
     printer.setOutputFormat(qenum(QPrinter, "OutputFormat.PdfFormat"))
     printer.setPageSize(QPageSize(qenum(QPageSize, "PageSizeId.A4")))
@@ -398,4 +412,3 @@ def write_pdf(path: Path, html_text: str) -> Path:
     # print_ in PyQt5 (print was a keyword of Python 2), print in PyQt6.
     print_document = getattr(document, "print_", None) or document.print
     print_document(printer)
-    return Path(path)

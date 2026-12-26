@@ -64,7 +64,12 @@ données sont sous Licence Ouverte 2.0 (Etalab).
 
 Les nuages de points sont écrits sur le disque au fil de la réception ;
 ils sont téléchargés par le client HTTP de Python, qui utilise le proxy de
-l'environnement et non celui des réglages de QGIS.
+l'environnement et non celui des réglages de QGIS. Un fichier reçu en
+partie seulement (connexion coupée) n'est pas gardé.
+
+Le nombre de fichiers non reçus est annoncé à la fin, leurs raisons sont
+dans le journal des messages : téléchargez de nouveau sous le même nom pour
+les compléter.
 
 ## Compléter un téléchargement
 

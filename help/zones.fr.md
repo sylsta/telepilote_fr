@@ -269,7 +269,7 @@ barrières, personnes) ; occuper l'espace public demande l'accord de la
 commune. Le résultat est enregistré avec les anneaux, avec sa date, tant
 qu'ils ne changent pas après la recherche (sinon la fenêtre demande de
 rechercher à nouveau) ; le détail de la zone le résume. Un type d'objet
-très présent (plus de 500 dans le rectangle) est signalé : certains peuvent
+très présent (plus de 5 000 dans le rectangle) est signalé : certains peuvent
 manquer.
 
 Les anneaux et ce qui les traverse sont imprimés dans la **fiche PDF**

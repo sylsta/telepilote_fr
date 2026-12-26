@@ -72,6 +72,7 @@ from Telepilot_FR.core import (
     verification,
     zone_plan,
 )
+from Telepilot_FR.core import drone as drone_rules
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import check_sheet, messages, sia_files, style
 from Telepilot_FR.gui.layer_styles import restriction_label
@@ -1281,6 +1282,7 @@ class VerificationPage(QWidget):
                 ).format(checks.NEARBY_M),
                 [],
             )
+        count = result.finding.facts.get("count", len(items))
         details = [
             (self.tr("{}: {} m").format(item["label"], item["distance_m"]), "", "")
             for item in items
@@ -1290,7 +1292,12 @@ class VerificationPage(QWidget):
                 self.tr("{} activity or interest area(s) within {} m of the area.")
                 if report.is_area
                 else self.tr("{} activity or interest area(s) within {} m.")
-            ).format(len(items), checks.NEARBY_M),
+            ).format(count, checks.NEARBY_M)
+            + (
+                " " + self.tr("The nearest {} are listed.").format(len(items))
+                if count > len(items)
+                else ""
+            ),
             details,
         )
 
@@ -1327,7 +1334,7 @@ class VerificationPage(QWidget):
                 self.tr("{} obstacle(s) within {} m of the area (nearest listed).")
                 if report.is_area
                 else self.tr("{} obstacle(s) within {} m (nearest listed).")
-            ).format(len(items), checks.NEARBY_M),
+            ).format(result.finding.facts.get("count", len(items)), checks.NEARBY_M),
             details,
         )
 
@@ -1624,6 +1631,15 @@ class VerificationPage(QWidget):
 
     def _a3_text(self, facts) -> str:
         subcategory = facts.get("subcategory")
+        if (
+            subcategory == procedures.SUBCATEGORY_A1
+            and facts.get("class_mark") == drone_rules.NO_CLASS
+        ):
+            return self.tr(
+                "Closer than 150 m: with this drone without a class mark, under "
+                "250 g, the A1 subcategory: never over gatherings of people; "
+                "overflight of people tolerated."
+            )
         if subcategory == procedures.SUBCATEGORY_A1:
             return self.tr(
                 "Closer than 150 m: with this {} drone, the A1 subcategory: never "

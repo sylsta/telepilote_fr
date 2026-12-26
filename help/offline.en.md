@@ -61,6 +61,11 @@ Orders of magnitude, mostly the aerial photographs: about 30 MB for a
 zoom 18. Above 250 MB you are asked to confirm, above 1 GB the download is
 refused (limits of the [settings](settings.md#offline-areas)).
 
+An image layer that lacks more than 5% of its tiles is told at the end (under
+that, in the messages log only): the sea and the edge of the data have none,
+but a network cut leaves holes too. Look at it before you leave. When more
+than half are missing, the layer is not kept.
+
 The areas are kept in the personal library, folder `offline`, one
 sub-folder per area (an MBTiles file per image layer, a GeoPackage per
 object layer, and `offline.json`). An area older than 28 days (one cycle

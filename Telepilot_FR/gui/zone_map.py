@@ -727,6 +727,7 @@ class OutlineEditor:
         )
         self.layer.dataProvider().addFeatures([feature])
         self.project.addMapLayer(self.layer)
+        self._layer_id = self.layer.id()
         self.layer.startEditing()
         if iface is not None:
             iface.setActiveLayer(self.layer)
@@ -734,8 +735,17 @@ class OutlineEditor:
             if action is not None:
                 action().trigger()
 
+    @property
+    def is_lost(self) -> bool:
+        """The temporary layer left the project before the end (another
+        project opened, layer removed by hand): QGIS deleted it, and it can
+        no longer be read."""
+        return self.project.mapLayer(self._layer_id) is None
+
     def outline(self) -> list[tuple[float, float]]:
         """The outline as edited (the largest polygon, exterior ring)."""
+        if self.is_lost:
+            return []
         feature = next(self.layer.getFeatures(), None)
         if feature is None:
             return []
@@ -751,9 +761,11 @@ class OutlineEditor:
         self._close()
 
     def _close(self) -> None:
+        if self.is_lost:
+            return
         if self.layer.isEditable():
             self.layer.rollBack()
-        self.project.removeMapLayer(self.layer.id())
+        self.project.removeMapLayer(self._layer_id)
 
 
 # ----------------------------------------------------------------------

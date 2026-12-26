@@ -10,7 +10,7 @@ from qgis.gui import QgsMapCanvas
 from qt_helpers import destroy
 
 from Telepilot_FR.core import lidar
-from Telepilot_FR.gui import layer_tree
+from Telepilot_FR.gui import layer_tree, lidar_download
 from Telepilot_FR.gui.download_page import DownloadPage
 from Telepilot_FR.gui.lidar_download import LidarDownloadTask
 from Telepilot_FR.toolbelt import preferences
@@ -402,3 +402,72 @@ def test_task_completes_the_bd_topo_only_when_needed(qgis_app, tmp_path):
     assert len(asked) == len(lidar.BD_TOPO_IDS)
     assert larger.files["bdtopo"] == ["bdtopo/bdtopo-2.gpkg"]
     assert larger.bd_topo_box == (xmin, ymin, xmax + 2000, ymax)
+
+
+def _served(payload):
+    """The address of a one-shot local server answering ``payload``."""
+    import socket
+    import threading
+
+    server = socket.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(1)
+
+    def answer():
+        client, _address = server.accept()
+        client.recv(4096)
+        client.sendall(payload)
+        client.close()
+        server.close()
+
+    threading.Thread(target=answer, daemon=True).start()
+    return f"http://127.0.0.1:{server.getsockname()[1]}/cloud.laz"
+
+
+def test_a_cut_connection_is_not_a_whole_file(tmp_path, monkeypatch):
+    """A cloud of points cut in the middle was kept as complete."""
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    head = b"HTTP/1.1 200 OK\r\nContent-Length: "
+    chunked = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1000\r\nabc"
+    target = tmp_path / "cloud.laz"
+    for payload, whole in (
+        (head + b"3\r\n\r\nabc", True),
+        (head + b"5000\r\n\r\nabc", False),
+        (chunked, False),
+    ):
+        ok, reason = lidar_download.download_to_file(
+            _served(payload), target, lambda: False
+        )
+        assert ok is whole and target.exists() is whole and bool(reason) is not whole
+        target.unlink(missing_ok=True)
+
+
+def test_full_disk_is_reported(tmp_path, monkeypatch):
+    """The task answers, and keeps the files already written."""
+    from pathlib import Path
+
+    written = []
+    write_bytes = Path.write_bytes
+
+    def full(self, data):
+        if self.suffix == ".tif":
+            written.append(self)
+            if len(written) == 2:
+                raise OSError(28, "No space left on device")
+        return write_bytes(self, data)
+
+    monkeypatch.setattr(Path, "write_bytes", full)
+    done = []
+    task = lidar_download.LidarDownloadTask(
+        "t",
+        tmp_path / "t",
+        (770000, 6280000, 772900, 6280900),
+        ("rgealti",),
+        on_done=done.append,
+        fetch=lambda _url: b"x",
+        pause=0,
+    )
+    task.finished(task.run())
+    assert len(written) == 2  # the third tile is not asked for nothing
+    assert "No space" in done[0].failed[0][1]
+    assert len(done[0].download.files["rgealti"]) == 1

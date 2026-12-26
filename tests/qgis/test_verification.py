@@ -13,7 +13,7 @@ from qgis.PyQt.QtWidgets import QMenu
 from qt_helpers import destroy
 
 from Telepilot_FR.core import checks, offline, verification
-from Telepilot_FR.gui import verification_page
+from Telepilot_FR.gui import check_sheet, verification_page
 from Telepilot_FR.gui.verification_page import CARD_ORDER, VerificationPage
 
 LON, LAT = 3.8767, 43.6108
@@ -523,3 +523,18 @@ def test_pilot_and_category_on_the_sheet(qgis_app, personal_root, project, canva
     finally:
         page.shutdown()
         destroy(page)
+
+
+def test_pdf_that_cannot_be_written_is_an_error(tmp_path):
+    """Qt says nothing: the sheet was announced as saved."""
+    import pytest
+
+    target = tmp_path / "sheet.pdf"
+    check_sheet.write_pdf(target, "<p>one</p>")
+    assert target.read_bytes().startswith(b"%PDF")
+    assert [p.name for p in tmp_path.iterdir()] == ["sheet.pdf"]
+    target.unlink()
+    target.mkdir()  # nothing can take its place
+    (target / "x").touch()
+    with pytest.raises(OSError):
+        check_sheet.write_pdf(target, "<p>two</p>")

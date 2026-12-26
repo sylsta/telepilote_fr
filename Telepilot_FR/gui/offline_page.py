@@ -94,6 +94,10 @@ EXTENT_MAP, EXTENT_DRAWN, EXTENT_FLYPATH = (
 )
 
 
+#: Share of the tiles under which the holes of a map are said on screen.
+HOLES_SHARE = 0.95
+
+
 def _megabytes(size: int) -> str:
     """``"140 MB"`` (decimal megabytes, as file managers show them; "Mo"
     in French), with a narrow no-break space as thousands separator."""
@@ -537,6 +541,16 @@ class OfflinePage(QWidget):
                 ),
                 WARNING,
                 push=True,
+            )
+        for layer_id, stored, asked in result.incomplete:
+            # The sea or the edge of the data give no tile either: only a
+            # large share of holes is put in front of the user.
+            PlgLogger.log(
+                self.tr("{}: {} tiles of {} received, the map has holes.").format(
+                    layer_loader.title_of(catalog.BY_ID[layer_id]), stored, asked
+                ),
+                WARNING,
+                push=stored < HOLES_SHARE * asked,
             )
         self.refresh_areas(result.area.folder if result.area else None)
         self.refresh_estimate()

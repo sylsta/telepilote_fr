@@ -104,7 +104,8 @@ procedure typed by hand): their *When* says "to do", ask the authority.
 ## What crosses the perimeter says "some may be missing"
 
 The search asks the BD TOPO for the objects in the rectangle around the
-rings, 500 at most of each kind: in a town, the buildings are often more.
+rings, 5,000 at most of each kind: in the middle of a town, there may be more
+buildings.
 Narrow the rings or the zone, or look at the BD TOPO layers of the
 [Layers](layers.md) tab on the map. "Could not be read" means the
 Géoplateforme did not answer: search again later.

@@ -463,6 +463,12 @@ class DownloadPage(QWidget):
                 WARNING,
                 push=True,
             )
+        elif record is None and result.failed:
+            PlgLogger.log(
+                self.tr("Not downloaded: {} ({}).").format(*result.failed[0]),
+                WARNING,
+                push=True,
+            )
         elif record is None:
             PlgLogger.log(
                 self.tr(
@@ -487,6 +493,15 @@ class DownloadPage(QWidget):
                     self.tr("{} tiles of the area are not published yet: {}.").format(
                         len(record.missing), ", ".join(record.missing[:10])
                     ),
+                    WARNING,
+                    push=True,
+                )
+            if result.failed:
+                PlgLogger.log(
+                    self.tr(
+                        "{} file(s) not received (the reasons are in the messages "
+                        "log): download again under the same name to complete it."
+                    ).format(len(result.failed)),
                     WARNING,
                     push=True,
                 )

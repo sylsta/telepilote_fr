@@ -314,7 +314,14 @@ def procedures(
 
     restrictions = found.get(verification.RESTRICTIONS)
     if restrictions is not None:
-        if restrictions.status == checks.FORBIDDEN:
+        # An agglomeration is "Vol interdit *" on the map too, but the open
+        # category remains possible there under the conditions of its own
+        # card: saying "outside the open category" as well contradicted it.
+        forbidden = any(
+            item.get("status") == checks.FORBIDDEN and not _is_agglomeration(item)
+            for item in restrictions.items
+        )
+        if forbidden:
             out.append(
                 Procedure(
                     OPEN_FORBIDDEN,
@@ -324,9 +331,7 @@ def procedures(
                     "specific",
                 )
             )
-        if any(
-            "agglom" in _text(item.get("remark")).lower() for item in restrictions.items
-        ):
+        if any(_is_agglomeration(item) for item in restrictions.items):
             out.append(
                 Procedure(
                     AGGLOMERATION,
@@ -343,7 +348,7 @@ def procedures(
         military = _military_notice(
             restrictions.items,
             aircraft,
-            forbidden=restrictions.status == checks.FORBIDDEN,
+            forbidden=forbidden,
         )
         if military is not None:
             out.append(military)
@@ -357,7 +362,7 @@ def procedures(
                 checks.LIMITED,
                 {
                     "distance_m": residential.facts.get("distance_m"),
-                    "subcategory": _SUBCATEGORY.get(mark, ""),
+                    "subcategory": _SUBCATEGORY.get(drone.rule_class(aircraft), ""),
                     "class_mark": mark,
                     "a2_m": A2_DISTANCE_M,
                     "a2_low_speed_m": A2_LOW_SPEED_M,
@@ -396,6 +401,11 @@ def procedures(
 
     out.extend(_drone_procedures(aircraft))
     return out
+
+
+def _is_agglomeration(item) -> bool:
+    """The zone of the restriction map is there for an agglomeration."""
+    return "agglom" in _text(item.get("remark")).lower()
 
 
 def _military_notice(

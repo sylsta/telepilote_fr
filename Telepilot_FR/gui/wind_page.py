@@ -55,6 +55,7 @@ holds a button to the settings.
 
 from __future__ import annotations
 
+import contextlib
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -533,7 +534,9 @@ class WindPage(QWidget):
                 message += " " + self.tr("The previous one is still shown.")
             self.status_label.setText(message)
             return
-        wind.save_last(preferences.personal_root(), data, retrieved)
+        # The forecast is shown even when it cannot be kept (disk full).
+        with contextlib.suppress(OSError):
+            wind.save_last(preferences.personal_root(), data, retrieved)
         self.refresh_state()
         self.show_forecast(forecast)
 

@@ -111,8 +111,8 @@ avec l'autorité.
 ## Ce qui traverse le périmètre indique « certains peuvent manquer »
 
 La recherche demande à la BD TOPO les objets du rectangle autour des
-anneaux, 500 au plus de chaque type : en ville, les bâtiments sont souvent
-plus nombreux. Resserrez les anneaux ou la zone, ou regardez sur la carte
+anneaux, 5 000 au plus de chaque type : au cœur d'une ville, les bâtiments
+peuvent être plus nombreux. Resserrez les anneaux ou la zone, ou regardez sur la carte
 les couches BD TOPO de l'onglet [Couches](layers.md). « Lecture
 impossible » signifie que la Géoplateforme n'a pas répondu : recherchez à
 nouveau plus tard.
