@@ -91,6 +91,8 @@ aussitôt, sans nouvelle requête ; **Afficher** redemande la grille
     maille n'y sont pas. La carte montre l'écoulement général autour du
     site, pas le vent en lisière d'un bois ou derrière un bâtiment.
 
+[![La section Météo : le tableau heure par heure, et les flèches du vent sur la carte](img/screenshots/fr/mission-weather.png)](img/screenshots/fr/mission-weather.png)
+
 ## AROME par Météo-France
 
 Le bloc **Cartes AROME** montre le modèle AROME lui-même, demandé à

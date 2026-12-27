@@ -87,6 +87,8 @@ or a fresher forecast).
     The map shows the general flow around the site, not the wind at the
     edge of a wood or behind a building.
 
+[![The Weather section: the table hour by hour, and the wind arrows on the map](img/screenshots/en/mission-weather.png)](img/screenshots/en/mission-weather.png)
+
 ## AROME from Météo-France
 
 The **AROME maps** block shows the AROME model itself, asked to

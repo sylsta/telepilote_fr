@@ -16,6 +16,8 @@ without FlyPath.
     regulations in force, including the UAS geographical zones, and the
     decision to fly remain the remote pilot's responsibility.
 
+[![QGIS with the Télépilote FR panel: a mission on a flight zone, and the result of its checks](img/screenshots/en/mission-checks.png)](img/screenshots/en/mission-checks.png)
+
 ## The panel, tab by tab
 
 **Layers**: the [layers](layers.md) useful to prepare a flight, added to

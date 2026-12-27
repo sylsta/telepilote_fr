@@ -87,6 +87,7 @@ changelog=
         - checks: a drone without a class mark lighter than 250 g is in the A1 subcategory, no longer in A3
         - checks: in an agglomeration, the prohibition of the restriction map no longer says "outside the open category", which contradicted the declaration to the prefect
         - checks: no UAS zone found in an outdated cycle is "to read", no longer "nothing found"; the number of obstacles and of activity areas is the real one, not that of the nearest listed
+        - help: the pages show pictures of the panel, in English and in French
         Fixed:
         - QGIS could crash when a layer was added while its service did not answer
         - checks of large areas: only the first 500 objects of each kind were read, and the nearest residential area could be missed

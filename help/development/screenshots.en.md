@@ -10,8 +10,23 @@ make screenshots SCREENSHOTS_ARGS="--lang fr --only mission zones"
 ```
 
 The pictures go to `screenshots/`, one sub-folder per language (`en`, `fr`…),
-a folder that Git ignores: copy those you keep to `help/img/`. A picture taken again replaces
-the previous one.
+a folder that Git ignores. A picture taken again replaces the previous one.
+
+## In the documentation
+
+The pages of the panel show these pictures. To renew them, when the interface
+has changed:
+
+```bash
+make screenshots         # every language, same day
+make screenshots-docs    # once looked at: copied to help/img/screenshots/
+git add help/img/screenshots
+```
+
+The copy takes the pictures named by the pages, all or none, and refuses
+another size than 1280 × 960. Install `pngquant` to have them about three times
+lighter: Git keeps every version of a picture. A page shows a picture with
+`img/screenshots/<language>/<name>.png`; `make docs` fails if it is missing.
 
 Each language has the same 17 pictures, all of 1280 × 960 pixels: the whole
 QGIS window with a tab of the panel, or a window of the plugin over QGIS. The
@@ -44,6 +59,7 @@ kept next to the pictures.
 | Option | Effect |
 | --- | --- |
 | `--lang fr en` | some languages only (all by default) |
+| `--docs` | take nothing, copy the pictures to the documentation |
 | `--only WORD…` | the pictures whose name contains one of these words |
 | `--out FOLDER` | another folder |
 | `--qgis PROGRAM` | another QGIS, such as `qgis4` or the path of `qgis-bin.exe` |

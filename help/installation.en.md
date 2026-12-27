@@ -53,6 +53,8 @@ The window does not open when a library of your settings cannot be read (network
 drive unplugged, files of Nextcloud not downloaded yet): your drones may
 be there, and the line of the Mission tab says which library it is.
 
+[![The First steps window](img/screenshots/en/first-steps.png)](img/screenshots/en/first-steps.png)
+
 ## Language
 
 The interface follows the language of QGIS: French when QGIS is in French,

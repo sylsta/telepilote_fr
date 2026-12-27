@@ -10,6 +10,8 @@ base maps, relief, obstacles, RTK and geodesy, cadastre.
     NOTAM) and the orders in force prevail; checking them remains the remote
     pilot's responsibility.
 
+[![The Layers tab, with the themes Regulation and Protected areas unfolded](img/screenshots/en/layers.png)](img/screenshots/en/layers.png)
+
 ## Adding layers
 
 1. Tick the layers you want (hover a layer to see its source, licence and

@@ -15,6 +15,8 @@ Le haut de la page indique si le projet utilise les services en ligne ou
 une zone hors ligne (avec un avertissement si la zone est ancienne), avec
 **Repasser en ligne**.
 
+[![La section Terrain, page Couches hors ligne](img/screenshots/fr/mission-field-offline.png)](img/screenshots/fr/mission-field-offline.png)
+
 ## Préparer une zone
 
 Dans **Préparer une zone** :

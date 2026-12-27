@@ -10,6 +10,8 @@ fonds, relief, obstacles, RTK et géodésie, cadastre.
     aéronautique (AIP, suppléments AIP, NOTAM) et les arrêtés en vigueur
     font foi ; les vérifier reste de la responsabilité du télépilote.
 
+[![L'onglet Couches, avec les thèmes Réglementation et Espaces protégés dépliés](img/screenshots/fr/layers.png)](img/screenshots/fr/layers.png)
+
 ## Ajouter des couches
 
 1. Cochez les couches voulues (survolez une couche pour voir sa source, sa

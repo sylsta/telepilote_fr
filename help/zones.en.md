@@ -6,6 +6,8 @@ points, a height limit and the category of the flights planned there. Each
 zone is a small file of a [library](settings.md), like a drone card: in a
 team library, everyone works on the same sites.
 
+[![The Flight zones tab: the zone selected, its outline and its third-party exclusion on the map](img/screenshots/en/zones.png)](img/screenshots/en/zones.png)
+
 ## Creating a zone
 
 **New zone** offers four ways:
@@ -199,6 +201,8 @@ owner…).
     have its own rules. The public holidays of Alsace-Moselle and of the
     overseas departments are not counted.
 
+[![The window of the procedures of a flight zone, with their state and their dates](img/screenshots/en/zone-procedures.png)](img/screenshots/en/zone-procedures.png)
+
 ## Third-party exclusion
 
 Under the description of the zone, the line **Third-party exclusion** says
@@ -241,6 +245,8 @@ the distance at every vertex.
     specific category (annex 5) and the DSAC SORA guide; the method of
     your operations manual (MANEX) decides. The dialog lists the sources of the
     rings and, in every case, the guide of the specific category.
+
+[![The third-party exclusion window: category, drone, height and the distance found](img/screenshots/en/zone-exclusion.png)](img/screenshots/en/zone-exclusion.png)
 
 ### What crosses it
 

@@ -18,6 +18,8 @@ aussi sans FlyPath.
     géographiques UAS, et décider de voler restent de la responsabilité du
     télépilote.
 
+[![QGIS avec le panneau Télépilote FR : une mission sur une zone de vol, et le résultat de ses vérifications](img/screenshots/fr/mission-checks.png)](img/screenshots/fr/mission-checks.png)
+
 ## Le panneau, onglet par onglet
 
 **Couches** : les [couches](layers.md) utiles pour préparer un vol,

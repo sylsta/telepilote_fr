@@ -6,6 +6,8 @@ Télépilote FR* sous macOS). *Extensions > Télépilote FR > Réglages…* ouvr
 directement cette page. Les modifications s'appliquent quand vous cliquez
 sur *OK*.
 
+[![La page Télépilote FR des options de QGIS](img/screenshots/fr/settings.png)](img/screenshots/fr/settings.png)
+
 ## Bibliothèques
 
 Télépilote FR range ses données dans des **bibliothèques** : des dossiers

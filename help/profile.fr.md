@@ -53,6 +53,8 @@ tenir dans un rectangle de 25 km².
 4. Cliquez sur **Calculer le profil**. Les requêtes partent en arrière-plan
    (la progression est dans la barre des tâches de QGIS).
 
+[![La section Profil : le sol, le drone et la hauteur limite le long du trajet](img/screenshots/fr/mission-profile.png)](img/screenshots/fr/mission-profile.png)
+
 ## Ce qui est tracé
 
 - **Sol** (brun) : l'altitude du sol tous les 10 m le long du trajet, par

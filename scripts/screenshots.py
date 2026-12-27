@@ -20,6 +20,7 @@ Examples::
     python3 scripts/screenshots.py --hidden            # in a hidden screen
     python3 scripts/screenshots.py --theme "Night Mapping" --scale 2
     python3 scripts/screenshots.py --qgis /usr/bin/qgis4
+    python3 scripts/screenshots.py --docs              # those taken: in help/
 
 Only the standard library is used, so the script runs with any Python 3.9+.
 """
@@ -29,7 +30,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -55,6 +58,10 @@ SIZE = "1280x960"
 #: (Hérault), in a protected area.
 PLACE = "3.8400,43.7900"
 
+#: Pictures shown by the pages of the documentation, one folder per language.
+HELP = HERE.parent / "help"
+HELP_PICTURES = "img/screenshots"
+
 #: What the scripts tell each other (one JSON text in this variable).
 VARIABLE = "TELEPILOTE_FR_SCREENSHOTS"
 REPORT = "report.json"
@@ -79,6 +86,60 @@ def not_compiled(package: Path, asked: list[str]) -> list[str]:
     ]
 
 
+def pictures_of_the_docs(help_folder: Path) -> list[str]:
+    """Pictures that the pages show, as ``fr/zones.png``."""
+    link = re.compile(re.escape(HELP_PICTURES) + r"/([a-z_A-Z]+/[\w-]+\.png)")
+    pages = help_folder.glob("*.md")
+    return sorted(
+        {name for page in pages for name in link.findall(page.read_text("utf-8"))}
+    )
+
+
+def png_size(file: Path) -> tuple[int, int]:
+    """Width and height written at the start of a PNG file."""
+    return struct.unpack(">II", file.read_bytes()[16:24])
+
+
+def to_docs(taken: Path, help_folder: Path = HELP) -> bool:
+    """Copy to the documentation the pictures its pages show.
+
+    All or none: pages of two languages with pictures of two days would not
+    match. The size is checked, against pictures of an older run. With
+    ``pngquant`` installed they weigh about three times less, which counts in a
+    Git repository, where each new set adds to the others.
+    """
+    names = pictures_of_the_docs(help_folder)
+    size = tuple(int(value) for value in SIZE.split("x"))
+    wrong = []
+    for name in names:
+        if not (taken / name).is_file():
+            wrong.append(f"{name}: not taken")
+        elif png_size(taken / name) != size:
+            wrong.append(f"{name}: not {SIZE}")
+    if wrong:
+        print(f"Nothing copied from {taken}:", *wrong, sep="\n  ")
+        print('Run "make screenshots" first.')
+        return False
+    folder = help_folder / HELP_PICTURES
+    shutil.rmtree(folder, ignore_errors=True)
+    for name in names:
+        target = folder / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(taken / name, target)
+    lighter = shutil.which("pngquant")
+    if lighter:
+        files = [str(folder / name) for name in names]
+        options = ["--force", "--ext", ".png", "--skip-if-larger", "--strip"]
+        # Another code than 0 only says that a file was left as it was.
+        subprocess.run([lighter, *options, "--", *files], check=False)
+    else:
+        print("pngquant is not installed: the pictures are copied as they are.")
+    weight = sum((folder / name).stat().st_size for name in names) / 1e6
+    print(f"{len(names)} picture(s), {weight:.1f} MB, in {folder}")
+    print("Look at them, then add this folder to Git.")
+    return True
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     """Read the command line."""
     parser = argparse.ArgumentParser(
@@ -98,6 +159,11 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         type=Path,
         default=HERE.parent / "screenshots",
         help="folder of the pictures, one sub-folder per language",
+    )
+    parser.add_argument(
+        "--docs",
+        action="store_true",
+        help="take nothing: copy the pictures already taken to the documentation",
     )
     parser.add_argument(
         "--only",
@@ -253,6 +319,8 @@ def tell(lang: str, out: Path, report: Path, log: Path) -> bool:
 def main(argv: list[str] | None = None) -> int:
     """Take the pictures of every language asked."""
     args = parse_args(argv)
+    if args.docs:
+        return 0 if to_docs(args.out.expanduser().resolve()) else 1
     package = qgis_profile.find_plugin_package(HERE.parent)
     missing = not_compiled(package, args.lang)
     if missing:

@@ -57,6 +57,8 @@ La fenêtre ne s'ouvre pas quand une bibliothèque de vos réglages ne peut pas
 téléchargés) : vos drones y sont peut-être, et la ligne de l'onglet Mission
 dit de quelle bibliothèque il s'agit.
 
+[![La fenêtre des Premiers pas](img/screenshots/fr/first-steps.png)](img/screenshots/fr/first-steps.png)
+
 ## Langue
 
 L'interface suit la langue de QGIS : en français quand QGIS est en

@@ -11,6 +11,8 @@ certificates of the team.
     change, and for a flight in the specific category it is its
     operational authorisation that says which competence it needs.
 
+[![The Pilots section of the Team tab, with the certificates to renew](img/screenshots/en/team-pilots.png)](img/screenshots/en/team-pilots.png)
+
 ## A pilot
 
 **New pilot…** opens the form: the name (as it is written in the

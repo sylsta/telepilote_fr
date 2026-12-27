@@ -7,6 +7,8 @@ vols qui y sont prévus. Chaque zone est un petit fichier d'une
 [bibliothèque](settings.md), comme une fiche drone : dans une bibliothèque
 d'équipe, tout le monde travaille sur les mêmes sites.
 
+[![L'onglet Zones de vol : la zone sélectionnée, son contour et son exclusion des tiers sur la carte](img/screenshots/fr/zones.png)](img/screenshots/fr/zones.png)
+
 ## Créer une zone
 
 **Nouvelle zone** propose quatre façons :
@@ -214,6 +216,8 @@ du propriétaire…).
     département peut avoir ses propres règles. Les jours fériés
     d'Alsace-Moselle et des départements d'outre-mer ne sont pas comptés.
 
+[![La fenêtre des démarches d'une zone de vol, avec leur état et leurs dates](img/screenshots/fr/zone-procedures.png)](img/screenshots/fr/zone-procedures.png)
+
 ## Exclusion des tiers
 
 Sous la description de la zone, la ligne **Exclusion des tiers** dit si un
@@ -257,6 +261,8 @@ vifs iraient au-delà de la distance à chaque sommet.
     méthode de votre manuel d'exploitation (MANEX) décide. La fenêtre cite
     les sources des anneaux et, dans tous les cas, le guide de la catégorie
     Spécifique.
+
+[![La fenêtre de l'exclusion des tiers : catégorie, drone, hauteur et distance obtenue](img/screenshots/fr/zone-exclusion.png)](img/screenshots/fr/zone-exclusion.png)
 
 ### Ce qui la traverse
 

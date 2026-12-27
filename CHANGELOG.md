@@ -26,6 +26,7 @@ Fixed: missions: opened from the Flight zones tab just after QGIS started, a mis
 Fixed: drones: the date of the last flight is written as the other dates
 Fixed: settings: the page scrolls; it made the options window of QGIS higher than the screen, with its OK button out of sight
 Fixed: weather: in English, the direction of the wind stays on one line in the table of the forecast
+Changed: help: the pages show pictures of the panel, in English and in French
 
 ## 0.4.0 - 2026-12-23
 

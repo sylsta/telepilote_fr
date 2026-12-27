@@ -22,7 +22,7 @@ PY_SOURCES   := $(shell find $(PLUGIN) -name '*.py' -not -path '*/__pycache__/*'
 
 .PHONY: help install-dev lint format test test-qgis i18n-update i18n-compile i18n-reset \
         changelog docs docs-serve zip upload deploy dev profile \
-        screenshots clean
+        screenshots screenshots-docs clean
 
 help:
 	@echo "install-dev   install development tools and pre-commit hooks"
@@ -42,6 +42,7 @@ help:
 	@echo "dev           compile the translations and link the sources into QGIS_PLUGINS"
 	@echo "profile       create a lean QGIS profile \"telepilote\" linked to the sources"
 	@echo "screenshots   photograph the panel in QGIS, into screenshots/"
+	@echo "screenshots-docs  copy these pictures to the documentation"
 
 install-dev:
 	$(PYTHON) -m pip install -r requirements/development.txt
@@ -147,6 +148,10 @@ profile: i18n-compile
 SCREENSHOTS_ARGS ?=
 screenshots: i18n-compile
 	$(PYTHON) scripts/screenshots.py $(SCREENSHOTS_ARGS)
+
+# Once looked at: those shown by the pages, into help/img/screenshots/.
+screenshots-docs:
+	$(PYTHON) scripts/screenshots.py --docs
 
 clean:
 	rm -rf build dist site .pytest_cache .ruff_cache

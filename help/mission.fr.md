@@ -57,6 +57,8 @@ qu'elle n'est pas enregistrée, changer de mission le demande), **Copier vers un
 **Ouvrir la fiche PDF** (voir ci-dessous), **Supprimer…** (les vols restent
 dans le carnet).
 
+[![La fenêtre Toutes les missions, avec son filtre](img/screenshots/fr/missions-list.png)](img/screenshots/fr/missions-list.png)
+
 ### Les fichiers gardés avec la mission
 
 Quand vous enregistrez la [fiche PDF](verification.md#fiche-pdf) des

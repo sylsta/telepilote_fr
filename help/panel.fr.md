@@ -37,3 +37,5 @@ Au bout de la barre d'onglets, deux petits boutons : **?** (cette
 documentation, les [Premiers pas](installation.md#premiers-pas), et *À propos de Télépilote FR* : objet de l'extension, ses
 limites, sources des données, liens vers le code source) et l'engrenage
 (les réglages). Les deux sont aussi dans *Extensions > Télépilote FR*.
+
+[![La fenêtre À propos de Télépilote FR et ses sources de données](img/screenshots/fr/about.png)](img/screenshots/fr/about.png)

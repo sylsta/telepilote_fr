@@ -7,6 +7,8 @@ area to keep and to process for your own work, in your personal library.
 [Layers](layers.md#uas-geographical-zones-of-the-sia) tab.) It complements
 the **Offline layers** page, which takes map layers into the field.
 
+[![The Field section, page Data to keep](img/screenshots/en/mission-field-data.png)](img/screenshots/en/mission-field-data.png)
+
 ## Elevation models: LiDAR HD and RGE ALTI
 
 The IGN publishes the models of the LiDAR HD programme at 0.5 m, in tiles

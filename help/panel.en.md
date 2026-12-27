@@ -35,3 +35,5 @@ At the right end of the tab bar, two small buttons: **?** (this
 documentation, the [First steps](installation.md#first-steps), and *About Télépilote FR*: purpose of the plugin, its
 limits, sources of the data, links to the source code) and the gear
 (the settings). Both are also in *Plugins > Télépilote FR*.
+
+[![The About Télépilote FR window and its sources of data](img/screenshots/en/about.png)](img/screenshots/en/about.png)

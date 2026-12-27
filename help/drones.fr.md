@@ -7,6 +7,8 @@ signalement électronique. Les drones sont rangés dans les
 [bibliothèques](settings.md) : ceux d'une bibliothèque d'équipe sont
 partagés par tous ceux qui l'utilisent.
 
+[![La section Drones de l'onglet Équipe, avec le détail du drone sélectionné](img/screenshots/fr/team-drones.png)](img/screenshots/fr/team-drones.png)
+
 ## La liste
 
 Chaque ligne affiche le nom du drone, puis son modèle, sa classe et son
@@ -50,6 +52,8 @@ Le bouton **▤** ouvre le dossier de la bibliothèque, **⚙** les
 | **Dispositif de signalement** | le dispositif de signalement électronique français : intégré au drone, balise ajoutée, ou aucun ; et son **identifiant**, tel que déclaré sur AlphaTango |
 | **Échéances** | les documents du drone avec leur date de fin de validité : assurance responsabilité civile, enregistrement AlphaTango (valable 5 ans), entretien, autre (voir [Télépilotes](pilots.md#les-documents-des-drones)) ; un document qui expire dans les 60 jours ou périmé est signalé dans la liste |
 | **Notes** | texte libre (rangement, batteries…) |
+
+[![La fiche d'un drone](img/screenshots/fr/drone-form.png)](img/screenshots/fr/drone-form.png)
 
 ## Rappels
 
