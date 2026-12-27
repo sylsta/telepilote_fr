@@ -10,7 +10,7 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
-## 0.4.1 - 2026-12-26
+## 0.4.1 - 2026-12-27
 
 Changed: checks: a drone without a class mark lighter than 250 g is in the A1 subcategory, no longer in A3
 Changed: checks: in an agglomeration, the prohibition of the restriction map no longer says "outside the open category", which contradicted the declaration to the prefect
