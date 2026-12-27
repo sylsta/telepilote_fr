@@ -8,7 +8,7 @@ s'importent dans l'onglet [Couches](layers.md#zones-geographiques-uas-du-sia).)
 Elle complète la page **Couches hors ligne**, qui emporte des couches de cartes
 sur le terrain.
 
-[![La section Terrain, page Données à garder](img/screenshots/fr/mission-field-data.png)](img/screenshots/fr/mission-field-data.png)
+[![La section Terrain, page Données à garder](img/screenshots/fr/mission-field-data-panel.png)](img/screenshots/fr/mission-field-data-panel.png)
 
 ## Modèles d'altitude : LiDAR HD et RGE ALTI
 

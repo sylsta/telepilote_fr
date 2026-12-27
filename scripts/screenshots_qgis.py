@@ -8,9 +8,10 @@ than the throw-away one made for it.
 
 Each picture is a method of :class:`Studio` registered with ``@shot``: to add
 one, write a method that brings the panel to the wanted state and calls
-``window`` or ``dialog``. Every picture has the size asked, to the pixel: a
-window of the plugin is shown over QGIS. A picture that fails is reported and
-does not stop the next ones.
+``window`` or ``dialog``. Each gives two pictures: QGIS as a whole, which has
+the size asked, to the pixel (a window of the plugin is shown over QGIS), and
+the panel (``-panel``) or the window (``-window``) alone. A picture that fails
+is reported and does not stop the next ones.
 """
 
 import json
@@ -115,8 +116,9 @@ class Studio:
                 f"QGIS is {got.width()}x{got.height()}: screen too small? (--hidden)"
             )
 
-    def over_qgis(self, window):
-        """``window`` in the middle of the QGIS window, with its title."""
+    def save_over_qgis(self, window, suffix=""):
+        """Write ``window`` in the middle of the QGIS window, with its title,
+        then alone."""
         image = self.photograph(self.main)
         inside = self.photograph(window)
         width, height = window.width(), window.height()
@@ -137,7 +139,11 @@ class Studio:
         )
         painter.drawImage(QPoint(left, top + TITLE), inside)
         painter.end()
-        return image
+        self.save(image, suffix)
+        scale = ORDER["scale"]
+        alone = frame.adjusted(-1, -1, 1, 1)
+        corner, size = alone.topLeft() * scale, alone.size() * scale
+        self.save(image.copy(QRect(corner, size)), f"{suffix}-window")
 
     def fit(self, window, size=None):
         """Keep ``window`` inside the picture."""
@@ -169,14 +175,13 @@ class Studio:
         pump()
 
     def window(self, page, suffix=""):
-        """QGIS, the panel on ``page``; with --panels, the panel alone too."""
+        """QGIS, the panel on ``page``; then the panel alone."""
         self.dock.show_page(page)
         self.hold_size()
         self.canvas.refresh()
         self.settle()
         self.save(self.photograph(self.main), suffix)
-        if ORDER["panels"]:
-            self.save(self.photograph(self.dock.widget()), f"{suffix}-panel")
+        self.save(self.photograph(self.dock.widget()), f"{suffix}-panel")
 
     def dialog(self, opening, suffix="", size=None):
         """The window opened by ``opening`` over QGIS, closed without saving.
@@ -195,7 +200,7 @@ class Studio:
             seen.append(window)
             try:
                 self.fit(window, size)
-                self.save(self.over_qgis(window), suffix)
+                self.save_over_qgis(window, suffix)
             except Exception as exc:  # noqa: BLE001 - said by the caller
                 problem.append(exc)
             finally:
@@ -651,7 +656,7 @@ class Studio:
         window = self.plugin.first_steps
         self.hold_size()
         self.fit(window)
-        self.save(self.over_qgis(window))
+        self.save_over_qgis(window)
         window.close()
 
     @shot("settings")

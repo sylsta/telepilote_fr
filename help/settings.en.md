@@ -5,7 +5,7 @@ The settings of Télépilote FR are in the QGIS options:
 FR* on macOS). *Plugins > Télépilote FR > Settings…* opens that page
 directly. Changes are applied when you click *OK*.
 
-[![The Télépilote FR page of the QGIS options](img/screenshots/en/settings.png)](img/screenshots/en/settings.png)
+[![The Télépilote FR page of the QGIS options](img/screenshots/en/settings-window.png)](img/screenshots/en/settings-window.png)
 
 ## Libraries
 

@@ -13,7 +13,7 @@ même carnet.
     qu'un exploitant doit conserver dépend de sa catégorie et de ses
     autorisations.
 
-[![La section Carnet de vol de l'onglet Équipe](img/screenshots/fr/team-flights.png)](img/screenshots/fr/team-flights.png)
+[![La section Carnet de vol de l'onglet Équipe](img/screenshots/fr/team-flights-panel.png)](img/screenshots/fr/team-flights-panel.png)
 
 ## Ajouter un vol
 

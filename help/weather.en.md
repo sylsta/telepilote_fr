@@ -59,6 +59,8 @@ orange background. Below the table: when the forecast was received and the
 altitude of the model cell, with a warning when the forecast is the one of
 another place (farther than 10 km).
 
+[![The Weather section: the table hour by hour](img/screenshots/en/mission-weather-panel.png)](img/screenshots/en/mission-weather-panel.png)
+
 ### Wind arrows
 
 Below the table, **Wind arrows** draws the wind around the point on the map:
@@ -87,7 +89,7 @@ or a fresher forecast).
     The map shows the general flow around the site, not the wind at the
     edge of a wood or behind a building.
 
-[![The Weather section: the table hour by hour, and the wind arrows on the map](img/screenshots/en/mission-weather.png)](img/screenshots/en/mission-weather.png)
+[![The wind arrows on the map, coloured after the limit of the settings](img/screenshots/en/mission-weather.png)](img/screenshots/en/mission-weather.png)
 
 ## AROME from Météo-France
 

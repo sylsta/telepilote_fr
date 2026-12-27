@@ -60,7 +60,7 @@ page (the INPN page of a protected area, the site of the authority of a
 UAS zone) is a link. Nothing is kept: run the checks again on the day of
 the flight.
 
-[![The Checks section, one box per source](img/screenshots/en/mission-checks.png)](img/screenshots/en/mission-checks.png)
+[![The Checks section, one box per source](img/screenshots/en/mission-checks-panel.png)](img/screenshots/en/mission-checks-panel.png)
 
 ## The checks
 

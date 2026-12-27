@@ -13,7 +13,7 @@ l'équipe.
     spécifique, c'est son autorisation d'exploitation qui dit quelle
     compétence il demande.
 
-[![La section Télépilotes de l'onglet Équipe, avec les certificats à renouveler](img/screenshots/fr/team-pilots.png)](img/screenshots/fr/team-pilots.png)
+[![La section Télépilotes de l'onglet Équipe, avec les certificats à renouveler](img/screenshots/fr/team-pilots-panel.png)](img/screenshots/fr/team-pilots-panel.png)
 
 ## Un télépilote
 

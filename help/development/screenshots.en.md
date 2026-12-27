@@ -24,14 +24,19 @@ git add help/img/screenshots
 ```
 
 The copy takes the pictures named by the pages, all or none, and refuses
-another size than 1280 × 960. Install `pngquant` to have them about three times
+pictures of QGIS of another size than 1280 × 960. Install `pngquant` to have them about three times
 lighter: Git keeps every version of a picture. A page shows a picture with
 `img/screenshots/<language>/<name>.png`; `make docs` fails if it is missing.
 
-Each language has the same 17 pictures, all of 1280 × 960 pixels: the whole
-QGIS window with a tab of the panel, or a window of the plugin over QGIS. The
-size is exact on every screen, even one that has two pixels per point. QGIS
-must fit on the screen: on a smaller one, use `--hidden` (Linux) or `--size`.
+Each language has the same 17 views, each one photographed twice:
+
+- `zones.png`: QGIS as a whole, 1280 × 960 pixels, with a tab of the panel, or
+  with a window of the plugin over it. The size is exact on every screen, even
+  one that has two pixels per point. QGIS must fit on the screen: on a smaller
+  one, use `--hidden` (Linux) or `--size`;
+- `zones-panel.png`, `drone-form-window.png`: the panel or the window **alone**,
+  at its own size. The pages that describe them show these ones; those that
+  speak of the map show QGIS as a whole.
 
 The languages are read from `resources/i18n`: English, and each `.ts` file.
 A translation added to the plugin is photographed without changing the
@@ -65,7 +70,6 @@ kept next to the pictures.
 | `--qgis PROGRAM` | another QGIS, such as `qgis4` or the path of `qgis-bin.exe` |
 | `--theme "Night Mapping"` | a theme of QGIS |
 | `--size 1600x1200` | another size than 1280x960 |
-| `--panels` | also the panel alone, at its own size (`<name>-panel.png`) |
 | `--scale 2` | pictures twice as fine (2560 × 1920) |
 | `--place 3.84,43.79` | longitude and latitude of the invented zone |
 | `--sia FILE` | UAS zones of the SIA to import (ZIP or JSON): without them, the first check says that none is imported |

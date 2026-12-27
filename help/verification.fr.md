@@ -64,7 +64,7 @@ détail qui a une page (la fiche INPN d'un espace protégé, le site de
 l'autorité d'une zone UAS) est un lien. Rien n'est conservé : relancez
 les vérifications le jour du vol.
 
-[![La section Vérifications, un encadré par source](img/screenshots/fr/mission-checks.png)](img/screenshots/fr/mission-checks.png)
+[![La section Vérifications, un encadré par source](img/screenshots/fr/mission-checks-panel.png)](img/screenshots/fr/mission-checks-panel.png)
 
 ## Les vérifications
 

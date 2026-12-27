@@ -12,7 +12,7 @@ untick the ones you do not need in the field, the estimate follows.
 The top of the page tells whether the project uses the online services or
 an offline area (with a warning if the area is old), with **Back online**.
 
-[![The Field section, page Offline layers](img/screenshots/en/mission-field-offline.png)](img/screenshots/en/mission-field-offline.png)
+[![The Field section, page Offline layers](img/screenshots/en/mission-field-offline-panel.png)](img/screenshots/en/mission-field-offline-panel.png)
 
 ## Preparing an area
 

@@ -51,8 +51,11 @@ SOURCE_LANGUAGE = "en"
 #: QGIS locale of a language, when the language alone is not enough (dates).
 LOCALES = {"fr": "fr_FR", "en": "en_US"}
 
-#: Size of every picture, in pixels.
+#: Size of the pictures of QGIS as a whole, in pixels.
 SIZE = "1280x960"
+
+#: End of the names of the others: the panel or a window alone, at its own size.
+ALONE = ("-panel.png", "-window.png")
 
 #: The invented place: vineyards between the Pic Saint-Loup and the Hortus
 #: (Hérault), in a protected area.
@@ -114,7 +117,7 @@ def to_docs(taken: Path, help_folder: Path = HELP) -> bool:
     for name in names:
         if not (taken / name).is_file():
             wrong.append(f"{name}: not taken")
-        elif png_size(taken / name) != size:
+        elif not name.endswith(ALONE) and png_size(taken / name) != size:
             wrong.append(f"{name}: not {SIZE}")
     if wrong:
         print(f"Nothing copied from {taken}:", *wrong, sep="\n  ")
@@ -175,12 +178,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--qgis", default="qgis", help="QGIS program to start")
     parser.add_argument("--theme", default="", help='QGIS theme, as "Night Mapping"')
     parser.add_argument(
-        "--size", default=SIZE, help=f"size of the pictures, in pixels ({SIZE})"
-    )
-    parser.add_argument(
-        "--panels",
-        action="store_true",
-        help="also the panel alone, at its own size (<name>-panel.png)",
+        "--size", default=SIZE, help=f"size of QGIS, in pixels ({SIZE})"
     )
     parser.add_argument(
         "--scale", type=float, default=1, help="2 for pictures twice as fine"
@@ -266,7 +264,6 @@ def take(args: argparse.Namespace, lang: str) -> bool:
             "theme": args.theme,
             "size": args.size,
             "scale": args.scale,
-            "panels": args.panels,
             "place": args.place,
             "sia": str(args.sia.resolve()) if args.sia else "",
         }

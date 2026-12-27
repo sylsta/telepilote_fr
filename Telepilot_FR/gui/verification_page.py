@@ -375,7 +375,7 @@ class VerificationPage(QWidget):
         )
         self.pdf_button.setEnabled(False)
         # A flight of the log filled in from the checks (gui/flights_page.py).
-        self.log_button = QPushButton(self.tr("Debrief 🙂"))
+        self.log_button = QPushButton(messages.with_smiley(self.tr("Debrief 🙂")))
         self.log_button.setToolTip(
             self.tr(
                 "Add a flight to the flight log, filled in from these checks: "

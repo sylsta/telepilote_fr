@@ -54,7 +54,7 @@ The **⋯** menu: **Name and notes…**, **Duplicate for another day** (the same
 choices, and the same FlyPath plan if any, in a new mission; until it is saved,
 opening another mission asks what to do with it), **Copy to another library…**, **Open the PDF sheet** (see below), **Delete…** (the flights stay in the log).
 
-[![The All missions window, with its filter](img/screenshots/en/missions-list.png)](img/screenshots/en/missions-list.png)
+[![The All missions window, with its filter](img/screenshots/en/missions-list-window.png)](img/screenshots/en/missions-list-window.png)
 
 ### The files kept with a mission
 

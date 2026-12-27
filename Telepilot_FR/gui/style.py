@@ -72,23 +72,38 @@ def error_color(widget) -> QColor:
     return QColor("#ff8a80") if is_dark(widget) else QColor("#b3261e")
 
 
-def muted_color(widget, selected: bool = False) -> QColor:
+def muted_color(widget) -> QColor:
     """Grey of secondary texts (second line of a list row, metadata).
 
     Computed as a mix of the text and background colours rather than taken
     from ``PlaceholderText``, which some styles leave unset (black on dark
     backgrounds).
-
-    :param selected: True for text drawn on the selection highlight.
     """
     palette = widget.palette()
-    if selected:
-        text = palette.color(palette_role("HighlightedText"))
-        back = palette.color(palette_role("Highlight"))
-    else:
-        text = palette.color(palette_role("Text"))
-        back = palette.color(palette_role("Base"))
+    text = palette.color(palette_role("Text"))
+    back = palette.color(palette_role("Base"))
     return mix(text, back, 0.62)
+
+
+def contrast(first: QColor, second: QColor) -> float:
+    """Contrast ratio of two colours, 1 (the same) to 21 (WCAG 2)."""
+
+    def luminance(color: QColor) -> float:
+        parts = [
+            value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+            for value in (color.redF(), color.greenF(), color.blueF())
+        ]
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+    low, high = sorted((luminance(first), luminance(second)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def readable_on(back: QColor, wanted: QColor, other: QColor) -> QColor:
+    """``wanted``, or ``other`` when ``wanted`` can hardly be read on ``back``."""
+    if contrast(wanted, back) >= 3 or contrast(wanted, back) >= contrast(other, back):
+        return wanted
+    return other
 
 
 def mix(first: QColor, second: QColor, ratio: float) -> QColor:

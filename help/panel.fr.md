@@ -38,4 +38,4 @@ documentation, les [Premiers pas](installation.md#premiers-pas), et *À propos d
 limites, sources des données, liens vers le code source) et l'engrenage
 (les réglages). Les deux sont aussi dans *Extensions > Télépilote FR*.
 
-[![La fenêtre À propos de Télépilote FR et ses sources de données](img/screenshots/fr/about.png)](img/screenshots/fr/about.png)
+[![La fenêtre À propos de Télépilote FR et ses sources de données](img/screenshots/fr/about-window.png)](img/screenshots/fr/about-window.png)

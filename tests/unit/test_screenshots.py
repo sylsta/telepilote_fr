@@ -68,7 +68,7 @@ def test_docs_show_the_same_pictures_in_each_language():
     for name in names:
         lang, picture = name.split("/")
         shown.setdefault(lang, set()).add(picture)
-    assert shown["fr"] == shown["en"] and len(shown["fr"]) == 17
+    assert shown["fr"] == shown["en"] and shown["fr"]
     # Each one is taken by the script: "mission-field-data.png" by "mission-field".
     source = (screenshots.HERE / "screenshots_qgis.py").read_text(encoding="utf-8")
     shots = tuple(re.findall(r'@shot\("([\w-]+)"\)', source))

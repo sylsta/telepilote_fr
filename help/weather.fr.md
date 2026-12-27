@@ -60,6 +60,8 @@ gras sur fond orange. Sous le tableau : l'heure de réception de la
 prévision et l'altitude de la maille du modèle, avec un avertissement quand
 la prévision est celle d'un autre lieu (à plus de 10 km).
 
+[![La section Météo : le tableau heure par heure](img/screenshots/fr/mission-weather-panel.png)](img/screenshots/fr/mission-weather-panel.png)
+
 ### Flèches du vent
 
 Sous le tableau, **Flèches du vent** dessine le vent autour du point sur la
@@ -91,7 +93,7 @@ aussitôt, sans nouvelle requête ; **Afficher** redemande la grille
     maille n'y sont pas. La carte montre l'écoulement général autour du
     site, pas le vent en lisière d'un bois ou derrière un bâtiment.
 
-[![La section Météo : le tableau heure par heure, et les flèches du vent sur la carte](img/screenshots/fr/mission-weather.png)](img/screenshots/fr/mission-weather.png)
+[![Les flèches du vent sur la carte, colorées selon la limite des réglages](img/screenshots/fr/mission-weather.png)](img/screenshots/fr/mission-weather.png)
 
 ## AROME par Météo-France
 

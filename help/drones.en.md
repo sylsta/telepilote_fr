@@ -6,7 +6,7 @@ operator number, AlphaTango registration and electronic signalling device.
 The drones are kept in the [libraries](settings.md): those of a team
 library are shared by everyone who uses it.
 
-[![The Drones section of the Team tab, with the details of the drone selected](img/screenshots/en/team-drones.png)](img/screenshots/en/team-drones.png)
+[![The Drones section of the Team tab, with the details of the drone selected](img/screenshots/en/team-drones-panel.png)](img/screenshots/en/team-drones-panel.png)
 
 ## The list
 
@@ -50,7 +50,7 @@ The **▤** button opens the library folder, **⚙** the
 | **Deadlines** | the papers of the drone with their ends of validity: liability insurance, AlphaTango registration (valid 5 years), maintenance, other (see [Remote pilots](pilots.md#the-papers-of-the-drones)); a paper ending within 60 days or out of date is shown in the list |
 | **Notes** | free text (storage, batteries…) |
 
-[![The card of a drone](img/screenshots/en/drone-form.png)](img/screenshots/en/drone-form.png)
+[![The card of a drone](img/screenshots/en/drone-form-window.png)](img/screenshots/en/drone-form-window.png)
 
 ## Reminders
 

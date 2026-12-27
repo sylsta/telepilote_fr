@@ -678,6 +678,12 @@ def info_mark() -> str:
     return INFO_MARK if _has_glyph(INFO_MARK) else INFO_MARK_FALLBACK
 
 
+def with_smiley(text: str) -> str:
+    """``text`` without its last word, a smiley, when no font has it."""
+    words, _space, smiley = text.rpartition(" ")
+    return text if _has_glyph(smiley) or not words else words
+
+
 def _has_glyph(text: str) -> bool:
     """Whether Qt finds a glyph for ``text`` in the font of the application
     or in the ones it falls back on (glyph 0: the empty box)."""

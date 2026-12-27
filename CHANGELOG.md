@@ -27,6 +27,8 @@ Fixed: drones: the date of the last flight is written as the other dates
 Fixed: settings: the page scrolls; it made the options window of QGIS higher than the screen, with its OK button out of sight
 Fixed: weather: in English, the direction of the wind stays on one line in the table of the forecast
 Changed: help: the pages show pictures of the panel, in English and in French
+Fixed: lists: the selected row can be read whatever the theme; it was white on pale blue under KDE when the list had not the focus
+Fixed: checks: no empty box after "Debrief" when no font of the computer has its smiley
 
 ## 0.4.0 - 2026-12-23
 

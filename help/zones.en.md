@@ -6,7 +6,7 @@ points, a height limit and the category of the flights planned there. Each
 zone is a small file of a [library](settings.md), like a drone card: in a
 team library, everyone works on the same sites.
 
-[![The Flight zones tab: the zone selected, its outline and its third-party exclusion on the map](img/screenshots/en/zones.png)](img/screenshots/en/zones.png)
+[![The Flight zones tab: the list of the zones and the details of the one selected](img/screenshots/en/zones-panel.png)](img/screenshots/en/zones-panel.png)
 
 ## Creating a zone
 
@@ -116,6 +116,8 @@ settings are applied, then updated: the style you give its layers is kept.
 **Zoom** moves the map to the zone and puts the group back if it is not
 there.
 
+[![A flight zone on the map: outline, take-off point and third-party exclusion](img/screenshots/en/zones.png)](img/screenshots/en/zones.png)
+
 ### The file of the layers
 
 These three layers read a GeoPackage file,
@@ -201,7 +203,7 @@ owner…).
     have its own rules. The public holidays of Alsace-Moselle and of the
     overseas departments are not counted.
 
-[![The window of the procedures of a flight zone, with their state and their dates](img/screenshots/en/zone-procedures.png)](img/screenshots/en/zone-procedures.png)
+[![The window of the procedures of a flight zone, with their state and their dates](img/screenshots/en/zone-procedures-window.png)](img/screenshots/en/zone-procedures-window.png)
 
 ## Third-party exclusion
 
@@ -246,7 +248,7 @@ the distance at every vertex.
     your operations manual (MANEX) decides. The dialog lists the sources of the
     rings and, in every case, the guide of the specific category.
 
-[![The third-party exclusion window: category, drone, height and the distance found](img/screenshots/en/zone-exclusion.png)](img/screenshots/en/zone-exclusion.png)
+[![The third-party exclusion window: category, drone, height and the distance found](img/screenshots/en/zone-exclusion-window.png)](img/screenshots/en/zone-exclusion-window.png)
 
 ### What crosses it
 

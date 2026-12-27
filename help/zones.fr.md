@@ -7,7 +7,7 @@ vols qui y sont prévus. Chaque zone est un petit fichier d'une
 [bibliothèque](settings.md), comme une fiche drone : dans une bibliothèque
 d'équipe, tout le monde travaille sur les mêmes sites.
 
-[![L'onglet Zones de vol : la zone sélectionnée, son contour et son exclusion des tiers sur la carte](img/screenshots/fr/zones.png)](img/screenshots/fr/zones.png)
+[![L'onglet Zones de vol : la liste des zones et le détail de la zone sélectionnée](img/screenshots/fr/zones-panel.png)](img/screenshots/fr/zones-panel.png)
 
 ## Créer une zone
 
@@ -126,6 +126,8 @@ démarrage de QGIS ni à la validation des réglages, puis mis à jour : le
 style que vous donnez à ses couches est gardé. **Zoomer** amène la
 carte sur la zone et remet le groupe s'il n'y est pas.
 
+[![Une zone de vol sur la carte : contour, point de décollage et exclusion des tiers](img/screenshots/fr/zones.png)](img/screenshots/fr/zones.png)
+
 ### Le fichier des couches
 
 Ces trois couches lisent un fichier GeoPackage,
@@ -216,7 +218,7 @@ du propriétaire…).
     département peut avoir ses propres règles. Les jours fériés
     d'Alsace-Moselle et des départements d'outre-mer ne sont pas comptés.
 
-[![La fenêtre des démarches d'une zone de vol, avec leur état et leurs dates](img/screenshots/fr/zone-procedures.png)](img/screenshots/fr/zone-procedures.png)
+[![La fenêtre des démarches d'une zone de vol, avec leur état et leurs dates](img/screenshots/fr/zone-procedures-window.png)](img/screenshots/fr/zone-procedures-window.png)
 
 ## Exclusion des tiers
 
@@ -262,7 +264,7 @@ vifs iraient au-delà de la distance à chaque sommet.
     les sources des anneaux et, dans tous les cas, le guide de la catégorie
     Spécifique.
 
-[![La fenêtre de l'exclusion des tiers : catégorie, drone, hauteur et distance obtenue](img/screenshots/fr/zone-exclusion.png)](img/screenshots/fr/zone-exclusion.png)
+[![La fenêtre de l'exclusion des tiers : catégorie, drone, hauteur et distance obtenue](img/screenshots/fr/zone-exclusion-window.png)](img/screenshots/fr/zone-exclusion-window.png)
 
 ### Ce qui la traverse
 

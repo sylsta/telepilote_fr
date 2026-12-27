@@ -20,8 +20,8 @@ unreadable) are stored in item data roles by the pages.
 
 from __future__ import annotations
 
-from qgis.PyQt.QtCore import QRect, QSize, Qt
-from qgis.PyQt.QtGui import QFont, QFontMetrics, QIcon
+from qgis.PyQt.QtCore import QPoint, QRect, QSize, Qt
+from qgis.PyQt.QtGui import QColor, QFont, QFontMetrics, QIcon, QImage, QPainter
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -106,9 +106,16 @@ class TwoLineDelegate(QStyledItemDelegate):
         badges = index.data(BADGES_ROLE) or []
 
         palette = view.palette()
-        text_role = "HighlightedText" if selected else "Text"
-        title_color = palette.color(style.palette_role(text_role))
-        sub_color = style.muted_color(view, selected)
+        title_color = palette.color(style.palette_role("Text"))
+        sub_color = style.muted_color(view)
+        if selected:
+            back = self._selection_color(opt, current_style, widget, palette)
+            title_color = style.readable_on(
+                back,
+                palette.color(style.palette_role("HighlightedText")),
+                title_color,
+            )
+            sub_color = style.mix(title_color, back, 0.7)
         if state == STATE_ERROR and not selected:
             title_color = style.error_color(view)
         if state and not selected:
@@ -185,6 +192,27 @@ class TwoLineDelegate(QStyledItemDelegate):
             opt.rect.left(), opt.rect.bottom(), opt.rect.right(), opt.rect.bottom()
         )
         painter.restore()
+
+    @staticmethod
+    def _selection_color(opt, current_style, widget, palette) -> QColor:
+        """Colour the style gives to this selected row, read on a picture.
+
+        The palette does not tell it: Breeze (KDE) draws the selection paler
+        when the list has not the focus, and Windows with its own colour. White
+        text on it could not be read.
+        """
+        alone = QStyleOptionViewItem(opt)
+        alone.rect = QRect(QPoint(0, 0), opt.rect.size())
+        image = QImage(alone.rect.size(), qenum(QImage, "Format.Format_RGB32"))
+        if image.isNull():
+            return palette.color(style.palette_role("Highlight"))
+        image.fill(palette.color(style.palette_role("Base")))
+        painter = QPainter(image)
+        current_style.drawControl(
+            qenum(QStyle, "ControlElement.CE_ItemViewItem"), alone, painter, widget
+        )
+        painter.end()
+        return image.pixelColor(image.width() // 2, image.height() // 2)
 
     @staticmethod
     def _paint_icon(painter, key: str, left: int, middle: int, color):

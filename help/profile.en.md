@@ -51,7 +51,7 @@ is in the PDF sheet of the checks. The area must fit in a rectangle of 25 km².
 4. Click **Compute the profile**. The requests run in the background (the
    progress is in the QGIS task bar).
 
-[![The Profile section: the ground, the drone and the height limit along the flight path](img/screenshots/en/mission-profile.png)](img/screenshots/en/mission-profile.png)
+[![The Profile section: the ground, the drone and the height limit along the flight path](img/screenshots/en/mission-profile-panel.png)](img/screenshots/en/mission-profile-panel.png)
 
 ## What is drawn
 

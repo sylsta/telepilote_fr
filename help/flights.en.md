@@ -11,7 +11,7 @@ sees the same log.
     of the pilots. It does not present it as a regulatory record: what an
     operator must keep depends on its category and its authorisations.
 
-[![The Flight log section of the Team tab](img/screenshots/en/team-flights.png)](img/screenshots/en/team-flights.png)
+[![The Flight log section of the Team tab](img/screenshots/en/team-flights-panel.png)](img/screenshots/en/team-flights-panel.png)
 
 ## Adding a flight
 
