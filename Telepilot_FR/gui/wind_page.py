@@ -362,9 +362,11 @@ class WindPage(QWidget):
         # The values share the width left by the hour: no column is out of
         # sight in a narrow panel.
         header.setSectionResizeMode(qenum(QHeaderView, "ResizeMode.Stretch"))
-        header.setSectionResizeMode(
-            0, qenum(QHeaderView, "ResizeMode.ResizeToContents")
-        )
+        # The hour and the direction ("↘ WNW") on one line.
+        for column in (0, 5):
+            header.setSectionResizeMode(
+                column, qenum(QHeaderView, "ResizeMode.ResizeToContents")
+            )
         header.setMinimumSectionSize(30)
         self.table.setToolTip(self.tr("Speeds in km/h, local time of the point"))
         # Eight columns in a narrow panel: a slightly smaller text.

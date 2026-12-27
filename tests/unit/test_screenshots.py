@@ -6,6 +6,7 @@ import json
 
 import pytest
 import qgis_profile as qp
+
 import screenshots
 
 
@@ -20,10 +21,23 @@ def test_profile_is_apart_and_holds_a_copy(tmp_path):
         assert "first_steps_seen=true" in settings
 
 
+def test_every_language_of_the_plugin(tmp_path):
+    package = qp.find_plugin_package(screenshots.HERE.parent)
+    assert screenshots.parse_args([]).lang == screenshots.languages(package)
+    assert screenshots.parse_args([]).size == [1280, 960]
+    # A language added to the plugin comes by itself, once compiled.
+    folder = tmp_path / "resources" / "i18n"
+    folder.mkdir(parents=True)
+    for name in ("telepilote_fr_fr.ts", "telepilote_fr_es.ts", "telepilote_fr_fr.qm"):
+        (folder / name).touch()
+    assert screenshots.languages(tmp_path) == ["en", "es", "fr"]
+    assert screenshots.not_compiled(tmp_path, ["en", "es", "fr"]) == ["es"]
+
+
 def test_command_uses_the_profile(tmp_path):
     args = screenshots.parse_args(["--qgis", "qgis4", "--hidden", "--scale", "2"])
     line = screenshots.command(args, tmp_path)
-    assert line[0] == "xvfb-run" and "3100x2000x24" in line[3]
+    assert line[0] == "xvfb-run" and "2660x2020x24" in line[3]
     assert line[line.index("--profiles-path") + 1] == str(tmp_path)
     assert line[line.index("--profile") + 1] == "screenshots"
 

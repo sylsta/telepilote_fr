@@ -39,6 +39,13 @@ def test_preferences_roundtrip(qgis_app, personal_root, tmp_path):
     assert preferences.user_name() == preferences.system_user_name()
 
 
+def test_settings_page_fits_a_small_screen(qgis_app, personal_root):
+    # The options dialog of QGIS is at least as high as its tallest page.
+    page = SettingsPage()
+    assert page.minimumSizeHint().height() < 400
+    destroy(page)
+
+
 def test_settings_page_writes_identity(qgis_app, personal_root, tmp_path):
     team = tmp_path / "Team"
     team.mkdir()

@@ -1,7 +1,7 @@
 # Screenshots
 
-`make screenshots` photographs the panel in QGIS, in French and in English,
-for the documentation, plugins.qgis.org or a talk. Nothing is to click:
+`make screenshots` photographs the panel in QGIS, in every language of the
+plugin, for the documentation, plugins.qgis.org or a talk. Nothing is to click:
 QGIS starts, the pictures are taken one after the other, QGIS closes.
 
 ```bash
@@ -9,9 +9,18 @@ make screenshots
 make screenshots SCREENSHOTS_ARGS="--lang fr --only mission zones"
 ```
 
-The pictures go to `screenshots/fr/` and `screenshots/en/`, a folder that Git
-ignores: copy those you keep to `help/img/`. A picture taken again replaces
+The pictures go to `screenshots/`, one sub-folder per language (`en`, `fr`…),
+a folder that Git ignores: copy those you keep to `help/img/`. A picture taken again replaces
 the previous one.
+
+Each language has the same 17 pictures, all of 1280 × 960 pixels: the whole
+QGIS window with a tab of the panel, or a window of the plugin over QGIS. The
+size is exact on every screen, even one that has two pixels per point. QGIS
+must fit on the screen: on a smaller one, use `--hidden` (Linux) or `--size`.
+
+The languages are read from `resources/i18n`: English, and each `.ts` file.
+A translation added to the plugin is photographed without changing the
+script, once compiled (`make screenshots` does it).
 
 ## What is shown
 
@@ -34,13 +43,14 @@ kept next to the pictures.
 
 | Option | Effect |
 | --- | --- |
-| `--lang fr en` | languages (both by default) |
+| `--lang fr en` | some languages only (all by default) |
 | `--only WORD…` | the pictures whose name contains one of these words |
 | `--out FOLDER` | another folder |
 | `--qgis PROGRAM` | another QGIS, such as `qgis4` or the path of `qgis-bin.exe` |
 | `--theme "Night Mapping"` | a theme of QGIS |
-| `--size 1500x950` | size of the QGIS window |
-| `--scale 2` | pictures twice as fine |
+| `--size 1600x1200` | another size than 1280x960 |
+| `--panels` | also the panel alone, at its own size (`<name>-panel.png`) |
+| `--scale 2` | pictures twice as fine (2560 × 1920) |
 | `--place 3.84,43.79` | longitude and latitude of the invented zone |
 | `--sia FILE` | UAS zones of the SIA to import (ZIP or JSON): without them, the first check says that none is imported |
 | `--hidden` | in a virtual screen, to go on working (Linux, `xvfb-run`) |
@@ -49,5 +59,5 @@ kept next to the pictures.
 
 In `scripts/screenshots_qgis.py`, add to the `Studio` class a method marked
 `@shot("name")` that brings the panel to the wanted state, then calls
-`self.window(page)` (the whole QGIS), `self.panel(page)` (the panel alone) or
-`self.dialog(opening)` (a window, closed without saving).
+`self.window(page)` (QGIS, the panel on this page) or `self.dialog(opening)`
+(a window over QGIS, closed without saving).

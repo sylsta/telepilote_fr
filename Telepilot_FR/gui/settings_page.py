@@ -25,7 +25,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from qgis.gui import QgsOptionsPageWidget, QgsOptionsWidgetFactory, QgsPasswordLineEdit
+from qgis.gui import (
+    QgsOptionsPageWidget,
+    QgsOptionsWidgetFactory,
+    QgsPasswordLineEdit,
+    QgsScrollArea,
+)
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QBrush
 from qgis.PyQt.QtWidgets import (
@@ -34,6 +39,7 @@ from qgis.PyQt.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFormLayout,
+    QFrame,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
@@ -47,6 +53,7 @@ from qgis.PyQt.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
+    QWidget,
 )
 
 from Telepilot_FR.__about__ import __title__, __uri_documentation__
@@ -110,7 +117,7 @@ class SettingsPage(QgsOptionsPageWidget):
         """Create the three groups of settings."""
         # --- Libraries -------------------------------------------------
         libraries_box = QGroupBox(self.tr("Libraries"))
-        intro = style.help_label(
+        intro = style.WrappedHelpLabel(
             self.tr(
                 "The missions, flight zones, drones, flights and pilots are stored "
                 "in libraries. The personal library is in your QGIS profile. A team "
@@ -206,7 +213,7 @@ class SettingsPage(QgsOptionsPageWidget):
         self.user_edit.setPlaceholderText(preferences.system_user_name())
         # The explanation goes below the field, left-aligned and grey: in
         # a form row of its own it was indented and centred oddly.
-        user_help = style.help_label(
+        user_help = style.WrappedHelpLabel(
             self.tr(
                 'Written as "modified by" in the files you save, so that '
                 "your colleagues know who changed what. Leave empty to use "
@@ -232,7 +239,7 @@ class SettingsPage(QgsOptionsPageWidget):
         offline_form = QFormLayout()
         offline_form.addRow(self.tr("Ask to confirm above"), self.offline_warn_spin)
         offline_form.addRow(self.tr("Refuse above"), self.offline_max_spin)
-        offline_help = style.help_label(
+        offline_help = style.WrappedHelpLabel(
             self.tr(
                 "Estimated volume of the layers downloaded for an area. The "
                 "aerial photographs weigh the most: shrink the area rather "
@@ -257,7 +264,7 @@ class SettingsPage(QgsOptionsPageWidget):
         download_form = QFormLayout()
         download_form.addRow(self.tr("Ask to confirm above"), self.download_warn_spin)
         download_form.addRow(self.tr("Refuse above"), self.download_max_spin)
-        download_help = style.help_label(
+        download_help = style.WrappedHelpLabel(
             self.tr(
                 "Estimated volume of a download of data to keep (Mission tab). "
                 "A LiDAR HD tile of 1 km² weighs about 16 MB per model."
@@ -333,7 +340,7 @@ class SettingsPage(QgsOptionsPageWidget):
         )
         map_form = QFormLayout()
         map_form.addRow(self.tr("Their files"), self.map_location_combo)
-        map_help = style.help_label(
+        map_help = style.WrappedHelpLabel(
             self.tr(
                 "These layers are GeoPackage files, read-only, rewritten from "
                 "the libraries. Next to the project, the project can be shared "
@@ -347,7 +354,11 @@ class SettingsPage(QgsOptionsPageWidget):
 
         weather_box = self._weather_box()
 
-        layout = QVBoxLayout(self)
+        # In a scroll area: the options dialog of QGIS is as high as its tallest
+        # page, and did not fit on a screen 1080 pixels high. That of QGIS
+        # does not change a number the mouse passes over while scrolling.
+        content = QWidget()
+        layout = QVBoxLayout(content)
         layout.addWidget(libraries_box, 1)
         layout.addWidget(user_box)
         layout.addWidget(map_box)
@@ -357,6 +368,13 @@ class SettingsPage(QgsOptionsPageWidget):
         layout.addWidget(contour_box)
         layout.addWidget(weather_box)
         layout.addStretch()
+        area = QgsScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(qenum(QFrame, "Shape.NoFrame"))
+        area.setWidget(content)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(area)
 
         self.add_button.clicked.connect(lambda: self.add_library())
         self.add_nextcloud_button.clicked.connect(self.add_from_nextcloud)

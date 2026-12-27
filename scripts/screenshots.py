@@ -3,7 +3,8 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """Take the screenshots of Télépilote FR in QGIS (``make screenshots``).
 
-QGIS is started once per language on a *throw-away profile*, with this
+QGIS is started once per language of the plugin (every translation found in
+``resources/i18n``, and English) on a *throw-away profile*, with this
 working tree and an invented team (drones, pilots, zone, missions, flights).
 The everyday profiles, their libraries and their API keys are neither read
 nor shown. The pictures are taken by ``screenshots_qgis.py``, which runs
@@ -14,7 +15,7 @@ from the real services, on the day the pictures are taken.
 
 Examples::
 
-    python3 scripts/screenshots.py                     # French and English
+    python3 scripts/screenshots.py                     # every language
     python3 scripts/screenshots.py --lang fr --only mission weather
     python3 scripts/screenshots.py --hidden            # in a hidden screen
     python3 scripts/screenshots.py --theme "Night Mapping" --scale 2
@@ -41,8 +42,14 @@ import qgis_profile  # noqa: E402 - next to this file
 #: Name of the profile in the temporary folder.
 PROFILE = "screenshots"
 
-#: QGIS locale of each language of the plugin.
+#: Language of the source texts: it has no translation file.
+SOURCE_LANGUAGE = "en"
+
+#: QGIS locale of a language, when the language alone is not enough (dates).
 LOCALES = {"fr": "fr_FR", "en": "en_US"}
+
+#: Size of every picture, in pixels.
+SIZE = "1280x960"
 
 #: The invented place: vineyards between the Pic Saint-Loup and the Hortus
 #: (Hérault), in a protected area.
@@ -53,14 +60,38 @@ VARIABLE = "TELEPILOTE_FR_SCREENSHOTS"
 REPORT = "report.json"
 
 
+def languages(package: Path) -> list[str]:
+    """Languages of the plugin: English and each ``<name>_<language>.ts``.
+
+    A translation added to the plugin is photographed without any change here.
+    """
+    files = package.glob("resources/i18n/*.ts")
+    return sorted({SOURCE_LANGUAGE, *(file.stem.rsplit("_", 1)[1] for file in files)})
+
+
+def not_compiled(package: Path, asked: list[str]) -> list[str]:
+    """Languages asked whose ``.qm`` file is missing: they would be English."""
+    folder = package / "resources" / "i18n"
+    return [
+        lang
+        for lang in asked
+        if lang != SOURCE_LANGUAGE and not list(folder.glob(f"*_{lang}.qm"))
+    ]
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     """Read the command line."""
     parser = argparse.ArgumentParser(
         description="Take the screenshots of Télépilote FR in QGIS, on a "
         "throw-away profile with an invented team."
     )
+    known = languages(qgis_profile.find_plugin_package(HERE.parent))
     parser.add_argument(
-        "--lang", nargs="+", choices=sorted(LOCALES), default=["fr", "en"]
+        "--lang",
+        nargs="+",
+        choices=known,
+        default=known,
+        help="languages (all those of the plugin by default)",
     )
     parser.add_argument(
         "--out",
@@ -78,7 +109,12 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--qgis", default="qgis", help="QGIS program to start")
     parser.add_argument("--theme", default="", help='QGIS theme, as "Night Mapping"')
     parser.add_argument(
-        "--size", default="1500x950", help="size of the QGIS window, in pixels"
+        "--size", default=SIZE, help=f"size of the pictures, in pixels ({SIZE})"
+    )
+    parser.add_argument(
+        "--panels",
+        action="store_true",
+        help="also the panel alone, at its own size (<name>-panel.png)",
     )
     parser.add_argument(
         "--scale", type=float, default=1, help="2 for pictures twice as fine"
@@ -104,7 +140,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         if len(args.size) != 2 or len(args.place) != 2:
             raise ValueError
     except ValueError:
-        parser.error("--size is like 1500x950, --place like 3.84,43.79")
+        parser.error("--size is like 1280x960, --place like 3.84,43.79")
     if args.sia and not args.sia.is_file():
         parser.error(f"no such file: {args.sia}")
     return args
@@ -153,7 +189,7 @@ def take(args: argparse.Namespace, lang: str) -> bool:
     report.unlink(missing_ok=True)
     base = Path(tempfile.mkdtemp(prefix="telepilote-screenshots-"))
     try:
-        profile = make_profile(base, LOCALES[lang])
+        profile = make_profile(base, LOCALES.get(lang, lang))
         order = {
             "profile": str(profile),
             "team": str(base / "Nextcloud" / "Drones"),
@@ -163,6 +199,8 @@ def take(args: argparse.Namespace, lang: str) -> bool:
             "only": args.only,
             "theme": args.theme,
             "size": args.size,
+            "scale": args.scale,
+            "panels": args.panels,
             "place": args.place,
             "sia": str(args.sia.resolve()) if args.sia else "",
         }
@@ -216,8 +254,9 @@ def main(argv: list[str] | None = None) -> int:
     """Take the pictures of every language asked."""
     args = parse_args(argv)
     package = qgis_profile.find_plugin_package(HERE.parent)
-    if "fr" in args.lang and not list(package.glob("resources/i18n/*.qm")):
-        sys.exit('No translation compiled: run "make i18n-compile" first.')
+    missing = not_compiled(package, args.lang)
+    if missing:
+        sys.exit(f'Not compiled: {", ".join(missing)}. Run "make i18n-compile" first.')
     results = [take(args, lang) for lang in args.lang]
     return 0 if all(results) else 1
 

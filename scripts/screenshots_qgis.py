@@ -8,8 +8,9 @@ than the throw-away one made for it.
 
 Each picture is a method of :class:`Studio` registered with ``@shot``: to add
 one, write a method that brings the panel to the wanted state and calls
-``window``, ``panel`` or ``dialog``. A picture that fails is reported and does
-not stop the next ones.
+``window`` or ``dialog``. Every picture has the size asked, to the pixel: a
+window of the plugin is shown over QGIS. A picture that fails is reported and
+does not stop the next ones.
 """
 
 import json
@@ -31,7 +32,8 @@ from qgis.core import (
     QgsRectangle,
     QgsVectorLayer,
 )
-from qgis.PyQt.QtCore import Qt, QTimer
+from qgis.PyQt.QtCore import QPoint, QRect, QSize, Qt, QTimer
+from qgis.PyQt.QtGui import QColor, QImage, QPainter, QPalette
 from qgis.PyQt.QtWidgets import QApplication, QDialog, QDockWidget, QScrollArea
 from qgis.utils import iface, plugins
 
@@ -39,6 +41,11 @@ ORDER = json.loads(os.environ.get("TELEPILOTE_FR_SCREENSHOTS", "{}"))
 
 #: Seconds left to a service before the picture is taken as it is.
 WAIT = 120
+
+#: Around a window of the plugin shown over QGIS, in pixels: the margin left to
+#: QGIS, and the height of the title drawn (that of the system is not ours).
+MARGIN = 24
+TITLE = 30
 
 #: The pictures, in order: (name, method name).
 SHOTS = []
@@ -63,7 +70,7 @@ def pump(seconds=0.3):
 
 
 def text(french, english):
-    """The invented names, in the language of the pictures."""
+    """The invented names: French, or English for every other language."""
     return french if ORDER["lang"] == "fr" else english
 
 
@@ -86,11 +93,67 @@ class Studio:
     # ------------------------------------------------------------------
     # Camera
     # ------------------------------------------------------------------
-    def save(self, widget, suffix=""):
-        """Write the picture of ``widget`` under the current name."""
+    def photograph(self, widget):
+        """The picture of ``widget``: one pixel per point (times --scale), even
+        on a screen that has two (macOS, Windows at 150 %)."""
+        scale = ORDER["scale"]
+        size = widget.size() * scale
+        image = QImage(size, QImage.Format.Format_RGB32)
+        image.setDevicePixelRatio(scale)
+        image.fill(widget.palette().color(QPalette.ColorRole.Window))
+        widget.render(image)
+        return image
+
+    def hold_size(self):
+        """Give QGIS the size asked: a dock that grew may have changed it."""
+        size = QSize(*ORDER["size"])
+        self.main.setFixedSize(size)
+        pump()
+        if self.main.size() != size:
+            got = self.main.size()
+            raise RuntimeError(
+                f"QGIS is {got.width()}x{got.height()}: screen too small? (--hidden)"
+            )
+
+    def over_qgis(self, window):
+        """``window`` in the middle of the QGIS window, with its title."""
+        image = self.photograph(self.main)
+        inside = self.photograph(window)
+        width, height = window.width(), window.height()
+        left = (self.main.width() - width) // 2
+        top = (self.main.height() - height - TITLE) // 2
+        frame = QRect(left, top, width, height + TITLE)
+        colors = window.palette()
+        painter = QPainter(image)
+        painter.fillRect(self.main.rect(), QColor(0, 0, 0, 70))
+        painter.fillRect(frame.adjusted(-1, -1, 1, 1), QColor(0, 0, 0, 140))
+        painter.fillRect(frame, colors.color(QPalette.ColorRole.Window).darker(112))
+        painter.setPen(colors.color(QPalette.ColorRole.WindowText))
+        painter.setFont(window.font())
+        painter.drawText(
+            QRect(left, top, width, TITLE),
+            Qt.AlignmentFlag.AlignCenter,
+            window.windowTitle(),
+        )
+        painter.drawImage(QPoint(left, top + TITLE), inside)
+        painter.end()
+        return image
+
+    def fit(self, window, size=None):
+        """Keep ``window`` inside the picture."""
+        room = QSize(
+            self.main.width() - 2 * MARGIN, self.main.height() - 2 * MARGIN - TITLE
+        )
+        wanted = (QSize(*size) if size else window.size()).boundedTo(room)
+        window.resize(wanted)
+        pump(1)
+        if window.width() > room.width() or window.height() > room.height():
+            self.note(f"window larger than the picture: {window.windowTitle()}")
+
+    def save(self, image, suffix=""):
+        """Write ``image`` under the current name."""
         name = f"{self.current}{suffix}.png"
-        pixmap = widget.grab()
-        if pixmap.isNull() or not pixmap.save(str(self.out / name)):
+        if image.isNull() or not image.save(str(self.out / name)):
             raise OSError(f"cannot write {name}")
         self.taken.append(name)
         self.write_report()
@@ -106,24 +169,23 @@ class Studio:
         pump()
 
     def window(self, page, suffix=""):
-        """The whole QGIS window, the panel on ``page``."""
+        """QGIS, the panel on ``page``; with --panels, the panel alone too."""
         self.dock.show_page(page)
+        self.hold_size()
         self.canvas.refresh()
         self.settle()
-        self.save(self.main, suffix)
-
-    def panel(self, page, suffix=""):
-        """The panel alone, on ``page``."""
-        self.dock.show_page(page)
-        self.settle()
-        self.save(self.dock.widget(), suffix)
+        self.save(self.photograph(self.main), suffix)
+        if ORDER["panels"]:
+            self.save(self.photograph(self.dock.widget()), f"{suffix}-panel")
 
     def dialog(self, opening, suffix="", size=None):
-        """The window opened by ``opening``, closed without saving.
+        """The window opened by ``opening`` over QGIS, closed without saving.
 
         Most windows are modal: ``opening`` only returns once they are
         closed, so that a timer takes the picture meanwhile.
         """
+        self.hold_size()
+        self.settle()
         problem, seen = [], []
 
         def look():
@@ -132,10 +194,8 @@ class Studio:
                 return
             seen.append(window)
             try:
-                if size:
-                    window.resize(*size)
-                pump(1)
-                self.save(window, suffix)
+                self.fit(window, size)
+                self.save(self.over_qgis(window), suffix)
             except Exception as exc:  # noqa: BLE001 - said by the caller
                 problem.append(exc)
             finally:
@@ -431,7 +491,7 @@ class Studio:
             QgsApplication.setUITheme(ORDER["theme"])
         iface.newProject(False)
         self.main.showNormal()
-        self.main.resize(*ORDER["size"])
+        self.hold_size()
         for dock in self.main.findChildren(QDockWidget):
             dock.setVisible(dock is self.dock or dock.objectName() == "Layers")
         self.dock.show()
@@ -441,7 +501,7 @@ class Studio:
         pump(1)
         self.main.resizeDocks(
             [layers, self.dock],
-            [round(width * 0.18), round(width * 0.36)],
+            [round(width * 0.21), round(width * 0.36)],
             Qt.Orientation.Horizontal,
         )
         self.write_team()
@@ -493,7 +553,7 @@ class Studio:
         page = self.plugin.layers_page
         for index in range(2):  # regulation, protected areas
             page.tree.topLevelItem(index).setExpanded(True)
-        self.panel(page)
+        self.window(page)
 
     @shot("zones")
     def zones(self):
@@ -501,7 +561,6 @@ class Studio:
         page.select_zone(self.zone.id)
         page.zoom_to_selected()
         self.window(page)
-        self.panel(page, "-panel")
 
     @shot("zone-exclusion")
     def zone_exclusion(self):
@@ -521,14 +580,13 @@ class Studio:
         if page.checks.report is not None and page.checks.report.unanswered:
             self.note("the services did not answer")
         self.window(page)
-        self.panel(page, "-panel")
 
     @shot("mission-field")
     def mission_field(self):
         page = self.section("field")
         for name, section in (("-offline", page.offline), ("-data", page.data)):
             page.field.show_page(section)
-            self.panel(page, name)
+            self.window(page, name)
 
     @shot("mission-profile")
     def mission_profile(self):
@@ -547,7 +605,6 @@ class Studio:
             if isinstance(area, QScrollArea):
                 area.ensureWidgetVisible(page.profile.chart)
         self.window(page)
-        self.panel(page, "-panel")
 
     @shot("mission-weather")
     def mission_weather(self):
@@ -556,7 +613,6 @@ class Studio:
         self.wait(lambda: not page.wind._busy, "forecast")
         if page.wind.forecast is None:
             self.note("no forecast")
-        self.panel(page, "-panel")
         if page.wind.make_forecast_map():
             self.wait(lambda: not page.wind._grid_busy, "wind map")
             self.frame(2500)
@@ -582,7 +638,7 @@ class Studio:
                 first = tree.topLevelItem(0)
                 if first is not None:
                     tree.setCurrentItem(first.child(0) or first)
-            self.panel(tab, name)
+            self.window(tab, name)
 
     @shot("drone-form")
     def drone_form(self):
@@ -593,8 +649,9 @@ class Studio:
     def first_steps(self):
         self.plugin.show_first_steps()
         window = self.plugin.first_steps
-        pump(1)
-        self.save(window)
+        self.hold_size()
+        self.fit(window)
+        self.save(self.over_qgis(window))
         window.close()
 
     @shot("settings")
