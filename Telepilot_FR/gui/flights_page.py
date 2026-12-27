@@ -971,7 +971,7 @@ class FlightLogPage(QWidget):
             return None
         own = self.totals.get(drone.id, flight_log.Totals()).flights
         badge = messages.flights_text(totals)
-        last = flight_log.flight_name(totals.last)
+        last = _start_text(Flight(name="", start=totals.last))
         return DroneAnnotation(
             badge=badge,
             lines=[self.tr("Flight log: {}; last flight {}.").format(badge, last)],

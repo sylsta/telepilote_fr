@@ -348,6 +348,10 @@ class MissionHeader(QWidget):
 
         :return: False if the drone is not in the libraries.
         """
+        if drone_id and self._drone_index(drone_id) < 0:
+            # Lists read when the tab is shown: not yet, when the mission is
+            # opened from the Flight zones tab just after QGIS started.
+            self.refresh()
         for widget in (self.day_edit, self.drone_combo, self.pilot_combo):
             widget.blockSignals(True)
         self.day_edit.setDate(QDate(day.year, day.month, day.day))

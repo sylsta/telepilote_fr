@@ -21,7 +21,8 @@ VERSION      := $(shell sed -n 's/^version=//p' $(PLUGIN)/metadata.txt)
 PY_SOURCES   := $(shell find $(PLUGIN) -name '*.py' -not -path '*/__pycache__/*')
 
 .PHONY: help install-dev lint format test test-qgis i18n-update i18n-compile i18n-reset \
-        changelog docs docs-serve zip upload deploy dev profile clean
+        changelog docs docs-serve zip upload deploy dev profile \
+        screenshots clean
 
 help:
 	@echo "install-dev   install development tools and pre-commit hooks"
@@ -40,6 +41,7 @@ help:
 	@echo "deploy        unzip the plugin into QGIS_PLUGINS"
 	@echo "dev           compile the translations and link the sources into QGIS_PLUGINS"
 	@echo "profile       create a lean QGIS profile \"telepilote\" linked to the sources"
+	@echo "screenshots   photograph the panel in QGIS, into screenshots/"
 
 install-dev:
 	$(PYTHON) -m pip install -r requirements/development.txt
@@ -138,6 +140,13 @@ dev: i18n-compile
 PROFILE_ARGS ?=
 profile: i18n-compile
 	$(PYTHON) scripts/qgis_profile.py --dev "$(CURDIR)" $(PROFILE_ARGS)
+
+# Pictures of the panel (scripts/screenshots.py): QGIS starts on a throw-away
+# profile with an invented team, once per language. Needs the network.
+#   make screenshots SCREENSHOTS_ARGS="--lang fr --only mission --hidden"
+SCREENSHOTS_ARGS ?=
+screenshots: i18n-compile
+	$(PYTHON) scripts/screenshots.py $(SCREENSHOTS_ARGS)
 
 clean:
 	rm -rf build dist site .pytest_cache .ruff_cache

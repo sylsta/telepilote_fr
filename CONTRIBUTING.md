@@ -25,7 +25,7 @@ The layout follows the Oslandia QGIS plugin template, as in
 | `tests/unit/` | tests that run without QGIS |
 | `tests/qgis/` | tests that need QGIS (real Qt widgets) |
 | `help/` | documentation sources (MkDocs) |
-| `scripts/` | release helpers, test profile (`qgis_profile.py`) |
+| `scripts/` | release helpers, test profile (`qgis_profile.py`), screenshots (`screenshots.py`) |
 | `requirements/` | Python requirements of the tooling |
 
 ## Development setup

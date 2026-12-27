@@ -22,6 +22,8 @@ Fixed: data to keep: a point cloud whose download was cut was kept as a whole on
 Fixed: offline layers: a map downloaded with holes was announced as whole
 Fixed: flight zones: the edition of an outline could no longer be ended after another project was opened
 Fixed: weather: the past hours of a forecast kept from earlier could still be shown on Windows
+Fixed: missions: opened from the Flight zones tab just after QGIS started, a mission came without its drone, said missing from the libraries
+Fixed: drones: the date of the last flight is written as the other dates
 
 ## 0.4.0 - 2026-12-23
 

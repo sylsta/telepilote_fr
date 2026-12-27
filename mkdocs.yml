@@ -85,6 +85,7 @@ plugins:
             Publishing: Publication
             New version: Nouvelle version
             Test profile: Profil de test
+            Screenshots: Captures d'écran
             Interface for other plugins: Interface pour les autres extensions
 
 nav:
@@ -112,6 +113,7 @@ nav:
       - New version: development/releasing.md
       - Publishing: development/publishing.md
       - Test profile: development/test-profile.md
+      - Screenshots: development/screenshots.md
       - Interface for other plugins: development/api.md
 
 markdown_extensions:

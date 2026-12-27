@@ -190,3 +190,14 @@ def test_drone_without_class_under_250_g(qgis_app):
     day = date(2026, 12, 26)
     assert team_issues(light, "Zoé", "A1", day, pilots) == []
     assert team_issues(heavy, "Zoé", "A3", day, pilots)
+
+
+def test_mission_opened_before_the_tab_was_shown(make, team):
+    """From the Flight zones tab, just after QGIS started: the mission came
+    without its drone, said missing from the libraries."""
+    header = make()
+    drone = Drone(name="Added meanwhile", class_mark="C2", mass_g=900)
+    team[0].append((drone, None))
+    assert header.set_choices(date(2026, 12, 29), "A2", drone.id, "Zoé")
+    assert header.drone().name == "Added meanwhile"
+    assert not header.set_choices(date(2026, 12, 29), "A2", "unknown", "Zoé")

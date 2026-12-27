@@ -14,6 +14,7 @@ htmlcov/
 build/
 dist/
 site/
+/screenshots/
 *.zip
 
 # Compiled translations are produced at packaging time (make i18n-compile)

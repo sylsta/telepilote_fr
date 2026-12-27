@@ -10,7 +10,7 @@ from Telepilot_FR.core import annotators, checks
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.flight import Flight
 from Telepilot_FR.core.flight_details import FlightDetail
-from Telepilot_FR.gui import flights_page
+from Telepilot_FR.gui import flights_page, messages
 from Telepilot_FR.gui.flights_page import FlightDialog, FlightLogPage
 from Telepilot_FR.gui.list_view import SUBTITLE_ROLE
 from Telepilot_FR.toolbelt import preferences
@@ -48,7 +48,9 @@ def _page(personal_root, project, mavic, form=None):
     )
 
 
-def test_log_flights_totals_and_filters(qgis_app, personal_root, project, tmp_path):
+def test_log_flights_totals_and_filters(
+    qgis_app, personal_root, project, tmp_path, monkeypatch
+):
     mavic = Drone(name="Mavic", class_mark="C2")
     page = _page(personal_root, project, mavic, Form(duration_min=25))
     try:
@@ -78,6 +80,11 @@ def test_log_flights_totals_and_filters(qgis_app, personal_root, project, tmp_pa
         assert (totals.flights, totals.minutes) == (1, 25)
         annotation = page.annotation(mavic)
         assert annotation.badge == "1 flight(s), 0.4 h"
+        # The last flight is written as the other dates of the panel (in
+        # French: 20/12/2026), not as in the names of the flights.
+        with monkeypatch.context() as patch:
+            patch.setattr(messages, "time_text", lambda moment: f"<{moment.day}>")
+            assert "last flight <20>." in page.annotation(mavic).lines[0]
         assert "1 flight(s)" in annotation.delete_warning
         assert page.annotation(Drone(name="Other")) is None
         # Filters: one drone, one pilot.

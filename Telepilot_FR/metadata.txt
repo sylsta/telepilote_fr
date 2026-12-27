@@ -95,6 +95,8 @@ changelog=
         - offline layers: a map downloaded with holes was announced as whole
         - flight zones: the edition of an outline could no longer be ended after another project was opened
         - weather: the past hours of a forecast kept from earlier could still be shown on Windows
+        - missions: opened from the Flight zones tab just after QGIS started, a mission came without its drone, said missing from the libraries
+        - drones: the date of the last flight is written as the other dates
     0.4.0 (2026-12-23)
         Added:
         - missions keep their files next to them, for the team and the other computers: the PDF sheet of the checks, and the DJI mission file with FlyPath Plus
