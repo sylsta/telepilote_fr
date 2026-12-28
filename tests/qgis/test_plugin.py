@@ -20,7 +20,7 @@ from Telepilot_FR.Telepilot_FR_main import (
     KEY_DOCK_PLACED,
     TelepiloteFrPlugin,
 )
-from Telepilot_FR.toolbelt import preferences
+from Telepilot_FR.toolbelt import preferences, shared_toolbar
 from Telepilot_FR.toolbelt.compat import qenum
 
 
@@ -162,9 +162,11 @@ def test_menu_toolbar_and_unload(iface):
         "First steps…",
         "About Télépilote FR…",
     ]
-    assert plugin.action_show in iface.toolbar_actions
+    bar = shared_toolbar.find_toolbar(iface)
+    assert bar.actions() == [plugin.action_show]
     plugin.unload()
-    assert iface.toolbar_actions == []
+    # The last button gone, the shared toolbar goes too.
+    assert shared_toolbar.find_toolbar(iface) is None
     assert submenu.menu().actions() == []
     assert plugin.dock is None
 

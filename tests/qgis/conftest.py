@@ -91,6 +91,9 @@ class FakeIface(QObject):
     def removeToolBarIcon(self, action):  # noqa: N802
         self.toolbar_actions.remove(action)
 
+    def addToolBar(self, title):  # noqa: N802
+        return self.window.addToolBar(title)
+
     def addDockWidget(self, area, dock):  # noqa: N802
         self.window.addDockWidget(area, dock)
 

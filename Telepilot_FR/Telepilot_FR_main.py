@@ -79,7 +79,7 @@ from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from Telepilot_FR.gui.source_indicators import SourceIndicators
 from Telepilot_FR.gui.zone_page import ZonePage
 from Telepilot_FR.gui.zones_page import ZonesPage
-from Telepilot_FR.toolbelt import preferences
+from Telepilot_FR.toolbelt import preferences, shared_toolbar
 from Telepilot_FR.toolbelt.compat import QAction, qenum
 from Telepilot_FR.toolbelt.events import events
 from Telepilot_FR.toolbelt.log_handler import INFO, WARNING, PlgLogger, bar_text
@@ -349,7 +349,10 @@ class TelepiloteFrPlugin:
         for action in self._actions:
             self.iface.addPluginToMenu(__title__, action)
         self._set_plugin_menu_icon(icon)
-        self.iface.addToolBarIcon(self.action_show)
+        # The "Drones" toolbar, shared with FlyPath Plus.
+        shared_toolbar.add_action(
+            self.iface, self.action_show, shared_toolbar.RANK_TELEPILOTE
+        )
 
         # Settings page in Settings > Options > Télépilote FR.
         self.settings_factory = SettingsPageFactory(on_apply=self._settings_applied)
@@ -415,7 +418,7 @@ class TelepiloteFrPlugin:
             )
         for action in self._actions:
             self.iface.removePluginMenu(__title__, action)
-        self.iface.removeToolBarIcon(self.action_show)
+        shared_toolbar.remove_action(self.iface, self.action_show)
         self._actions = []
         if self.dock is not None:
             self.iface.removeDockWidget(self.dock)
