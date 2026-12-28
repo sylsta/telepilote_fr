@@ -18,7 +18,7 @@ deprecated=False
 hasProcessingProvider=no
 server=False
 
-tags=drone,verification,vérification,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning,télépilote,drone pilot,uas zones,zones géographiques uas,restrictions drones,flight preparation,préparation de vol,protected areas,espaces protégés,offline,hors ligne,zicad,sia,géoplateforme,flypath,ed-269,natura 2000,airspace,gnss,drone inventory,nextcloud,géovigilance,wind,vent,lidar,lidar hd,rge alti,bd topo,download,téléchargement
+tags=drone,verification,vérification,uav,uas,france,remote pilot,regulation,geovigilance,rtk,cadastre,geodesy,flight planning,télépilote,drone pilot,uas zones,zones géographiques uas,restrictions drones,flight preparation,préparation de vol,protected areas,espaces protégés,offline,hors ligne,zicad,sia,géoplateforme,flypath,ed-269,natura 2000,airspace,gnss,drone inventory,nextcloud,géovigilance,wind,vent,lidar,lidar hd,rge alti,bd topo,download,téléchargement, telepilot
 
 description=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, téléchargement de données, zones hors ligne, météo et vérifications au point de décollage, zones de vol avec leurs démarches et l'exclusion des tiers, inventaire des drones, carnet de vol et télépilotes de l'équipe
 about=Télépilote FR aide les télépilotes à préparer leurs vols de drone en France avec QGIS. Il ajoute au projet, en un clic, les couches utiles pour préparer un vol : zones géographiques UAS du SIA, restrictions drones, ZICAD, espaces protégés, zones d'habitation et sites sensibles, obstacles, bases RTK Centipède et leur portée, géodésie, cadastre, relief et fonds de carte, chacune avec un lien vers la page de sa source.
