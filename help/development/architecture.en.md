@@ -62,6 +62,7 @@ Telepilot_FR/
 │   │                     colleagues' changes
 │   ├── library.py        Library (a folder, one sub-folder per item kind),
 │   │                     item folders registered by other plugins
+│   ├── plural.py         texts that agree with a number: "{} flight[|s]"
 │   ├── library_info.py   shared identity file of a team library, discovery
 │   ├── first_steps.py    what is still to register before a first flight, and
 │   │                     when the First steps open by themselves

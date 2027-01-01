@@ -975,9 +975,13 @@ class FlightLogPage(QWidget):
         return DroneAnnotation(
             badge=badge,
             lines=[self.tr("Flight log: {}; last flight {}.").format(badge, last)],
-            delete_warning=self.tr(
-                "{} flight(s) of the log refer to this drone: they keep its name."
-            ).format(own)
+            delete_warning=messages.counted(
+                self.tr(
+                    "{} flight[|s] of the log refer[s|] to this drone: "
+                    "[it keeps|they keep] its name."
+                ),
+                own,
+            )
             if own
             else "",
         )
@@ -1173,7 +1177,9 @@ class FlightLogPage(QWidget):
             PlgLogger.log(str(exc), CRITICAL, push=True)
             return None
         PlgLogger.log(
-            self.tr("{} flight(s) exported: {}").format(len(flights), written),
+            messages.counted(
+                self.tr("{} flight[|s] exported: {}"), len(flights), written
+            ),
             push=True,
         )
         return written

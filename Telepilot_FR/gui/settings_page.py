@@ -74,7 +74,7 @@ from Telepilot_FR.core.library_info import (
     save_info,
 )
 from Telepilot_FR.core.nextcloud import library_status, read_sync_folders
-from Telepilot_FR.gui import layer_loader, style
+from Telepilot_FR.gui import layer_loader, messages, style
 from Telepilot_FR.gui.dialogs import ask_yes_no, inform
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
@@ -631,7 +631,9 @@ class SettingsPage(QgsOptionsPageWidget):
         if status.folder is not None and status.folder.paused:
             problems.append(self.tr("synchronisation paused"))
         if status.pending:
-            problems.append(self.tr("{} file(s) not downloaded").format(status.pending))
+            problems.append(
+                messages.counted(self.tr("{} file[|s] not downloaded"), status.pending)
+            )
         elif status.needs_offline:
             problems.append(self.tr("virtual files"))
         conflicts = identity_conflicts(library.root)

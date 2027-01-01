@@ -1057,15 +1057,19 @@ class VerificationPage(QWidget):
             details.append((text, zone["authority_site"], tip))
         return (
             prefix
-            + (
+            + messages.counted(
                 self.tr(
-                    "{} zone(s) meet the area (cycle of {}): read their conditions."
+                    "{} zone[|s] meet[s|] the area (cycle of {}): read [its|their] "
+                    "conditions."
                 )
                 if report.is_area
                 else self.tr(
-                    "{} zone(s) at the point (cycle of {}): read their conditions."
-                )
-            ).format(len(finding.items), cycle),
+                    "{} zone[|s] at the point (cycle of {}): read "
+                    "[its|their] conditions."
+                ),
+                len(finding.items),
+                cycle,
+            ),
             details,
         )
 
@@ -1160,17 +1164,18 @@ class VerificationPage(QWidget):
                 else self.tr("In none of the protected areas of the INPN.")
             )
         else:
-            text = (
+            text = messages.counted(
                 self.tr(
-                    "The area meets {} protected area(s): read their rules (their "
-                    "INPN page is linked)."
+                    "The area meets {} protected area[|s]: read [its|their] rules "
+                    "([its|their] INPN page is linked)."
                 )
                 if report.is_area
                 else self.tr(
-                    "In {} protected area(s): read their rules (their INPN page "
-                    "is linked)."
-                )
-            ).format(len(details))
+                    "In {} protected area[|s]: read [its|their] rules ([its|their] "
+                    "INPN page is linked)."
+                ),
+                len(details),
+            )
         if result.error:
             text = (
                 "⚠ "
@@ -1200,17 +1205,18 @@ class VerificationPage(QWidget):
                 else self.tr("In no public forest managed by the ONF.")
             )
         else:
-            text = (
+            text = messages.counted(
                 self.tr(
-                    "The area meets {} public forest(s) managed by the ONF: "
+                    "The area meets {} public forest[|s] managed by the ONF: "
                     "pictures for broadcast or commercial use need its agreement."
                 )
                 if report.is_area
                 else self.tr(
-                    "In {} public forest(s) managed by the ONF: pictures for "
+                    "In {} public forest[|s] managed by the ONF: pictures for "
                     "broadcast or commercial use need its agreement."
-                )
-            ).format(len(details))
+                ),
+                len(details),
+            )
         return text, details
 
     def _describe_residential(self, result, report):
@@ -1288,11 +1294,13 @@ class VerificationPage(QWidget):
             for item in items
         ]
         return (
-            (
-                self.tr("{} activity or interest area(s) within {} m of the area.")
+            messages.counted(
+                self.tr("{} activity or interest area[|s] within {} m of the area.")
                 if report.is_area
-                else self.tr("{} activity or interest area(s) within {} m.")
-            ).format(count, checks.NEARBY_M)
+                else self.tr("{} activity or interest area[|s] within {} m."),
+                count,
+                checks.NEARBY_M,
+            )
             + (
                 " " + self.tr("The nearest {} are listed.").format(len(items))
                 if count > len(items)
@@ -1330,11 +1338,13 @@ class VerificationPage(QWidget):
                 text += " " + self.tr("(height {} m)").format(item["height_m"])
             details.append((text, "", ""))
         return (
-            (
-                self.tr("{} obstacle(s) within {} m of the area (nearest listed).")
+            messages.counted(
+                self.tr("{} obstacle[|s] within {} m of the area (nearest listed).")
                 if report.is_area
-                else self.tr("{} obstacle(s) within {} m (nearest listed).")
-            ).format(result.finding.facts.get("count", len(items)), checks.NEARBY_M),
+                else self.tr("{} obstacle[|s] within {} m (nearest listed)."),
+                result.finding.facts.get("count", len(items)),
+                checks.NEARBY_M,
+            ),
             details,
         )
 
@@ -1563,9 +1573,12 @@ class VerificationPage(QWidget):
                 "No dataset holds them."
             )
             if departments:
-                text += " " + self.tr("Department(s): {}.").format(
-                    ", ".join(departments)
+                named = (
+                    self.tr("Department: {}.")
+                    if len(departments) == 1
+                    else self.tr("Departments: {}.")
                 )
+                text += " " + named.format(", ".join(departments))
             return (
                 self.tr("Orders of the prefect"),
                 text,

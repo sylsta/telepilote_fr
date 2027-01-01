@@ -748,7 +748,7 @@ class MissionBar(QWidget):
                 )
             count = self._flown.get(self.current.id, 0)
             if count:
-                lines.append(self.tr("{} flight(s) logged.").format(count))
+                lines.append(messages.counted(self.tr("{} flight[|s] logged."), count))
             elif self._to_debrief(self.current):
                 lines.append(
                     self.tr(

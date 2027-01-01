@@ -109,7 +109,7 @@ keeps the names of its zone and its drone.
 | *Nextcloud (user@server)* | the folder is synchronised by the Nextcloud desktop client: your colleagues see the same data |
 | *Nextcloud (macOS)* | the folder is managed by the macOS virtual-files client |
 | ⚠ *… virtual files* | the client only downloads files when they are opened: in the field, without network, files may be missing. In the Nextcloud client, make this folder **always available offline** |
-| ⚠ *… N file(s) not downloaded* | these files are on the server but not on this computer yet; they are ignored until downloaded (same remedy) |
+| ⚠ *… N files not downloaded* | these files are on the server but not on this computer yet; they are ignored until downloaded (same remedy) |
 | ⚠ *… identity conflict* | Nextcloud kept two versions of the library identity file; the main one is used, and the copy named in the tooltip can be deleted |
 | ⚠ *… synchronisation paused* | resume the synchronisation in the Nextcloud client |
 | ⚠ *local folder, not shared* | the folder is not synchronised by Nextcloud: your colleagues will not see it (fine if it is shared another way, e.g. a network drive) |

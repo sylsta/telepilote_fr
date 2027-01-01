@@ -587,11 +587,12 @@ class ZonePage(QWidget):
             text = messages.crossing_summary(found)
             issues.append(
                 (
-                    self.tr("{} object(s) cross it").format(
+                    messages.counted(
+                        self.tr("{} object[|s] cross[es|] it"),
                         len(found.roads)
                         + len(found.paths)
                         + len(found.railways)
-                        + found.building_count
+                        + found.building_count,
                     ),
                     self.tr("Crossing it: {}").format(text),
                 )

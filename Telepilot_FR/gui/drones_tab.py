@@ -29,7 +29,7 @@ from qgis.PyQt.QtWidgets import QLabel, QTabWidget, QVBoxLayout, QWidget
 
 from Telepilot_FR import api
 from Telepilot_FR.core import annotators
-from Telepilot_FR.gui import style
+from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui.drones_page import DronesPage
 from Telepilot_FR.gui.flights_page import FlightLogPage
 from Telepilot_FR.gui.pilots_page import PilotsPage, urgent_lines
@@ -147,7 +147,12 @@ class DronesTab(QWidget):
             drones = []
         lines = urgent_lines(self.pilots.pilots(), drones, date.today())
         self.deadlines_label.setText(
-            "\n".join([self.tr("{} deadline(s) to watch:").format(len(lines)), *lines])
+            "\n".join(
+                [
+                    messages.counted(self.tr("{} deadline[|s] to watch:"), len(lines)),
+                    *lines,
+                ]
+            )
         )
         self.deadlines_label.setVisible(bool(lines))
 

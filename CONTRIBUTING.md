@@ -117,6 +117,11 @@ The layout follows the Oslandia QGIS plugin template, as in
   `QCoreApplication.translate("Context", "...")`.
 - Never pass an f-string to `tr()`: use `"{}".format()` placeholders and keep
   them unchanged in translations.
+- A text that agrees with a number holds both forms, `{} flight[|s]`
+  (`[singular|plural]`, for verbs too), and is written by
+  `messages.counted(self.tr("{} flight[|s]"), count)` (`core/plural.py`). A
+  translation uses as many pairs as its language needs: `{} vol[|s]`. Never
+  "flight(s)".
 
 ## Documentation
 

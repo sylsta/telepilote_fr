@@ -103,7 +103,7 @@ def test_create_list_and_map(qgis_app, personal_root, project, canvas):
         item = page.tree.topLevelItem(0)
         assert item.text(0) == "Vignes"
         subtitle = item.data(0, SUBTITLE_ROLE)
-        assert "ha" in subtitle and "1 take-off(s)" in subtitle and "120 m" in subtitle
+        assert "ha" in subtitle and "1 take-off" in subtitle and "120 m" in subtitle
         zone = page.selected_zone()
         assert zone.origin == zones.ORIGIN_DRAWN and zone.has_outline
         assert "km around" in page.details_label.text()
@@ -266,7 +266,7 @@ def test_duplicate_delete_and_flights(qgis_app, personal_root, project):
         zone = page.selected_zone()
         flights.append(Flight.new(duration_min=45, zone_id=zone.id))
         page.refresh()
-        assert "1 flight(s), 0.8 h" in page.details_label.text()
+        assert "1 flight, 0.8 h" in page.details_label.text()
         page._edit = Form("Vignes bis")
         page.duplicate_selected()
         assert page.tree.topLevelItemCount() == 2
@@ -496,7 +496,7 @@ def test_layers_and_names(qgis_app, personal_root, project):
         try:
             assert dialog.field_combo.currentText() == "nom"
             assert dialog.label() == "B 12" and dialog.feature_id() == 1
-            assert "4 object(s)" in dialog.count_label.text()
+            assert "4 objects" in dialog.count_label.text()
             dialog.feature_combo.setEditText("nothing")
             assert dialog.feature_id() is None
             ok = dialog.buttons.button(qenum(QDialogButtonBox, "StandardButton.Ok"))
@@ -682,7 +682,7 @@ def test_what_crosses_the_perimeter(qgis_app):
         assert len(calls) == 1 and len(calls[0]) > 8
         text = dialog.crossing_label.text()
         assert "Roads (1): Rue des Vignes" in text
-        assert "Buildings (3): Résidentiel 3 · 5 dwelling(s)" in text
+        assert "Buildings (3): Résidentiel 3 · 5 dwellings" in text
         assert dialog.plan().crossing is not None
         dialog.low_speed_check.setChecked(True)  # other rings
         assert "The rings changed: search again." in dialog.crossing_label.text()
@@ -801,7 +801,7 @@ def test_what_other_plugins_keep_for_a_zone(qgis_app, personal_root, project):
         flights.append(Flight.new(duration_min=45, zone_id=zone.id))
         page.refresh()
         assert not page.delete_selected()  # the answer is no
-        for part in ("1 mission(s)", "1 flight(s)", "6 presets."):
+        for part in ("1 mission", "1 flight", "6 presets."):
             assert part in questions[0]
         annotators.unregister_zone("test")
         page.show_annotations()

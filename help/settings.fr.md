@@ -121,7 +121,7 @@ un vol garde les noms de sa zone et de son drone.
 | *Nextcloud (utilisateur@serveur)* | le dossier est synchronisé par le client de bureau Nextcloud : vos collègues voient les mêmes données |
 | *Nextcloud (macOS)* | le dossier est géré par le client macOS à fichiers virtuels |
 | ⚠ *… fichiers virtuels* | le client ne télécharge les fichiers qu'à leur ouverture : sur le terrain, sans réseau, des fichiers peuvent manquer. Dans le client Nextcloud, rendez ce dossier **toujours disponible hors ligne** |
-| ⚠ *… N fichier(s) non téléchargé(s)* | ces fichiers sont sur le serveur mais pas encore sur cet ordinateur ; ils sont ignorés avant d'être téléchargés (même remède) |
+| ⚠ *… N fichiers non téléchargés* | ces fichiers sont sur le serveur mais pas encore sur cet ordinateur ; ils sont ignorés avant d'être téléchargés (même remède) |
 | ⚠ *… conflit d'identité* | Nextcloud a conservé deux versions du fichier d'identité de la bibliothèque ; le fichier principal est utilisé, et la copie indiquée au survol peut être supprimée |
 | ⚠ *… synchronisation en pause* | reprenez la synchronisation dans le client Nextcloud |
 | ⚠ *dossier local, non partagé* | le dossier n'est pas synchronisé par Nextcloud : vos collègues ne le verront pas (sauf s'il est partagé autrement, par un lecteur réseau par exemple) |

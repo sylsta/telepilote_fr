@@ -79,16 +79,16 @@ def test_log_flights_totals_and_filters(
         totals = page.totals[mavic.id]
         assert (totals.flights, totals.minutes) == (1, 25)
         annotation = page.annotation(mavic)
-        assert annotation.badge == "1 flight(s), 0.4 h"
+        assert annotation.badge == "1 flight, 0.4 h"
         # The last flight is written as the other dates of the panel (in
         # French: 20/12/2026), not as in the names of the flights.
         with monkeypatch.context() as patch:
             patch.setattr(messages, "time_text", lambda moment: f"<{moment.day}>")
             assert "last flight <20>." in page.annotation(mavic).lines[0]
-        assert "1 flight(s)" in annotation.delete_warning
+        assert "1 flight" in annotation.delete_warning
         assert page.annotation(Drone(name="Other")) is None
         # Filters: one drone, one pilot.
-        assert page.summary_label.text() == "Shown: 2 flight(s), 0.8 h"
+        assert page.summary_label.text() == "Shown: 2 flights, 0.8 h"
         page.drone_filter.setCurrentIndex(page.drone_filter.findData(mavic.id))
         assert [f.place for f in page.flights(visible_only=True)] == ["Lattes"]
         page.drone_filter.setCurrentIndex(0)
@@ -211,7 +211,7 @@ def test_drones_tab_totals_in_the_inventory(qgis_app, personal_root):
             "Flight log",
         ]
         subtitle = tab.inventory.tree.topLevelItem(0).data(0, SUBTITLE_ROLE)
-        assert subtitle.endswith("1 flight(s), 1.5 h")
+        assert subtitle.endswith("1 flight, 1.5 h")
         # A second drone: plural.
         library.drone_store().save(Drone(name="Mini"))
         tab.inventory.refresh()
@@ -220,7 +220,7 @@ def test_drones_tab_totals_in_the_inventory(qgis_app, personal_root):
         library.flight_store().add(Flight.new(aircraft=mavic, duration_min=30))
         tab.log.refresh()
         subtitle = tab.inventory.tree.topLevelItem(0).data(0, SUBTITLE_ROLE)
-        assert subtitle.endswith("2 flight(s), 2.0 h")
+        assert subtitle.endswith("2 flights, 2.0 h")
     finally:
         tab.shutdown()
         assert ANNOTATOR_KEY not in annotators._ANNOTATORS
@@ -304,9 +304,9 @@ def test_numbers_and_flights_without_duration():
     def shown(*flights):
         return messages.flights_text(flight_log.totals_of(flights))
 
-    assert shown(timed) == "1 flight(s), 1.5 h"
-    assert shown(untimed) == "1 flight(s), duration not noted"
-    assert shown(timed, untimed) == "2 flight(s), 1.5 h (1 without duration)"
+    assert shown(timed) == "1 flight, 1.5 h"
+    assert shown(untimed) == "1 flight, duration not noted"
+    assert shown(timed, untimed) == "2 flights, 1.5 h (1 without duration)"
     # The numbers follow the language, as the fields where they are typed.
     before = QLocale()
     try:
@@ -314,6 +314,6 @@ def test_numbers_and_flights_without_duration():
         assert f"{messages.number(12.44):.1f} ha" == "12,4 ha"
         assert f"{messages.number(-0.25):+.1f} m" == "-0,2 m"
         assert messages.mass_text(4530) == "4,53 kg"
-        assert shown(timed) == "1 flight(s), 1,5 h"
+        assert shown(timed) == "1 flight, 1,5 h"
     finally:
         QLocale.setDefault(before)

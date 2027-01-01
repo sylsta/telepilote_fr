@@ -173,7 +173,7 @@ def test_check_at_the_map_centre(qgis_app, personal_root, project, canvas):
         assert label.openExternalLinks() and 'href="https://inpn' in label.text()
         assert "MTP" in by_check["centipede"].summary_label.text()
         # A forest of the State.
-        assert "1 public forest(s)" in by_check["forest"].summary_label.text()
+        assert "1 public forest" in by_check["forest"].summary_label.text()
         assert by_check["forest"].details[0][0] == "Forêt domaniale X (State forest)"
         assert by_check["sun"].title_label.text().startswith("☀")
         # The source of each row in its tooltip.

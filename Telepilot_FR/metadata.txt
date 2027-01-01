@@ -87,6 +87,7 @@ changelog=
         - Layers tab: a filter finds a layer by its name, its theme or what it shows
         Changed:
         - list of all the missions: a column gives the place, and the filter looks there too
+        - the texts agree with the numbers: "1 flight", "2 flights", no longer "flight(s)"
         - Flight zones tab: the three "Edit" buttons no longer have the same name
     0.5.0 (2027-01-01)
         Added:

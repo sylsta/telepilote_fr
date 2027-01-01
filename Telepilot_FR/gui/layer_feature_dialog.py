@@ -29,7 +29,7 @@ from qgis.PyQt.QtWidgets import (
     QVBoxLayout,
 )
 
-from Telepilot_FR.gui import style, zone_map
+from Telepilot_FR.gui import messages, style, zone_map
 from Telepilot_FR.toolbelt.compat import qenum
 
 
@@ -135,7 +135,7 @@ class LayerFeatureDialog(QDialog):
                 ).format(total, zone_map.MAX_FEATURES)
             )
         else:
-            self.count_label.setText(self.tr("{} object(s)").format(total))
+            self.count_label.setText(messages.counted(self.tr("{} object[|s]"), total))
         self._update_ok()
 
     def feature_id(self):

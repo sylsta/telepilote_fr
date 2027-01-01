@@ -571,7 +571,7 @@ class OfflinePage(QWidget):
         for area in offline.areas(preferences.personal_root()):
             details = [
                 messages.day_text(area.created),
-                self.tr("{} layer(s)").format(len(area.layers)),
+                messages.counted(self.tr("{} layer[|s]"), len(area.layers)),
                 _megabytes(offline.area_size(area)),
             ]
             if str(area.folder) == in_use_folder:

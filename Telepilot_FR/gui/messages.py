@@ -18,6 +18,7 @@ from qgis.PyQt.QtGui import QGuiApplication, QTextLayout
 
 from Telepilot_FR.core import checks, dates
 from Telepilot_FR.core import drone as drone_rules
+from Telepilot_FR.core.plural import agree
 
 
 def _translate(context: str, text: str) -> str:
@@ -29,17 +30,30 @@ def _translate(context: str, text: str) -> str:
     return QCoreApplication.translate(context, text)
 
 
+def counted(text: str, *args) -> str:
+    """``text.format(*args)``, its words agreeing with the numbers: "1 flight",
+    "2 flights" from "{} flight[|s]" (see core/plural.py)."""
+    # Translators: "0 is singular" if your language says "0 vol" and not
+    # "0 vols", else the text as it is. Never shown.
+    zero = _translate("Messages", "0 is plural")
+    return agree(text, args, zero_is_plural=zero != "0 is singular")
+
+
 # ----------------------------------------------------------------------
 # Libraries
 # ----------------------------------------------------------------------
 def pending_message(library_label: str, count: int) -> str:
     """Files of a library left in the cloud by Nextcloud's virtual files."""
-    return _translate(
-        "Messages",
-        "{} file(s) of library {} are not downloaded by Nextcloud (virtual "
-        "files) and are not listed. In the Nextcloud client, make this folder "
-        "always available offline.",
-    ).format(count, library_label)
+    return counted(
+        _translate(
+            "Messages",
+            "{} file[|s] of library {} [is|are] not downloaded by Nextcloud (virtual "
+            "files) and [is|are] not listed. In the Nextcloud client, make this folder "
+            "always available offline.",
+        ),
+        count,
+        library_label,
+    )
 
 
 def pending_label(library_label: str, count: int) -> str:
@@ -74,11 +88,13 @@ def flights_text(totals) -> str:
     :param totals: ``core/flight.py`` ``Totals``.
     """
     if totals.untimed == totals.flights:
-        return _translate("Messages", "{} flight(s), duration not noted").format(
-            totals.flights
+        return counted(
+            _translate("Messages", "{} flight[|s], duration not noted"), totals.flights
         )
-    text = _translate("Messages", "{} flight(s), {:.1f} h").format(
-        totals.flights, number(totals.hours)
+    text = counted(
+        _translate("Messages", "{} flight[|s], {:.1f} h"),
+        totals.flights,
+        number(totals.hours),
     )
     if totals.untimed:
         text += " " + _translate("Messages", "({} without duration)").format(
@@ -597,8 +613,8 @@ def crossing_lines(found) -> list[str]:
             found.building_count, uses
         )
         if found.dwellings:
-            text += " · " + _translate("Messages", "{} dwelling(s)").format(
-                found.dwellings
+            text += " · " + counted(
+                _translate("Messages", "{} dwelling[|s]"), found.dwellings
             )
         lines.append(text)
     for kind in found.truncated:
@@ -621,19 +637,19 @@ def crossing_lines(found) -> list[str]:
 
 
 def crossing_summary(found) -> str:
-    """``3 road(s), 2 path(s), 12 building(s) (2026-12-22)``."""
+    """``3 roads, 1 path, 12 buildings (2026-12-22)``."""
     parts = []
     if found.roads:
-        parts.append(_translate("Messages", "{} road(s)").format(len(found.roads)))
+        parts.append(counted(_translate("Messages", "{} road[|s]"), len(found.roads)))
     if found.paths:
-        parts.append(_translate("Messages", "{} path(s)").format(len(found.paths)))
+        parts.append(counted(_translate("Messages", "{} path[|s]"), len(found.paths)))
     if found.railways:
         parts.append(
-            _translate("Messages", "{} railway(s)").format(len(found.railways))
+            counted(_translate("Messages", "{} railway[|s]"), len(found.railways))
         )
     if found.buildings:
         parts.append(
-            _translate("Messages", "{} building(s)").format(found.building_count)
+            counted(_translate("Messages", "{} building[|s]"), found.building_count)
         )
     text = ", ".join(parts) or _translate("Messages", "nothing")
     return f"{text} ({day_text(found.date)})"

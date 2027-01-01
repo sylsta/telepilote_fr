@@ -322,14 +322,21 @@ class DownloadPage(QWidget):
             ).format(self.completing.name)
         else:
             if self.completing is None:
-                text = self.tr(
-                    "{} tile(s) of 1 km², {} file(s), about {} at most (some tiles "
-                    "may not be published yet)."
-                ).format(estimate.tiles, estimate.files, megabytes(estimate.bytes))
+                text = messages.counted(
+                    self.tr(
+                        "{} tile[|s] of 1 km², {} file[|s], about {} at most (some "
+                        "tiles may not be published yet)."
+                    ),
+                    estimate.tiles,
+                    estimate.files,
+                    megabytes(estimate.bytes),
+                )
             else:
-                text = self.tr(
-                    "Completes the download “{}”: {} file(s) missing, about {} at most."
-                ).format(
+                text = messages.counted(
+                    self.tr(
+                        "Completes the download “{}”: {} file[|s] missing, about {} "
+                        "at most."
+                    ),
                     self.completing.name,
                     estimate.files,
                     megabytes(estimate.bytes),
@@ -484,8 +491,10 @@ class DownloadPage(QWidget):
                     record.name, count
                 )
             else:
-                text = self.tr("Download {} completed: {} new file(s).").format(
-                    record.name, result.added
+                text = messages.counted(
+                    self.tr("Download {} completed: {} new file[|s]."),
+                    record.name,
+                    result.added,
                 )
             PlgLogger.log(text, SUCCESS if result.added else WARNING, push=True)
             if record.missing:
@@ -498,10 +507,13 @@ class DownloadPage(QWidget):
                 )
             if result.failed:
                 PlgLogger.log(
-                    self.tr(
-                        "{} file(s) not received (the reasons are in the messages "
-                        "log): download again under the same name to complete it."
-                    ).format(len(result.failed)),
+                    messages.counted(
+                        self.tr(
+                            "{} file[|s] not received (the reasons are in the messages "
+                            "log): download again under the same name to complete it."
+                        ),
+                        len(result.failed),
+                    ),
                     WARNING,
                     push=True,
                 )
@@ -549,7 +561,7 @@ class DownloadPage(QWidget):
                 ", ".join(
                     product_title(p) for p in lidar.ALL_PRODUCTS if p in record.files
                 ),
-                self.tr("{} file(s)").format(count),
+                messages.counted(self.tr("{} file[|s]"), count),
                 megabytes(lidar.download_size(record)),
             ]
             item = QTreeWidgetItem([record.name])

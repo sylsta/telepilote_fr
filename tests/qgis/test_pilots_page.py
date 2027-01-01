@@ -166,7 +166,7 @@ def test_drones_tab_overview(qgis_app, personal_root):
             "Flight log",
         ]
         text = tab.deadlines_label.text()
-        assert text.startswith("2 deadline(s) to watch:")
+        assert text.startswith("2 deadlines to watch:")
         assert "Alice – OPEN A2 (BAPD): ✕ expired on" in text
         assert "Mavic – Liability insurance: ⚠ until" in text
         subtitle = tab.inventory.tree.topLevelItem(0).data(0, SUBTITLE_ROLE)

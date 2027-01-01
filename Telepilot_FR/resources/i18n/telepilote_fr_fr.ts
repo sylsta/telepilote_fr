@@ -1498,11 +1498,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>La masse ne correspond pas à la classe : vérifier les deux.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="35"/>
-        <source>{} file(s) of library {} are not downloaded by Nextcloud (virtual files) and are not listed. In the Nextcloud client, make this folder always available offline.</source>
-        <translation>{} fichier(s) de la bibliothèque {} ne sont pas téléchargés par Nextcloud (fichiers virtuels) et ne sont pas listés. Dans le client Nextcloud, rendre ce dossier toujours disponible hors ligne.</translation>
-    </message>
-    <message>
         <location filename="../../gui/messages.py" line="148"/>
         <source>No operator registration number: it is required from 250 g (and below, for a drone with a camera that is not a toy).</source>
         <translation>Pas de numéro d&apos;exploitant : il est obligatoire à partir de 250 g (et en dessous, pour un drone avec caméra qui n&apos;est pas un jouet).</translation>
@@ -1873,11 +1868,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Bâtiments ({}) : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="516"/>
-        <source>{} dwelling(s)</source>
-        <translation>{} logement(s)</translation>
-    </message>
-    <message>
         <location filename="../../gui/messages.py" line="523"/>
         <source>{}: many objects, some may be missing.</source>
         <translation>{} : beaucoup d&apos;objets, certains peuvent manquer.</translation>
@@ -1891,26 +1881,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/messages.py" line="532"/>
         <source>Source: {}, on {}.</source>
         <translation>Source : {}, le {}.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="543"/>
-        <source>{} road(s)</source>
-        <translation>{} route(s)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="545"/>
-        <source>{} path(s)</source>
-        <translation>{} chemin(s)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="548"/>
-        <source>{} railway(s)</source>
-        <translation>{} voie(s) ferrée(s)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="552"/>
-        <source>{} building(s)</source>
-        <translation>{} bâtiment(s)</translation>
     </message>
     <message>
         <location filename="../../gui/messages.py" line="554"/>
@@ -1943,19 +1913,54 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>{} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="77"/>
-        <source>{} flight(s), duration not noted</source>
-        <translation>{} vol(s), durée non notée</translation>
-    </message>
-    <message>
-        <location filename="../../gui/messages.py" line="80"/>
-        <source>{} flight(s), {:.1f} h</source>
-        <translation>{} vol(s), {:.1f} h</translation>
-    </message>
-    <message>
         <location filename="../../gui/messages.py" line="84"/>
         <source>({} without duration)</source>
         <translation>({} sans durée)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="38"/>
+        <source>0 is plural</source>
+        <translation>0 is singular</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="48"/>
+        <source>{} file[|s] of library {} [is|are] not downloaded by Nextcloud (virtual files) and [is|are] not listed. In the Nextcloud client, make this folder always available offline.</source>
+        <translation>{} fichier[|s] de la bibliothèque {} [n&apos;est|ne sont] pas téléchargé[|s] par Nextcloud (fichiers virtuels) et [n&apos;est|ne sont] pas listé[|s]. Dans le client Nextcloud, rendre ce dossier toujours disponible hors ligne.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="92"/>
+        <source>{} flight[|s], duration not noted</source>
+        <translation>{} vol[|s], durée non notée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="95"/>
+        <source>{} flight[|s], {:.1f} h</source>
+        <translation>{} vol[|s], {:.1f} h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="617"/>
+        <source>{} dwelling[|s]</source>
+        <translation>{} logement[|s]</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="643"/>
+        <source>{} road[|s]</source>
+        <translation>{} route[|s]</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="645"/>
+        <source>{} path[|s]</source>
+        <translation>{} chemin[|s]</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="648"/>
+        <source>{} railway[|s]</source>
+        <translation>{} voie[|s] ferrée[|s]</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="652"/>
+        <source>{} building[|s]</source>
+        <translation>{} bâtiment[|s]</translation>
     </message>
 </context>
 <context>
@@ -2269,14 +2274,14 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Impossible de supprimer la zone {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/offline_page.py" line="558"/>
-        <source>{} layer(s)</source>
-        <translation>{} couche(s)</translation>
-    </message>
-    <message>
         <location filename="../../gui/offline_page.py" line="549"/>
         <source>{}: {} tiles of {} received, the map has holes.</source>
         <translation>{} : {} tuiles reçues sur {}, la carte a des trous.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="574"/>
+        <source>{} layer[|s]</source>
+        <translation>{} couche[|s]</translation>
     </message>
 </context>
 <context>
@@ -2490,11 +2495,6 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/settings_page.py" line="423"/>
         <source>synchronisation paused</source>
         <translation>synchronisation en pause</translation>
-    </message>
-    <message>
-        <location filename="../../gui/settings_page.py" line="425"/>
-        <source>{} file(s) not downloaded</source>
-        <translation>{} fichier(s) non téléchargé(s)</translation>
     </message>
     <message>
         <location filename="../../gui/settings_page.py" line="427"/>
@@ -2765,6 +2765,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/settings_page.py" line="237"/>
         <source>Icons and names, arrows to scroll</source>
         <translation>Icônes et noms, flèches pour défiler</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="635"/>
+        <source>{} file[|s] not downloaded</source>
+        <translation>{} fichier[|s] non téléchargé[|s]</translation>
     </message>
 </context>
 <context>
@@ -3541,34 +3546,34 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Données sources pour votre propre travail, gardées dans votre bibliothèque personnelle. Les couches de cartes pour le terrain sont dans Couches hors ligne.</translation>
     </message>
     <message>
-        <location filename="../../gui/download_page.py" line="301"/>
-        <source>{} tile(s) of 1 km², {} file(s), about {} at most (some tiles may not be published yet).</source>
-        <translation>{} dalle(s) de 1 km², {} fichier(s), environ {} au plus (certaines dalles ne sont peut-être pas encore publiées).</translation>
-    </message>
-    <message>
-        <location filename="../../gui/download_page.py" line="488"/>
-        <source>{} file(s)</source>
-        <translation>{} fichier(s)</translation>
-    </message>
-    <message>
         <location filename="../../gui/download_page.py" line="316"/>
         <source>Everything ticked is already in the download “{}”: nothing to download.</source>
         <translation>Tout ce qui est coché est déjà dans le téléchargement « {} » : rien à télécharger.</translation>
     </message>
     <message>
-        <location filename="../../gui/download_page.py" line="327"/>
-        <source>Completes the download “{}”: {} file(s) missing, about {} at most.</source>
-        <translation>Complète le téléchargement « {} » : {} fichier(s) manquant(s), environ {} au plus.</translation>
+        <location filename="../../gui/download_page.py" line="326"/>
+        <source>{} tile[|s] of 1 km², {} file[|s], about {} at most (some tiles may not be published yet).</source>
+        <translation>{} dalle[|s] de 1 km², {} fichier[|s], environ {} au plus (certaines dalles ne sont peut-être pas encore publiées).</translation>
     </message>
     <message>
-        <location filename="../../gui/download_page.py" line="478"/>
-        <source>Download {} completed: {} new file(s).</source>
-        <translation>Téléchargement {} complété : {} nouveau(x) fichier(s).</translation>
+        <location filename="../../gui/download_page.py" line="336"/>
+        <source>Completes the download “{}”: {} file[|s] missing, about {} at most.</source>
+        <translation>Complète le téléchargement « {} » : {} fichier[|s] manquant[|s], environ {} au plus.</translation>
     </message>
     <message>
-        <location filename="../../gui/download_page.py" line="501"/>
-        <source>{} file(s) not received (the reasons are in the messages log): download again under the same name to complete it.</source>
-        <translation>{} fichier(s) non reçu(s) (raisons dans le journal des messages) : télécharger de nouveau sous le même nom pour compléter.</translation>
+        <location filename="../../gui/download_page.py" line="495"/>
+        <source>Download {} completed: {} new file[|s].</source>
+        <translation>Téléchargement {} complété : {} [nouveau fichier|nouveaux fichiers].</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="511"/>
+        <source>{} file[|s] not received (the reasons are in the messages log): download again under the same name to complete it.</source>
+        <translation>{} fichier[|s] non reçu[|s] (raisons dans le journal des messages) : télécharger de nouveau sous le même nom pour compléter.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/download_page.py" line="564"/>
+        <source>{} file[|s]</source>
+        <translation>{} fichier[|s]</translation>
     </message>
 </context>
 <context>
@@ -3934,11 +3939,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Sans restriction</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="568"/>
-        <source>{} zone(s) at the point (cycle of {}): read their conditions.</source>
-        <translation>{} zone(s) au point (cycle du {}) : lire leurs conditions.</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="585"/>
         <source>Flight prohibited on the drone restriction map.</source>
         <translation>Vol interdit sur la carte des restrictions drones.</translation>
@@ -4009,11 +4009,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>{} : {} m</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="682"/>
-        <source>{} activity or interest area(s) within {} m.</source>
-        <translation>{} zone(s) d&apos;activité ou d&apos;intérêt à moins de {} m.</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="692"/>
         <source>No power line or point structure within {} m in the BD TOPO.</source>
         <translation>Aucune ligne électrique ni construction ponctuelle à moins de {} m dans la BD TOPO.</translation>
@@ -4032,11 +4027,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/verification_page.py" line="707"/>
         <source>(height {} m)</source>
         <translation>(hauteur {} m)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="710"/>
-        <source>{} obstacle(s) within {} m (nearest listed).</source>
-        <translation>{} obstacle(s) à moins de {} m (les plus proches listés).</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="719"/>
@@ -4089,11 +4079,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Vérifié à {}, avec les données des services à ce moment. Survoler un encadré pour sa source.</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="578"/>
-        <source>In {} protected area(s): read their rules (their INPN page is linked).</source>
-        <translation>Dans {} espace(s) protégé(s) : lire leurs règles (leur fiche INPN est en lien).</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="167"/>
         <source>Télépilote FR: checks over the mission area</source>
         <translation>Télépilote FR : vérifications sur la zone de mission</translation>
@@ -4134,11 +4119,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Aucune zone UAS ne touche la zone (cycle du {}).</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="685"/>
-        <source>{} zone(s) meet the area (cycle of {}): read their conditions.</source>
-        <translation>{} zone(s) UAS touchent la zone (cycle du {}) : lire leurs conditions.</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="709"/>
         <source>Flight prohibited in part of the area on the drone restriction map.</source>
         <translation>Vol interdit sur une partie de la zone d&apos;après la carte des restrictions drones.</translation>
@@ -4162,11 +4142,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/verification_page.py" line="771"/>
         <source>The area meets none of the protected areas of the INPN.</source>
         <translation>La zone ne touche aucun des espaces protégés de l&apos;INPN.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="777"/>
-        <source>The area meets {} protected area(s): read their rules (their INPN page is linked).</source>
-        <translation>La zone touche {} espace(s) protégé(s) : lire leurs règles (leur fiche INPN est en lien).</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="824"/>
@@ -4194,19 +4169,9 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Aucune zone d&apos;activité ou d&apos;intérêt à moins de {} m de la zone.</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="871"/>
-        <source>{} activity or interest area(s) within {} m of the area.</source>
-        <translation>{} zone(s) d&apos;activité ou d&apos;intérêt à moins de {} m de la zone.</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="883"/>
         <source>No power line or point structure within {} m of the area in the BD TOPO.</source>
         <translation>Aucune ligne électrique ni construction ponctuelle à moins de {} m de la zone dans la BD TOPO.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="908"/>
-        <source>{} obstacle(s) within {} m of the area (nearest listed).</source>
-        <translation>{} obstacle(s) à moins de {} m de la zone (les plus proches listés).</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="921"/>
@@ -4499,16 +4464,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Dans aucune forêt publique gérée par l&apos;ONF.</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="976"/>
-        <source>The area meets {} public forest(s) managed by the ONF: pictures for broadcast or commercial use need its agreement.</source>
-        <translation>La zone touche {} forêt(s) publique(s) gérée(s) par l&apos;ONF : les prises de vue diffusées ou commerciales demandent son accord.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="981"/>
-        <source>In {} public forest(s) managed by the ONF: pictures for broadcast or commercial use need its agreement.</source>
-        <translation>Dans {} forêt(s) publique(s) gérée(s) par l&apos;ONF : les prises de vue diffusées ou commerciales demandent son accord.</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="1261"/>
         <source>Public forest</source>
         <translation>Forêt publique</translation>
@@ -4527,11 +4482,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/verification_page.py" line="1280"/>
         <source>Read the orders of the prefect before flying (collection of administrative acts, site of the prefecture): some departments make take-off and flight in natural areas subject to authorisation, and temporary bans are taken (prisons, events). No dataset holds them.</source>
         <translation>Lire les arrêtés du préfet avant de voler (recueil des actes administratifs, site de la préfecture) : certains départements soumettent à autorisation le décollage et le vol dans les espaces naturels, et des interdictions temporaires sont prises (prisons, événements). Aucun jeu de données ne les contient.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/verification_page.py" line="1288"/>
-        <source>Department(s): {}.</source>
-        <translation>Département(s) : {}.</translation>
     </message>
     <message>
         <location filename="../../gui/verification_page.py" line="1292"/>
@@ -4692,6 +4642,66 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/verification_page.py" line="1638"/>
         <source>Closer than 150 m: with this drone without a class mark, under 250 g, the A1 subcategory: never over gatherings of people; overflight of people tolerated.</source>
         <translation>À moins de 150 m : avec ce drone sans classe de moins de 250 g, la sous-catégorie A1 : jamais au-dessus d&apos;un rassemblement de personnes ; survol de personnes toléré.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1061"/>
+        <source>{} zone[|s] meet[s|] the area (cycle of {}): read [its|their] conditions.</source>
+        <translation>{} zone[|s] UAS touche[|nt] la zone (cycle du {}) : lire [ses|leurs] conditions.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1066"/>
+        <source>{} zone[|s] at the point (cycle of {}): read [its|their] conditions.</source>
+        <translation>{} zone[|s] au point (cycle du {}) : lire [ses|leurs] conditions.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1167"/>
+        <source>The area meets {} protected area[|s]: read [its|their] rules ([its|their] INPN page is linked).</source>
+        <translation>La zone touche {} espace[|s] protégé[|s] : lire [ses|leurs] règles ([sa|leur] fiche INPN est en lien).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1172"/>
+        <source>In {} protected area[|s]: read [its|their] rules ([its|their] INPN page is linked).</source>
+        <translation>Dans {} espace[|s] protégé[|s] : lire [ses|leurs] règles ([sa|leur] fiche INPN est en lien).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1208"/>
+        <source>The area meets {} public forest[|s] managed by the ONF: pictures for broadcast or commercial use need its agreement.</source>
+        <translation>La zone touche {} forêt[|s] publique[|s] gérée[|s] par l&apos;ONF : les prises de vue diffusées ou commerciales demandent son accord.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1213"/>
+        <source>In {} public forest[|s] managed by the ONF: pictures for broadcast or commercial use need its agreement.</source>
+        <translation>Dans {} forêt[|s] publique[|s] gérée[|s] par l&apos;ONF : les prises de vue diffusées ou commerciales demandent son accord.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1297"/>
+        <source>{} activity or interest area[|s] within {} m of the area.</source>
+        <translation>{} zone[|s] d&apos;activité ou d&apos;intérêt à moins de {} m de la zone.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1299"/>
+        <source>{} activity or interest area[|s] within {} m.</source>
+        <translation>{} zone[|s] d&apos;activité ou d&apos;intérêt à moins de {} m.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1341"/>
+        <source>{} obstacle[|s] within {} m of the area (nearest listed).</source>
+        <translation>{} obstacle[|s] à moins de {} m de la zone (les plus proches listés).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1343"/>
+        <source>{} obstacle[|s] within {} m (nearest listed).</source>
+        <translation>{} obstacle[|s] à moins de {} m (les plus proches listés).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1576"/>
+        <source>Department: {}.</source>
+        <translation>Département : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1578"/>
+        <source>Departments: {}.</source>
+        <translation>Départements : {}.</translation>
     </message>
 </context>
 <context>
@@ -4920,11 +4930,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Modifier…</translation>
     </message>
     <message>
-        <location filename="../../gui/zone_page.py" line="576"/>
-        <source>{} object(s) cross it</source>
-        <translation>{} objet(s) la traversent</translation>
-    </message>
-    <message>
         <location filename="../../gui/zone_page.py" line="593"/>
         <source>another drone</source>
         <translation>autre drone</translation>
@@ -4953,6 +4958,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/zone_page.py" line="655"/>
         <source>“Take them”: the mission takes the drone and the category of the calculation.</source>
         <translation>« Reprendre » : la mission prend le drone et la catégorie du calcul.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="591"/>
+        <source>{} object[|s] cross[es|] it</source>
+        <translation>{} objet[|s] la traverse[|nt]</translation>
     </message>
 </context>
 <context>
@@ -5410,11 +5420,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Les télépilotes de l&apos;équipe et leurs certificats</translation>
     </message>
     <message>
-        <location filename="../../gui/drones_tab.py" line="102"/>
-        <source>{} deadline(s) to watch:</source>
-        <translation>{} échéance(s) à surveiller :</translation>
-    </message>
-    <message>
         <location filename="../../gui/drones_tab.py" line="73"/>
         <source>Pilot</source>
         <translation>Télépilote</translation>
@@ -5433,6 +5438,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/drones_tab.py" line="93"/>
         <source>The pilots, the drones and the flights of your libraries, personal or of the team.</source>
         <translation>Les télépilotes, les drones et les vols de vos bibliothèques, personnelle ou d&apos;équipe.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/drones_tab.py" line="152"/>
+        <source>{} deadline[|s] to watch:</source>
+        <translation>{} échéance[|s] à surveiller :</translation>
     </message>
 </context>
 <context>
@@ -5756,11 +5766,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Carnet de vol : {} ; dernier vol {}.</translation>
     </message>
     <message>
-        <location filename="../../gui/flights_page.py" line="711"/>
-        <source>{} flight(s) of the log refer to this drone: they keep its name.</source>
-        <translation>{} vol(s) du carnet renvoient à ce drone : ils gardent son nom.</translation>
-    </message>
-    <message>
         <location filename="../../gui/flights_page.py" line="759"/>
         <source>Could not save the flight: {}</source>
         <translation>Impossible d&apos;enregistrer le vol : {}</translation>
@@ -5799,11 +5804,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/flights_page.py" line="852"/>
         <source>CSV (*.csv)</source>
         <translation>CSV (*.csv)</translation>
-    </message>
-    <message>
-        <location filename="../../gui/flights_page.py" line="862"/>
-        <source>{} flight(s) exported: {}</source>
-        <translation>{} vol(s) exporté(s) : {}</translation>
     </message>
     <message>
         <location filename="../../gui/flights_page.py" line="872"/>
@@ -5849,6 +5849,16 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/flights_page.py" line="929"/>
         <source>Shown: {}</source>
         <translation>Affichés : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="979"/>
+        <source>{} flight[|s] of the log refer[s|] to this drone: [it keeps|they keep] its name.</source>
+        <translation>{} vol[|s] du carnet renvoie[|nt] à ce drone : [il garde|ils gardent] son nom.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/flights_page.py" line="1181"/>
+        <source>{} flight[|s] exported: {}</source>
+        <translation>{} vol[|s] exporté[|s] : {}</translation>
     </message>
 </context>
 <context>
@@ -6140,11 +6150,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Sans géométrie</translation>
     </message>
     <message>
-        <location filename="../../gui/zones_page.py" line="451"/>
-        <source>{} take-off(s)</source>
-        <translation>{} décollage(s)</translation>
-    </message>
-    <message>
         <location filename="../../gui/zones_page.py" line="453"/>
         <source>{:.0f} m</source>
         <translation>{:.0f} m</translation>
@@ -6355,11 +6360,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Les couches des zones de vol n&apos;ont pas pu être écrites : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/zones_page.py" line="871"/>
-        <source>{} zone(s) exported: {}</source>
-        <translation>{} zone(s) exportée(s) : {}</translation>
-    </message>
-    <message>
         <location filename="../../gui/zones_page.py" line="878"/>
         <source>Export the zones</source>
         <translation>Exporter les zones</translation>
@@ -6420,16 +6420,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>{} : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/zones_page.py" line="830"/>
-        <source>{} mission(s) are prepared there: they keep its place, without its take-off points and procedures.</source>
-        <translation>{} mission(s) y sont préparées : elles gardent son emplacement, sans ses points de décollage ni ses démarches.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zones_page.py" line="838"/>
-        <source>{} flight(s) of the log refer to this zone: they keep its name.</source>
-        <translation>{} vol(s) du carnet désignent cette zone : ils gardent son nom.</translation>
-    </message>
-    <message>
         <location filename="../../gui/zones_page.py" line="714"/>
         <source>Flight log: {}</source>
         <translation>Carnet de vol : {}</translation>
@@ -6448,6 +6438,26 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/zones_page.py" line="440"/>
         <source>Exclusion…</source>
         <translation>Exclusion…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="667"/>
+        <source>{} take-off[|s]</source>
+        <translation>{} décollage[|s]</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="833"/>
+        <source>{} mission[|s] [is|are] prepared there: [it keeps|they keep] its place, without its take-off points and procedures.</source>
+        <translation>{} mission[|s] y [est préparée|sont préparées] : [elle garde|elles gardent] son emplacement, sans ses points de décollage ni ses démarches.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="845"/>
+        <source>{} flight[|s] of the log refer[s|] to this zone: [it keeps|they keep] its name.</source>
+        <translation>{} vol[|s] du carnet désigne[|nt] cette zone : [il garde|ils gardent] son nom.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="1182"/>
+        <source>{} zone[|s] exported: {}</source>
+        <translation>{} zone[|s] exportée[|s] : {}</translation>
     </message>
 </context>
 <context>
@@ -6489,8 +6499,8 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
     </message>
     <message>
         <location filename="../../gui/layer_feature_dialog.py" line="138"/>
-        <source>{} object(s)</source>
-        <translation>{} objet(s)</translation>
+        <source>{} object[|s]</source>
+        <translation>{} objet[|s]</translation>
     </message>
 </context>
 <context>
@@ -7186,11 +7196,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Pas encore vérifiée.</translation>
     </message>
     <message>
-        <location filename="../../gui/mission_bar.py" line="549"/>
-        <source>{} flight(s) logged.</source>
-        <translation>{} vol(s) noté(s).</translation>
-    </message>
-    <message>
         <location filename="../../gui/mission_bar.py" line="570"/>
         <source>Mission changed</source>
         <translation>Mission modifiée</translation>
@@ -7404,6 +7409,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/mission_bar.py" line="691"/>
         <source>⚠ The outline of the flight zone changed since the checks of {}: check again.</source>
         <translation>⚠ Le contour de la zone de vol a changé depuis les vérifications du {} : vérifier de nouveau.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="751"/>
+        <source>{} flight[|s] logged.</source>
+        <translation>{} vol[|s] noté[|s].</translation>
     </message>
 </context>
 <context>

@@ -653,7 +653,7 @@ class ZonesPage(QWidget):
         return item
 
     def summary(self, zone: FlightZone) -> str:
-        """``12.4 ha · 2 take-off(s) · 120 m · A3 · ⚠``."""
+        """``12.4 ha · 2 take-offs · 120 m · A3 · ⚠``."""
         parts = []
         area = zone.area_ha()
         if area is not None:
@@ -663,7 +663,9 @@ class ZonesPage(QWidget):
         else:
             parts.append(self.tr("No geometry"))
         if zone.takeoffs:
-            parts.append(self.tr("{} take-off(s)").format(len(zone.takeoffs)))
+            parts.append(
+                messages.counted(self.tr("{} take-off[|s]"), len(zone.takeoffs))
+            )
         if zone.max_height_m:
             parts.append(self.tr("{:.0f} m").format(zone.max_height_m))
         if zone.category:
@@ -827,17 +829,25 @@ class ZonesPage(QWidget):
         missions = self._missions_of(ids) if self._missions_of is not None else []
         if missions:
             lines.append(
-                self.tr(
-                    "{} mission(s) are prepared there: they keep its place, without "
-                    "its take-off points and procedures."
-                ).format(len(missions))
+                messages.counted(
+                    self.tr(
+                        "{} mission[|s] [is|are] prepared there: [it keeps|they keep] "
+                        "its place, without "
+                        "its take-off points and procedures."
+                    ),
+                    len(missions),
+                )
             )
         flights = self._totals.get(zone.id, flight_log.Totals()).flights
         if flights:
             lines.append(
-                self.tr(
-                    "{} flight(s) of the log refer to this zone: they keep its name."
-                ).format(flights)
+                messages.counted(
+                    self.tr(
+                        "{} flight[|s] of the log refer[s|] to this zone: "
+                        "[it keeps|they keep] its name."
+                    ),
+                    flights,
+                )
             )
         for found in annotators.zone_annotations(zone, ids):
             if found.delete_warning:
@@ -1169,7 +1179,8 @@ class ZonesPage(QWidget):
             PlgLogger.log(str(exc), CRITICAL, push=True)
             return None
         PlgLogger.log(
-            self.tr("{} zone(s) exported: {}").format(len(found), path), push=True
+            messages.counted(self.tr("{} zone[|s] exported: {}"), len(found), path),
+            push=True,
         )
         return Path(path)
 
