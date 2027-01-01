@@ -41,17 +41,16 @@ limits, sources of the data, links to the source code) and the gear
 ## Menu and toolbar
 
 *Plugins > Télépilote FR* also holds what is often needed, without looking for
-the right tab. Each entry shows the tab concerned, then does the same as its
-button:
+the right tab. Except *Layers*, each entry shows the tab concerned, then does
+the same as its button:
 
 | Entry | Effect |
 | --- | --- |
+| Layers | the layers of Télépilote FR by theme: see [From the menu](layers.md#from-the-menu) |
 | New mission | leaves the mission open (its changes are offered to be saved) to prepare another one |
 | Open a mission | the next missions with their day, those to debrief, then *All missions…* |
 | New flight zone | draw on the map, from a layer, from the object selected or from the FlyPath mission |
 | Record a flight… | a new flight in the [flight log](flights.md) |
-| Import the UAS zones of the SIA… | to do again at each cycle: see [Layers](layers.md) |
-| Tidy up the layers | puts the layers of Télépilote FR back in order |
 
 [![The Télépilote FR menu, and the missions to open](img/screenshots/en/menu-alone.png)](img/screenshots/en/menu-alone.png)
 

@@ -175,6 +175,7 @@ ICONS: dict[str, tuple[tuple[str, ...], str]] = {
     "open_mission": (("/mActionFileOpen.svg",), "▤"),
     "new_zone": (("/mActionCapturePolygon.svg", "/mActionAddPolygon.svg"), "+"),
     "record_flight": (("/mActionNewTableRow.svg", "/mActionAdd.svg"), "+"),
+    "layers": (("/mActionDataSourceManager.svg", "/mActionAddLayer.svg"), "▤"),
     "tidy": (("/mActionMoveItemsToTop.svg", "/mActionRaiseItems.svg"), "⇅"),
     # States shown in the lists.
     "team": (("/mIconCloud.svg", "/user.svg"), "⇄"),

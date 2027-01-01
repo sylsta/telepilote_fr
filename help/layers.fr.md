@@ -102,6 +102,26 @@ fois), et les
 plus lourds ne s'affichent qu'à partir d'une certaine échelle (par exemple
 les bâtiments à partir du 1:10 000) : zoomez si une couche reste vide.
 
+### Par le menu
+
+*Extensions > Télépilote FR > Couches* donne les mêmes couches, par thème,
+sans ouvrir le panneau :
+
+[![Le menu Couches, et les couches d'un thème](img/screenshots/fr/menu-layers-alone.png)](img/screenshots/fr/menu-layers-alone.png)
+
+- Une case cochée veut dire que la couche **est dans le projet**. La cocher
+  ajoute la couche tout de suite, à sa place ; la décocher la retire. Ces cases
+  sont donc différentes de celles de l'onglet, qui préparent une sélection.
+- Le menu reste ouvert pour en cocher plusieurs (sous macOS, celui de la barre
+  de menus se ferme à chaque clic).
+- Une couche retirée peut être remise **telle qu'elle était**, avec son style,
+  par le bouton *La remettre* du message, pendant 15 secondes.
+- Tant qu'aucun jeu du SIA n'est importé, cocher les zones géographiques UAS
+  demande le fichier à importer.
+
+En bas du menu : *Ajouter les couches par défaut*, *Importer les zones UAS du
+SIA…* (à refaire à chaque cycle) et *Ranger les couches*.
+
 ## Le catalogue
 
 ### Réglementation

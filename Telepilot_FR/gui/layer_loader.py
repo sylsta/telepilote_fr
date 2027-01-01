@@ -318,18 +318,7 @@ def add_layers(
         _prepare(layer, source)
         if effective is not None:
             report.sia_status = sia.status(effective, date.today())
-        project.addMapLayer(layer, False)
-        subgroup = layer_tree.group(project, source.theme)
-        node = subgroup.insertLayer(
-            layer_tree.layer_position(subgroup, layer_id), layer
-        )
-        if source.kind in (catalog.WMTS, catalog.WMS, catalog.XYZ):
-            # The legend of an image layer is a large picture from the
-            # service: folded by default, unfolded with the arrow when
-            # needed. Vector legends (a few categories) stay unfolded.
-            node.setExpanded(False)
-        if source.vector_style == catalog.STYLE_RTK_BASE:
-            unfold_range_legend(node)
+        _place(project, layer, source)
         report.added.append(title_of(source))
         if source.theme in layer_tree.EXCLUSIVE and base_map is None:
             base_map = layer
@@ -341,6 +330,59 @@ def add_layers(
         # canvas, so its automatic setup is switched on again now.
         pause.resume()
     return report
+
+
+def _place(project, layer, source: catalog.LayerSource):
+    """Put a layer of the catalogue in the project, in its place of the tree;
+    its node."""
+    project.addMapLayer(layer, False)
+    subgroup = layer_tree.group(project, source.theme)
+    node = subgroup.insertLayer(layer_tree.layer_position(subgroup, source.id), layer)
+    if source.kind in (catalog.WMTS, catalog.WMS, catalog.XYZ):
+        # The legend of an image layer is a large picture from the
+        # service: folded by default, unfolded with the arrow when
+        # needed. Vector legends (a few categories) stay unfolded.
+        node.setExpanded(False)
+    if source.vector_style == catalog.STYLE_RTK_BASE:
+        unfold_range_legend(node)
+    return node
+
+
+def take_layer(project, layer_id: str):
+    """Remove a catalogue layer from the project without destroying it, and
+    its group when nothing is left in it.
+
+    :return: ``(layer, was it ticked in the tree)``, for :func:`put_layer`;
+        ``(None, False)`` if the project does not hold it. The layer now
+        belongs to the caller.
+    """
+    layer = layer_ids_in(project).get(layer_id)
+    if layer is None:
+        return None, False
+    node = project.layerTreeRoot().findLayer(layer.id())
+    shown = node is not None and node.itemVisibilityChecked()
+    layer = project.takeMapLayer(layer)
+    theme = catalog.BY_ID[layer_id].theme
+    layer_tree.drop_empty(project, theme)
+    layer_tree.drop_empty(
+        project,
+        layer_tree.GROUND if theme in layer_tree.GROUND_THEMES else layer_tree.DATA,
+    )
+    if shown and theme in layer_tree.EXCLUSIVE:
+        # Another base map of the project, rather than an empty map.
+        left = [s for s in catalog.CATALOG if s.theme == theme]
+        present = layer_ids_in(project)
+        other = next((present[s.id] for s in left if s.id in present), None)
+        if other is not None:
+            layer_tree.show(project, other)
+    return layer, shown
+
+
+def put_layer(project, layer, shown: bool) -> None:
+    """Put back a layer taken by :func:`take_layer`, as it was."""
+    source = catalog.BY_ID[str(layer.customProperty(LAYER_ID_PROPERTY))]
+    node = _place(project, layer, source)
+    node.setItemVisibilityChecked(shown)
 
 
 def prepare_empty_project(project, crs_id: str, canvas=None, bridge=None) -> bool:

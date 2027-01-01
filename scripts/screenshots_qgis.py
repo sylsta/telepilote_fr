@@ -656,9 +656,9 @@ class Studio:
         page.zoom_to_selected()
         self.window(page)
 
-    @shot("menu")
-    def menu(self):
-        """Plugins > Télépilote FR > Open a mission."""
+    def plugin_menus(self, *chain):
+        """Plugins > Télépilote FR > chain; alone: what is after Plugins for
+        one menu, the chain for more."""
         plugins_menu = iface.pluginMenu()
         entries = self.plugin.main_menu
         ours = next(
@@ -667,12 +667,25 @@ class Studio:
             if entry.menu() is not None
             and entries.new_mission in entry.menu().actions()
         )
-        entries.missions_menu.rebuild()
         bar = self.main.menuBar()
         # Empty where the menu bar is that of the system (macOS).
         place = bar.actionGeometry(plugins_menu.menuAction())
         corner = bar.mapTo(self.main, place.bottomLeft())
-        self.menus([plugins_menu, ours, entries.missions_menu], corner, 1)
+        self.menus([plugins_menu, ours, *chain], corner, len(chain))
+
+    @shot("menu")
+    def menu(self):
+        """Plugins > Télépilote FR > Open a mission."""
+        missions = self.plugin.main_menu.missions_menu
+        missions.rebuild()
+        self.plugin_menus(missions)
+
+    @shot("menu-layers")
+    def menu_layers(self):
+        """Plugins > Télépilote FR > Layers > Base maps, the one shown ticked."""
+        layers = self.plugin.main_menu.layers_menu
+        layers.refresh()
+        self.plugin_menus(layers, layers.themes[-1][0])
 
     @shot("menu-button")
     def menu_button(self):

@@ -7903,4 +7903,27 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <translation>Nouvelle zone de vol depuis cette couche…</translation>
     </message>
 </context>
+<context>
+    <name>LayersMenu</name>
+    <message>
+        <location filename="../../gui/layers_menu.py" line="77"/>
+        <source>Layers</source>
+        <translation>Couches</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_menu.py" line="101"/>
+        <source>Add the default layers</source>
+        <translation>Ajouter les couches par défaut</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_menu.py" line="171"/>
+        <source>Layer removed: {}.</source>
+        <translation>Couche retirée : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layers_menu.py" line="175"/>
+        <source>Put it back</source>
+        <translation>La remettre</translation>
+    </message>
+</context>
 </TS>

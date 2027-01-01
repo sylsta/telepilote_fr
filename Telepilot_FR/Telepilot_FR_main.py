@@ -351,7 +351,6 @@ class TelepiloteFrPlugin:
         self.map_menu = MapMenu(self.iface, self.dock, self, icon)
         self._actions = [
             self.action_show,
-            self._separator(),
             *(entry or self._separator() for entry in self.main_menu.entries),
             self._separator(),
             self.action_settings,

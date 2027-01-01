@@ -43,17 +43,16 @@ limites, sources des données, liens vers le code source) et l'engrenage
 ## Menu et barre d'outils
 
 *Extensions > Télépilote FR* contient aussi ce qui sert souvent, sans chercher
-le bon onglet. Chaque entrée affiche l'onglet concerné, puis fait la même
-chose que son bouton :
+le bon onglet. Sauf *Couches*, chaque entrée affiche l'onglet concerné, puis
+fait la même chose que son bouton :
 
 | Entrée | Effet |
 | --- | --- |
+| Couches | les couches de Télépilote FR par thème : voir [Par le menu](layers.md#par-le-menu) |
 | Nouvelle mission | quitte la mission ouverte (en proposant d'enregistrer ses modifications) pour en préparer une autre |
 | Ouvrir une mission | les prochaines missions avec leur jour, celles à débriefer, puis *Toutes les missions…* |
 | Nouvelle zone de vol | dessiner sur la carte, depuis une couche, depuis l'objet sélectionné ou depuis la mission FlyPath |
 | Noter un vol… | un nouveau vol dans le [carnet de vol](flights.md) |
-| Importer les zones UAS du SIA… | à refaire à chaque cycle : voir [Couches](layers.md) |
-| Ranger les couches | remet les couches de Télépilote FR dans l'ordre |
 
 [![Le menu Télépilote FR, et les missions à ouvrir](img/screenshots/fr/menu-alone.png)](img/screenshots/fr/menu-alone.png)
 

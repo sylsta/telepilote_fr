@@ -28,7 +28,7 @@ pictures of QGIS of another size than 1280 × 960. Install `pngquant` to have th
 lighter: Git keeps every version of a picture. A page shows a picture with
 `img/screenshots/<language>/<name>.png`; `make docs` fails if it is missing.
 
-Each language has the same 20 views, each one photographed twice:
+Each language has the same 21 views, each one photographed twice:
 
 - `zones.png`: QGIS as a whole, 1280 × 960 pixels, with a tab of the panel, or
   with a window or a menu of the plugin over it. The size is exact on every screen, even

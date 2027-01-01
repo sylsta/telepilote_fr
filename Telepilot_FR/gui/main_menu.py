@@ -6,13 +6,12 @@ Only what is often needed, and makes sense without choosing anything in the
 panel first. What depends on the mission open (PDF sheet, debrief…) stays in
 the panel: it would be greyed out here most of the time. ::
 
+    Layers                ▸  the catalogue by theme (gui/layers_menu.py)
+    ─────────────
     New mission
     Open a mission        ▸  To come / To debrief / All missions…
     New flight zone       ▸  Draw on the map / From a layer… / …
     Record a flight…
-    ─────────────
-    Import the UAS zones of the SIA…
-    Tidy up the layers
 
 The missions are also behind the arrow of the toolbar button. The entries do
 nothing themselves: they show the page concerned, then call what its own
@@ -30,6 +29,7 @@ from qgis.PyQt.QtCore import QObject
 from qgis.PyQt.QtWidgets import QMenu
 
 from Telepilot_FR.gui import messages, style
+from Telepilot_FR.gui.layers_menu import LayersMenu
 from Telepilot_FR.toolbelt.compat import QAction
 
 #: Missions of a menu, by kind: the others are in "All missions…".
@@ -155,14 +155,17 @@ class MainMenu(QObject):
         self.tidy = self._action(
             "tidy", self.tr("Tidy up the layers"), pages.layers_page.tidy
         )
+        self.layers_menu = LayersMenu(
+            iface, pages.layers_page, [self.import_sia, self.tidy], parent=window
+        )
+        self._set_icon(self.layers_menu, "layers")
         self.entries = [
+            self.layers_menu.menuAction(),
+            None,
             self.new_mission,
             self.missions_menu.menuAction(),
             self.zone_menu.menuAction(),
             self.record_flight,
-            None,
-            self.import_sia,
-            self.tidy,
         ]
         #: Those the user may give a keyboard shortcut to.
         self.shortcuts = [
@@ -193,6 +196,7 @@ class MainMenu(QObject):
 
     def shutdown(self) -> None:
         """Give everything back: no shortcut nor menu calls a page removed."""
+        self.layers_menu.shutdown()
         for action in self.shortcuts:
             self._iface.unregisterMainWindowAction(action)
             action.deleteLater()

@@ -175,7 +175,7 @@ class LayersPage(QWidget):
                 item.setFlags(item.flags() | checkable)
                 item.setCheckState(0, unchecked)
                 item.setData(0, ID_ROLE, source.id)
-                item.setToolTip(0, self._tooltip(source))
+                item.setToolTip(0, self.describe(source))
                 if catalog.info_url(source):
                     item.setIcon(INFO_COLUMN, info_icon)
                     item.setToolTip(
@@ -310,7 +310,7 @@ class LayersPage(QWidget):
         button.setAccessibleName(text)
         return button
 
-    def _tooltip(self, source: catalog.LayerSource) -> str:
+    def describe(self, source: catalog.LayerSource) -> str:
         """Description, producer and licence of a layer (plain text)."""
         lines = [
             QCoreApplication.translate(catalog.CONTEXT, source.description),
@@ -398,6 +398,14 @@ class LayersPage(QWidget):
         if not ids:
             PlgLogger.log(self.tr("Tick at least one layer."), WARNING, push=True)
             return None
+        return self.add(ids)
+
+    def add(self, ids):
+        """Add these layers of the catalogue to the project and report,
+        whatever is ticked here.
+
+        :return: the layer_loader.AddReport.
+        """
         QApplication.setOverrideCursor(qenum(Qt, "CursorShape.WaitCursor"))
         try:
             # An empty project is set to Lambert-93 and framed on France

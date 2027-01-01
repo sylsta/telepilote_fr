@@ -93,6 +93,26 @@ the RGP stations and the base network marks, downloaded at once), and the
 heaviest are only drawn from a given scale (for instance buildings from
 1:10,000): zoom in if a layer stays empty.
 
+### From the menu
+
+*Plugins > Télépilote FR > Layers* gives the same layers, by theme, without
+opening the panel:
+
+[![The Layers menu, and the layers of a theme](img/screenshots/en/menu-layers-alone.png)](img/screenshots/en/menu-layers-alone.png)
+
+- A tick says that the layer **is in the project**. Ticking adds the layer at
+  once, in its place; unticking removes it. These ticks are not those of the
+  tab, which prepare a selection.
+- The menu stays open to tick several of them (on macOS, the one of the menu
+  bar closes at each click).
+- A layer removed can be put back **as it was**, with its style, by the button
+  *Put it back* of the message, for 15 seconds.
+- As long as no dataset of the SIA is imported, ticking the UAS geographical
+  zones asks for the file to import.
+
+At the end of the menu: *Add the default layers*, *Import the UAS zones of the
+SIA…* (to do again at each cycle) and *Tidy up the layers*.
+
 ## The catalogue
 
 ### Regulation

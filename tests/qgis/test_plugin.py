@@ -157,14 +157,12 @@ def test_menu_toolbar_and_unload(iface):
     assert not submenu.icon().isNull()
     assert [a.text() for a in submenu.menu().actions()] == [
         __title__,
+        "Layers",
         "",
         "New mission",
         "Open a mission",
         "New flight zone",
         "Record a flight…",
-        "",
-        "Import the UAS zones of the SIA…",
-        "Tidy up the layers",
         "",
         "Settings…",
         "Help",
