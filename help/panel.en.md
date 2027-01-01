@@ -36,6 +36,8 @@ documentation, the [First steps](installation.md#first-steps), and *About Télé
 limits, sources of the data, links to the source code) and the gear
 (the settings). Both are also in *Plugins > Télépilote FR*.
 
+[![The About Télépilote FR window and its sources of data](img/screenshots/en/about-window.png)](img/screenshots/en/about-window.png)
+
 ## Menu and toolbar
 
 *Plugins > Télépilote FR* also holds what is often needed, without looking for
@@ -51,17 +53,19 @@ button:
 | Import the UAS zones of the SIA… | to do again at each cycle: see [Layers](layers.md) |
 | Tidy up the layers | puts the layers of Télépilote FR back in order |
 
+[![The Télépilote FR menu, and the missions to open](img/screenshots/en/menu-alone.png)](img/screenshots/en/menu-alone.png)
+
 The button of Télépilote FR is in the **Drones** toolbar, with those of FlyPath
 and FlyPath Plus when the latter is installed. A click shows or hides the
 panel; the **arrow** beside it opens the missions. If the toolbar is hidden:
 *View > Toolbars > Drones*.
 
+[![The arrow of the button: the missions to come and to debrief](img/screenshots/en/menu-button-alone.png)](img/screenshots/en/menu-button-alone.png)
+
 No keyboard shortcut is set. To choose one, open *Settings > Keyboard
 Shortcuts* and look for the name of the entry. The search of QGIS (**Ctrl+K**)
 also finds these entries, and the missions by their name: type a dot and a
 space, then the start of the name (`. record`, `. vineyards`).
-
-[![The About Télépilote FR window and its sources of data](img/screenshots/en/about-window.png)](img/screenshots/en/about-window.png)
 
 ## Right click
 
@@ -72,6 +76,8 @@ space, then the start of the name (`. record`, `. vineyards`).
 | Check this point | the point becomes the place of the mission, and the [checks](verification.md) are started |
 | Weather forecast here | the point becomes the place of the mission, and its [forecast](weather.md) is asked |
 | Prepare a mission on "…" | offered for each [flight zone](zones.md) under the click: it becomes the place of the mission |
+
+[![The menu of the right click on a flight zone](img/screenshots/en/menu-map-alone.png)](img/screenshots/en/menu-map-alone.png)
 
 The day, drone and pilot already chosen are kept. If a saved mission is open,
 it is left first, its changes being offered to be saved: looking at a point

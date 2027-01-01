@@ -38,6 +38,8 @@ documentation, les [Premiers pas](installation.md#premiers-pas), et *À propos d
 limites, sources des données, liens vers le code source) et l'engrenage
 (les réglages). Les deux sont aussi dans *Extensions > Télépilote FR*.
 
+[![La fenêtre À propos de Télépilote FR et ses sources de données](img/screenshots/fr/about-window.png)](img/screenshots/fr/about-window.png)
+
 ## Menu et barre d'outils
 
 *Extensions > Télépilote FR* contient aussi ce qui sert souvent, sans chercher
@@ -53,17 +55,19 @@ chose que son bouton :
 | Importer les zones UAS du SIA… | à refaire à chaque cycle : voir [Couches](layers.md) |
 | Ranger les couches | remet les couches de Télépilote FR dans l'ordre |
 
+[![Le menu Télépilote FR, et les missions à ouvrir](img/screenshots/fr/menu-alone.png)](img/screenshots/fr/menu-alone.png)
+
 Le bouton de Télépilote FR est dans la barre d'outils **Drones**, avec ceux de
 FlyPath et de FlyPath Plus quand cette dernière est installée. Un clic affiche
 ou masque le panneau ; la **flèche** à côté ouvre les missions. Si la barre
 est masquée : *Vue > Barres d'outils > Drones*.
 
+[![La flèche du bouton : les missions à venir et à débriefer](img/screenshots/fr/menu-button-alone.png)](img/screenshots/fr/menu-button-alone.png)
+
 Aucun raccourci clavier n'est défini. Pour en choisir un, ouvrez *Préférences >
 Raccourcis clavier* et cherchez le nom de l'entrée. La recherche de QGIS
 (**Ctrl+K**) trouve aussi ces entrées, et les missions par leur nom : tapez un
 point et une espace, puis le début du nom (`. noter`, `. vignes`).
-
-[![La fenêtre À propos de Télépilote FR et ses sources de données](img/screenshots/fr/about-window.png)](img/screenshots/fr/about-window.png)
 
 ## Clic droit
 
@@ -74,6 +78,8 @@ point et une espace, puis le début du nom (`. noter`, `. vignes`).
 | Vérifier ce point | le point devient le lieu de la mission, et les [vérifications](verification.md) sont lancées |
 | Prévision météo ici | le point devient le lieu de la mission, et sa [prévision](weather.md) est demandée |
 | Préparer une mission sur « … » | proposé pour chaque [zone de vol](zones.md) sous le clic : elle devient le lieu de la mission |
+
+[![Le menu du clic droit sur une zone de vol](img/screenshots/fr/menu-map-alone.png)](img/screenshots/fr/menu-map-alone.png)
 
 Le jour, le drone et le télépilote déjà choisis sont conservés. Si une mission
 enregistrée est ouverte, elle est d'abord quittée, en proposant d'enregistrer

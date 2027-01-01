@@ -54,8 +54,9 @@ LOCALES = {"fr": "fr_FR", "en": "en_US"}
 #: Size of the pictures of QGIS as a whole, in pixels.
 SIZE = "1280x960"
 
-#: End of the names of the others: the panel or a window alone, at its own size.
-ALONE = ("-panel.png", "-window.png")
+#: End of the names of the others: the panel, a window or a menu alone, at its
+#: own size.
+ALONE = ("-panel.png", "-window.png", "-alone.png")
 
 #: The invented place: vineyards between the Pic Saint-Loup and the Hortus
 #: (Hérault), in a protected area.

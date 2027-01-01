@@ -28,14 +28,14 @@ pictures of QGIS of another size than 1280 × 960. Install `pngquant` to have th
 lighter: Git keeps every version of a picture. A page shows a picture with
 `img/screenshots/<language>/<name>.png`; `make docs` fails if it is missing.
 
-Each language has the same 17 views, each one photographed twice:
+Each language has the same 20 views, each one photographed twice:
 
 - `zones.png`: QGIS as a whole, 1280 × 960 pixels, with a tab of the panel, or
-  with a window of the plugin over it. The size is exact on every screen, even
+  with a window or a menu of the plugin over it. The size is exact on every screen, even
   one that has two pixels per point. QGIS must fit on the screen: on a smaller
   one, use `--hidden` (Linux) or `--size`;
-- `zones-panel.png`, `drone-form-window.png`: the panel or the window **alone**,
-  at its own size. The pages that describe them show these ones; those that
+- `zones-panel.png`, `drone-form-window.png`, `menu-map-alone.png`: the panel,
+  the window or the menu **alone**, at its own size. The pages that describe them show these ones; those that
   speak of the map show QGIS as a whole.
 
 The languages are read from `resources/i18n`: English, and each `.ts` file.
@@ -47,7 +47,7 @@ script, once compiled (`make screenshots` does it).
 - **A throw-away profile**: QGIS starts on a temporary profile, deleted at the
   end, with a copy of this working tree. Your profiles, your libraries, your
   Nextcloud folders and your API keys are neither read nor shown.
-- **An invented team**: two drones, two pilots, two flight zones, two missions
+- **An invented team**: two drones, two pilots, two flight zones, four missions
   and four flights, with dates counted from today. The place is real (the
   vineyards between the Pic Saint-Loup and the Hortus, Hérault), nothing else.
 - **Real services**: the base map, the checks, the profile and the weather are
@@ -79,5 +79,6 @@ kept next to the pictures.
 
 In `scripts/screenshots_qgis.py`, add to the `Studio` class a method marked
 `@shot("name")` that brings the panel to the wanted state, then calls
-`self.window(page)` (QGIS, the panel on this page) or `self.dialog(opening)`
-(a window over QGIS, closed without saving).
+`self.window(page)` (QGIS, the panel on this page), `self.dialog(opening)`
+(a window over QGIS, closed without saving) or `self.menus(chain, at)` (a menu
+and its submenus, drawn where they would open).

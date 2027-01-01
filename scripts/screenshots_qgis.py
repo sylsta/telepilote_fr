@@ -8,10 +8,10 @@ than the throw-away one made for it.
 
 Each picture is a method of :class:`Studio` registered with ``@shot``: to add
 one, write a method that brings the panel to the wanted state and calls
-``window`` or ``dialog``. Each gives two pictures: QGIS as a whole, which has
-the size asked, to the pixel (a window of the plugin is shown over QGIS), and
-the panel (``-panel``) or the window (``-window``) alone. A picture that fails
-is reported and does not stop the next ones.
+``window``, ``dialog`` or ``menus``. Each gives two pictures: QGIS as a whole,
+which has the size asked, to the pixel (a window or a menu is shown over QGIS),
+and the panel (``-panel``), the window (``-window``) or the menu (``-alone``)
+alone. A picture that fails is reported and does not stop the next ones.
 """
 
 import json
@@ -33,9 +33,16 @@ from qgis.core import (
     QgsRectangle,
     QgsVectorLayer,
 )
-from qgis.PyQt.QtCore import QPoint, QRect, QSize, Qt, QTimer
-from qgis.PyQt.QtGui import QColor, QImage, QPainter, QPalette
-from qgis.PyQt.QtWidgets import QApplication, QDialog, QDockWidget, QScrollArea
+from qgis.PyQt.QtCore import QEvent, QPoint, QPointF, QRect, QSize, Qt, QTimer
+from qgis.PyQt.QtGui import QColor, QImage, QMouseEvent, QPainter, QPalette
+from qgis.PyQt.QtWidgets import (
+    QApplication,
+    QDialog,
+    QDockWidget,
+    QMenu,
+    QScrollArea,
+    QToolBar,
+)
 from qgis.utils import iface, plugins
 
 ORDER = json.loads(os.environ.get("TELEPILOTE_FR_SCREENSHOTS", "{}"))
@@ -218,6 +225,69 @@ class Studio:
         if not seen:
             raise RuntimeError("the window did not open")
 
+    def menus(self, chain, at, first_alone=0, beside=None):
+        """Menus opened one from the other, over QGIS; then alone.
+
+        They are drawn where they would open, without being opened: a menu
+        shown takes the mouse, and some systems refuse one that no click
+        opened.
+
+        :param chain: the menus, each one a submenu of the one before.
+        :param at: top left corner of the first one, in the QGIS window.
+        :param first_alone: the menus before this one are not in the picture
+            of the menu alone.
+        :param beside: what is added to it (the button of the menu).
+        """
+        self.hold_size()
+        self.settle()
+        image = self.photograph(self.main)
+        room = self.main.rect().adjusted(MARGIN, MARGIN, -MARGIN, -MARGIN)
+        # The menus alone: nothing of QGIS around them.
+        cut = QImage(image.size(), QImage.Format.Format_ARGB32)
+        cut.setDevicePixelRatio(ORDER["scale"])
+        cut.fill(Qt.GlobalColor.transparent)
+        alone = QRect()
+        if beside is not None:
+            alone = QRect(beside)
+            painter = QPainter(cut)
+            painter.setClipRect(beside)
+            painter.drawImage(0, 0, image)
+            painter.end()
+        corner = QPoint(at)
+        before = QRect()
+        for index, menu in enumerate(chain):
+            menu.ensurePolished()
+            menu.resize(menu.sizeHint())
+            frame = QRect(corner, menu.size())
+            if frame.right() > room.right():
+                # As the system does: on the other side of the menu before.
+                left = before.left() - frame.width() if index else room.right()
+                frame.moveLeft(min(left, room.right() - frame.width()))
+            frame.moveBottom(min(frame.bottom(), room.bottom()))
+            following = chain[index + 1] if index + 1 < len(chain) else None
+            row = QRect()
+            if following is not None:
+                row = menu.actionGeometry(following.menuAction())
+                row.translate(frame.topLeft())
+                corner = QPoint(frame.right(), row.top() - 2)
+            lit = menu.palette().color(QPalette.ColorRole.Highlight)
+            lit.setAlpha(90)
+            drawn = self.photograph(menu)
+            for target in (image, cut) if index >= first_alone else (image,):
+                painter = QPainter(target)
+                painter.fillRect(frame.adjusted(-1, -1, 1, 1), QColor(0, 0, 0, 110))
+                painter.drawImage(frame.topLeft(), drawn)
+                painter.fillRect(row, lit)
+                painter.end()
+            if index >= first_alone:
+                alone = alone.united(frame)
+            before = frame
+        self.save(image)
+        scale = ORDER["scale"]
+        alone = alone.adjusted(-1, -1, 1, 1).intersected(self.main.rect())
+        area = QRect(alone.topLeft() * scale, alone.size() * scale)
+        self.save(cut.copy(area), "-alone")
+
     def wait(self, ready, what):
         """Wait for a service; past WAIT seconds, note it and go on."""
         end = time.monotonic() + WAIT
@@ -392,6 +462,25 @@ class Studio:
             place=place,
         )
         save(team.mission_store(), done)
+        # Nothing of theirs is looked at: names for the lists and the menus.
+        for name, days in (
+            (text("Relevé de la falaise", "Cliff survey"), 9),
+            (text("Photos après l'orage", "Photos after the storm"), -2),
+        ):
+            save(
+                team.mission_store(),
+                Mission(
+                    name=name,
+                    day=day(days),
+                    category="A3",
+                    drone_id=small.id,
+                    drone_name=small.name,
+                    pilot=pilots[1],
+                    place=Place(
+                        "zone", *other.takeoff(), other.bounds(), other.id, other.name
+                    ),
+                ),
+            )
 
         flights = (
             (-28, 18, self.drone, pilots[0], done.id, "mapping", 2),
@@ -566,6 +655,86 @@ class Studio:
         page.select_zone(self.zone.id)
         page.zoom_to_selected()
         self.window(page)
+
+    @shot("menu")
+    def menu(self):
+        """Plugins > Télépilote FR > Open a mission."""
+        plugins_menu = iface.pluginMenu()
+        entries = self.plugin.main_menu
+        ours = next(
+            entry.menu()
+            for entry in plugins_menu.actions()
+            if entry.menu() is not None
+            and entries.new_mission in entry.menu().actions()
+        )
+        entries.missions_menu.rebuild()
+        bar = self.main.menuBar()
+        # Empty where the menu bar is that of the system (macOS).
+        place = bar.actionGeometry(plugins_menu.menuAction())
+        corner = bar.mapTo(self.main, place.bottomLeft())
+        self.menus([plugins_menu, ours, entries.missions_menu], corner, 1)
+
+    @shot("menu-button")
+    def menu_button(self):
+        """The arrow of the button, in the Drones toolbar."""
+        toolbar = self.main.findChild(QToolBar, "DroneToolbar")
+        toolbar.show()
+        pump()
+        button = toolbar.widgetForAction(self.plugin.action_show)
+        missions = self.plugin.main_menu.button_menu
+        missions.rebuild()
+        place = QRect(button.mapTo(self.main, QPoint(0, 0)), button.size())
+        corner = place.bottomLeft() + QPoint(0, 1)
+        self.menus([missions], corner, beside=place)
+
+    @shot("menu-map")
+    def menu_map(self):
+        """A right click in the flight zone: the menu is the one QGIS makes,
+        photographed when it is about to be shown, then closed."""
+        self.plugin.zones_page.select_zone(self.zone.id)
+        self.plugin.zones_page.zoom_to_selected()
+        self.dock.show_page(self.plugin.zones_page)
+        iface.actionPan().trigger()
+        self.hold_size()
+        self.settle()
+        project = QgsProject.instance()
+        degrees = QgsCoordinateReferenceSystem("EPSG:4326")
+        to_map = QgsCoordinateTransform(degrees, project.crs(), project)
+        place = to_map.transform(QgsPointXY(self.lon, self.lat))
+        pixel = self.canvas.getCoordinateTransform().transform(place)
+        click = QPoint(round(pixel.x()), round(pixel.y()))
+        view = self.canvas.viewport()
+        problem, seen = [], []
+
+        def about_to_show(menu, _event):
+            seen.append(menu)
+            try:
+                ours = menu.findChildren(QMenu)[-1]
+                self.menus([menu, ours], view.mapTo(self.main, click))
+            except Exception as exc:  # noqa: BLE001 - said below
+                problem.append(exc)
+            # Once shown, it waits for a choice: none is made.
+            QTimer.singleShot(0, menu.close)
+            QTimer.singleShot(500, menu.close)
+
+        self.canvas.contextMenuAboutToShow.connect(about_to_show)
+        try:
+            right = Qt.MouseButton.RightButton
+            for kind, held in (
+                (QEvent.Type.MouseButtonPress, right),
+                (QEvent.Type.MouseButtonRelease, Qt.MouseButton.NoButton),
+            ):
+                where = QPointF(click), QPointF(view.mapToGlobal(click))
+                event = QMouseEvent(
+                    kind, *where, right, held, Qt.KeyboardModifier.NoModifier
+                )
+                QApplication.sendEvent(view, event)
+        finally:
+            self.canvas.contextMenuAboutToShow.disconnect(about_to_show)
+        if problem:
+            raise problem[0]
+        if not seen:
+            raise RuntimeError("the menu of the map did not open")
 
     @shot("zone-exclusion")
     def zone_exclusion(self):
