@@ -5069,8 +5069,8 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
     </message>
     <message>
         <location filename="../../gui/check_sheet.py" line="396"/>
-        <source>QGIS 3/4 {0}plugin{1} mainly developed by {2}</source>
-        <translation>{0}Extension{1} à QGIS 3/4 principalement développée par {2}</translation>
+        <source>{0}Plugin{1} for QGIS 3/4, mainly developed by {2}</source>
+        <translation>{0}Extension{1} pour QGIS 3/4, principalement développée par {2}</translation>
     </message>
 </context>
 <context>

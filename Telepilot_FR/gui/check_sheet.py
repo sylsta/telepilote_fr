@@ -394,7 +394,7 @@ def _signature() -> str:
     # Translators: {0} and {1} surround the word that links to the plugins of
     # the author; {2} is the author.
     developed = QCoreApplication.translate(
-        "CheckSheet", "QGIS 3/4 {0}plugin{1} mainly developed by {2}"
+        "CheckSheet", "{0}Plugin{1} for QGIS 3/4, mainly developed by {2}"
     )
     # "Name - institution - laboratory": the name and the laboratory are links.
     name, *institution, laboratory = __author__.split(" - ")
