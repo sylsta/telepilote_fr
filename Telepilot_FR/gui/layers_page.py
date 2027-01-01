@@ -161,9 +161,10 @@ class LayersPage(QWidget):
         checkable = qenum(Qt, "ItemFlag.ItemIsUserCheckable")
         unchecked = qenum(Qt, "CheckState.Unchecked")
         info_icon = QgsApplication.getThemeIcon(source_indicators.ICON)
-        for _key, theme_title, sources in catalog.by_theme():
+        for key, theme_title, sources in catalog.by_theme():
             title = QCoreApplication.translate(catalog.CONTEXT, theme_title)
             theme = QTreeWidgetItem([title])
+            theme.setIcon(0, style.layer_theme_icon(key))
             self._themes.append((theme, title))
             theme.setFlags(theme.flags() | tristate | checkable)
             font = theme.font(0)

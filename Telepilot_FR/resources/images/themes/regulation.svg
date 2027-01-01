@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: theme "regulation" of the layers, a drone in a prohibition ring. Drawn for 16 px, on a
+     light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="9.2" fill="#fff" stroke="#d62828" stroke-width="3.2"/>
+  <path d="M9 9L15 15M15 9L9 15" stroke="#1d3557" stroke-width="1.7"/>
+  <g fill="#1d3557">
+  <circle cx="8.9" cy="8.9" r="2"/>
+  <circle cx="15.1" cy="8.9" r="2"/>
+  <circle cx="8.9" cy="15.1" r="2"/>
+  <circle cx="15.1" cy="15.1" r="2"/></g>
+</svg>

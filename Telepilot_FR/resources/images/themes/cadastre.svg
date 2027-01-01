@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: theme "cadastre" of the layers, parcels, one of them coloured. Drawn for 16 px, on a
+     light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M2 6L14.5 2L22 7.5L19 21.5L4.5 20Z" fill="#fff3d6"/>
+  <path d="M14.5 2L22 7.5L20.6 14L11.2 11.2Z" fill="#f2b134"/>
+  <path d="M2 6L14.5 2L22 7.5L19 21.5L4.5 20ZM14.5 2L8.6 20.4M11.2 11.2L20.6 14M3.2 12.6L11.2 11.2" fill="none" stroke="#9a6200" stroke-width="1.7" stroke-linejoin="round"/>
+</svg>

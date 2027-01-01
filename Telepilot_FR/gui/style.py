@@ -211,6 +211,12 @@ def icon_text(key: str) -> str:
     return ICONS.get(key, ((), ""))[1]
 
 
+def layer_theme_icon(theme: str) -> QIcon:
+    """The icon of a theme of the catalogue (``resources/images/themes``), in
+    the Layers tab and in the Layers menu."""
+    return QIcon(str(IMAGES_DIR / "themes" / f"{theme}.svg"))
+
+
 def tool_button(key: str, tooltip: str, parent=None, text: str = "") -> QToolButton:
     """Square tool button showing the QGIS icon ``key`` (text as fallback).
 

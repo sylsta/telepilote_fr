@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: theme "base" of the layers, a folded map. Drawn for 16 px, on a
+     light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M1.8 5.2L8.6 2.6V18.8L1.8 21.4Z" fill="#8ecae6"/>
+  <path d="M8.6 2.6L15.4 5.2V21.4L8.6 18.8Z" fill="#a7d08c"/>
+  <path d="M15.4 5.2L22.2 2.6V18.8L15.4 21.4Z" fill="#8ecae6"/>
+  <path d="M1.8 5.2L8.6 2.6L15.4 5.2L22.2 2.6V18.8L15.4 21.4L8.6 18.8L1.8 21.4ZM8.6 2.6V18.8M15.4 5.2V21.4" fill="none" stroke="#1b6478" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: theme "relief" of the layers, mountains. Drawn for 16 px, on a
+     light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M11.6 20.8L17.4 9L23.4 20.8Z" fill="#b98b5e"/>
+  <path d="M0.8 20.8L9.2 3.6L17.6 20.8Z" fill="#7a5230"/>
+  <path d="M9.2 3.6L12.5 10.4L10.7 9.3L9.2 11.3L7.5 9.3L5.9 10.4Z" fill="#fff" stroke="#7a5230" stroke-width="0.7" stroke-linejoin="round"/>
+</svg>

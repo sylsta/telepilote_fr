@@ -59,6 +59,23 @@ def test_themes_and_entries(menu):
     assert set(menu.ticks) == set(catalog.BY_ID)
 
 
+def test_each_theme_has_its_icon(plugin, menu):
+    """The same in the menu and in the tab, drawn whole at 16 pixels."""
+    tree = plugin.layers_page.tree
+    drawn = []
+    for index, (theme, _title, _ids) in enumerate(menu.themes):
+        picture = theme.icon().pixmap(16, 16).toImage()
+        assert picture == tree.topLevelItem(index).icon(0).pixmap(16, 16).toImage()
+        seen = [
+            picture.pixelColor(x, y).alpha() > 0
+            for x in range(picture.width())
+            for y in range(picture.height())
+        ]
+        assert sum(seen) > len(seen) / 4, theme.title()
+        drawn.append(picture)
+    assert all(a != b for i, a in enumerate(drawn) for b in drawn[:i])
+
+
 def test_tick_adds_and_untick_removes(plugin, menu):
     parks, reserves = _first("protected", 2)
     chosen = plugin.layers_page.checked_ids()

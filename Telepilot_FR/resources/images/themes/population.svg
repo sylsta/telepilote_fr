@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: theme "population" of the layers, two people. Drawn for 16 px, on a
+     light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <circle cx="16.6" cy="8.2" r="3.3" fill="#b794d6"/>
+  <path d="M11.5 20.5C11.5 15.6 13.6 13 16.8 13C20.2 13 22.5 15.6 22.5 20.5Z" fill="#b794d6"/>
+  <circle cx="8.6" cy="7" r="4" fill="#7b3fa0"/>
+  <path d="M1.5 21.5C1.5 15.6 4.4 12.4 8.6 12.4C12.8 12.4 15.7 15.6 15.7 21.5Z" fill="#7b3fa0"/>
+</svg>

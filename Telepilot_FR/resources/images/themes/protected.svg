@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: theme "protected" of the layers, a leaf on a shield. Drawn for 16 px, on a
+     light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M12 1.5L21 4.6V11.5C21 17 17.2 20.9 12 22.8C6.8 20.9 3 17 3 11.5V4.6Z" fill="#2a9d4a"/>
+  <path d="M7.4 15.4C6.6 9.6 10.6 6.6 17 6.8C17.4 13 13.6 16.8 8.6 15.6M6.9 17.9C8 14.6 10 12.2 13 10.3" fill="#fff" stroke="#fff" stroke-width="0.6"/>
+  <path d="M6.9 18C8 14.6 10 12.2 13.2 10.2" fill="none" stroke="#2a9d4a" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

@@ -84,9 +84,10 @@ class LayersMenu(QMenu):
         self.ticks: dict[str, QAction] = {}
         #: ``(menu, title, [catalogue ids])`` of each theme.
         self.themes = []
-        for _key, title, sources in catalog.by_theme():
+        for key, title, sources in catalog.by_theme():
             title = QCoreApplication.translate(catalog.CONTEXT, title)
             menu = ThemeMenu(title, self._asks_a_file, self)
+            menu.setIcon(style.layer_theme_icon(key))
             for source in sources:
                 tick = menu.addAction(style.menu_text(layer_loader.title_of(source)))
                 tick.setCheckable(True)
