@@ -174,9 +174,9 @@ def test_new_geoplateforme_layers():
 
 
 def test_no_easements_layer():
-    # The Géoportail de l'urbanisme publishes no aeronautical (T5, T7) nor
-    # radio (PT2) easement yet (checked in December 2026): an empty layer
-    # would suggest that there is none. It comes back with the data.
+    # The Géoportail de l'urbanisme publishes the orders of the aeronautical
+    # (T5, T7) and radio (PT2) easements, not their outlines (checked in
+    # January 2027): an empty layer would suggest that there is none.
     assert "easements" not in catalog.BY_ID
 
 
