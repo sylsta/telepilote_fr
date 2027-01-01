@@ -47,6 +47,7 @@ class FakeIface(QObject):
         self.window = QMainWindow()
         self.plugins_menu = QMenu("Plugins")
         self.toolbar_actions = []
+        self.shortcut_actions = []
         self.options_factories = []
         self.options_opened = []
         # Child of the window: destroyed with it, while QGIS still runs. A
@@ -84,6 +85,15 @@ class FakeIface(QObject):
         for entry in self.plugins_menu.actions():
             if entry.text() == title and entry.menu() is not None:
                 entry.menu().removeAction(action)
+
+    def registerMainWindowAction(self, action, shortcut):  # noqa: N802
+        assert action.objectName()
+        self.shortcut_actions.append(action)
+        return True
+
+    def unregisterMainWindowAction(self, action):  # noqa: N802
+        self.shortcut_actions.remove(action)
+        return True
 
     def addToolBarIcon(self, action):  # noqa: N802
         self.toolbar_actions.append(action)

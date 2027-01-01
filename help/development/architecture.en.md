@@ -69,6 +69,8 @@ Telepilot_FR/
 ├── gui/
 │   ├── dock.py           the panel: one tab per feature (add_page), help
 │   │                     and settings buttons at the end of the tab bar
+│   ├── main_menu.py      entries of the plugin menu that prepare a flight,
+│   │                     and the missions behind the arrow of the button
 │   ├── first_steps.py    the First steps window, and the line of the Mission
 │   │                     tab when a drone or a pilot is missing
 │   ├── drones_tab.py     the Team tab: Pilots, Drones, Flight log

@@ -580,6 +580,20 @@ class MissionBar(QWidget):
         """Past for a few days, without a flight in the log."""
         return mission.is_to_debrief(self._today()) and not self._flown.get(mission.id)
 
+    def by_kind(self) -> tuple[list[Mission], list[Mission]]:
+        """``(to come, to debrief)``, in the order of the list; the one open
+        is only there if it is of one kind."""
+        today = self._today()
+        found = [m for m in self.listed() if not self._flown.get(m.id)]
+        return (
+            [m for m in found if m.is_upcoming(today)],
+            [m for m in found if self._to_debrief(m)],
+        )
+
+    def tip(self, mission: Mission) -> str:
+        """Whole name of a mission listed, with its library."""
+        return self._tips.get(str(mission.path), mission.name)
+
     def _fill(self) -> None:
         self.combo.blockSignals(True)
         self.combo.clear()
@@ -630,8 +644,7 @@ class MissionBar(QWidget):
             self._select_current()
             return
         if data == NEW:
-            self.new()
-            self.started.emit()
+            self._start()
             return
         entry = next((e for e, _lib in self._entries if str(e.path) == data), None)
         if entry is not None:
@@ -829,6 +842,18 @@ class MissionBar(QWidget):
     # ------------------------------------------------------------------
     # Open, new
     # ------------------------------------------------------------------
+    def start_new(self) -> bool:
+        """A new mission asked by the user; False if the one open could not be
+        left (its changes not saved)."""
+        if not self._leave():
+            return False
+        self._start()
+        return True
+
+    def _start(self) -> None:
+        self.new()
+        self.started.emit()
+
     def new(self, copy_of: str = "") -> None:
         """No mission open: the choices of the tab stay, nothing is saved.
 

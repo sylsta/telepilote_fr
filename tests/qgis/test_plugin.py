@@ -157,6 +157,15 @@ def test_menu_toolbar_and_unload(iface):
     assert not submenu.icon().isNull()
     assert [a.text() for a in submenu.menu().actions()] == [
         __title__,
+        "",
+        "New mission",
+        "Open a mission",
+        "New flight zone",
+        "Record a flight…",
+        "",
+        "Import the UAS zones of the SIA…",
+        "Tidy up the layers",
+        "",
         "Settings…",
         "Help",
         "First steps…",
@@ -168,6 +177,7 @@ def test_menu_toolbar_and_unload(iface):
     # The last button gone, the shared toolbar goes too.
     assert shared_toolbar.find_toolbar(iface) is None
     assert submenu.menu().actions() == []
+    assert iface.shortcut_actions == []
     assert plugin.dock is None
 
 

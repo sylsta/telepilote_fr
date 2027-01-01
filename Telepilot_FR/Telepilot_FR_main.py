@@ -75,6 +75,7 @@ from Telepilot_FR.gui.drones_tab import DronesTab
 from Telepilot_FR.gui.first_steps import FirstStepsDialog
 from Telepilot_FR.gui.flights_page import FlightLogPage
 from Telepilot_FR.gui.layers_page import LayersPage
+from Telepilot_FR.gui.main_menu import MainMenu
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from Telepilot_FR.gui.source_indicators import SourceIndicators
 from Telepilot_FR.gui.zone_page import ZonePage
@@ -119,6 +120,7 @@ class TelepiloteFrPlugin:
         self._failed_annotators: set[str] = set()
         self._failed_zone_actions: set[tuple[str, str]] = set()
         self._actions: list = []
+        self.main_menu: MainMenu | None = None
         self._translator = None
         self.settings_factory = None
         # Set by unload(): a delayed call (QTimer) must then do nothing.
@@ -294,7 +296,9 @@ class TelepiloteFrPlugin:
         self.action_show = self.dock.toggleViewAction()
         self.action_show.setIcon(icon)
         self.action_show.setText(__title__)
-        self.action_show.setToolTip(self.tr("Show or hide the Télépilote FR panel"))
+        self.action_show.setToolTip(
+            self.tr("Show or hide the Télépilote FR panel (arrow: the missions)")
+        )
 
         self.action_settings = QAction(
             QgsApplication.getThemeIcon("console/iconSettingsConsole.svg"),
@@ -339,8 +343,13 @@ class TelepiloteFrPlugin:
         self.settings_button.clicked.connect(self.open_settings)
         self.dock.set_corner_buttons([self.help_button, self.settings_button])
 
+        # What prepares a flight, between two lines (gui/main_menu.py).
+        self.main_menu = MainMenu(self.iface, self.dock, self)
         self._actions = [
             self.action_show,
+            self._separator(),
+            *(entry or self._separator() for entry in self.main_menu.entries),
+            self._separator(),
             self.action_settings,
             self.action_help,
             self.action_first_steps,
@@ -350,9 +359,16 @@ class TelepiloteFrPlugin:
             self.iface.addPluginToMenu(__title__, action)
         self._set_plugin_menu_icon(icon)
         # The "Drones" toolbar, shared with FlyPath Plus.
-        shared_toolbar.add_action(
+        toolbar = shared_toolbar.add_action(
             self.iface, self.action_show, shared_toolbar.RANK_TELEPILOTE
         )
+        # Click on the button: the panel; click on its arrow: the missions.
+        button = toolbar.widgetForAction(self.action_show)
+        if isinstance(button, QToolButton):
+            button.setMenu(self.main_menu.button_menu)
+            button.setPopupMode(
+                qenum(QToolButton, "ToolButtonPopupMode.MenuButtonPopup")
+            )
 
         # Settings page in Settings > Options > Télépilote FR.
         self.settings_factory = SettingsPageFactory(on_apply=self._settings_applied)
@@ -418,8 +434,13 @@ class TelepiloteFrPlugin:
             )
         for action in self._actions:
             self.iface.removePluginMenu(__title__, action)
+            if action.isSeparator():
+                action.deleteLater()
         shared_toolbar.remove_action(self.iface, self.action_show)
         self._actions = []
+        if self.main_menu is not None:
+            self.main_menu.shutdown()
+            self.main_menu = None
         if self.dock is not None:
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
@@ -851,6 +872,12 @@ class TelepiloteFrPlugin:
     def open_documentation(self):
         """Open the documentation in the web browser."""
         QDesktopServices.openUrl(QUrl(self.documentation_url()))
+
+    def _separator(self) -> QAction:
+        """A line of the plugin menu."""
+        line = QAction(self.iface.mainWindow())
+        line.setSeparator(True)
+        return line
 
     def _set_plugin_menu_icon(self, icon: QIcon) -> None:
         """Show the plugin icon in front of its submenu of the Plugins menu.

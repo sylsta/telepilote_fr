@@ -36,4 +36,29 @@ documentation, the [First steps](installation.md#first-steps), and *About Télé
 limits, sources of the data, links to the source code) and the gear
 (the settings). Both are also in *Plugins > Télépilote FR*.
 
+## Menu and toolbar
+
+*Plugins > Télépilote FR* also holds what is often needed, without looking for
+the right tab. Each entry shows the tab concerned, then does the same as its
+button:
+
+| Entry | Effect |
+| --- | --- |
+| New mission | leaves the mission open (its changes are offered to be saved) to prepare another one |
+| Open a mission | the next missions with their day, those to debrief, then *All missions…* |
+| New flight zone | draw on the map, from a layer, from the object selected or from the FlyPath mission |
+| Record a flight… | a new flight in the [flight log](flights.md) |
+| Import the UAS zones of the SIA… | to do again at each cycle: see [Layers](layers.md) |
+| Tidy up the layers | puts the layers of Télépilote FR back in order |
+
+The button of Télépilote FR is in the **Drones** toolbar, with those of FlyPath
+and FlyPath Plus when the latter is installed. A click shows or hides the
+panel; the **arrow** beside it opens the missions. If the toolbar is hidden:
+*View > Toolbars > Drones*.
+
+No keyboard shortcut is set. To choose one, open *Settings > Keyboard
+Shortcuts* and look for the name of the entry. The search of QGIS (**Ctrl+K**)
+also finds these entries, and the missions by their name: type a dot and a
+space, then the start of the name (`. record`, `. vineyards`).
+
 [![The About Télépilote FR window and its sources of data](img/screenshots/en/about-window.png)](img/screenshots/en/about-window.png)

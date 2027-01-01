@@ -10,6 +10,12 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
+## 0.5.0 - 2027-01-01
+
+Added: plugin menu: new mission, open a mission (to come, to debrief), new flight zone, record a flight, import the UAS zones of the SIA, tidy up the layers; each one can be given a keyboard shortcut
+Added: the arrow of the toolbar button opens the missions
+Changed: the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
+
 ## 0.4.1 - 2026-12-27
 
 Changed: checks: a drone without a class mark lighter than 250 g is in the A1 subcategory, no longer in A3

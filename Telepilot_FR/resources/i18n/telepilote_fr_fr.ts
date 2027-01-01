@@ -2740,11 +2740,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Couches utiles pour préparer un vol</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="193"/>
-        <source>Show or hide the Télépilote FR panel</source>
-        <translation>Afficher ou masquer le panneau Télépilote FR</translation>
-    </message>
-    <message>
         <location filename="../../Telepilot_FR_main.py" line="195"/>
         <source>Settings…</source>
         <translation>Réglages…</translation>
@@ -2833,6 +2828,11 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../Telepilot_FR_main.py" line="669"/>
         <source>A mission is open: its place is not changed (&quot;Use&quot; does it).</source>
         <translation>Une mission est ouverte : son lieu n’est pas modifié (« Utiliser » le fait).</translation>
+    </message>
+    <message>
+        <location filename="../../Telepilot_FR_main.py" line="300"/>
+        <source>Show or hide the Télépilote FR panel (arrow: the missions)</source>
+        <translation>Afficher ou masquer le panneau Télépilote FR (flèche : les missions)</translation>
     </message>
 </context>
 <context>
@@ -7817,6 +7817,67 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <location filename="../../gui/obstacle_block.py" line="397"/>
         <source>Height above the lowest ground not known: download the ground model (MNT) of the whole area too.</source>
         <translation>Hauteur au-dessus du sol le plus bas inconnue : télécharger aussi le modèle de terrain (MNT) de toute la zone.</translation>
+    </message>
+</context>
+<context>
+    <name>MissionsMenu</name>
+    <message>
+        <location filename="../../gui/main_menu.py" line="64"/>
+        <source>New mission</source>
+        <translation>Nouvelle mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="67"/>
+        <source>To come</source>
+        <translation>À venir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="68"/>
+        <source>To debrief</source>
+        <translation>À débriefer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="70"/>
+        <source>No mission to come</source>
+        <translation>Aucune mission à venir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="72"/>
+        <source>All missions…</source>
+        <translation>Toutes les missions…</translation>
+    </message>
+</context>
+<context>
+    <name>MainMenu</name>
+    <message>
+        <location filename="../../gui/main_menu.py" line="114"/>
+        <source>New mission</source>
+        <translation>Nouvelle mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="119"/>
+        <source>Open a mission</source>
+        <translation>Ouvrir une mission</translation>
+    </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="131"/>
+        <source>New flight zone</source>
+        <translation>Nouvelle zone de vol</translation>
+    </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="149"/>
+        <source>Record a flight…</source>
+        <translation>Noter un vol…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="152"/>
+        <source>Import the UAS zones of the SIA…</source>
+        <translation>Importer les zones UAS du SIA…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="155"/>
+        <source>Tidy up the layers</source>
+        <translation>Ranger les couches</translation>
     </message>
 </context>
 </TS>

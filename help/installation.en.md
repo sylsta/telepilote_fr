@@ -23,7 +23,8 @@ then use *Plugins > Manage and Install Plugins > Install from ZIP*.
 ## Checking the installation
 
 - the *Plugins > Télépilote FR* menu and a toolbar button (a white drone on
-  a navy square with a blue, white and red band) are available;
+  a navy square with a blue, white and red band) are available. The button is
+  in the **Drones** toolbar; its arrow opens the missions;
 - the **Télépilote FR** panel is shown: next to FlyPath's panel if FlyPath
   is installed, on the right otherwise.
 

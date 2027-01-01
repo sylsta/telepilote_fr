@@ -38,4 +38,29 @@ documentation, les [Premiers pas](installation.md#premiers-pas), et *À propos d
 limites, sources des données, liens vers le code source) et l'engrenage
 (les réglages). Les deux sont aussi dans *Extensions > Télépilote FR*.
 
+## Menu et barre d'outils
+
+*Extensions > Télépilote FR* contient aussi ce qui sert souvent, sans chercher
+le bon onglet. Chaque entrée affiche l'onglet concerné, puis fait la même
+chose que son bouton :
+
+| Entrée | Effet |
+| --- | --- |
+| Nouvelle mission | quitte la mission ouverte (en proposant d'enregistrer ses modifications) pour en préparer une autre |
+| Ouvrir une mission | les prochaines missions avec leur jour, celles à débriefer, puis *Toutes les missions…* |
+| Nouvelle zone de vol | dessiner sur la carte, depuis une couche, depuis l'objet sélectionné ou depuis la mission FlyPath |
+| Noter un vol… | un nouveau vol dans le [carnet de vol](flights.md) |
+| Importer les zones UAS du SIA… | à refaire à chaque cycle : voir [Couches](layers.md) |
+| Ranger les couches | remet les couches de Télépilote FR dans l'ordre |
+
+Le bouton de Télépilote FR est dans la barre d'outils **Drones**, avec ceux de
+FlyPath et de FlyPath Plus quand cette dernière est installée. Un clic affiche
+ou masque le panneau ; la **flèche** à côté ouvre les missions. Si la barre
+est masquée : *Vue > Barres d'outils > Drones*.
+
+Aucun raccourci clavier n'est défini. Pour en choisir un, ouvrez *Préférences >
+Raccourcis clavier* et cherchez le nom de l'entrée. La recherche de QGIS
+(**Ctrl+K**) trouve aussi ces entrées, et les missions par leur nom : tapez un
+point et une espace, puis le début du nom (`. noter`, `. vignes`).
+
 [![La fenêtre À propos de Télépilote FR et ses sources de données](img/screenshots/fr/about-window.png)](img/screenshots/fr/about-window.png)

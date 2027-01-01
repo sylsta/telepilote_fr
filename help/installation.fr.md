@@ -26,7 +26,8 @@ un ZIP*.
 
 - le menu *Extensions > Télépilote FR* et un bouton de barre d'outils (un
   drone blanc sur un carré bleu marine, avec une bande bleu, blanc, rouge)
-  sont disponibles ;
+  sont disponibles. Le bouton est dans la barre d'outils **Drones** ; sa
+  flèche ouvre les missions ;
 - le panneau **Télépilote FR** est affiché : à côté de celui de FlyPath si
   FlyPath est installé, à droite sinon.
 

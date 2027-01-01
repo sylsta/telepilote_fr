@@ -170,6 +170,12 @@ ICONS: dict[str, tuple[tuple[str, ...], str]] = {
     "export": (("/mActionFileSaveAs.svg",), "⤒"),
     "web": (("/mIconGlobe.svg", "/mIconNetwork.svg", "/mIconWms.svg"), "🌐"),
     "help": (("/mActionHelpContents.svg",), "?"),
+    # Entries of the plugin menu (gui/main_menu.py).
+    "new_mission": (("/mActionFileNew.svg", "/mActionAdd.svg"), "+"),
+    "open_mission": (("/mActionFileOpen.svg",), "▤"),
+    "new_zone": (("/mActionCapturePolygon.svg", "/mActionAddPolygon.svg"), "+"),
+    "record_flight": (("/mActionNewTableRow.svg", "/mActionAdd.svg"), "+"),
+    "tidy": (("/mActionMoveItemsToTop.svg", "/mActionRaiseItems.svg"), "⇅"),
     # States shown in the lists.
     "team": (("/mIconCloud.svg", "/user.svg"), "⇄"),
     "warning": (("/mIconWarning.svg",), "⚠"),
