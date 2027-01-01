@@ -10,6 +10,8 @@ installed, the panel opens as a tab next to FlyPath's and reads its
 mission (take-off point, area, waypoints); Télépilote FR also works
 without FlyPath.
 
+This plugin is mainly developed by Sylvain Théry - CNRS - UMR 5281 ART-Dev.
+
 !!! warning "Unofficial tool"
     Télépilote FR shows official open data but grants no authorisation.
     "Nothing found" never means that a flight is allowed: checking the

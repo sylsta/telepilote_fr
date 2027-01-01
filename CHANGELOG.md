@@ -19,6 +19,7 @@ Added: plugin menu: new mission, open a mission (to come, to debrief), new fligh
 Added: the arrow of the toolbar button opens the missions
 Added: right click on the map: check this point, weather forecast here, prepare a mission on the flight zone under the click
 Added: right click on a layer of polygons or points: new flight zone from this layer
+Changed: the PDF sheet ends with the author of the plugin and the address of its documentation
 Changed: the button and the menu entry of the panel bring it to the front; when it was behind the one of FlyPath, they closed it
 Changed: the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
 

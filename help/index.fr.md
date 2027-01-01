@@ -11,6 +11,9 @@ le panneau s'ouvre en onglet à côté de celui de FlyPath et lit sa mission
 (point de décollage, zone, points de passage) ; Télépilote FR fonctionne
 aussi sans FlyPath.
 
+Cette extension est principalement développée par Sylvain Théry - CNRS -
+UMR 5281 ART-Dev.
+
 !!! warning "Outil non officiel"
     Télépilote FR affiche des données ouvertes officielles mais ne donne
     aucune autorisation. « Rien trouvé » ne veut jamais dire qu'un vol est

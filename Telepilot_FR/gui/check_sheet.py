@@ -49,7 +49,7 @@ from qgis.PyQt.QtGui import (
 )
 from qgis.PyQt.QtPrintSupport import QPrinter
 
-from Telepilot_FR.__about__ import __title__, __version__
+from Telepilot_FR.__about__ import __author__, __title__, __version__
 from Telepilot_FR.core import checks, contacts, procedures, verification
 from Telepilot_FR.core.atomic_file import replacing
 from Telepilot_FR.core.offline import lonlat_to_mercator
@@ -376,16 +376,27 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
         ).format(contacts.ATTRIBUTION)
         for title_text, text, details in contact_texts:
             parts.append(_card("", title_text, text, details, source))
-    parts.append(
-        '<p style="color: #666666; font-size: small">'
-        + _e(
-            QCoreApplication.translate("CheckSheet", "Made with {} {}.").format(
-                __title__, __version__
-            )
-        )
-        + "</p>"
-    )
+    parts.append(_signature())
     return "<html><body>" + "".join(parts) + "</body></html>"
+
+
+def _signature() -> str:
+    """The end of the sheet: what made it, who develops it and where to read
+    more, for the reader of a PDF who does not know the plugin."""
+    made = QCoreApplication.translate("CheckSheet", "Made with {} {}.")
+    author = QCoreApplication.translate(
+        "CheckSheet", "QGIS 3/4 plugin mainly developed by {}"
+    )
+    # Translators: the documentation in your language, if it exists.
+    address = QCoreApplication.translate(
+        "CheckSheet", "https://telepilote-fr.readthedocs.io/"
+    )
+    lines = (
+        _e(made.format(__title__, __version__)),
+        _e(author.format(__author__)),
+        _link(address, address),
+    )
+    return '<p style="color: #666666; font-size: small">' + "<br/>".join(lines) + "</p>"
 
 
 def write_pdf(path: Path, html_text: str) -> Path:

@@ -12,6 +12,7 @@ from qgis.PyQt.QtCore import QDate
 from qgis.PyQt.QtWidgets import QMenu
 from qt_helpers import destroy
 
+from Telepilot_FR.__about__ import __author__, __uri_documentation__
 from Telepilot_FR.core import checks, offline, verification
 from Telepilot_FR.gui import check_sheet, verification_page
 from Telepilot_FR.gui.verification_page import CARD_ORDER, VerificationPage
@@ -315,6 +316,10 @@ def test_pdf_sheet(qgis_app, personal_root, project, canvas, tmp_path):
         assert "ZICAD derogation" in text
         assert "never means that the flight is allowed" in text
         assert "Drone:" not in text  # no drone chosen
+        # Its last lines: what made it, by whom, the documentation.
+        end = text[text.index("Made with") :]
+        assert f"developed by {__author__}<br/>" in end
+        assert f'href="{__uri_documentation__}"' in end
 
         # A drone chosen: its line on the sheet (full_model is a property).
         page.drone_combo.setCurrentIndex(1)
