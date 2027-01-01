@@ -55,8 +55,9 @@ the same as its button:
 [![The Télépilote FR menu, and the missions to open](img/screenshots/en/menu-alone.png)](img/screenshots/en/menu-alone.png)
 
 The button of Télépilote FR is in the **Drones** toolbar, with those of FlyPath
-and FlyPath Plus when the latter is installed. A click shows or hides the
-panel; the **arrow** beside it opens the missions. If the toolbar is hidden:
+and FlyPath Plus when the latter is installed. A click shows the panel
+in front, even if it was behind the one of FlyPath, or hides it if it already
+is; the **arrow** beside it opens the missions. If the toolbar is hidden:
 *View > Toolbars > Drones*.
 
 [![The arrow of the button: the missions to come and to debrief](img/screenshots/en/menu-button-alone.png)](img/screenshots/en/menu-button-alone.png)

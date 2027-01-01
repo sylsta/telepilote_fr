@@ -58,7 +58,8 @@ fait la même chose que son bouton :
 
 Le bouton de Télépilote FR est dans la barre d'outils **Drones**, avec ceux de
 FlyPath et de FlyPath Plus quand cette dernière est installée. Un clic affiche
-ou masque le panneau ; la **flèche** à côté ouvre les missions. Si la barre
+le panneau au premier plan, même s'il était derrière celui de FlyPath, ou le
+masque s'il y est déjà ; la **flèche** à côté ouvre les missions. Si la barre
 est masquée : *Vue > Barres d'outils > Drones*.
 
 [![La flèche du bouton : les missions à venir et à débriefer](img/screenshots/fr/menu-button-alone.png)](img/screenshots/fr/menu-button-alone.png)

@@ -2830,9 +2830,9 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Une mission est ouverte : son lieu n’est pas modifié (« Utiliser » le fait).</translation>
     </message>
     <message>
-        <location filename="../../Telepilot_FR_main.py" line="300"/>
-        <source>Show or hide the Télépilote FR panel (arrow: the missions)</source>
-        <translation>Afficher ou masquer le panneau Télépilote FR (flèche : les missions)</translation>
+        <location filename="../../Telepilot_FR_main.py" line="302"/>
+        <source>Show the Télépilote FR panel in front, or hide it if it already is (arrow: the missions)</source>
+        <translation>Afficher le panneau Télépilote FR au premier plan, ou le masquer s&apos;il y est déjà (flèche : les missions)</translation>
     </message>
 </context>
 <context>

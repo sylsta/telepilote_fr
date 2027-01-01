@@ -294,13 +294,17 @@ class TelepiloteFrPlugin:
         # start, as after a tick.
         self.zones_page.announce_sole()
 
-        # The panel's own show/hide action, checked while it is visible.
-        self.action_show = self.dock.toggleViewAction()
-        self.action_show.setIcon(icon)
-        self.action_show.setText(__title__)
+        # Ticked while the panel is *seen*, not only open: behind the tab of
+        # another panel (FlyPath's), a click brings it to the front. The own
+        # action of a dock (toggleViewAction) would close it.
+        self.action_show = QAction(icon, __title__, self.dock)
         self.action_show.setToolTip(
-            self.tr("Show or hide the Télépilote FR panel (arrow: the missions)")
+            self.tr(
+                "Show the Télépilote FR panel in front, or hide it if it already is "
+                "(arrow: the missions)"
+            )
         )
+        self.dock.setToggleVisibilityAction(self.action_show)
 
         self.action_settings = QAction(
             QgsApplication.getThemeIcon("console/iconSettingsConsole.svg"),

@@ -4,7 +4,7 @@
 
 from qgis.core import QgsProject, QgsSettings
 from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtWidgets import QDockWidget
+from qgis.PyQt.QtWidgets import QApplication, QDockWidget
 
 from Telepilot_FR import api
 from Telepilot_FR.__about__ import __title__
@@ -148,6 +148,37 @@ def test_flypath_loaded_after_us(iface):
     iface.initializationCompleted.emit()
     assert plugin.dock in iface.window.tabifiedDockWidgets(flypath)
     plugin.unload()
+
+
+def test_the_button_brings_the_panel_to_the_front(iface):
+    """Behind the tab of FlyPath, hidden, or already in front."""
+    iface.window.show()
+    flypath = _flypath_dock(iface)
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    dock, action = plugin.dock, plugin.action_show
+    try:
+        flypath.raise_()
+        QApplication.processEvents()
+        assert not dock.isHidden() and not dock.isUserVisible()
+        assert not action.isChecked()
+        action.trigger()
+        QApplication.processEvents()
+        assert dock.isUserVisible() and action.isChecked()
+        # In front: hidden; then in front again, not behind FlyPath.
+        action.trigger()
+        QApplication.processEvents()
+        assert dock.isHidden() and not action.isChecked()
+        action.trigger()
+        QApplication.processEvents()
+        assert dock.isUserVisible() and action.isChecked()
+        # Another tab raised by the user: the button follows, nothing closes.
+        flypath.raise_()
+        QApplication.processEvents()
+        assert not action.isChecked() and not dock.isHidden()
+    finally:
+        plugin.unload()
+        iface.window.hide()
 
 
 def test_menu_toolbar_and_unload(iface):
