@@ -234,6 +234,7 @@ class SettingsPage(QgsOptionsPageWidget):
         panel_box = QGroupBox(self.tr("Panel"))
         self.narrow_tabs_combo = QComboBox()
         for label, choice in (
+            (self.tr("Icons and names, arrows to scroll"), preferences.NARROW_ALL),
             (self.tr("Names only"), preferences.NARROW_NAMES),
             (
                 self.tr("Name of the open tab, icons of the others"),

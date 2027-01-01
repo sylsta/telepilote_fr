@@ -2756,6 +2756,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>When the panel is wide enough, each tab shows its icon and its name. A tab without its name says it when the mouse is over it.</source>
         <translation>Quand le panneau est assez large, chaque onglet montre son icône et son nom. Un onglet sans son nom le dit quand la souris passe dessus.</translation>
     </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="237"/>
+        <source>Icons and names, arrows to scroll</source>
+        <translation>Icônes et noms, flèches pour défiler</translation>
+    </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>

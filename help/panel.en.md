@@ -31,8 +31,9 @@ a short text saying what they do.
 The tabs **Mission**, **Pilots** and **Drones** are named in the singular or in
 the plural after what your libraries hold: one at most, or several.
 
-In a narrow panel, the four tabs show their names without their icons: widen it
-to see both, or choose the icons in the [settings](settings.md#panel).
+When the panel is too narrow for the four tabs, two arrows at the end of the bar
+scroll them. Widen it to see them all, or have them show less in the
+[settings](settings.md#panel): the names alone, or the icons.
 
 At the right end of the tab bar, two small buttons: **?** (this
 documentation, the [First steps](installation.md#first-steps), and *About Télépilote FR*: purpose of the plugin, its

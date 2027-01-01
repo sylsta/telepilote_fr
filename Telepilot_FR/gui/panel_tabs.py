@@ -3,12 +3,13 @@
 """The tabs of the panel: an icon and a name each, when there is room.
 
 With their icons, the four tabs need about 445 pixels in the default theme of
-QGIS and 500 in *Night Mapping*, more than a narrow panel has: Qt would then
-hide one of them behind scroll arrows. :class:`PanelTabs` measures what the
-icons and the names need together and, when the panel is narrower, shows less.
-What is left out is a choice of the user (settings page, *Panel*):
+QGIS and 500 in *Night Mapping*, more than a narrow panel has. :class:`PanelTabs`
+measures what the icons and the names need together. What a narrower panel
+shows is a choice of the user (settings page, *Panel*):
 
-* ``NARROW_NAMES`` (default): the names alone;
+* ``NARROW_ALL`` (default): the icons and the names, with the arrows of Qt to
+  scroll to the tabs out of sight;
+* ``NARROW_NAMES``: the names alone;
 * ``NARROW_CURRENT``: the name of the open tab, the icons of the others;
 * ``NARROW_ICONS``: the icons alone.
 
@@ -22,7 +23,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from qgis.PyQt.QtCore import QEvent, QTimer
+from qgis.PyQt.QtCore import QEvent, Qt, QTimer
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QTabWidget
 
@@ -40,12 +41,16 @@ class _Tab:
 
 
 class PanelTabs(QTabWidget):
-    """A tab widget showing fewer things when its tabs do not fit."""
+    """A tab widget able to show less when its tabs do not fit."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._tabs: list[_Tab] = []
         self._narrow = preferences.narrow_tabs()
+        # Arrows when the tabs do not fit, names never cut: said here, since
+        # some styles (macOS) do otherwise.
+        self.setUsesScrollButtons(True)
+        self.setElideMode(qenum(Qt, "TextElideMode.ElideNone"))
         #: Width of the tabs with their icons and names; None: to measure.
         self._full_width: int | None = None
         # The theme and the font change the widths. The tab bar takes them
@@ -98,10 +103,10 @@ class PanelTabs(QTabWidget):
         return self._full_width + taken <= self.width()
 
     def arrange(self) -> None:
-        """Show on each tab what the width allows."""
+        """Show on each tab what the width and the choice of the user allow."""
         if self.count() != len(self._tabs):
             return  # a page is being added
-        whole = self.fits()
+        whole = self._narrow == preferences.NARROW_ALL or self.fits()
         for index in range(len(self._tabs)):
             if whole:
                 icon = name = True

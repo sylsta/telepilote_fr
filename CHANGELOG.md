@@ -14,7 +14,7 @@ the three files disagree on the version.
 
 Added: plugin menu: the layers of the catalogue by theme: a tick adds the layer to the project at once, no tick removes it, and it can be put back as it was
 Added: an icon for each theme of the layers, in the tab and in the menu, and for each section of the Mission and Team tabs
-Added: an icon for each tab of the panel; when it is too narrow, the names alone, the icons alone, or the icons with the name of the open tab (settings, Panel)
+Added: an icon for each tab of the panel; when it is too narrow, arrows scroll the tabs, or they show less: the names alone, the icons alone, or the icons with the name of the open tab (settings, Panel)
 Added: plugin menu: new mission, open a mission (to come, to debrief), new flight zone, record a flight; each one can be given a keyboard shortcut
 Added: the arrow of the toolbar button opens the missions
 Added: right click on the map: check this point, weather forecast here, prepare a mission on the flight zone under the click

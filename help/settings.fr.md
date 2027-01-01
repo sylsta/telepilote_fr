@@ -177,10 +177,12 @@ pour utiliser votre identifiant de connexion (affiché en gris).
 ## Panneau
 
 Quand le [panneau](panel.md#onglets) est assez large, chacun de ses onglets
-montre son icône et son nom. **Onglets d'un panneau étroit** dit ce qu'ils
-montrent sinon :
+montre son icône et son nom. **Onglets d'un panneau étroit** dit ce
+qu'il fait sinon :
 
-- **Noms seuls** (par défaut) ;
+- **Icônes et noms, flèches pour défiler** (par défaut) : tous les onglets, deux
+  flèches au bout de la barre donnant accès à ceux qui sont hors de vue ;
+- **Noms seuls** ;
 - **Nom de l'onglet ouvert, icônes des autres** : le plus court avec un nom,
   mais les onglets se décalent quand vous en changez ;
 - **Icônes seules**.

@@ -163,9 +163,11 @@ name (shown in grey).
 ## Panel
 
 When the [panel](panel.md#tabs) is wide enough, each of its tabs shows its icon
-and its name. **Tabs of a narrow panel** says what they show otherwise:
+and its name. **Tabs of a narrow panel** says what it does otherwise:
 
-- **Names only** (by default);
+- **Icons and names, arrows to scroll** (by default): all of them, two arrows at
+  the end of the bar giving access to the tabs out of sight;
+- **Names only**;
 - **Name of the open tab, icons of the others**: the shortest with a name,
   but the tabs move when you change tab;
 - **Icons only**.

@@ -53,8 +53,8 @@ def test_settings_page_writes_identity(qgis_app, personal_root, tmp_path):
     assert page.objectName() == PAGE_OBJECT_NAME
     page.add_library(str(team), "Drone team")
     page.user_edit.setText("Sylvain")
-    assert page.narrow_tabs_combo.currentData() == preferences.NARROW_NAMES
-    page.narrow_tabs_combo.setCurrentIndex(2)
+    assert page.narrow_tabs_combo.currentData() == preferences.NARROW_ALL
+    page.narrow_tabs_combo.setCurrentIndex(3)
 
     plugin_applied = []
     page._on_apply = lambda: plugin_applied.append(True)

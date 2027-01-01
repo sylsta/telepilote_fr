@@ -200,7 +200,7 @@ def test_each_section_has_its_icon(iface):
         plugin.unload()
 
 
-def test_tabs_show_less_when_the_panel_is_narrow(iface, personal_root):
+def test_tabs_of_a_narrow_panel(iface, personal_root):
     plugin = TelepiloteFrPlugin(iface)
     plugin.initGui()
     tabs = plugin.dock.tabs
@@ -224,8 +224,13 @@ def test_tabs_show_less_when_the_panel_is_narrow(iface, personal_root):
         assert shown() == (names, [True] * 4)
         tabs.resize(enough - 1, 600)
         tabs.arrange()
+        # By default, all the same: Qt adds arrows to scroll.
+        assert shown() == (names, [True] * 4)
+        assert tabs.usesScrollButtons()
+        # The other choices of the settings.
+        preferences.set_narrow_tabs(preferences.NARROW_NAMES)
+        plugin._settings_applied()
         assert shown() == (names, [False] * 4)
-        # The choices of the settings.
         preferences.set_narrow_tabs(preferences.NARROW_CURRENT)
         plugin._settings_applied()
         assert shown() == (["Layers", "", "", ""], [True] * 4)
