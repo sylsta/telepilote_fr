@@ -21,6 +21,8 @@ def test_icons_are_valid_svg():
         "select_all.svg",
         "select_none.svg",
         "select_default.svg",
+        "fold.svg",
+        "unfold.svg",
     ):
         root = ET.parse(IMAGES / name).getroot()
         assert root.tag == SVG, name

@@ -52,6 +52,7 @@ KEY_RANGE_MIN_SCALE = f"{__slug__}/layers/rtk_range_min_scale"
 KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
 KEY_AROME_HAS_KEY = f"{__slug__}/wind/has_meteofrance_key"
 KEY_MISSION = f"{__slug__}/mission"
+KEY_MISSION_FOLDED = f"{__slug__}/mission/folded"
 KEY_HIDDEN_ZONES = "telepilote_fr/zones/hidden"
 KEY_NARROW_TABS = f"{__slug__}/panel/tabs"
 KEY_MAP_LOCATION = f"{__slug__}/map/location"
@@ -258,6 +259,15 @@ def set_mission_team(drone_id: str, pilot: str, category: str) -> None:
         ("category", category),
     ):
         settings.setValue(f"{KEY_MISSION}/{name}", value)
+
+
+def mission_folded() -> bool:
+    """The choices of a mission saved are folded (Mission tab)."""
+    return QgsSettings().value(KEY_MISSION_FOLDED, False, type=bool)
+
+
+def set_mission_folded(folded: bool) -> None:
+    QgsSettings().setValue(KEY_MISSION_FOLDED, bool(folded))
 
 
 # ----------------------------------------------------------------------

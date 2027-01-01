@@ -14,6 +14,7 @@ from qt_helpers import destroy
 
 from Telepilot_FR.core import checks, exclusion, links, offline, verification
 from Telepilot_FR.core import procedures as rules
+from Telepilot_FR.core.deadline import Deadline
 from Telepilot_FR.core.drone import Drone
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.zone import FlightZone, Takeoff
@@ -132,6 +133,53 @@ def test_save_and_open_again(world):
     assert again.header.category() == "A2"
     assert not again.missions.is_changed()
     assert "Not checked yet" in again.missions.status_label.text()
+
+
+def test_the_choices_fold_to_a_few_words(world):
+    page = world.make()
+    bar, summary = page.missions, page.summary
+
+    def folded():
+        assert page.choices_box.isHidden() == page.is_folded() != summary.isHidden()
+        assert page.intro_label.isHidden() == page.is_folded()
+        return page.is_folded()
+
+    assert not folded()
+    _fill(world, page)
+    bar.save()
+    page.checks.check()
+    bar.save()
+    assert not folded() and not bar.status_label.isHidden()
+    bar.fold_button.click()
+    assert folded() and bar.status_label.isHidden()
+    text = summary.choices_label.text()
+    for part in ("<b>Vignes</b>", "Mavic", "Alice", "Checked on"):
+        assert part in text, part
+    assert summary.alerts_label.isHidden()
+
+    # What needs a look is told: a change not saved, a paper out of date.
+    page.header.pilot_combo.setEditText("Bob")
+    assert "Bob" in summary.choices_label.text()
+    assert "⚠ Not saved: pilot." in summary.alerts_label.text()
+    world.mavic.deadlines = [Deadline("insurance", until="2020-01-01")]
+    page.header.update_team()
+    page.show_procedures()
+    assert "insurance of Mavic is out of date" in summary.alerts_label.text()
+    bar.save()
+
+    # A new mission shows its choices; those saved are folded again.
+    path = bar.current.path
+    world.answer = True
+    bar.new()
+    assert not folded()
+    assert bar.open(path)
+    assert folded()
+    # A click on the summary unfolds, and is remembered.
+    summary.clicked.emit()
+    assert not folded() and not bar.status_label.isHidden()
+    bar.new()
+    bar.open(path)
+    assert not folded()
 
 
 def test_the_name_follows_the_day(world):

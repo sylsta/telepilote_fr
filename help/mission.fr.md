@@ -59,6 +59,20 @@ dans le carnet).
 
 [![La fenêtre Toutes les missions, avec son filtre](img/screenshots/fr/missions-list-window.png)](img/screenshots/fr/missions-list-window.png)
 
+### Plus de place pour les sections
+
+La flèche à gauche de la liste replie les choix (lieu, jour, catégorie, drone,
+télépilote) : une ligne les résume, avec les dernières vérifications de la
+mission, et les vérifications, le profil ou la météo en dessous prennent la
+hauteur du panneau. Cliquez sur la flèche ou sur cette ligne pour changer quelque
+chose.
+
+Ce qui demande votre attention reste visible, en orange : changements non
+enregistrés, certificat ou document périmé, démarche en retard ou à demander
+bientôt, ce qui traverse l'exclusion des tiers. Votre choix est gardé pour les
+missions ouvertes ensuite ; une **nouvelle mission** montre toujours ses choix,
+puisqu'ils sont à faire.
+
 ### Les fichiers gardés avec la mission
 
 Quand vous enregistrez la [fiche PDF](verification.md#fiche-pdf) des

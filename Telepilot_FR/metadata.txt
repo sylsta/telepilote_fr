@@ -84,6 +84,7 @@ about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de dron
 changelog=
     0.6.0 (2027-01-01)
         Added:
+        - Mission tab: the arrow beside the list folds the place, day, drone and pilot to a few words, with what needs a look; the sections below have more room
         - Layers tab: a filter finds a layer by its name, its theme or what it shows
         Changed:
         - list of all the missions: a column gives the place, and the filter looks there too

@@ -135,7 +135,9 @@ IMAGES_DIR = DIR_PLUGIN_ROOT / "resources" / "images"
 #:   empty (the Layers tab). QGIS's own "select all" icons show selected
 #:   map features, a different idea, hence our own;
 #: * ``select_default``: a ticked box with a blue "restore" badge, to tick
-#:   the default layers again (the Layers tab).
+#:   the default layers again (the Layers tab);
+#: * ``fold``, ``unfold``: the chevrons of the choices of the Mission tab; the
+#:   arrows of the styles are hardly visible.
 #:
 #: Settings and Help keep the standard QGIS icons, known to every user.
 PLUGIN_ICONS: dict[str, str] = {
@@ -143,6 +145,8 @@ PLUGIN_ICONS: dict[str, str] = {
     "select_all": "select_all.svg",
     "select_none": "select_none.svg",
     "select_default": "select_default.svg",
+    "fold": "fold.svg",
+    "unfold": "unfold.svg",
 }
 
 

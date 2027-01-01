@@ -155,6 +155,7 @@ _KEYS = (
     preferences.KEY_ANNOUNCED,
     preferences.KEY_FIRST_STEPS,
     preferences.KEY_MISSION,
+    preferences.KEY_MISSION_FOLDED,
     preferences.KEY_HIDDEN_ZONES,
     preferences.KEY_NARROW_TABS,
     preferences.KEY_MAP_LOCATION,

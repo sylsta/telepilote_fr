@@ -4964,6 +4964,31 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>{} object[|s] cross[es|] it</source>
         <translation>{} objet[|s] la traverse[|nt]</translation>
     </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="342"/>
+        <source>Show the place, the day, the drone and the pilot</source>
+        <translation>Afficher le lieu, le jour, le drone et le télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="344"/>
+        <source>Fold the choices: the sections below have more room</source>
+        <translation>Replier les choix : les sections en dessous ont plus de place</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="399"/>
+        <source>No drone chosen</source>
+        <translation>Aucun drone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="400"/>
+        <source>No pilot chosen</source>
+        <translation>Aucun télépilote</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="403"/>
+        <source>No place chosen</source>
+        <translation>Aucun lieu choisi</translation>
+    </message>
 </context>
 <context>
     <name>CheckSheet</name>
@@ -7415,6 +7440,11 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>{} flight[|s] logged.</source>
         <translation>{} vol[|s] noté[|s].</translation>
     </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="743"/>
+        <source>Checked on {}: {}</source>
+        <translation>Vérifiée le {} : {}</translation>
+    </message>
 </context>
 <context>
     <name>MissionDialog</name>
@@ -7989,6 +8019,14 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <location filename="../../gui/layers_menu.py" line="175"/>
         <source>Put it back</source>
         <translation>La remettre</translation>
+    </message>
+</context>
+<context>
+    <name>MissionSummary</name>
+    <message>
+        <location filename="../../gui/mission_summary.py" line="60"/>
+        <source>Click to change the flight</source>
+        <translation>Cliquer pour modifier le vol</translation>
     </message>
 </context>
 </TS>

@@ -126,7 +126,7 @@ def _links_of(mission: Mission, drones: bool = False) -> tuple:
     return zone_id, ([mission.drone_id] if drones else mission.drone_id)
 
 
-def _short_place(place: Place | None) -> str:
+def short_place(place: Place | None) -> str:
     """The place in a column of that name: a flight zone by its name alone."""
     if place is None:
         return ""
@@ -341,7 +341,7 @@ class MissionsDialog(QDialog):
                 checks = mission.last_checks
                 row.setText(COL_DAY, messages.day_text(mission.day))
                 row.setText(COL_NAME, name)
-                row.setText(COL_PLACE, _short_place(mission.place))
+                row.setText(COL_PLACE, short_place(mission.place))
                 row.setText(COL_DRONE, mission.drone_name)
                 row.setText(COL_PILOT, mission.pilot)
                 row.setText(
@@ -415,6 +415,9 @@ class MissionBar(QWidget):
     started = pyqtSignal()
     #: The missions were read again (:meth:`count`).
     missionsListed = pyqtSignal()  # noqa: N815 - Qt naming
+    #: The line of the mission open was written again (:attr:`alerts`,
+    #: :attr:`checked`).
+    stateChanged = pyqtSignal()  # noqa: N815 - Qt naming
 
     def __init__(
         self,
@@ -462,6 +465,14 @@ class MissionBar(QWidget):
         self._copy_of = ""  # what the new mission is a copy of, not saved yet
         self._stale = ""  # who changed the mission open meanwhile
         self._tips: dict[str, str] = {}  # name and library, by path
+        #: What needs a look in the mission open, and its last checks in a few
+        #: words: what stays in sight when its choices are folded.
+        self.alerts: list[str] = []
+        self.checked = ""
+
+        # Folds the choices below the list (ZonePage.set_folded).
+        self.fold_button = QToolButton()
+        self.fold_button.setAutoRaise(True)
 
         self.combo = QComboBox()
         self.combo.setSizeAdjustPolicy(
@@ -510,6 +521,7 @@ class MissionBar(QWidget):
         self.status_label = style.WrappedHelpLabel("")
         self.status_label.hide()
         row = QHBoxLayout()
+        row.addWidget(self.fold_button)
         row.addWidget(QLabel(self.tr("Mission")))
         row.addWidget(self.combo, 1)
         row.addWidget(self.save_button)
@@ -714,6 +726,8 @@ class MissionBar(QWidget):
             lines.append(self.tr("Not saved: {}.").format(", ".join(unsaved)))
         if self._stale:
             lines.append(self._stale)
+        self.alerts = [f"⚠ {line}" for line in lines]
+        self.checked = ""
         if saved:
             checks = self._checks or self.current.last_checks
             same = self._checks is not None or self._same_place()
@@ -724,7 +738,12 @@ class MissionBar(QWidget):
                         "of {}: check again."
                     ).format(messages.day_text(checks.get("date")))
                 )
+                self.alerts.append(lines[-1])
             elif checks.get("status") and same:
+                self.checked = self.tr("Checked on {}: {}").format(
+                    messages.day_text(checks.get("date")),
+                    messages.status_text(checks["status"]),
+                )
                 lines.append(
                     self.tr(
                         "Checked on {} for {}: {}. Check again before the flight."
@@ -736,6 +755,7 @@ class MissionBar(QWidget):
                 )
             else:
                 lines.append(self.tr("Not checked yet."))
+                self.checked = lines[-1]
             if self.current.sheet_kept:
                 day = messages.day_text(self.current.sheet_kept.get("saved")) or "?"
                 lines.append(
@@ -756,6 +776,7 @@ class MissionBar(QWidget):
                         "another day."
                     )
                 )
+                self.alerts.append(f"⚠ {lines[-1]}")
         elif self._copy_of:
             lines.append(
                 self.tr("Copy of '{}': choose its day, then save it.").format(
@@ -765,6 +786,7 @@ class MissionBar(QWidget):
         self.status_label.setText("\n".join(lines))
         self.status_label.setVisible(bool(lines))
         self.status_label.setToolTip(style.tooltip(self.current.notes) if saved else "")
+        self.stateChanged.emit()
 
     def _effective(self) -> Choices:
         """The choices of the tab, as saving would take them: when the place

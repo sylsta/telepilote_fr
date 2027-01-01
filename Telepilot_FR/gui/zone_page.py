@@ -71,13 +71,15 @@ from Telepilot_FR.gui.exclusion_dialog import sheet_part as exclusion_sheet_part
 from Telepilot_FR.gui.field_page import FieldPage
 from Telepilot_FR.gui.first_steps import SetupReminder
 from Telepilot_FR.gui.mission_actions_row import MissionActionsRow
-from Telepilot_FR.gui.mission_bar import Choices, MissionBar
+from Telepilot_FR.gui.mission_bar import Choices, MissionBar, short_place
 from Telepilot_FR.gui.mission_header import MissionHeader
+from Telepilot_FR.gui.mission_summary import MissionSummary
 from Telepilot_FR.gui.obstacle_block import ObstacleBlock
 from Telepilot_FR.gui.offline_page import OfflinePage
 from Telepilot_FR.gui.profile_page import ProfilePage
 from Telepilot_FR.gui.verification_page import VerificationPage
 from Telepilot_FR.gui.wind_page import WindPage
+from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
 
 
@@ -219,6 +221,7 @@ class ZonePage(QWidget):
             index = self.sections.addTab(page, title)
             self.sections.setTabIcon(index, style.section_icon(self.SECTIONS[index]))
             self.sections.setTabToolTip(index, tooltip)
+        self._folded = False  # the choices (set_folded)
         # The procedures of the flight zone, for the day of the mission.
         self.procedures_label = style.WrappedHelpLabel("")
         self.procedures_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
@@ -252,10 +255,18 @@ class ZonePage(QWidget):
         self.reminder = SetupReminder()
         layout.addWidget(self.reminder)
         layout.addWidget(self.missions)
-        layout.addWidget(self.picker)
-        layout.addWidget(self.header)
-        layout.addWidget(self.procedures_label)
-        layout.addWidget(self.exclusion_label)
+        # The choices, or their summary when they are folded.
+        self.summary = MissionSummary()
+        self.summary.hide()
+        layout.addWidget(self.summary)
+        self.choices_box = QWidget()
+        choices = QVBoxLayout(self.choices_box)
+        choices.setContentsMargins(0, 0, 0, 0)
+        choices.addWidget(self.picker)
+        choices.addWidget(self.header)
+        choices.addWidget(self.procedures_label)
+        choices.addWidget(self.exclusion_label)
+        layout.addWidget(self.choices_box)
         layout.addWidget(self.actions_row)
         layout.addWidget(self.sections, 1)
         self.sections.currentChanged.connect(lambda *_: self._section_changed())
@@ -295,6 +306,104 @@ class ZonePage(QWidget):
         self.missions.opened.connect(lambda: self.actions_row.refresh())
         self._applying = False
         self.actions_row.refresh()
+        # The choices of a mission saved are folded if the user folds them; a
+        # new one shows them: they are to be chosen.
+        self._shown_mission = ""
+        self.missions.fold_button.clicked.connect(
+            lambda *_: self.set_folded(not self._folded, remember=True)
+        )
+        self.summary.clicked.connect(lambda: self.set_folded(False, remember=True))
+        self.missions.opened.connect(lambda: self._fold_as_usual())
+        self.missions.stateChanged.connect(lambda: self._mission_written())
+        self.set_folded(False)
+
+    # ------------------------------------------------------------------
+    # The choices folded (gui/mission_summary.py)
+    # ------------------------------------------------------------------
+    def is_folded(self) -> bool:
+        return self._folded
+
+    def set_folded(self, folded: bool, remember: bool = False) -> None:
+        """Show the summary of the flight in place of its choices.
+
+        :param remember: the user asked for it: so for the next missions.
+        """
+        self._folded = folded
+        self.intro_label.setVisible(not folded)
+        self.missions.status_label.setHidden(
+            folded or not self.missions.status_label.text()
+        )
+        self.choices_box.setVisible(not folded)
+        self.summary.setVisible(folded)
+        button = self.missions.fold_button
+        button.setIcon(style.plugin_icon("unfold" if folded else "fold"))
+        text = (
+            self.tr("Show the place, the day, the drone and the pilot")
+            if folded
+            else self.tr("Fold the choices: the sections below have more room")
+        )
+        button.setToolTip(text)
+        button.setAccessibleName(text)
+        if remember:
+            preferences.set_mission_folded(folded)
+        self._show_summary()
+
+    def _fold_as_usual(self) -> None:
+        """Another mission is open, or a new one. Not when the one open is only
+        written again: it stays as it is."""
+        mission_id = self.missions.mission_id()
+        if mission_id != self._shown_mission or not mission_id:
+            self.set_folded(bool(mission_id) and preferences.mission_folded())
+        self._shown_mission = mission_id
+
+    def _mission_written(self) -> None:
+        # A new mission just saved is the one shown: it does not fold by itself.
+        self._shown_mission = self.missions.mission_id()
+        self._show_summary()
+
+    def alerts(self) -> list[str]:
+        """What needs a look in the choices folded."""
+        today = date.today()
+        found = list(self.missions.alerts)
+        found += [f"⚠ {issue}" for issue in self.header.issues()]
+        zone = self.picker.zone()
+        if zone is not None:
+            urgent = (zone_plan.LATE, zone_plan.ENDS, zone_plan.DUE)
+            found += [
+                messages.plan_line(step, today)
+                for step in procedure_steps(zone, self.header.day(), today)
+                if step.state in urgent
+            ]
+            if zone.has_outline and zone.exclusion is not None:
+                issues = [short for short, _text in self._exclusion_issues(zone)]
+                if issues:
+                    found.append(
+                        "⚠ "
+                        + self.tr("Third-party exclusion: {}").format(
+                            " · ".join(issues)
+                        )
+                    )
+        return found
+
+    def _show_summary(self) -> None:
+        if not self._folded or self._applying:
+            return
+        self.missions.status_label.hide()
+        place = self._place()
+        drone = self.header.drone()
+        category = self.header.category()
+        others = [
+            messages.day_text(self.header.day()),
+            messages.category_label(category) if category else "",
+            drone.name if drone is not None else self.tr("No drone chosen"),
+            self.header.pilot_name() or self.tr("No pilot chosen"),
+        ]
+        self.summary.show_flight(
+            short_place(place) if place is not None else self.tr("No place chosen"),
+            [part for part in others if part],
+            self.missions.checked,
+            self.alerts(),
+        )
 
     # ------------------------------------------------------------------
     # Missions (gui/mission_bar.py)
@@ -555,6 +664,7 @@ class ZonePage(QWidget):
         self.procedures_label.setText(text)
         self.procedures_label.setToolTip(style.tooltip("\n".join(lines)))
         self.procedures_label.setVisible(bool(lines))
+        self._show_summary()
 
     def exclusion_lines(self, zone) -> list[str]:
         """The third-party exclusion of ``zone`` for the flight prepared, whole
@@ -729,6 +839,11 @@ class ZonePage(QWidget):
 
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
+        if self._folded:
+            # Folded, the header does not see that the tab is shown again: the
+            # inventory or the team may have changed.
+            self.header.refresh()
+            self._show_summary()
         self.actions_row.refresh()
         self._section_changed()
         self.picker.set_outline_visible(True)

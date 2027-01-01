@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: chevron of the Mission tab, right, the choices are folded.
+     Drawn for 16 px, on a light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M9 5L16 12L9 19" fill="none" stroke="#7d8a99" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

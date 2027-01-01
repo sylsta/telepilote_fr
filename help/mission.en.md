@@ -56,6 +56,18 @@ opening another mission asks what to do with it), **Copy to another library…**
 
 [![The All missions window, with its filter](img/screenshots/en/missions-list-window.png)](img/screenshots/en/missions-list-window.png)
 
+### More room for the sections
+
+The arrow at the left of the list folds the choices (place, day, category, drone,
+pilot): one line sums them up, with the last checks of the mission, and the
+checks, the profile or the weather below take the height of the panel. Click the
+arrow or this line to change something.
+
+What needs a look stays in sight, in orange: changes not saved, a certificate or
+a paper out of date, a procedure late or to ask soon, what crosses the third-party
+exclusion. Your choice is kept for the missions opened next; a **new mission**
+always shows its choices, as they are to be made.
+
 ### The files kept with a mission
 
 When you save the [PDF sheet](verification.md#pdf-sheet) of the checks, wherever
