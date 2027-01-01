@@ -4,7 +4,7 @@
 Météo-France come from fakes."""
 
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -118,6 +118,65 @@ def test_refresh_shows_the_forecast(qgis_app, personal_root, project, canvas):
         assert again.forecast is not None and again.table.rowCount() == 4
         destroy(again)
     finally:
+        destroy(page)
+
+
+def test_the_day_of_the_mission(qgis_app, personal_root, project, canvas):
+    """The table opens on it, with its windows; a day too far is said so."""
+    today = date.today()
+    chosen = [today + timedelta(days=2)]
+    start = datetime.combine(today, datetime.min.time())
+    times = [start + timedelta(hours=i) for i in range(96)]
+    answer = _answer(1)
+    answer["hourly"] = {
+        "time": [t.isoformat(timespec="minutes") for t in times],
+        **dict.fromkeys(
+            (v for v in wind.HOURLY if "precipitation" not in v), [10.0] * 96
+        ),
+        # Rain until noon of the day chosen.
+        "precipitation": [
+            1.0 if t.date() == chosen[0] and t.hour <= 12 else 0.0 for t in times
+        ],
+    }
+    service = FakeService(answer)
+    page = WindPage(
+        project=project, canvas=canvas, fetch=service, day=lambda: chosen[0]
+    )
+    try:
+        assert page.window_label.isHidden()  # no forecast yet
+        page.set_point(LON, LAT)
+        page.refresh()
+        assert "forecast_days=4" in service.urls[-1]
+        noon = f"{chosen[0].isoformat()}T12:00"
+        assert page.selected_time() == noon
+        text = page.window_label.text()
+        assert f"Favoured by the forecast on {chosen[0].isoformat()}: 12:00–" in text
+        assert "gusts up to 36 km/h" in text and "possible" not in text
+        # An hour chosen by hand stays when the page is shown again.
+        page.table.selectRow(0)
+        first = page.selected_time()
+        page.refresh_state()
+        assert page.selected_time() == first
+        # Another day of the mission.
+        chosen[0] = today + timedelta(days=3)
+        page.day_changed()
+        assert page.selected_time().startswith(chosen[0].isoformat())
+        chosen[0] = today + timedelta(days=10)
+        page.day_changed()
+        again = (today + timedelta(days=7)).isoformat()
+        assert f"look again from {again}" in page.window_label.text()
+        assert page.selected_time() == first
+        chosen[0] = today - timedelta(days=1)
+        page.day_changed()
+        assert page.window_label.isHidden()
+        # The forecast of another place says nothing of this one.
+        chosen[0] = today + timedelta(days=2)
+        page.day_changed()
+        assert not page.window_label.isHidden()
+        page.set_point(LON + 1, LAT)
+        assert page.window_label.isHidden()
+    finally:
+        page.shutdown()
         destroy(page)
 
 

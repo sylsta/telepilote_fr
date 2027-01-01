@@ -31,8 +31,8 @@ enregistré avant ce groupe restent où elles sont.
     serveur des abonnements, et l'avertissement disparaît.
 
 !!! note "Une prévision, pas une mesure"
-    Les valeurs sont celles d'une maille de modèle de 1,5 à 2,5 km, à une
-    heure donnée. Le vent sur place, sous une crête, près d'une haie ou
+    Les valeurs sont celles d'une maille de modèle de 1,5 à 2,5 km (environ
+    10 km au-delà de deux jours), à une heure donnée. Le vent sur place, sous une crête, près d'une haie ou
     entre des bâtiments, peut être bien différent : **l'anémomètre sur
     place fait foi**, et la limite est celle du manuel du drone.
 
@@ -42,8 +42,21 @@ enregistré avant ce groupe restent où elles sont.
 2. Cliquez sur **Actualiser**. Une requête est envoyée à Open-Meteo :
    jamais d'elle-même, ni quand la carte bouge.
 
-Le tableau donne les deux jours à venir, à partir de l'heure en cours, à
-l'heure locale du point :
+Le tableau donne quatre jours, aujourd'hui compris, à partir de l'heure en cours,
+à l'heure locale du point ; les heures de nuit sont grisées. Il s'ouvre sur le
+**jour de la mission**, et une ligne au-dessus donne les heures que la prévision
+favorise ce jour-là :
+
+- de jour, du lever au coucher du soleil ;
+- sans pluie ni neige ;
+- avec le vent à 10, 80 et 120 m et les rafales sous la limite indicative.
+
+Cette ligne lit la prévision, elle ne dit pas qu'un vol est possible : les
+[vérifications](verification.md), le manuel du drone et l'anémomètre sur place
+font foi. Au-delà de deux jours, la prévision vient d'un modèle plus grossier
+(ARPEGE, mailles d'environ 10 km) : actualisez-la la veille, puis le matin même. Un
+jour à plus de quatre jours n'a pas encore de prévision : la ligne dit à partir de
+quel jour revenir.
 
 | Colonne | Signification |
 | --- | --- |
@@ -67,8 +80,7 @@ la prévision est celle d'un autre lieu (à plus de 10 km).
 Sous le tableau, **Flèches du vent** dessine le vent autour du point sur la
 carte :
 
-1. Sélectionnez une **heure** dans le tableau (l'heure en cours par
-   défaut) et choisissez la **hauteur** (10, 80 ou 120 m ; 120 m par
+1. Sélectionnez une **heure** dans le tableau et choisissez la **hauteur** (10, 80 ou 120 m ; 120 m par
    défaut).
 2. Cliquez sur **Afficher**. Une seule requête demande la prévision
    d'une grille de 5 × 5 points espacés de 1 km autour du point (plus

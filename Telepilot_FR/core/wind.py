@@ -11,7 +11,7 @@ is the part without QGIS, unit tested:
 * the request (:func:`forecast_url`): Open-Meteo's *Météo-France API*
   (``/v1/meteofrance``), which combines the AROME models (1.5 to 2.5 km,
   France, 2 days) with ARPEGE beyond; speeds in km/h; local time of the
-  point; :data:`FORECAST_HOURS` hours from the current hour;
+  point; :data:`FORECAST_DAYS` days, today included;
 * the reading of the answer (:func:`parse`) into :class:`Forecast`;
 * the compass point and the arrow of a direction (:func:`compass`,
   :func:`arrow`), and the indicative limit (:data:`DEFAULT_LIMIT_KMH`);
@@ -69,8 +69,10 @@ WIND_HOURLY = (
 #: more than one call.
 HOURLY = (*WIND_HOURLY, "temperature_2m", "precipitation")
 
-#: Hours of forecast from the current hour (AROME goes to about 2 days).
-FORECAST_HOURS = 48
+#: Days of forecast, today included: all that the service gives (AROME goes to
+#: about 2 days, ARPEGE, with cells of about 10 km, to 4), for a mission of the
+#: next days (core/weather_window.py).
+FORECAST_DAYS = 4
 
 #: Default indicative limit, km/h: values above are highlighted. 36 km/h
 #: is 10 m/s, an order of magnitude of the wind limit of many light
@@ -118,7 +120,7 @@ def forecast_url(lat: float, lon: float, api_key: str = "") -> str:
         ("hourly", ",".join(HOURLY)),
         ("wind_speed_unit", "kmh"),
         ("timezone", "auto"),
-        ("forecast_hours", str(FORECAST_HOURS)),
+        ("forecast_days", str(FORECAST_DAYS)),
     ]
     if api_key:
         params.append(("apikey", api_key))
@@ -229,6 +231,9 @@ class Forecast:
                 continue
             if moment >= start:
                 kept.append(hour)
+        # The last hours of the last day may have no value yet.
+        while kept and kept[-1].highest() is None:
+            kept.pop()
         return kept
 
     def age_hours(self, now: datetime | None = None) -> float | None:
@@ -276,7 +281,7 @@ def grid_url(points: list[tuple[float, float]], api_key: str = "") -> str:
         ("hourly", ",".join(WIND_HOURLY)),
         ("wind_speed_unit", "kmh"),
         ("timezone", "auto"),
-        ("forecast_hours", str(FORECAST_HOURS)),
+        ("forecast_days", str(FORECAST_DAYS)),
     ]
     if api_key:
         params.append(("apikey", api_key))

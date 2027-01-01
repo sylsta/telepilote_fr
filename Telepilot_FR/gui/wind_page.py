@@ -8,6 +8,7 @@ Layout (narrow panel, scrolled when it does not fit)::
     │ ⚠ Free Open-Meteo service: non-commercial use only…  (no key) │
     │ Forecast for a model cell, not a measurement…                 │
     │ [                         Refresh                           ] │
+    │ Favoured by the forecast on 2027-01-03: 09:00–12:00 (by day…) │
     │ Hour  10 m  80 m  120 m  Gusts  Dir.  °C  Rain                │
     │ 14:00  12    18    22     25    ↗ SW  11   0     km/h; above  │
     │ …                        **45**                  the limit:   │
@@ -28,6 +29,9 @@ holds a button to the settings.
 * the two blocks do not depend on each other: the table and its arrows are
   Open-Meteo, the maps of the second block are Météo-France, each with its
   own hour and heights;
+* the table opens on the day of the mission, at the first window the forecast
+  favours (core/weather_window.py), written above it; a day out of reach of the
+  forecast is said so, with the day to look again from;
 * a forecast is asked only on **Refresh** (one request), never on its own
   nor when the map moves: the free service has fair-use limits;
 * the point is the one of the place of the Mission tab
@@ -57,11 +61,11 @@ from __future__ import annotations
 
 import contextlib
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from qgis.core import QgsNetworkAccessManager, QgsProject
 from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt, QUrl
-from qgis.PyQt.QtGui import QBrush, QColor, QFont
+from qgis.PyQt.QtGui import QBrush, QColor, QFont, QPalette
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
@@ -80,8 +84,8 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from Telepilot_FR.core import arome, offline, verification, wind
-from Telepilot_FR.gui import arome_loader, style, weather_map, wind_map
+from Telepilot_FR.core import arome, offline, verification, weather_window, wind
+from Telepilot_FR.gui import arome_loader, messages, style, weather_map, wind_map
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt import preferences
@@ -155,6 +159,7 @@ class WindPage(QWidget):
         picker=None,
         arome_request=None,
         settings_opener=None,
+        day=None,
     ):
         """
         :param canvas: the map canvas (its centre is the default point).
@@ -167,11 +172,14 @@ class WindPage(QWidget):
             (:func:`arome_loader.fetch`; the tests give their own).
         :param settings_opener: opens the settings page (button offered
             without a key of Météo-France); None: no button.
+        :param day: ``day() -> date``, the day of the mission (then call
+            :meth:`day_changed`); None: no day to look at first.
         """
         super().__init__(parent)
         self._project = project
         self._fetch = fetch or network_fetch
         self._settings_opener = settings_opener
+        self._day = day
         self._own_picker = picker is None
         self.picker = picker or PointPicker(self, project, canvas)
         self._busy = False
@@ -280,6 +288,7 @@ class WindPage(QWidget):
         another place said so (nothing is asked)."""
         self._update_arome_controls()
         self._show_place()
+        self._show_windows()
         if self.forecast is not None and not self._busy:
             self.status_label.setText(self._status(self.forecast))
 
@@ -312,8 +321,8 @@ class WindPage(QWidget):
         )
         self.caveat_label = style.WrappedHelpLabel(
             self.tr(
-                "Forecast for a model cell of 1.5 to 2.5 km, not a "
-                "measurement: the anemometer on site prevails."
+                "Forecast for a model cell of 1.5 to 2.5 km (about 10 km after two "
+                "days), not a measurement: the anemometer on site prevails."
             )
         )
         self.refresh_button = QPushButton(self.tr("Refresh"))
@@ -321,6 +330,9 @@ class WindPage(QWidget):
             self.tr("Ask Open-Meteo for the forecast at the point (one request)")
         )
 
+        #: The windows of the day of the mission.
+        self.window_label = style.WrappedHelpLabel("")
+        self.window_label.hide()
         self.table = QTableWidget(0, len(COLUMNS))
         self.table.setHorizontalHeaderLabels(
             [
@@ -407,6 +419,7 @@ class WindPage(QWidget):
         layout.addWidget(self.licence_label)
         layout.addWidget(self.caveat_label)
         layout.addWidget(self.refresh_button)
+        layout.addWidget(self.window_label)
         layout.addWidget(self.table, 1)
         layout.addWidget(self.status_label)
         layout.addLayout(map_row)
@@ -559,6 +572,7 @@ class WindPage(QWidget):
         selected = self.selected_time()
         self.table.blockSignals(True)
         self.table.setRowCount(0)
+        self._show_windows()
         if forecast is None:
             self.table.blockSignals(False)
             self.status_label.setText(
@@ -573,7 +587,11 @@ class WindPage(QWidget):
         bold.setBold(True)
         hours = forecast.upcoming()
         self.table.setRowCount(len(hours))
+        faint = self.palette().color(
+            qenum(QPalette, "ColorGroup.Disabled"), style.palette_role("Text")
+        )
         for row, hour in enumerate(hours):
+            night = weather_window.is_night(forecast, hour.time)
             values = [hour.speed.get(h) for h in wind.HEIGHTS] + [hour.gusts]
             cells = [_hour_text(hour.time)] + [
                 "" if v is None else str(round(v)) for v in values
@@ -588,6 +606,8 @@ class WindPage(QWidget):
             cells.append(self._millimetres(hour.precipitation))
             for column, text in enumerate(cells):
                 item = QTableWidgetItem(text)
+                if night:
+                    item.setForeground(QBrush(faint))
                 if 1 <= column <= 4 and wind.over_limit(values[column - 1], limit):
                     item.setBackground(QBrush(tint))
                     item.setFont(bold)
@@ -603,12 +623,94 @@ class WindPage(QWidget):
                 if column == 0:
                     item.setData(qenum(Qt, "ItemDataRole.UserRole"), hour.time)
                 self.table.setItem(row, column, item)
-        # The hour selected before, or the first one.
-        times = [hour.time for hour in hours]
-        if hours:
-            self.table.selectRow(times.index(selected) if selected in times else 0)
+        # The hour selected before, or the one to look at first.
+        if not self._select_time(selected):
+            self._select_day()
         self.table.blockSignals(False)
         self.status_label.setText(self._status(forecast))
+
+    # ------------------------------------------------------------------
+    # The day of the mission (core/weather_window.py)
+    # ------------------------------------------------------------------
+    def day_changed(self) -> None:
+        """Another day for the mission: its windows, and the table on it."""
+        self._show_windows()
+        self._select_day()
+
+    def _select_time(self, time: str | None) -> bool:
+        """Select an hour of the table and bring it at the top; False if it is
+        not there."""
+        for row in range(self.table.rowCount()):
+            item = self.table.item(row, 0)
+            if time and item.data(qenum(Qt, "ItemDataRole.UserRole")) == time:
+                self.table.selectRow(row)
+                self.table.scrollToItem(
+                    item, qenum(QAbstractItemView, "ScrollHint.PositionAtTop")
+                )
+                return True
+        return False
+
+    def _select_day(self) -> None:
+        """The hour to look at first: of the day of the mission, else now."""
+        time = None
+        if self._day is not None and self.forecast is not None:
+            day = self._day()
+            time = weather_window.first_hour(self.forecast, day, self._weather(day))
+        if not self._select_time(time) and self.table.rowCount():
+            self.table.selectRow(0)
+            self.table.scrollToTop()
+
+    def _weather(self, day: date):
+        """What the forecast shown says of a day, None for nothing."""
+        return weather_window.day_weather(
+            self.forecast, day, preferences.wind_limit_kmh()
+        )
+
+    def _show_windows(self) -> None:
+        text = self._windows_text()
+        self.window_label.setText(text)
+        self.window_label.setVisible(bool(text))
+
+    def _windows_text(self) -> str:
+        """The windows of the day of the mission, in words; "" when there is
+        nothing to say (day past, no forecast, forecast of another place)."""
+        today = date.today()
+        if self._day is None or self._day() < today:
+            return ""
+        day = self._day()
+        written = messages.day_text(day)
+        first = day - timedelta(days=wind.FORECAST_DAYS - 1)
+        if first > today:
+            return self.tr(
+                "{} is out of reach of the forecast ({} days, today included): look "
+                "again from {}."
+            ).format(written, wind.FORECAST_DAYS, messages.day_text(first))
+        if self.forecast is None or self._is_elsewhere(self.forecast):
+            return ""
+        weather = self._weather(day)
+        if weather is None:
+            return self.tr("The forecast shown does not reach {}: refresh it.").format(
+                written
+            )
+        limit = preferences.wind_limit_kmh()
+        conditions = (
+            self.tr("by day, without rain, wind and gusts up to {} km/h").format(limit)
+            if limit
+            else self.tr("by day, without rain")
+        )
+        if weather.windows:
+            text = self.tr("Favoured by the forecast on {}: {} ({}).").format(
+                written,
+                ", ".join(f"{w.start:%H:%M}–{w.end:%H:%M}" for w in weather.windows),
+                conditions,
+            )
+        else:
+            text = self.tr("No hour favoured by the forecast on {} ({}).").format(
+                written, conditions
+            )
+        if weather.incomplete:
+            text += " " + self.tr("Some hours or heights of that day have no value.")
+        return text
 
     def _millimetres(self, value: float | None) -> str:
         """The precipitation of a cell of the table: "", "0" or "1.5"."""
@@ -617,6 +719,14 @@ class WindPage(QWidget):
         if value == 0:
             return "0"
         return self.locale().toString(float(value), "f", 1)
+
+    def _is_elsewhere(self, forecast: wind.Forecast) -> bool:
+        """The forecast is the one of another place than the one chosen."""
+        point = self.point()
+        return point is not None and (
+            verification.haversine_km(*point, forecast.lon, forecast.lat)
+            > OTHER_PLACE_KM
+        )
 
     def _status(self, forecast: wind.Forecast) -> str:
         parts = []
@@ -637,11 +747,7 @@ class WindPage(QWidget):
             text = (
                 "⚠ " + self.tr("Old forecast: refresh it before flying.") + " " + text
             )
-        point = self.point()
-        if point is not None and (
-            verification.haversine_km(*point, forecast.lon, forecast.lat)
-            > OTHER_PLACE_KM
-        ):
+        if self._is_elsewhere(forecast):
             text = "⚠ " + self.tr("Forecast of another place: refresh it.") + " " + text
         return text
 

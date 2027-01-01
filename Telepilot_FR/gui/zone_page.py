@@ -191,7 +191,9 @@ class ZonePage(QWidget):
             fetch=fetch,
             picker=PlacePoint(self.picker),
             settings_opener=settings_opener,
+            day=self.header.day,
         )
+        self.header.dayChanged.connect(lambda: self.wind.day_changed())
         self.sections = QTabWidget()
         for page, title, tooltip in (
             (

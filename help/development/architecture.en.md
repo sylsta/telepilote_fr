@@ -325,7 +325,9 @@ Météo-France.
 `core/wind.py` builds the request to Open-Meteo's Météo-France API
 (`/v1/meteofrance`: AROME then ARPEGE; wind at 10, 80 and 120 m, gusts and
 direction, km/h; temperature at 2 m and precipitation of the hour; local
-time of the point, 48 hours) and reads its answer.
+time of the point, 4 days, today included) and reads its answer.
+`core/weather_window.py` finds in it the hours of the day of the mission that are by
+day, dry and under the wind limit; a missing value is never taken for a good one.
 Without a key, the free server `api.open-meteo.com` (non-commercial use
 only); with one, `customer-api.open-meteo.com` and `apikey`. The key is
 stored encrypted in QGIS's authentication database

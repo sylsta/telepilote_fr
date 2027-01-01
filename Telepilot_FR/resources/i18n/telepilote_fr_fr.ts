@@ -2888,11 +2888,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Service gratuit d'Open-Meteo : usage non commercial uniquement. Pour un usage professionnel, saisir une clé d'API Open-Meteo dans les réglages.</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="146"/>
-        <source>Forecast for a model cell of 1.5 to 2.5 km, not a measurement: the anemometer on site prevails.</source>
-        <translation>Prévision pour une maille de modèle de 1,5 à 2,5 km, pas une mesure : l'anémomètre sur place fait foi.</translation>
-    </message>
-    <message>
         <location filename="../../gui/wind_page.py" line="169"/>
         <source>Refresh</source>
         <translation>Actualiser</translation>
@@ -3301,6 +3296,46 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="248"/>
         <source>Forecast at the place, hour by hour; maps of the wind, the temperature and the rain.</source>
         <translation>Prévision sur le lieu, heure par heure ; cartes du vent, de la température et de la pluie.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="323"/>
+        <source>Forecast for a model cell of 1.5 to 2.5 km (about 10 km after two days), not a measurement: the anemometer on site prevails.</source>
+        <translation>Prévision pour une maille de modèle de 1,5 à 2,5 km (environ 10 km au-delà de deux jours), pas une mesure : l&apos;anémomètre sur place fait foi.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="684"/>
+        <source>{} is out of reach of the forecast ({} days, today included): look again from {}.</source>
+        <translation>Le {} est trop loin pour la prévision ({} jours, aujourd&apos;hui compris) : revenir à partir du {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="692"/>
+        <source>The forecast shown does not reach {}: refresh it.</source>
+        <translation>La prévision affichée ne va pas jusqu&apos;au {} : l&apos;actualiser.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="697"/>
+        <source>by day, without rain, wind and gusts up to {} km/h</source>
+        <translation>de jour, sans pluie, vent et rafales jusqu&apos;à {} km/h</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="699"/>
+        <source>by day, without rain</source>
+        <translation>de jour, sans pluie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="702"/>
+        <source>Favoured by the forecast on {}: {} ({}).</source>
+        <translation>Heures favorables le {} selon la prévision : {} ({}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="708"/>
+        <source>No hour favoured by the forecast on {} ({}).</source>
+        <translation>Aucune heure favorable le {} selon la prévision ({}).</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="712"/>
+        <source>Some hours or heights of that day have no value.</source>
+        <translation>Certaines heures ou hauteurs de ce jour n&apos;ont pas de valeur.</translation>
     </message>
 </context>
 <context>

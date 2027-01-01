@@ -106,6 +106,10 @@ def test_open_meteo_wind_forecast():
     first = forecast.hours[0]
     assert all(first.speed[h] is not None for h in wind.HEIGHTS)
     assert first.gusts is not None and first.direction_10m is not None
+    # ARPEGE beyond AROME: the third day too, for a mission of the next days.
+    later = forecast.hours[60]
+    assert all(later.speed[h] is not None for h in wind.HEIGHTS)
+    assert later.gusts is not None and later.precipitation is not None
 
 
 def _get(url: str) -> bytes:

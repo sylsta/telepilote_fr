@@ -44,7 +44,7 @@ def test_free_and_commercial_urls():
         "hourly": ",".join(wind.HOURLY),
         "wind_speed_unit": "kmh",
         "timezone": "auto",
-        "forecast_hours": "48",
+        "forecast_days": "4",
     }
     # With a key: the server of the subscriptions, and the key.
     paid = urlsplit(wind.forecast_url(43.6, 3.9, api_key="SECRET"))

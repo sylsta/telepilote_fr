@@ -30,8 +30,8 @@ where they are.
     of the subscriptions, and the warning disappears.
 
 !!! note "A forecast, not a measurement"
-    The values are those of a model cell of 1.5 to 2.5 km, at a given hour.
-    The wind on site, below a ridge, near a hedge or between buildings, can
+    The values are those of a model cell of 1.5 to 2.5 km (about 10 km after two
+    days), at a given hour. The wind on site, below a ridge, near a hedge or between buildings, can
     be quite different: **the anemometer on site prevails**, and the limit
     is the one of the drone's manual.
 
@@ -41,8 +41,19 @@ where they are.
 2. Click **Refresh**. One request is sent to Open-Meteo: never on its own,
    nor when the map moves.
 
-The table gives the next two days, from the current hour, in the local time
-of the point:
+The table gives four days, today included, from the current hour, in the local
+time of the point; the hours of the night are greyed. It opens on the **day of the
+mission**, and a line above it gives the hours the forecast favours that day:
+
+- by day, from sunrise to sunset;
+- without rain nor snow;
+- with the wind at 10, 80 and 120 m and the gusts up to the indicative limit.
+
+This line reads the forecast, it does not say that a flight is possible: the
+[checks](verification.md), the manual of the drone and the anemometer on site
+prevail. After two days, the forecast comes from a coarser model (ARPEGE, cells of
+about 10 km): refresh it the day before, then in the morning. A day farther than
+four days has no forecast yet: the line says from which day to look again.
 
 | Column | Meaning |
 | --- | --- |
@@ -65,7 +76,7 @@ another place (farther than 10 km).
 
 Below the table, **Wind arrows** draws the wind around the point on the map:
 
-1. Select an **hour** in the table (the current hour by default) and
+1. Select an **hour** in the table and
    choose the **height** (10, 80 or 120 m; 120 m by default).
 2. Click **Show**. One request asks the forecast of a grid of 5 × 5
    points, 1 km apart, around the point (more apart, up to 5 km, to cover

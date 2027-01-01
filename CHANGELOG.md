@@ -13,6 +13,7 @@ the three files disagree on the version.
 ## 0.6.0 - 2027-01-01
 
 Added: Mission tab: the arrow beside the list folds the place, day, drone and pilot to a few words, with what needs a look; the sections below have more room
+Added: Weather: the table opens on the day of the mission, up to 4 days ahead, with the hours the forecast favours: by day, without rain, wind under your limit
 Added: Layers tab: a filter finds a layer by its name, its theme or what it shows
 Changed: list of all the missions: a column gives the place, and the filter looks there too
 Changed: the texts agree with the numbers: "1 flight", "2 flights", no longer "flight(s)"
