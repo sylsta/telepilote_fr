@@ -10,7 +10,9 @@ installed, the panel opens as a tab next to FlyPath's and reads its
 mission (take-off point, area, waypoints); Télépilote FR also works
 without FlyPath.
 
-This plugin is mainly developed by Sylvain Théry - CNRS - UMR 5281 ART-Dev.
+This [plugin](https://plugins.qgis.org/plugins/user/sylther/) is mainly
+developed by [Sylvain Théry](https://www.linkedin.com/in/sylvain-th%C3%A9ry/) -
+CNRS - [UMR 5281 ART-Dev](https://art-dev.cnrs.fr/).
 
 !!! warning "Unofficial tool"
     Télépilote FR shows official open data but grants no authorisation.

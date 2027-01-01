@@ -92,7 +92,7 @@ changelog=
         - right click on the map: check this point, weather forecast here, prepare a mission on the flight zone under the click
         - right click on a layer of polygons or points: new flight zone from this layer
         Changed:
-        - the PDF sheet ends with the author of the plugin and the address of its documentation
+        - the PDF sheet ends with the author of the plugin and the address of its documentation, with their links
         - the button and the menu entry of the panel bring it to the front; when it was behind the one of FlyPath, they closed it
         - the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
     0.4.1 (2026-12-27)

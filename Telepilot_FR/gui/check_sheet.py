@@ -49,7 +49,14 @@ from qgis.PyQt.QtGui import (
 )
 from qgis.PyQt.QtPrintSupport import QPrinter
 
-from Telepilot_FR.__about__ import __author__, __title__, __version__
+from Telepilot_FR.__about__ import (
+    __author__,
+    __title__,
+    __uri_author__,
+    __uri_laboratory__,
+    __uri_plugins__,
+    __version__,
+)
 from Telepilot_FR.core import checks, contacts, procedures, verification
 from Telepilot_FR.core.atomic_file import replacing
 from Telepilot_FR.core.offline import lonlat_to_mercator
@@ -384,8 +391,19 @@ def _signature() -> str:
     """The end of the sheet: what made it, who develops it and where to read
     more, for the reader of a PDF who does not know the plugin."""
     made = QCoreApplication.translate("CheckSheet", "Made with {} {}.")
-    author = QCoreApplication.translate(
-        "CheckSheet", "QGIS 3/4 plugin mainly developed by {}"
+    # Translators: {0} and {1} surround the word that links to the plugins of
+    # the author; {2} is the author.
+    developed = QCoreApplication.translate(
+        "CheckSheet", "QGIS 3/4 {0}plugin{1} mainly developed by {2}"
+    )
+    # "Name - institution - laboratory": the name and the laboratory are links.
+    name, *institution, laboratory = __author__.split(" - ")
+    author = " - ".join(
+        (
+            _link(name, __uri_author__),
+            *map(_e, institution),
+            _link(laboratory, __uri_laboratory__),
+        )
     )
     # Translators: the documentation in your language, if it exists.
     address = QCoreApplication.translate(
@@ -393,7 +411,7 @@ def _signature() -> str:
     )
     lines = (
         _e(made.format(__title__, __version__)),
-        _e(author.format(__author__)),
+        _e(developed).format(f'<a href="{_e(__uri_plugins__)}">', "</a>", author),
         _link(address, address),
     )
     return '<p style="color: #666666; font-size: small">' + "<br/>".join(lines) + "</p>"

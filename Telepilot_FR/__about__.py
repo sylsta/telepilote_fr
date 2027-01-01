@@ -58,6 +58,13 @@ __qgis_max__: str = _METADATA["qgismaximumversion"]
 #: Online documentation (Read the Docs). The French version is under "fr/".
 __uri_documentation__: str = "https://telepilote-fr.readthedocs.io/"
 
+#: About the author: the page of the plugins on plugins.qgis.org, the personal
+#: page, and the one of the laboratory (end of the PDF sheet, home page of the
+#: documentation).
+__uri_plugins__: str = "https://plugins.qgis.org/plugins/user/sylther/"
+__uri_author__: str = "https://www.linkedin.com/in/sylvain-th%C3%A9ry/"
+__uri_laboratory__: str = "https://art-dev.cnrs.fr/"
+
 #: Short, filesystem- and settings-friendly identifier of the plugin. It is
 #: used as the QgsSettings group, as the name of the folder created in the
 #: QGIS profile, and as the prefix of the translation files. It is not the

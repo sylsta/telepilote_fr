@@ -11,8 +11,10 @@ le panneau s'ouvre en onglet à côté de celui de FlyPath et lit sa mission
 (point de décollage, zone, points de passage) ; Télépilote FR fonctionne
 aussi sans FlyPath.
 
-Cette extension est principalement développée par Sylvain Théry - CNRS -
-UMR 5281 ART-Dev.
+Cette [extension](https://plugins.qgis.org/plugins/user/sylther/) est
+principalement développée par
+[Sylvain Théry](https://www.linkedin.com/in/sylvain-th%C3%A9ry/) - CNRS -
+[UMR 5281 ART-Dev](https://art-dev.cnrs.fr/).
 
 !!! warning "Outil non officiel"
     Télépilote FR affiche des données ouvertes officielles mais ne donne

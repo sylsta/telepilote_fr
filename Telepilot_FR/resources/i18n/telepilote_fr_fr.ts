@@ -5063,14 +5063,14 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Catégorie : {}</translation>
     </message>
     <message>
-        <location filename="../../gui/check_sheet.py" line="387"/>
-        <source>QGIS 3/4 plugin mainly developed by {}</source>
-        <translation>Extension à QGIS 3/4 principalement développée par {}</translation>
-    </message>
-    <message>
         <location filename="../../gui/check_sheet.py" line="391"/>
         <source>https://telepilote-fr.readthedocs.io/</source>
         <translation>https://telepilote-fr.readthedocs.io/fr/</translation>
+    </message>
+    <message>
+        <location filename="../../gui/check_sheet.py" line="396"/>
+        <source>QGIS 3/4 {0}plugin{1} mainly developed by {2}</source>
+        <translation>{0}Extension{1} à QGIS 3/4 principalement développée par {2}</translation>
     </message>
 </context>
 <context>
