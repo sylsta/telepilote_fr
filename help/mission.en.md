@@ -34,7 +34,7 @@ At the top of the tab, the **Mission** list holds:
 - those of the last 7 days without a flight in the log, marked
   **(to debrief)**;
 - **All missions…**: a window with the past and flown ones too, a filter
-  (*Past, no flight logged* among others), the state of the checks and the
+  (*Past, no flight logged* among others), their place, the state of the checks and the
   number of flights.
 
 **Save** keeps the place, the day, the category, the drone and the pilot. The

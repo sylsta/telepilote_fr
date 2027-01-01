@@ -45,7 +45,7 @@ The zones of every library, by name, on two lines: the name, then the
 area, the number of take-off points, the height limit, the category and
 the mark of the last checks. *Point only* marks a zone without outline;
 team zones show a small badge. Filter them by name, description or notes;
-double click (or **Edit…**) to edit the form.
+double click (or **Edit the form…**) to edit the form.
 
 Under the list, the zone selected: its description, its area (ha) and the
 length of its outline, its height limit, its category, its last checks,
@@ -53,7 +53,7 @@ its flights and hours from the [flight log](flights.md), the days planned
 for its next flights and its procedures with their deadlines (see
 [below](#procedures-and-deadlines)), and its
 [third-party exclusion](#third-party-exclusion) with what crosses it.
-**Procedures…**, next to **Edit…**, opens the procedures.
+**Procedures…**, next to **Edit the form…**, opens the procedures.
 
 Below, **Missions** lists those prepared for this zone (or one of its take-off
 points) in the libraries, the next ones first; a click on a name opens the
@@ -209,8 +209,7 @@ owner…).
 
 Under the description of the zone, the line **Third-party exclusion** says
 whether a perimeter is set and what crosses it; it is marked with ⚠ when
-something does. Its button, **Set…** then **Edit…** (enabled for a zone with an
-outline), keeps in
+something does. Its button, **Exclusion…** (enabled for a zone with an outline), keeps in
 the zone the perimeter free of uninvolved persons around it, for a
 category of flights, a drone of the inventory and a height (the height
 limit of the zone by default). Its rings are drawn around the outline in

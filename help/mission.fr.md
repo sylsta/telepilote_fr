@@ -34,7 +34,7 @@ En haut de l'onglet, la liste **Mission** contient :
 - celles des 7 derniers jours sans vol dans le carnet, marquées
   **(à débriefer)** ;
 - **Toutes les missions…** : une fenêtre avec aussi les missions passées ou
-  volées, un filtre (dont *Passées, sans vol noté*), l'état des vérifications
+  volées, un filtre (dont *Passées, sans vol noté*), leur lieu, l'état des vérifications
   et le nombre de vols.
 
 **Enregistrer** garde le lieu, le jour, la catégorie, le drone et le

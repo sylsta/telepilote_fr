@@ -28,6 +28,11 @@ has no page of its own for them.
 The page lists the themes **folded**: the arrow unfolds a theme, and the
 number beside its name, "(2/6)", tells how many of its layers are ticked.
 
+**Filter…**, above the list, finds a layer: type one or several words of its name,
+its theme or its description, in any order, with or without accents. The themes
+then unfold. A layer out of sight keeps its tick: **Select all** and **Select
+none** only act on the layers shown.
+
 ### Where the layers go in the project
 
 In the layer tree of QGIS, what is higher hides what is lower. The place of a

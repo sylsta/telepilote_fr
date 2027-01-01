@@ -1,6 +1,6 @@
 [general]
 name=Télépilote FR
-version=0.5.0
+version=0.6.0
 author=Sylvain Théry - CNRS - UMR 5281 ART-Dev
 email=sylvain.thery@cnrs.fr
 
@@ -82,6 +82,12 @@ about[fr]=Télépilote FR aide les télépilotes à préparer leurs vols de dron
 
 
 changelog=
+    0.6.0 (2027-01-01)
+        Added:
+        - Layers tab: a filter finds a layer by its name, its theme or what it shows
+        Changed:
+        - list of all the missions: a column gives the place, and the filter looks there too
+        - Flight zones tab: the three "Edit" buttons no longer have the same name
     0.5.0 (2027-01-01)
         Added:
         - plugin menu: the layers of the catalogue by theme: a tick adds the layer to the project at once, no tick removes it, and it can be put back as it was

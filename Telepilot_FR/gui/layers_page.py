@@ -6,6 +6,7 @@ Layout (narrow panel)::
 
     Layers useful to prepare a flight in France…        (help text)
     ⚠ For geo-awareness only: check the official sources.
+    [ Filter…                                    ]
     +--------------------------------------------+
     | ☑ Regulation                               |  themes, tick the
     |   ☑ UAS geographical zones (SIA)         ⓘ |  layers to add;
@@ -17,6 +18,9 @@ Layout (narrow panel)::
     UAS zones: cycle of 2026-11-26, valid until 2026-12-23  [Import…] [🌐]
     [☑☑] [☐☐] [☑↺]  [       Add to project       ]
 
+* **Filter** shows the layers whose name, theme or description holds the
+  words typed (case and accents ignored), the themes unfolded; the hidden
+  layers keep their ticks, which the buttons and the themes then leave alone;
 * the three icon buttons only change the ticks: every layer (**Select
   all**), none (**Select none**) or the default layers again (**Select
   the default layers**: those marked ``flight_prep`` in the catalogue, UAS
@@ -38,6 +42,7 @@ Layout (narrow panel)::
 
 from __future__ import annotations
 
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -49,6 +54,7 @@ from qgis.PyQt.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
     QHeaderView,
+    QLineEdit,
     QPushButton,
     QToolButton,
     QTreeWidget,
@@ -86,6 +92,13 @@ INFO_COLUMN = 1
 
 #: Kept here too: the imported UAS zones (gui/sia_files.py).
 sia_folder = sia_files.sia_folder
+
+
+def _plain(text: str) -> str:
+    """``text`` without case nor accents, for the filter: "foret" finds
+    "Forêt"."""
+    split = unicodedata.normalize("NFKD", text.casefold())
+    return "".join(c for c in split if not unicodedata.combining(c))
 
 
 class LayersPage(QWidget):
@@ -149,6 +162,12 @@ class LayersPage(QWidget):
                 "orders) prevail, and the remote pilot remains responsible."
             )
         )
+
+        self.filter_edit = QLineEdit()
+        self.filter_edit.setPlaceholderText(self.tr("Filter…"))
+        self.filter_edit.setClearButtonEnabled(True)
+        #: The themes unfolded by the user, while the filter unfolds them all.
+        self._unfolded: list[QTreeWidgetItem] | None = None
 
         self.tree = QTreeWidget()
         # Two columns: the layer, then its info icon (narrow).
@@ -249,6 +268,7 @@ class LayersPage(QWidget):
         layout = QVBoxLayout(self)
         layout.addWidget(intro)
         layout.addWidget(warning)
+        layout.addWidget(self.filter_edit)
         layout.addWidget(self.tree, 1)
         layout.addLayout(sia_row)
         layout.addLayout(buttons)
@@ -264,6 +284,7 @@ class LayersPage(QWidget):
         )
         self.tree.itemClicked.connect(self._on_item_clicked)
         self.tree.itemChanged.connect(lambda *_: self._save_checks())
+        self.filter_edit.textChanged.connect(lambda text: self.apply_filter(text))
 
     def import_sia(self, path: str | None = None):
         """Import a UAS zones dataset (ZIP or JSON file of the SIA).
@@ -326,6 +347,43 @@ class LayersPage(QWidget):
             lines.append(self.tr("Drawn from 1:{}").format(number))
         return "\n".join(lines)
 
+    def apply_filter(self, text: str) -> None:
+        """Show the layers holding every word of ``text``."""
+        words = _plain(text).split()
+        if words and self._unfolded is None:
+            self._unfolded = [t for t, _ in self._themes if t.isExpanded()]
+        checkable = qenum(Qt, "ItemFlag.ItemIsUserCheckable")
+        blocked = self.tree.blockSignals(True)
+        for theme, title in self._themes:
+            shown = 0
+            for index in range(theme.childCount()):
+                item = theme.child(index)
+                source = catalog.BY_ID[item.data(0, ID_ROLE)]
+                described = QCoreApplication.translate(
+                    catalog.CONTEXT, source.description
+                )
+                held = _plain(f"{title} {item.text(0)} {described}")
+                hidden = not all(word in held for word in words)
+                item.setHidden(hidden)
+                shown += not hidden
+            theme.setHidden(not shown)
+            # A click on the box of a theme ticks all its layers: not those
+            # out of sight.
+            whole = shown == theme.childCount()
+            flags = theme.flags()
+            theme.setFlags(flags | checkable if whole else flags & ~checkable)
+            if words:
+                theme.setExpanded(True)
+            elif self._unfolded is not None:
+                theme.setExpanded(theme in self._unfolded)
+        self.tree.blockSignals(blocked)
+        if not words:
+            self._unfolded = None
+
+    def _shown_ids(self) -> set[str]:
+        """The layers the filter leaves in sight (all without a filter)."""
+        return {key for key, item in self._items.items() if not item.isHidden()}
+
     # ------------------------------------------------------------------
     # Ticks
     # ------------------------------------------------------------------
@@ -378,12 +436,13 @@ class LayersPage(QWidget):
     # Actions
     # ------------------------------------------------------------------
     def select_all(self) -> None:
-        """Tick every layer of the catalogue (nothing is added yet)."""
-        self.set_checked(list(self._items))
+        """Tick every layer in sight (nothing is added yet)."""
+        self.set_checked(self._shown_ids() | set(self.checked_ids()))
 
     def select_none(self) -> None:
-        """Untick every layer (remembered: the page then starts empty)."""
-        self.set_checked([])
+        """Untick every layer in sight (remembered: without a filter, the page
+        then starts empty)."""
+        self.set_checked(set(self.checked_ids()) - self._shown_ids())
 
     def select_default(self) -> None:
         """Tick the default layers again (the flight preparation set, the

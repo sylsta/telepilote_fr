@@ -220,6 +220,41 @@ def test_selection_buttons(page, project):
         assert not button.icon().isNull()
 
 
+def test_filter_shows_less_and_keeps_the_ticks(page):
+    shown = page._shown_ids
+    page.select_none()
+    first, second = (theme for theme, _ in page._themes[:2])
+    second.setExpanded(True)
+    page.set_checked(["osm"])
+    page.filter_edit.setText("nature  RÉSERVE")  # every word, any order
+    found = shown()
+    assert found and "osm" not in found and len(found) < len(page._items)
+    for layer_id in found:
+        source = catalog.BY_ID[layer_id]
+        text = f"{source.title} {source.description}".lower()
+        assert "nature" in text and "reserve" in text, layer_id
+    # The layers out of sight keep their ticks.
+    page.select_all()
+    assert set(page.checked_ids()) == found | {"osm"}
+    page.select_none()
+    assert page.checked_ids() == ["osm"]
+    # The box of a theme shown in part does not reach the hidden ones.
+    partial = [
+        theme
+        for theme, _ in page._themes
+        if not theme.isHidden()
+        and any(theme.child(i).isHidden() for i in range(theme.childCount()))
+    ]
+    checkable = qenum(Qt, "ItemFlag.ItemIsUserCheckable")
+    assert partial and not any(t.flags() & checkable for t in partial)
+    page.filter_edit.setText("zzz")
+    assert shown() == set()
+    page.filter_edit.clear()
+    assert len(shown()) == len(page._items)
+    assert all(t.flags() & checkable for t, _ in page._themes)
+    assert second.isExpanded() and not first.isExpanded()
+
+
 def test_empty_project_gets_lambert93_and_france(personal_root, project):
     canvas = QgsMapCanvas()
     page = LayersPage(project=project, factory=fake_factory, canvas=canvas)

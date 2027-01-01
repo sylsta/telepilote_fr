@@ -408,7 +408,9 @@ class ZonesPage(QWidget):
         geometry_form.addRow(self.tr("Outline"), outline_row)
         geometry_form.addRow(self.tr("Take-off"), takeoff_row)
 
-        self.edit_button = QPushButton(self.tr("Edit…"))
+        # Not "Edit…" alone: the outline and the exclusion are edited too, each
+        # with its own button just above.
+        self.edit_button = QPushButton(self.tr("Edit the form…"))
         self.edit_button.setSizePolicy(
             qenum(QSizePolicy, "Policy.Expanding"), qenum(QSizePolicy, "Policy.Fixed")
         )
@@ -435,7 +437,7 @@ class ZonesPage(QWidget):
         )
         self.zoom_button = QPushButton(self.tr("Zoom"))
         self.zoom_button.setToolTip(self.tr("Zoom the map to the zone"))
-        self.exclusion_button = QPushButton(self.tr("Set…"))
+        self.exclusion_button = QPushButton(self.tr("Exclusion…"))
         self.exclusion_button.setToolTip(
             self.tr(
                 "The perimeter kept free of uninvolved persons around the zone, "
@@ -857,9 +859,6 @@ class ZonesPage(QWidget):
         self.exclusion_label.setText(text)
         colour = style.css(style.warning_color(self)) if crossed else ""
         self.exclusion_label.setStyleSheet(f"color: {colour};" if colour else "")
-        self.exclusion_button.setText(
-            self.tr("Edit…") if zone.exclusion is not None else self.tr("Set…")
-        )
 
     def _apply_filter(self) -> None:
         text = self.filter_edit.text().strip().casefold()

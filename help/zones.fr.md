@@ -48,7 +48,7 @@ puis la surface, le nombre de points de décollage, la hauteur maximale, la
 catégorie et la marque des dernières vérifications. *Point seul* signale
 une zone sans contour ; les zones d'équipe portent un petit badge.
 Filtrez-les par nom, description ou notes ; double-clic (ou
-**Modifier…**) pour modifier le formulaire.
+**Modifier la fiche…**) pour modifier la fiche.
 
 Sous la liste, la zone sélectionnée : sa description, sa surface (ha) et
 la longueur de son contour, sa hauteur maximale, sa catégorie, ses
@@ -57,7 +57,7 @@ dernières vérifications, ses vols et heures d'après le
 ses démarches avec leurs échéances (voir
 [plus bas](#demarches-et-echeances)), et son
 [exclusion des tiers](#exclusion-des-tiers) avec ce qui la traverse.
-**Démarches…**, à côté de **Modifier…**, ouvre les démarches.
+**Démarches…**, à côté de **Modifier la fiche…**, ouvre les démarches.
 
 Plus bas, **Missions** liste celles préparées pour cette zone (ou un de ses
 points de décollage) dans les bibliothèques, les prochaines d'abord ; un clic
@@ -224,7 +224,7 @@ du propriétaire…).
 
 Sous la description de la zone, la ligne **Exclusion des tiers** dit si un
 périmètre est défini et ce qui le traverse ; elle est signalée par ⚠ quand
-quelque chose le traverse. Son bouton, **Définir…** puis **Modifier…** (actif
+quelque chose le traverse. Son bouton, **Exclusion…** (actif
 pour une zone avec contour), garde dans
 la zone le périmètre sans tiers autour d'elle, pour une catégorie de vols,
 un drone de l'inventaire et une hauteur (la hauteur maximale de la zone

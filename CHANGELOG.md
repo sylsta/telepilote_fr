@@ -10,6 +10,12 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
+## 0.6.0 - 2027-01-01
+
+Added: Layers tab: a filter finds a layer by its name, its theme or what it shows
+Changed: list of all the missions: a column gives the place, and the filter looks there too
+Changed: Flight zones tab: the three "Edit" buttons no longer have the same name
+
 ## 0.5.0 - 2027-01-01
 
 Added: plugin menu: the layers of the catalogue by theme: a tick adds the layer to the project at once, no tick removes it, and it can be put back as it was

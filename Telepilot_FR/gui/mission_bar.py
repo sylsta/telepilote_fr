@@ -75,9 +75,16 @@ from Telepilot_FR.toolbelt.log_handler import CRITICAL, WARNING, PlgLogger
 #: Data of the entries of the list that are not missions.
 NEW, ALL = "", "all"
 
-(COL_DAY, COL_NAME, COL_DRONE, COL_PILOT, COL_CHECKS, COL_FLIGHTS, COL_LIBRARY) = range(
-    7
-)
+(
+    COL_DAY,
+    COL_NAME,
+    COL_PLACE,
+    COL_DRONE,
+    COL_PILOT,
+    COL_CHECKS,
+    COL_FLIGHTS,
+    COL_LIBRARY,
+) = range(8)
 
 
 @dataclass(frozen=True)
@@ -117,6 +124,13 @@ def _links_of(mission: Mission, drones: bool = False) -> tuple:
     drone in a list if ``drones``."""
     zone_id = mission.place.zone_id if mission.place is not None else ""
     return zone_id, ([mission.drone_id] if drones else mission.drone_id)
+
+
+def _short_place(place: Place | None) -> str:
+    """The place in a column of that name: a flight zone by its name alone."""
+    if place is None:
+        return ""
+    return (place.kind == missions.ZONE and place.zone_name) or place_text(place)
 
 
 def place_text(place: Place | None) -> str:
@@ -242,7 +256,7 @@ class MissionsDialog(QDialog):
         """
         super().__init__(parent)
         self.setWindowTitle(self.tr("All missions"))
-        self.resize(760, 420)
+        self.resize(900, 420)
         self._entries = list(entries)
         self._flown = flown
         self._today = today
@@ -250,7 +264,9 @@ class MissionsDialog(QDialog):
         #: The path of the mission to open, once accepted.
         self.chosen = None
         self.search_edit = QLineEdit()
-        self.search_edit.setPlaceholderText(self.tr("Filter: name, drone, pilot…"))
+        self.search_edit.setPlaceholderText(
+            self.tr("Filter: name, place, drone, pilot…")
+        )
         self.search_edit.setClearButtonEnabled(True)
         self.period_combo = QComboBox()
         self.period_combo.addItem(self.tr("All"), self.EVERY)
@@ -267,6 +283,7 @@ class MissionsDialog(QDialog):
             [
                 self.tr("Day"),
                 self.tr("Mission"),
+                self.tr("Place"),
                 self.tr("Drone"),
                 self.tr("Pilot"),
                 self.tr("Checks"),
@@ -324,6 +341,7 @@ class MissionsDialog(QDialog):
                 checks = mission.last_checks
                 row.setText(COL_DAY, messages.day_text(mission.day))
                 row.setText(COL_NAME, name)
+                row.setText(COL_PLACE, _short_place(mission.place))
                 row.setText(COL_DRONE, mission.drone_name)
                 row.setText(COL_PILOT, mission.pilot)
                 row.setText(

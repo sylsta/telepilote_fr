@@ -238,14 +238,16 @@ def test_flown_and_past_missions_leave_the_list(world):
     )
     try:
         row = dialog.tree.topLevelItem(0)
-        assert dialog.tree.topLevelItemCount() == 1 and row.text(5) == "1"
+        assert dialog.tree.topLevelItemCount() == 1 and row.text(6) == "1"
         dialog.period_combo.setCurrentIndex(
             dialog.period_combo.findData(MissionsDialog.PAST)
         )
         assert row.isHidden()
         dialog.period_combo.setCurrentIndex(0)
-        dialog.search_edit.setText("alice")
-        assert not row.isHidden()
+        for text in ("alice", row.text(2)[:4]):  # the pilot, the place
+            assert text
+            dialog.search_edit.setText(text)
+            assert not row.isHidden()
         dialog.tree.setCurrentItem(row)
         dialog.open_selected()
         assert page.missions.open(dialog.chosen)

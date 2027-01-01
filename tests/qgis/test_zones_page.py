@@ -557,7 +557,6 @@ def test_third_party_exclusion(qgis_app, personal_root, project):
         page.create(SQUARE, [], "drawn")
         assert page.exclusion_button.isEnabled()
         assert page.exclusion_label.text() == "Third-party exclusion: not set"
-        assert page.exclusion_button.text() == "Set…"
         assert page.edit_exclusion() is not None
         zone = page.selected_zone()
         assert zone.exclusion.scenario == "STS-01"
@@ -566,7 +565,6 @@ def test_third_party_exclusion(qgis_app, personal_root, project):
             in page.exclusion_label.text()
         )
         assert "not searched yet" in page.exclusion_label.text()
-        assert page.exclusion_button.text() == "Edit…"
         rings = zone_map.exclusion_rings(zone, project)
         assert [(ring.kind, outer) for ring, outer, _g in rings] == [
             (exclusion.INTERVENTION, 10),

@@ -29,6 +29,12 @@ courbes de niveau n'en ont pas : leur producteur n'a pas de page dédiée.
 La page présente les thèmes **repliés** : la flèche déplie un thème, et le
 nombre à côté de son nom, « (2/6) », dit combien de ses couches sont cochées.
 
+**Filtrer…**, au-dessus de la liste, trouve une couche : tapez un ou plusieurs
+mots de son nom, de son thème ou de sa description, dans n'importe quel ordre,
+avec ou sans accents. Les thèmes se déplient alors. Une couche hors de vue garde
+sa case : **Tout sélectionner** et **Tout désélectionner** n'agissent que sur les
+couches affichées.
+
 ### Où vont les couches dans le projet
 
 Dans l'arbre des couches de QGIS, ce qui est en haut cache ce qui est en

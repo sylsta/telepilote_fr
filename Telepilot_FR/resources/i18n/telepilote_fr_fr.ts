@@ -1404,6 +1404,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The layers of Télépilote FR are already in order.</source>
         <translation>Les couches de Télépilote FR sont déjà rangées.</translation>
     </message>
+    <message>
+        <location filename="../../gui/layers_page.py" line="167"/>
+        <source>Filter…</source>
+        <translation>Filtrer…</translation>
+    </message>
 </context>
 <context>
     <name>Messages</name>
@@ -6065,11 +6070,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Décollage</translation>
     </message>
     <message>
-        <location filename="../../gui/zones_page.py" line="313"/>
-        <source>Edit…</source>
-        <translation>Modifier…</translation>
-    </message>
-    <message>
         <location filename="../../gui/zones_page.py" line="317"/>
         <source>Zoom</source>
         <translation>Zoomer</translation>
@@ -6390,11 +6390,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Cocher ou décocher les zones listées : la carte cadre celles qui sont cochées. Chaque zone a sa case.</translation>
     </message>
     <message>
-        <location filename="../../gui/zones_page.py" line="433"/>
-        <source>Set…</source>
-        <translation>Définir…</translation>
-    </message>
-    <message>
         <location filename="../../gui/zones_page.py" line="702"/>
         <source>Third-party exclusion: draw the outline first</source>
         <translation>Exclusion des tiers : tracer d’abord le contour</translation>
@@ -6443,6 +6438,16 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/zones_page.py" line="1480"/>
         <source>The temporary layer of the outline is no longer in the project: the zone is not changed.</source>
         <translation>La couche temporaire du contour n&apos;est plus dans le projet : la zone n&apos;est pas modifiée.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="413"/>
+        <source>Edit the form…</source>
+        <translation>Modifier la fiche…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="440"/>
+        <source>Exclusion…</source>
+        <translation>Exclusion…</translation>
     </message>
 </context>
 <context>
@@ -7437,11 +7442,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Toutes les missions</translation>
     </message>
     <message>
-        <location filename="../../gui/mission_bar.py" line="168"/>
-        <source>Filter: name, drone, pilot…</source>
-        <translation>Filtrer : nom, drone, télépilote…</translation>
-    </message>
-    <message>
         <location filename="../../gui/mission_bar.py" line="171"/>
         <source>All</source>
         <translation>Toutes</translation>
@@ -7520,6 +7520,16 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/mission_bar.py" line="174"/>
         <source>Past, no flight logged</source>
         <translation>Passées, sans vol noté</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="268"/>
+        <source>Filter: name, place, drone, pilot…</source>
+        <translation>Filtrer : nom, lieu, drone, télépilote…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_bar.py" line="286"/>
+        <source>Place</source>
+        <translation>Lieu</translation>
     </message>
 </context>
 <context>
