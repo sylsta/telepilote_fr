@@ -174,6 +174,19 @@ plutôt que lu à moitié.
 enregistrez, pour que vos collègues sachent qui a modifié quoi. Laissez vide
 pour utiliser votre identifiant de connexion (affiché en gris).
 
+## Panneau
+
+Quand le [panneau](panel.md#onglets) est assez large, chacun de ses onglets
+montre son icône et son nom. **Onglets d'un panneau étroit** dit ce qu'ils
+montrent sinon :
+
+- **Noms seuls** (par défaut) ;
+- **Nom de l'onglet ouvert, icônes des autres** : le plus court avec un nom,
+  mais les onglets se décalent quand vous en changez ;
+- **Icônes seules**.
+
+Un onglet sans son nom le dit quand la souris passe dessus.
+
 ## Couches des zones et du carnet de vol
 
 Les couches des [zones de vol](zones.md#le-fichier-des-couches) et du

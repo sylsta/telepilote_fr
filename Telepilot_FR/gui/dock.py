@@ -16,9 +16,10 @@ from __future__ import annotations
 
 from qgis.gui import QgsDockWidget
 from qgis.PyQt.QtCore import Qt
-from qgis.PyQt.QtWidgets import QHBoxLayout, QTabWidget, QWidget
+from qgis.PyQt.QtWidgets import QHBoxLayout, QWidget
 
 from Telepilot_FR.__about__ import __title__
+from Telepilot_FR.gui.panel_tabs import PanelTabs
 from Telepilot_FR.toolbelt.compat import qenum
 
 #: Object name of the panel: QGIS saves and restores the window layout by
@@ -32,7 +33,7 @@ class TelepiloteDock(QgsDockWidget):
     def __init__(self, parent=None):
         super().__init__(__title__, parent)
         self.setObjectName(DOCK_OBJECT_NAME)
-        self.tabs = QTabWidget(self)
+        self.tabs = PanelTabs(self)
         self.tabs.setDocumentMode(True)
         self.setWidget(self.tabs)
 
@@ -49,12 +50,13 @@ class TelepiloteDock(QgsDockWidget):
         self.tabs.setCornerWidget(corner, qenum(Qt, "Corner.TopRightCorner"))
         self.corner = corner
 
-    def add_page(self, widget, title: str, tooltip: str = "") -> int:
+    def add_page(self, widget, title: str, icon, tooltip: str = "") -> int:
         """Add a feature page; returns its index."""
-        index = self.tabs.addTab(widget, title)
-        if tooltip:
-            self.tabs.setTabToolTip(index, tooltip)
-        return index
+        return self.tabs.add_page(widget, title, icon, tooltip)
+
+    def set_page_title(self, widget, title: str) -> None:
+        """Rename the tab of a page."""
+        self.tabs.set_title(self.tabs.indexOf(widget), title)
 
     def show_page(self, widget) -> None:
         """Show the panel on a given page (and raise it if tabified)."""

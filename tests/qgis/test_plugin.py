@@ -200,6 +200,53 @@ def test_each_section_has_its_icon(iface):
         plugin.unload()
 
 
+def test_tabs_show_less_when_the_panel_is_narrow(iface, personal_root):
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    tabs = plugin.dock.tabs
+    names = ["Layers", "Flight zones", "Mission", "Team"]
+
+    def shown():
+        return (
+            [tabs.tabText(i) for i in range(4)],
+            [not tabs.tabIcon(i).isNull() for i in range(4)],
+        )
+
+    try:
+        tabs.resize(900, 600)
+        tabs.arrange()
+        assert shown() == (names, [True] * 4)
+        # Just enough, then one pixel less.
+        corner = tabs.cornerWidget().sizeHint().width()
+        enough = tabs.tabBar().sizeHint().width() + corner
+        tabs.resize(enough, 600)
+        tabs.arrange()
+        assert shown() == (names, [True] * 4)
+        tabs.resize(enough - 1, 600)
+        tabs.arrange()
+        assert shown() == (names, [False] * 4)
+        # The choices of the settings.
+        preferences.set_narrow_tabs(preferences.NARROW_CURRENT)
+        plugin._settings_applied()
+        assert shown() == (["Layers", "", "", ""], [True] * 4)
+        plugin.dock.show_page(plugin.zones_page)
+        assert shown() == (["", "Flight zones", "", ""], [True] * 4)
+        preferences.set_narrow_tabs(preferences.NARROW_ICONS)
+        plugin._settings_applied()
+        assert shown() == ([""] * 4, [True] * 4)
+        assert tabs.tabToolTip(2).startswith("Mission\n")
+        assert tabs.tabBar().accessibleTabName(2) == "Mission"
+        # A tab renamed while its name is hidden.
+        plugin.dock.set_page_title(plugin.zone_page, "Missions")
+        assert shown() == ([""] * 4, [True] * 4)
+        tabs.resize(900, 600)
+        tabs.arrange()
+        assert shown()[0][2] == "Missions"
+        assert not tabs.tabToolTip(2).startswith("Mission")
+    finally:
+        plugin.unload()
+
+
 def test_menu_toolbar_and_unload(iface):
     plugin = TelepiloteFrPlugin(iface)
     plugin.initGui()

@@ -69,6 +69,8 @@ Telepilot_FR/
 ├── gui/
 │   ├── dock.py           the panel: one tab per feature (add_page), help
 │   │                     and settings buttons at the end of the tab bar
+│   ├── panel_tabs.py     its tabs: icons and names, or less when the panel is
+│   │                     too narrow for both (choice of the settings)
 │   ├── main_menu.py      entries of the plugin menu that prepare a flight,
 │   │                     and the missions behind the arrow of the button
 │   ├── layers_menu.py    the Layers submenu: a tick is a layer of the project

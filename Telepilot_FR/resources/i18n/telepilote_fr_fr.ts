@@ -2726,6 +2726,36 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The missions, flight zones, drones, flights and pilots are stored in libraries. The personal library is in your QGIS profile. A team library is a folder shared by your team, for instance a Nextcloud folder: everyone who adds it here sees and edits the same data.</source>
         <translation>Les missions, les zones de vol, les drones, les vols et les télépilotes sont rangés dans des bibliothèques. La bibliothèque personnelle est dans votre profil QGIS. Une bibliothèque d&apos;équipe est un dossier partagé par votre équipe, par exemple un dossier Nextcloud : toutes les personnes qui l&apos;ajoutent ici voient et modifient les mêmes données.</translation>
     </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="234"/>
+        <source>Panel</source>
+        <translation>Panneau</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="237"/>
+        <source>Names only</source>
+        <translation>Noms seuls</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="239"/>
+        <source>Name of the open tab, icons of the others</source>
+        <translation>Nom de l&apos;onglet ouvert, icônes des autres</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="242"/>
+        <source>Icons only</source>
+        <translation>Icônes seules</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="246"/>
+        <source>Tabs of a narrow panel</source>
+        <translation>Onglets d&apos;un panneau étroit</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="248"/>
+        <source>When the panel is wide enough, each tab shows its icon and its name. A tab without its name says it when the mouse is over it.</source>
+        <translation>Quand le panneau est assez large, chaque onglet montre son icône et son nom. Un onglet sans son nom le dit quand la souris passe dessus.</translation>
+    </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>

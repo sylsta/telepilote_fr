@@ -19,6 +19,8 @@ Sections:
   access (see core/nextcloud.py);
 * **User**: the name written as "modified by" in the files you save
   (the operating system login by default);
+* **Panel**: what its tabs show when it is too narrow for their icons and
+  names;
 """
 
 from __future__ import annotations
@@ -226,6 +228,32 @@ class SettingsPage(QgsOptionsPageWidget):
         user_layout.addLayout(user_form)
         user_layout.addWidget(user_help)
 
+        # --- Panel -------------------------------------------------------
+        # What its tabs show when their icons and names do not fit
+        # (gui/panel_tabs.py).
+        panel_box = QGroupBox(self.tr("Panel"))
+        self.narrow_tabs_combo = QComboBox()
+        for label, choice in (
+            (self.tr("Names only"), preferences.NARROW_NAMES),
+            (
+                self.tr("Name of the open tab, icons of the others"),
+                preferences.NARROW_CURRENT,
+            ),
+            (self.tr("Icons only"), preferences.NARROW_ICONS),
+        ):
+            self.narrow_tabs_combo.addItem(label, choice)
+        panel_form = QFormLayout()
+        panel_form.addRow(self.tr("Tabs of a narrow panel"), self.narrow_tabs_combo)
+        panel_help = style.WrappedHelpLabel(
+            self.tr(
+                "When the panel is wide enough, each tab shows its icon and its "
+                "name. A tab without its name says it when the mouse is over it."
+            )
+        )
+        panel_layout = QVBoxLayout(panel_box)
+        panel_layout.addLayout(panel_form)
+        panel_layout.addWidget(panel_help)
+
         # --- Offline areas -------------------------------------------
         # Thresholds of the download of an offline area (Layers tab):
         # the estimate is compared with them before anything is fetched.
@@ -361,6 +389,7 @@ class SettingsPage(QgsOptionsPageWidget):
         layout = QVBoxLayout(content)
         layout.addWidget(libraries_box, 1)
         layout.addWidget(user_box)
+        layout.addWidget(panel_box)
         layout.addWidget(map_box)
         layout.addWidget(offline_box)
         layout.addWidget(download_box)
@@ -914,6 +943,9 @@ class SettingsPage(QgsOptionsPageWidget):
         warn, limit = preferences.download_thresholds()
         self.download_warn_spin.setValue(warn // 2**20)
         self.download_max_spin.setValue(limit // 2**20)
+        self.narrow_tabs_combo.setCurrentIndex(
+            self.narrow_tabs_combo.findData(preferences.narrow_tabs())
+        )
         self.map_location_combo.setCurrentIndex(
             self.map_location_combo.findData(preferences.map_location())
         )
@@ -967,6 +999,7 @@ class SettingsPage(QgsOptionsPageWidget):
         preferences.set_download_thresholds(
             self.download_warn_spin.value(), self.download_max_spin.value()
         )
+        preferences.set_narrow_tabs(self.narrow_tabs_combo.currentData())
         preferences.set_map_location(self.map_location_combo.currentData())
         preferences.set_wind_enabled(self.wind_check.isChecked())
         preferences.set_wind_limit_kmh(self.wind_limit_spin.value())

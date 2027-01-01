@@ -33,6 +33,10 @@ commencent par un court texte qui dit à quoi elles servent.
 Les onglets **Mission**, **Télépilotes** et **Drones** sont au singulier ou au
 pluriel selon ce que contiennent vos bibliothèques : un au plus, ou plusieurs.
 
+Dans un panneau étroit, les quatre onglets montrent leur nom sans leur icône :
+élargissez-le pour voir les deux, ou choisissez les icônes dans les
+[réglages](settings.md#panneau).
+
 Au bout de la barre d'onglets, deux petits boutons : **?** (cette
 documentation, les [Premiers pas](installation.md#premiers-pas), et *À propos de Télépilote FR* : objet de l'extension, ses
 limites, sources des données, liens vers le code source) et l'engrenage

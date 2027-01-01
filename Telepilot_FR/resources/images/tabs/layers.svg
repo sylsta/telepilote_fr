@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: tab "layers" of the panel, three sheets stacked.
+     Drawn for 16 px, on a light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M12 12.2L22.4 17.3L12 22.4L1.6 17.3Z" fill="#9bb8d3"/>
+  <path d="M12 7L22.4 12.1L12 17.2L1.6 12.1Z" fill="#3b6ea8" stroke="#fff" stroke-width="0.9"/>
+  <path d="M12 1.6L22.4 6.8L12 12L1.6 6.8Z" fill="#f2b134" stroke="#fff" stroke-width="0.9"/>
+</svg>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: tab "mission" of the panel, a path to a flag.
+     Drawn for 16 px, on a light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M4.4 19.6H13.2A3.7 3.7 0 0 0 13.2 12.2H8.6A3.5 3.5 0 0 1 8.6 5.2H12" fill="none" stroke="#3b6ea8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="4.2" cy="19.6" r="2.9" fill="#3b6ea8"/>
+  <path d="M15 11.4V1.8" stroke="#7d8a99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15.4 1.8L22.8 4.6L15.4 7.6Z" fill="#d62828" stroke="#d62828" stroke-width="0.8" stroke-linejoin="round"/>
+</svg>

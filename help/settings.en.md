@@ -160,6 +160,18 @@ newer format version is reported rather than half read.
 your colleagues know who changed what. Leave it empty to use your login
 name (shown in grey).
 
+## Panel
+
+When the [panel](panel.md#tabs) is wide enough, each of its tabs shows its icon
+and its name. **Tabs of a narrow panel** says what they show otherwise:
+
+- **Names only** (by default);
+- **Name of the open tab, icons of the others**: the shortest with a name,
+  but the tabs move when you change tab;
+- **Icons only**.
+
+A tab without its name says it when the mouse is over it.
+
 ## Layers of the zones and flight log
 
 The layers of the [flight zones](zones.md#the-file-of-the-layers) and of the

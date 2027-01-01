@@ -219,9 +219,14 @@ def layer_theme_icon(theme: str) -> QIcon:
 
 def section_icon(section: str) -> QIcon:
     """The icon of a section of the Mission and Team tabs
-    (``resources/images/sections``). The tabs of the panel itself have none:
-    with icons, the four of them do not fit in a narrow panel."""
+    (``resources/images/sections``)."""
     return QIcon(str(IMAGES_DIR / "sections" / f"{section}.svg"))
+
+
+def tab_icon(tab: str) -> QIcon:
+    """The icon of a tab of the panel (``resources/images/tabs``), shown when
+    there is room for it (see gui/panel_tabs.py)."""
+    return QIcon(str(IMAGES_DIR / "tabs" / f"{tab}.svg"))
 
 
 def tool_button(key: str, tooltip: str, parent=None, text: str = "") -> QToolButton:

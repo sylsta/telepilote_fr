@@ -53,6 +53,8 @@ def test_settings_page_writes_identity(qgis_app, personal_root, tmp_path):
     assert page.objectName() == PAGE_OBJECT_NAME
     page.add_library(str(team), "Drone team")
     page.user_edit.setText("Sylvain")
+    assert page.narrow_tabs_combo.currentData() == preferences.NARROW_NAMES
+    page.narrow_tabs_combo.setCurrentIndex(2)
 
     plugin_applied = []
     page._on_apply = lambda: plugin_applied.append(True)
@@ -61,6 +63,7 @@ def test_settings_page_writes_identity(qgis_app, personal_root, tmp_path):
     info = find_info(team)
     assert info is not None and info.name == "Drone team"
     assert info.created_by == "Sylvain"
+    assert preferences.narrow_tabs() == preferences.NARROW_ICONS
     [_, lib] = preferences.libraries()
     assert lib.id == info.id
     assert plugin_applied == [True]

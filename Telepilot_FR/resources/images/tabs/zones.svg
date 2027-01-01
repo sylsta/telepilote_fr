@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: tab "zones" of the panel, an outline and its vertices.
+     Drawn for 16 px, on a light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M4 8L13.5 3.4L20.6 9.4L17.8 20L5.6 18.4Z" fill="#bfe3c8" stroke="#1f8a4c" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="#fff" stroke="#1f8a4c" stroke-width="1.5">
+  <circle cx="4" cy="8" r="2"/>
+  <circle cx="13.5" cy="3.6" r="2"/>
+  <circle cx="20.6" cy="9.4" r="2"/>
+  <circle cx="17.8" cy="20" r="2"/>
+  <circle cx="5.6" cy="18.4" r="2"/></g>
+</svg>

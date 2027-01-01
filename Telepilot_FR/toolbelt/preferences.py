@@ -53,12 +53,20 @@ KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
 KEY_AROME_HAS_KEY = f"{__slug__}/wind/has_meteofrance_key"
 KEY_MISSION = f"{__slug__}/mission"
 KEY_HIDDEN_ZONES = "telepilote_fr/zones/hidden"
+KEY_NARROW_TABS = f"{__slug__}/panel/narrow_tabs"
 KEY_MAP_LOCATION = f"{__slug__}/map/location"
 KEY_MAP_PERSONAL_ID = f"{__slug__}/map/personal_id"
 #: Key of the Open-Meteo API key in QGIS's authentication database
 #: (encrypted with the master password), never in the plain settings.
 AUTH_OPEN_METEO_KEY = f"{__slug__}/open_meteo_key"
 AUTH_METEOFRANCE_KEY = f"{__slug__}/meteofrance_key"
+
+#: What the tabs of the panel show when it is too narrow for their icons and
+#: names (gui/panel_tabs.py): the names, the icons, or the icons with the name
+#: of the open tab.
+NARROW_NAMES = "names"
+NARROW_CURRENT = "current"
+NARROW_ICONS = "icons"
 
 
 # ----------------------------------------------------------------------
@@ -142,6 +150,20 @@ def set_default_library(library: Library | None) -> None:
         settings.remove(KEY_DEFAULT_LIBRARY)
     else:
         settings.setValue(KEY_DEFAULT_LIBRARY, library.key)
+
+
+# ----------------------------------------------------------------------
+# Panel
+# ----------------------------------------------------------------------
+def narrow_tabs() -> str:
+    """What the tabs show in a narrow panel (:data:`NARROW_NAMES`, the
+    default, :data:`NARROW_CURRENT` or :data:`NARROW_ICONS`)."""
+    value = QgsSettings().value(KEY_NARROW_TABS, NARROW_NAMES, type=str)
+    return value if value in (NARROW_CURRENT, NARROW_ICONS) else NARROW_NAMES
+
+
+def set_narrow_tabs(choice: str) -> None:
+    QgsSettings().setValue(KEY_NARROW_TABS, choice)
 
 
 # ----------------------------------------------------------------------

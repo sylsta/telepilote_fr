@@ -192,6 +192,7 @@ class TelepiloteFrPlugin:
         self.dock.add_page(
             self.layers_page,
             self.tr("Layers"),
+            style.tab_icon("layers"),
             self.tr("Layers useful to prepare a flight"),
         )
         # The flight zones: the sites where the team flies (libraries).
@@ -203,6 +204,7 @@ class TelepiloteFrPlugin:
         self.dock.add_page(
             self.zones_page,
             self.tr("Flight zones"),
+            style.tab_icon("zones"),
             self.tr("The sites where the team flies: outline, take-off points"),
         )
         # The place of the mission, an area or a take-off point: what the data
@@ -213,6 +215,7 @@ class TelepiloteFrPlugin:
         self.dock.add_page(
             self.zone_page,
             self.tr("Mission"),
+            style.tab_icon("mission"),
             self.tr(
                 "A flight to prepare: place, day, drone and pilot; checks, weather, "
                 "profile, layers and data for the field"
@@ -233,6 +236,7 @@ class TelepiloteFrPlugin:
         self.dock.add_page(
             self.drones_tab,
             self.tr("Team"),
+            style.tab_icon("team"),
             self.tr("The drones, the flight log and the remote pilots of the team"),
         )
         # "Debrief" of the checks: the flight log, on a new flight
@@ -681,6 +685,8 @@ class TelepiloteFrPlugin:
         The pages of the panel, and other plugins using the libraries
         through ``Telepilot_FR.api``, reload them on this signal.
         """
+        if self.dock is not None:
+            self.dock.tabs.apply_preferences()
         events().librariesChanged.emit()
 
     def show_drones(self, drone_id: str | None = None) -> None:
@@ -841,8 +847,8 @@ class TelepiloteFrPlugin:
     def _update_mission_title(self) -> None:
         """Plural when the libraries hold several missions."""
         several = self.zone_page.missions.count() > 1
-        self.dock.tabs.setTabText(
-            self.dock.tabs.indexOf(self.zone_page),
+        self.dock.set_page_title(
+            self.zone_page,
             self.tr("Missions") if several else self.tr("Mission"),
         )
 
