@@ -68,24 +68,27 @@ class DronesTab(QWidget):
         self.deadlines_label.setPalette(palette)
         self.deadlines_label.hide()
         self.sections = QTabWidget()
-        for page, title, tooltip in (
+        for page, icon, title, tooltip in (
             (
                 self.pilots,
+                "pilots",
                 self.tr("Pilot"),
                 self.tr("The remote pilots of the team and their certificates"),
             ),
             (
                 self.inventory,
+                "drones",
                 self.tr("Drone"),
                 self.tr("The drones of the libraries"),
             ),
             (
                 self.log,
+                "log",
                 self.tr("Flight log"),
                 self.tr("The flights of the libraries, with their drone and pilot"),
             ),
         ):
-            index = self.sections.addTab(page, title)
+            index = self.sections.addTab(page, style.section_icon(icon), title)
             self.sections.setTabToolTip(index, tooltip)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)

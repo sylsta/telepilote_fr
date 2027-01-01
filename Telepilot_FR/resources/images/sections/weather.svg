@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: section "weather" of the panel,
+     the sun and a cloud.
+     Drawn for 16 px, on a light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <g stroke="#f2a51c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8.6 1.6V3M2.4 4.2L3.4 5.2M1 10.4H2.4M14.8 4.2L13.8 5.2"/></g>
+  <circle cx="8.6" cy="9.6" r="4.5" fill="#f2b134"/>
+  <path d="M8 21.6A4.4 4.4 0 0 1 8.2 12.9A5.8 5.8 0 0 1 19 13.7A4 4 0 0 1 18.8 21.6Z" fill="#8fb8de" stroke="#3b6ea8" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

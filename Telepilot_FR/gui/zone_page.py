@@ -217,6 +217,7 @@ class ZonePage(QWidget):
             ),
         ):
             index = self.sections.addTab(page, title)
+            self.sections.setTabIcon(index, style.section_icon(self.SECTIONS[index]))
             self.sections.setTabToolTip(index, tooltip)
         # The procedures of the flight zone, for the day of the mission.
         self.procedures_label = style.WrappedHelpLabel("")

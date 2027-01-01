@@ -217,6 +217,13 @@ def layer_theme_icon(theme: str) -> QIcon:
     return QIcon(str(IMAGES_DIR / "themes" / f"{theme}.svg"))
 
 
+def section_icon(section: str) -> QIcon:
+    """The icon of a section of the Mission and Team tabs
+    (``resources/images/sections``). The tabs of the panel itself have none:
+    with icons, the four of them do not fit in a narrow panel."""
+    return QIcon(str(IMAGES_DIR / "sections" / f"{section}.svg"))
+
+
 def tool_button(key: str, tooltip: str, parent=None, text: str = "") -> QToolButton:
     """Square tool button showing the QGIS icon ``key`` (text as fallback).
 

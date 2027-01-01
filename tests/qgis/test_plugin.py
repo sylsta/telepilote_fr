@@ -181,6 +181,25 @@ def test_the_button_brings_the_panel_to_the_front(iface):
         iface.window.hide()
 
 
+def test_each_section_has_its_icon(iface):
+    """Mission and Team; they all fit in the panel at its narrowest."""
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    try:
+        drawn = []
+        narrowest = plugin.dock.minimumSizeHint().width()
+        for sections in (plugin.zone_page.sections, plugin.drones_tab.sections):
+            for index in range(sections.count()):
+                picture = sections.tabIcon(index).pixmap(16, 16).toImage()
+                assert not picture.isNull(), sections.tabText(index)
+                drawn.append(picture)
+            assert sections.tabBar().sizeHint().width() < narrowest
+        assert len(drawn) == 7
+        assert all(a != b for i, a in enumerate(drawn) for b in drawn[:i])
+    finally:
+        plugin.unload()
+
+
 def test_menu_toolbar_and_unload(iface):
     plugin = TelepiloteFrPlugin(iface)
     plugin.initGui()
