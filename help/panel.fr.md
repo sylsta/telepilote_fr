@@ -64,3 +64,24 @@ Raccourcis clavier* et cherchez le nom de l'entrée. La recherche de QGIS
 point et une espace, puis le début du nom (`. noter`, `. vignes`).
 
 [![La fenêtre À propos de Télépilote FR et ses sources de données](img/screenshots/fr/about-window.png)](img/screenshots/fr/about-window.png)
+
+## Clic droit
+
+**Sur la carte**, le sous-menu *Télépilote FR* part du lieu cliqué :
+
+| Entrée | Effet |
+| --- | --- |
+| Vérifier ce point | le point devient le lieu de la mission, et les [vérifications](verification.md) sont lancées |
+| Prévision météo ici | le point devient le lieu de la mission, et sa [prévision](weather.md) est demandée |
+| Préparer une mission sur « … » | proposé pour chaque [zone de vol](zones.md) sous le clic : elle devient le lieu de la mission |
+
+Le jour, le drone et le télépilote déjà choisis sont conservés. Si une mission
+enregistrée est ouverte, elle est d'abord quittée, en proposant d'enregistrer
+ses modifications : regarder un point ne change jamais son lieu.
+
+Ce menu est celui de QGIS : il s'ouvre avec ses outils de déplacement, de zoom
+et de sélection. Avec *Identifier des entités*, la mesure ou un dessin, le clic
+droit a un autre rôle : reprenez d'abord l'outil *Se déplacer dans la carte*.
+
+**Sur une couche** de polygones ou de points, dans le panneau *Couches* de
+QGIS : *Nouvelle zone de vol depuis cette couche…*.

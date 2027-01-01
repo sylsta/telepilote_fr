@@ -7880,4 +7880,27 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <translation>Ranger les couches</translation>
     </message>
 </context>
+<context>
+    <name>MapMenu</name>
+    <message>
+        <location filename="../../gui/map_menu.py" line="107"/>
+        <source>Check this point</source>
+        <translation>Vérifier ce point</translation>
+    </message>
+    <message>
+        <location filename="../../gui/map_menu.py" line="109"/>
+        <source>Weather forecast here</source>
+        <translation>Prévision météo ici</translation>
+    </message>
+    <message>
+        <location filename="../../gui/map_menu.py" line="118"/>
+        <source>Prepare a mission on &quot;{}&quot;</source>
+        <translation>Préparer une mission sur « {} »</translation>
+    </message>
+    <message>
+        <location filename="../../gui/map_menu.py" line="179"/>
+        <source>New flight zone from this layer…</source>
+        <translation>Nouvelle zone de vol depuis cette couche…</translation>
+    </message>
+</context>
 </TS>

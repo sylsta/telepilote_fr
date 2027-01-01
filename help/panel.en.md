@@ -62,3 +62,24 @@ also finds these entries, and the missions by their name: type a dot and a
 space, then the start of the name (`. record`, `. vineyards`).
 
 [![The About Télépilote FR window and its sources of data](img/screenshots/en/about-window.png)](img/screenshots/en/about-window.png)
+
+## Right click
+
+**On the map**, the *Télépilote FR* submenu starts from the place clicked:
+
+| Entry | Effect |
+| --- | --- |
+| Check this point | the point becomes the place of the mission, and the [checks](verification.md) are started |
+| Weather forecast here | the point becomes the place of the mission, and its [forecast](weather.md) is asked |
+| Prepare a mission on "…" | offered for each [flight zone](zones.md) under the click: it becomes the place of the mission |
+
+The day, drone and pilot already chosen are kept. If a saved mission is open,
+it is left first, its changes being offered to be saved: looking at a point
+never changes its place.
+
+This menu is the one of QGIS: it opens with its tools to pan, zoom and select.
+With *Identify Features*, a measure or a drawing, the right click has another
+role: take the *Pan Map* tool first.
+
+**On a layer** of polygons or points, in the *Layers* panel of QGIS: *New
+flight zone from this layer…*.

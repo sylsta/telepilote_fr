@@ -71,6 +71,8 @@ Telepilot_FR/
 │   │                     and settings buttons at the end of the tab bar
 │   ├── main_menu.py      entries of the plugin menu that prepare a flight,
 │   │                     and the missions behind the arrow of the button
+│   ├── map_menu.py       right click on the map (checks, forecast, mission on
+│   │                     the zone under the click) and on a layer
 │   ├── first_steps.py    the First steps window, and the line of the Mission
 │   │                     tab when a drone or a pilot is missing
 │   ├── drones_tab.py     the Team tab: Pilots, Drones, Flight log

@@ -86,6 +86,8 @@ changelog=
         Added:
         - plugin menu: new mission, open a mission (to come, to debrief), new flight zone, record a flight, import the UAS zones of the SIA, tidy up the layers; each one can be given a keyboard shortcut
         - the arrow of the toolbar button opens the missions
+        - right click on the map: check this point, weather forecast here, prepare a mission on the flight zone under the click
+        - right click on a layer of polygons or points: new flight zone from this layer
         Changed:
         - the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
     0.4.1 (2026-12-27)

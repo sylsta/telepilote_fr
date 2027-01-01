@@ -76,6 +76,7 @@ from Telepilot_FR.gui.first_steps import FirstStepsDialog
 from Telepilot_FR.gui.flights_page import FlightLogPage
 from Telepilot_FR.gui.layers_page import LayersPage
 from Telepilot_FR.gui.main_menu import MainMenu
+from Telepilot_FR.gui.map_menu import MapMenu
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from Telepilot_FR.gui.source_indicators import SourceIndicators
 from Telepilot_FR.gui.zone_page import ZonePage
@@ -121,6 +122,7 @@ class TelepiloteFrPlugin:
         self._failed_zone_actions: set[tuple[str, str]] = set()
         self._actions: list = []
         self.main_menu: MainMenu | None = None
+        self.map_menu: MapMenu | None = None
         self._translator = None
         self.settings_factory = None
         # Set by unload(): a delayed call (QTimer) must then do nothing.
@@ -345,6 +347,8 @@ class TelepiloteFrPlugin:
 
         # What prepares a flight, between two lines (gui/main_menu.py).
         self.main_menu = MainMenu(self.iface, self.dock, self)
+        # Right click on the map and on a layer.
+        self.map_menu = MapMenu(self.iface, self.dock, self, icon)
         self._actions = [
             self.action_show,
             self._separator(),
@@ -388,6 +392,9 @@ class TelepiloteFrPlugin:
     def unload(self):
         """Remove everything ``initGui`` added (called on disable/reload)."""
         self._unloaded = True
+        if self.map_menu is not None:
+            self.map_menu.shutdown()
+            self.map_menu = None
         if self.first_steps is not None:
             self.first_steps.close()
             self.first_steps.deleteLater()
