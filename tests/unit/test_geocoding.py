@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
 """Coordinates typed, and the answers of the geocoding service."""
 
+import json
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -164,6 +165,24 @@ def test_nearest_address():
     nearest = geocoding.parse_nearest(data)
     assert nearest.label.startswith("590 Route") and nearest.distance_m == 190
     assert geocoding.parse_nearest({"features": []}) is None
+
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        return json.dumps(data).encode()
+
+    found = geocoding.find_nearest(LON, LAT, fetch)
+    assert found.address == nearest and not found.error and len(asked) == 1
+    # Nothing around is not an error; an error is said, never raised.
+    found = geocoding.find_nearest(LON, LAT, lambda _url: b'{"features": []}')
+    assert found == geocoding.Nearest()
+
+    def broken(_url):
+        raise OSError("HTTP 503")
+
+    assert geocoding.find_nearest(LON, LAT, broken).error == "HTTP 503"
+    assert geocoding.find_nearest(LON, LAT, lambda _url: b"<html>").error
 
 
 def test_requests():

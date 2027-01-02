@@ -55,8 +55,8 @@
     </message>
     <message>
         <location filename="../../gui/about_page.py" line="134"/>
-        <source>search of an address or a place (Géoplateforme, Licence Ouverte 2.0)</source>
-        <translation>recherche d&apos;une adresse ou d&apos;un lieu (Géoplateforme, Licence Ouverte 2.0)</translation>
+        <source>search of an address or a place, address nearest to a point checked (Géoplateforme, Licence Ouverte 2.0)</source>
+        <translation>recherche d&apos;une adresse ou d&apos;un lieu, adresse la plus proche d&apos;un point vérifié (Géoplateforme, Licence Ouverte 2.0)</translation>
     </message>
 </context>
 <context>
@@ -4742,6 +4742,31 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/verification_page.py" line="1578"/>
         <source>Departments: {}.</source>
         <translation>Départements : {}.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="835"/>
+        <source>Address nearest to the centre of the area</source>
+        <translation>Adresse la plus proche du centre de la zone</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="837"/>
+        <source>Address nearest to the point</source>
+        <translation>Adresse la plus proche du point</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="842"/>
+        <source>None found around</source>
+        <translation>Aucune trouvée aux environs</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="843"/>
+        <source>{} ({} m away as the crow flies)</source>
+        <translation>{} (à {} m à vol d&apos;oiseau)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="924"/>
+        <source>To tell someone where you are, with the coordinates: an address as the crow flies, not the way to come. Source: {}.</source>
+        <translation>Pour dire où vous êtes, avec les coordonnées : une adresse à vol d&apos;oiseau, pas le chemin pour venir. Source : {}.</translation>
     </message>
 </context>
 <context>

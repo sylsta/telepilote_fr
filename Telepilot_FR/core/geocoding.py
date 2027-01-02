@@ -23,8 +23,10 @@ centre of a commune. The window says so, and the point is adjusted on the map.
 
 from __future__ import annotations
 
+import json
 import math
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
@@ -118,6 +120,18 @@ class NearestAddress:
 
     label: str
     distance_m: int
+
+
+@dataclass(frozen=True)
+class Nearest:
+    """What the service answered about the address nearest to a point.
+
+    :ivar address: the address, None when there is none around, or an error.
+    :ivar error: why it could not be read, "" otherwise.
+    """
+
+    address: NearestAddress | None = None
+    error: str = ""
 
 
 # ----------------------------------------------------------------------
@@ -406,3 +420,15 @@ def parse_nearest(data: Any) -> NearestAddress | None:
         if label:
             return NearestAddress(label, distance)
     return None
+
+
+def find_nearest(lon: float, lat: float, fetch: Callable[[str], bytes]) -> Nearest:
+    """The address nearest to a point, asked with its checks.
+
+    Never raises: what could not be read is in ``error``.
+    """
+    try:
+        data = json.loads(fetch(reverse_url(lon, lat)).decode("utf-8"))
+        return Nearest(parse_nearest(data))
+    except Exception as exc:  # noqa: BLE001 - said in the result
+        return Nearest(error=str(exc) or type(exc).__name__)

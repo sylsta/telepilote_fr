@@ -109,9 +109,17 @@ Les vérifications demandent du réseau. Sur le terrain sans réseau :
 Dans les deux cas, le dernier résultat gardé avec la mission et la zone de vol
 n'est pas remplacé.
 
-## Contacts
+## Adresse la plus proche et contacts
 
-Après les démarches, **Contacts** donne la mairie (et les mairies
+Après les démarches, l'**adresse la plus proche du point** (du centre de la zone,
+pour une zone) vient de la Base Adresse Nationale, par le service de géocodage de
+la Géoplateforme de l'IGN, interrogé avec les vérifications. Avec les
+coordonnées, elle dit où vous êtes à qui doit venir (secours, propriétaire).
+C'est la plus proche à vol d'oiseau, avec sa distance : ce n'est pas le chemin
+pour venir, qu'une rivière ou une falaise peut couper. La fiche PDF la donne sous
+les coordonnées.
+
+**Contacts** donne ensuite la mairie (et les mairies
 déléguées), la police municipale, la brigade de gendarmerie et le
 commissariat compétents pour la commune du point, ou pour chaque commune
 que touche la zone (20 au plus) : téléphone (un lien pour appeler),
@@ -128,7 +136,7 @@ démarche de la catégorie Ouverte. La fiche PDF les emporte sur le terrain.
 emporter ou à joindre à un dossier (pour une
 [mission enregistrée](mission.md#les-fichiers-gardes-avec-la-mission), une copie
 est aussi gardée avec elle) : jour et heure des vérifications,
-jour du vol, le point ou la zone, le drone choisi, l'avertissement, un
+jour du vol, le point ou la zone, l'adresse la plus proche, le drone choisi, l'avertissement, un
 extrait de la carte du projet (ses couches visibles) avec le point ou la
 zone dessinés dessus, chaque vérification avec son statut en toutes
 lettres et sa source, et les démarches à prévoir avec leurs liens et

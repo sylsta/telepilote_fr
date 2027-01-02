@@ -66,6 +66,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR.core import (
     checks,
     contacts,
+    geocoding,
     links,
     procedures,
     sia,
@@ -200,8 +201,13 @@ class VerificationTask(QgsTask):
                 report = verification.run_area(
                     area, self._fetch, folder, day, progress=progress
                 )
-            # The town halls, gendarmerie and police of the communes.
-            self.report = replace(report, contacts=contacts.find(area, self._fetch))
+            # The address to give to someone who has to come, then the town
+            # halls, gendarmerie and police of the communes.
+            self.report = replace(
+                report,
+                nearest=geocoding.find_nearest(*area.centre(), self._fetch),
+                contacts=contacts.find(area, self._fetch),
+            )
         except Exception as exc:  # noqa: BLE001 - reported, never raised
             self.error = str(exc)
             return False
@@ -819,6 +825,25 @@ class VerificationPage(QWidget):
             self.procedure_cards.append(card)
         self.procedures_label.setVisible(bool(found))
 
+    def nearest_texts(self, report) -> tuple[str, str] | None:
+        """``(title, text)`` of the address nearest to the place, or of the
+        reason why there is none (also used by the PDF sheet)."""
+        found = report.nearest
+        if found is None:
+            return None
+        title = (
+            self.tr("Address nearest to the centre of the area")
+            if report.is_area
+            else self.tr("Address nearest to the point")
+        )
+        if found.error:
+            return title, self.tr("Could not be read: {}").format(found.error)
+        if found.address is None:
+            return title, self.tr("None found around")
+        return title, self.tr("{} ({} m away as the crow flies)").format(
+            found.address.label, found.address.distance_m
+        )
+
     def contact_texts(self, report) -> list[tuple[str, str, list]]:
         """``(title, text, details)`` of each contact, or of the reason why
         there is none (also used by the PDF sheet)."""
@@ -888,6 +913,22 @@ class VerificationPage(QWidget):
     def show_contacts(self, report) -> None:
         """The contacts of the communes, after the procedures."""
         index = self.cards_layout.indexOf(self.contacts_label) + 1
+        nearest = self.nearest_texts(report)
+        if nearest is not None:
+            card = CheckCard(
+                "nearest",
+                checks.NOTE,
+                "⌂",
+                *nearest,
+                [],
+                self.tr(
+                    "To tell someone where you are, with the coordinates: an "
+                    "address as the crow flies, not the way to come. Source: {}."
+                ).format(geocoding.ATTRIBUTION),
+                None,
+            )
+            self.cards_layout.insertWidget(index, card)
+            self.contact_cards.append(card)
         source = self.tr("Source: Annuaire de l'administration, {}; read on {}").format(
             contacts.ATTRIBUTION, messages.day_text(date.today())
         )

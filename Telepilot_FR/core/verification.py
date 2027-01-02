@@ -235,6 +235,9 @@ class Report:
     area: Area | None = None
     #: Contacts of the communes (core/contacts.py), added by the caller.
     contacts: Any = None
+    #: Address nearest to the point, or to the centre of the area
+    #: (core/geocoding.py: Nearest), added by the caller too.
+    nearest: Any = None
     #: The flight zone checked (core/zone.py), if any, set by the caller:
     #: its identifier and name, kept with the flight logged from the report.
     zone_id: str = ""

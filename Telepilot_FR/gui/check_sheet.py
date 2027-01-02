@@ -258,6 +258,10 @@ def sheet_html(page, report: verification.Report, map_uri: str = "", extra=None)
         + "<br/>"
         + _e(where),
     ]
+    # Beside the coordinates: what to tell someone who has to come.
+    nearest = page.nearest_texts(report)
+    if nearest is not None:
+        parts.append("<br/>" + _e(messages.labelled(*nearest)))
     if report.zone_id:
         parts.append(
             "<br/>"

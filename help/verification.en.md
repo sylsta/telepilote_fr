@@ -105,9 +105,17 @@ The checks need a network. In the field without network:
 In both cases, the last result kept with the mission and the flight zone is not
 replaced.
 
-## Contacts
+## Nearest address and contacts
 
-After the procedures, **Contacts** gives the town hall (and the delegated
+After the procedures, the **address nearest to the point** (to the centre of the
+area, for an area) comes from the Base Adresse Nationale, by the geocoding
+service of the IGN Géoplateforme, asked with the checks. With the coordinates, it
+tells someone who has to come (emergency services, a landowner) where you are.
+It is the nearest one as the crow flies, with its distance: it is not the way to
+come, which a river or a cliff may cut. The PDF sheet gives it under the
+coordinates.
+
+**Contacts** then gives the town hall (and the delegated
 town halls), the municipal police, the gendarmerie brigade and the police
 station competent for the commune of the point, or for each commune the
 area meets (20 at most): phone (a link to call), e-mail, website, address
@@ -124,7 +132,7 @@ open category. The PDF sheet takes them along for the field.
 to attach to a file (for a
 [saved mission](mission.md#the-files-kept-with-a-mission), a copy is also kept
 with it): day and time of the checks, day of the flight, the
-point or the area, the drone chosen, the warning, an extract of the map
+point or the area, the nearest address, the drone chosen, the warning, an extract of the map
 of the project (its visible layers) with the point or the area drawn on
 it, each check with its status in words and its source, and the
 procedures to plan with their links and sources; in the Mission tab, the

@@ -132,8 +132,8 @@ class AboutPage(QWidget):
                 esc(geocoding.ATTRIBUTION),
                 esc(
                     self.tr(
-                        "search of an address or a place (Géoplateforme, Licence "
-                        "Ouverte 2.0)"
+                        "search of an address or a place, address nearest to a "
+                        "point checked (Géoplateforme, Licence Ouverte 2.0)"
                     )
                 ),
             )

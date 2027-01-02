@@ -408,6 +408,60 @@ def test_contacts_cards_and_sheet(qgis_app, personal_root, project, canvas):
         destroy(page)
 
 
+def test_nearest_address_on_the_page_and_the_sheet(
+    qgis_app, personal_root, project, canvas
+):
+    from dataclasses import replace
+
+    from Telepilot_FR.core import geocoding
+    from Telepilot_FR.gui import check_sheet
+
+    page = VerificationPage(project=project, canvas=canvas, runner=SyncRunner())
+    try:
+        page.check()
+        # A report without it (an older one): nothing, not an empty line.
+        assert "Address nearest" not in check_sheet.sheet_html(page, page.report)
+        address = geocoding.NearestAddress("590 Route du Mas 34270 Valflaunès", 190)
+        for nearest, text in (
+            (
+                geocoding.Nearest(address),
+                "590 Route du Mas 34270 Valflaunès (190 m away as the crow flies)",
+            ),
+            (geocoding.Nearest(), "None found around"),
+            (geocoding.Nearest(error="HTTP 503"), "Could not be read: HTTP 503"),
+        ):
+            page.show_report(replace(page.report, nearest=nearest))
+            card = page.contact_cards[0]
+            assert card.check == "nearest" and card.summary_label.text() == text
+            assert page.contacts_label.isVisibleTo(page)
+            sheet = check_sheet.sheet_html(page, page.report)
+            assert f"Address nearest to the point: {text}" in sheet
+            # Right under the coordinates, before the checks.
+            assert sheet.index("Point: ") < sheet.index(text)
+            assert sheet.index(text) < sheet.index("What the data say")
+    finally:
+        page.shutdown()
+        destroy(page)
+
+
+def test_the_task_asks_the_nearest_address(qgis_app, personal_root):
+    from Telepilot_FR.gui.verification_page import VerificationTask
+
+    reverse = {
+        "features": [{"properties": {"label": "1 Rue A 34000 B", "distance": 12.4}}]
+    }
+
+    def answers(url):
+        return json.dumps(reverse).encode() if "/reverse?" in url else fetch(url)
+
+    area = verification.Area.point(LON, LAT)
+    task = VerificationTask(area, None, None, lambda *_: None, fetch=answers)
+    assert task.run()
+    assert task.report.nearest.address.label == "1 Rue A 34000 B"
+    assert task.report.nearest.address.distance_m == 12
+    assert task.report.contacts is not None
+
+
 def test_flight_zone_at_the_point_and_over_its_polygon(
     qgis_app, personal_root, project, canvas, tmp_path
 ):
