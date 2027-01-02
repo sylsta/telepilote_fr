@@ -59,10 +59,9 @@ import contextlib
 import json
 from datetime import datetime, timedelta, timezone
 
-from qgis.core import QgsNetworkAccessManager, QgsProject
-from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt, QUrl
+from qgis.core import QgsProject
+from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt
 from qgis.PyQt.QtGui import QBrush, QColor, QFont
-from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -83,6 +82,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR.core import arome, offline, verification, wind
 from Telepilot_FR.gui import arome_loader, style, weather_map, wind_map
 from Telepilot_FR.gui import offline as offline_gui
+from Telepilot_FR.gui.network import network_fetch
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
@@ -123,24 +123,6 @@ def _hour_text(time: str) -> str:
     except ValueError:
         return time
     return f"{moment.day:02d} {moment.hour:02d}h"
-
-
-def network_fetch(url: str, done) -> None:
-    """Ask ``url`` through QGIS's network manager (proxy, SSL), without
-    blocking; ``done(content, error)`` is called in the main thread.
-
-    The content is given even for an HTTP error: Open-Meteo explains its
-    refusals in JSON (``{"error": true, "reason": ...}``).
-    """
-    reply = QgsNetworkAccessManager.instance().get(QNetworkRequest(QUrl(url)))
-
-    def finished():
-        content = bytes(reply.readAll())
-        error = "" if content else reply.errorString()
-        reply.deleteLater()
-        done(content or None, error)
-
-    reply.finished.connect(finished)
 
 
 class WindPage(QWidget):

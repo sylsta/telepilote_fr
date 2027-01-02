@@ -95,6 +95,7 @@ Telepilot_FR/
 │   ├── layer_feature_dialog.py  an object chosen in a layer (New zone)
 │   ├── drone_dialog.py   creating or editing a drone card
 │   ├── list_view.py      two-line lists for the narrow panel
+│   ├── network.py        one small request without blocking QGIS
 │   ├── messages.py       translated texts of the codes of core/
 │   ├── layers_page.py    the Layers tab (catalogue, SIA import)
 │   ├── sia_files.py      the imported UAS zones of the SIA: import, cycle

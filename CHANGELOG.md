@@ -21,6 +21,7 @@ Added: icons for the themes of the layers, the tabs of the panel and the section
 Changed: the button and the menu entry of the panel bring it to the front; when it was behind the one of FlyPath, they closed it
 Changed: the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
 Changed: the PDF sheet ends with the author of the plugin and the address of its documentation
+Fixed: weather: QGIS could crash when the answer of Open-Meteo or of Météo-France arrived
 
 ## 0.4.1 - 2026-12-27
 
