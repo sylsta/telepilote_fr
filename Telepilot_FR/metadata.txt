@@ -13,7 +13,7 @@ tracker=https://github.com/sylsta/telepilote_fr/issues
 repository=https://github.com/sylsta/telepilote_fr
 homepage=https://telepilote-fr.readthedocs.io/
 category=Plugins
-experimental=True
+experimental=False
 deprecated=False
 hasProcessingProvider=no
 server=False
@@ -131,6 +131,7 @@ changelog=
         - right click on a layer of polygons or points: new flight zone from this layer
         - icons for the themes of the layers, the tabs of the panel and the sections of Mission and Team; in a narrow panel, arrows scroll the tabs, or the tabs show less (settings, Panel)
         Changed:
+        - after the trials of remote pilots, the plugin is no longer experimental: it is found without ticking "Show also experimental plugins"
         - the button and the menu entry of the panel bring it to the front; when it was behind the one of FlyPath, they closed it
         - the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
         - the PDF sheet ends with the author of the plugin and the address of its documentation

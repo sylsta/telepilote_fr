@@ -4,7 +4,6 @@
 [![Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fplugins.qgis.org%2Fplugins%2FTelepilot_FR%2Fjson&query=%24.downloads&label=Downloads&color=4c1)](https://plugins.qgis.org/plugins/Telepilot_FR/#plugin-versions)
 [![QGIS minimum version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fplugins.qgis.org%2Fplugins%2FTelepilot_FR%2Fjson&query=%24.versions%5B0%5D.qgis_min&label=QGIS&prefix=%E2%89%A5%20&color=589632)](https://plugins.qgis.org/plugins/Telepilot_FR/#plugin-versions)
 [![QGIS 3 and 4](https://img.shields.io/badge/QGIS-3%20%7C%204-589632?logo=qgis&logoColor=white)](https://qgis.org/)
-[![Status: experimental](https://img.shields.io/badge/status-experimental-orange)](https://plugins.qgis.org/plugins/Telepilot_FR/)
 ![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![CI](https://img.shields.io/gitlab/pipeline-status/sthery%2Ftelepilote_fr?gitlab_url=https%3A%2F%2Fgitlab.huma-num.fr&branch=main&logo=gitlab&label=CI)](https://gitlab.huma-num.fr/sthery/telepilote_fr/-/pipelines?ref=main)
@@ -15,8 +14,8 @@
 <!-- The first three badges read the plugin page of plugins.qgis.org: they
 show an error until the first version is approved there. "Online services"
 is the weekly check of the online layers (.github/workflows/services.yml,
-see PUBLISH.md); "status: experimental" goes with experimental=True in
-metadata.txt and is removed with it. -->
+see PUBLISH.md). A "status: experimental" badge goes with experimental=True in
+metadata.txt: there is none since 1.0.0. -->
 
 QGIS 3 / QGIS 4 plugin to **prepare drone flights in France**.
 

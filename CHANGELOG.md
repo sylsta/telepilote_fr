@@ -18,6 +18,7 @@ Added: the arrow of the toolbar button opens the missions
 Added: right click on the map: check this point, weather forecast here, prepare a mission on the flight zone under the click
 Added: right click on a layer of polygons or points: new flight zone from this layer
 Added: icons for the themes of the layers, the tabs of the panel and the sections of Mission and Team; in a narrow panel, arrows scroll the tabs, or the tabs show less (settings, Panel)
+Changed: after the trials of remote pilots, the plugin is no longer experimental: it is found without ticking "Show also experimental plugins"
 Changed: the button and the menu entry of the panel bring it to the front; when it was behind the one of FlyPath, they closed it
 Changed: the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
 Changed: the PDF sheet ends with the author of the plugin and the address of its documentation
