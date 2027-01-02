@@ -4,6 +4,7 @@
 
 from qgis.core import QgsProject, QgsSettings
 from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QApplication, QDockWidget
 
 from Telepilot_FR import api
@@ -507,4 +508,35 @@ def test_the_tabs_agree_when_qgis_starts(iface, personal_root):
         assert not project.mapLayers()
         assert preferences.hidden_zones() == {pond.id}
     finally:
+        plugin.unload()
+
+
+def test_icon_before_the_title_of_the_panel(iface, personal_root):
+    """The icon is painted in the title bar of Qt, which stays as it is."""
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    dock = plugin.dock
+    try:
+        iface.window.resize(900, 600)
+        iface.window.show()
+        QApplication.processEvents()
+        area, title = dock.icon_area(), dock.title_area()
+        assert not area.isEmpty() and title.contains(area)
+        assert area.bottom() < dock.widget().y()  # above the tabs
+        assert dock.titleBarWidget() is None
+
+        def picture():
+            shown = dock.grab().toImage()
+            return shown.copy(title)
+
+        with_icon = picture()
+        icon = dock.windowIcon()
+        # Without the icon, the bar of Qt alone.
+        dock.setWindowIcon(QIcon())
+        assert dock.icon_area().isEmpty()
+        assert picture() != with_icon
+        dock.setWindowIcon(icon)
+        assert picture() == with_icon
+    finally:
+        iface.window.hide()
         plugin.unload()
