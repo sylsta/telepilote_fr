@@ -29,6 +29,14 @@ def test_entries_are_consistent():
     assert all(sources for _, _, sources in catalog.by_theme())
 
 
+def test_default_base_map():
+    # The default one, unless the user unticked it for others.
+    assert catalog.default_base_map() == "osm"
+    assert catalog.default_base_map(["zicad"]) == "osm"
+    assert catalog.default_base_map(["plan_ign", "osm"]) == "osm"
+    assert catalog.default_base_map(["zicad", "plan_ign"]) == "plan_ign"
+
+
 def test_flight_preparation_set():
     # The layers ticked the first time (and by "Select the default layers").
     assert catalog.flight_prep_ids() == [

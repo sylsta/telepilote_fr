@@ -1276,6 +1276,15 @@ def flight_prep_ids() -> list[str]:
     return [source.id for source in CATALOG if source.flight_prep]
 
 
+def default_base_map(ticked=()) -> str:
+    """Identifier of the base map to open a map with: the default one
+    (OpenStreetMap), unless the user unticked it for others."""
+    base_maps = [source for source in CATALOG if source.theme == "base"]
+    default = next(source.id for source in base_maps if source.flight_prep)
+    chosen = [source.id for source in base_maps if source.id in set(ticked)]
+    return default if default in chosen or not chosen else chosen[0]
+
+
 def draw_order(ids) -> list[str]:
     """``ids`` sorted from the top of the layer tree to the bottom.
 

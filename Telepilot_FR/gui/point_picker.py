@@ -56,6 +56,8 @@ class PointPicker(QWidget):
     changed = pyqtSignal()
     #: A point could not be taken (the reason, translated).
     failed = pyqtSignal(str)
+    #: The map is about to go to a place searched: (longitude, latitude).
+    placeFound = pyqtSignal(float, float)  # noqa: N815 - Qt signal naming
 
     def __init__(self, parent=None, project=None, canvas=None):
         """
@@ -268,6 +270,7 @@ class PointPicker(QWidget):
         if chosen is None:
             return False
         action, place = chosen
+        self.placeFound.emit(place.lon, place.lat)
         place_dialog.centre_map(self._canvas, place)
         if action == place_dialog.USE:
             self.set_point(place.lon, place.lat)

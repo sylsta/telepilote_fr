@@ -6,7 +6,7 @@ zones tab do of its answer. No network: the answers come from a fake."""
 import json
 
 import pytest
-from qgis.core import QgsCoordinateReferenceSystem, QgsProject
+from qgis.core import QgsCoordinateReferenceSystem, QgsProject, QgsVectorLayer
 from qgis.gui import QgsMapCanvas
 from qt_helpers import destroy
 
@@ -195,6 +195,36 @@ def test_from_the_menu(plugin):
     zones.start_drawing()
     zones._drawn([(3.8, 43.7), (3.9, 43.7), (3.9, 43.8)])
     assert named == ["Pic Saint-Loup", ""]
+
+
+@pytest.mark.parametrize("way", ["centre", "mission", "menu zone", "point", "zone"])
+def test_empty_project_opens_on_the_base_map(plugin, way):
+    from qgis.PyQt.QtCore import QCoreApplication
+
+    plugin.layers_page._factory = lambda source, _folder: (
+        QgsVectorLayer("Polygon?crs=EPSG:3857", source.id, "memory"),
+        None,
+    )
+    plugin.layers_page.set_checked(["osm", "zicad"])
+    project, canvas = QgsProject.instance(), plugin.iface.mapCanvas()
+    plugin.answer, action = {
+        "centre": (CENTRE, plugin.main_menu.go_to.trigger),
+        "mission": (MISSION, plugin.main_menu.go_to.trigger),
+        "menu zone": (ZONE, plugin.main_menu.go_to.trigger),
+        "point": (USE, plugin.zone_page.picker.points.address_button.click),
+        "zone": (ZONE, plugin.zones_page.place_action.trigger),
+    }[way]
+    for _ in range(2):  # the second time, the map is already there
+        action()
+        for _ in range(5):
+            QCoreApplication.processEvents()
+        names = [layer.name() for layer in project.mapLayers().values()]
+        assert names == ["osm"]
+        assert project.crs().authid() == "EPSG:2154"
+        centre = canvas.center()
+        assert (centre.x(), centre.y()) == pytest.approx((765481, 6298263), abs=300)
+        assert canvas.scale() == pytest.approx(PIC.scale, rel=0.05)
+    plugin.zones_page._tool_done()
 
 
 def test_from_the_tabs(plugin):

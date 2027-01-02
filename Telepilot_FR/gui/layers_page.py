@@ -66,6 +66,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR.__about__ import __slug__
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.core import sia
+from Telepilot_FR.core.exclusion import metric_crs
 from Telepilot_FR.gui import (
     layer_loader,
     layer_tree,
@@ -460,10 +461,31 @@ class LayersPage(QWidget):
             return None
         return self.add(ids)
 
-    def add(self, ids):
+    def open_map(self, lon: float, lat: float) -> bool:
+        """Before the map goes to a place: give a project without any layer
+        the default base map (see catalog.default_base_map), or there would be
+        nothing to see there, and no map at all on the home page of QGIS.
+
+        A project with a layer is left as it is: its map is the user's.
+
+        :return: True when the base map was added.
+        """
+        if (self._project or QgsProject.instance()).mapLayers():
+            return False
+        base_map = catalog.default_base_map(self.checked_ids())
+        report = self.add([base_map], crs_id=metric_crs(lon, lat))
+        if report.added and self._bridge is not None:
+            # At once, not a moment later as the bridge does by itself: on the
+            # home page of QGIS the map is hidden and tiny until it has a layer,
+            # and the scale given next would be wrong once it has its real size.
+            self._bridge.setCanvasLayers()
+        return bool(report.added)
+
+    def add(self, ids, crs_id: str = layer_loader.FRANCE_CRS):
         """Add these layers of the catalogue to the project and report,
         whatever is ticked here.
 
+        :param crs_id: the CRS of an empty project (see add_layers).
         :return: the layer_loader.AddReport.
         """
         QApplication.setOverrideCursor(qenum(Qt, "CursorShape.WaitCursor"))
@@ -477,6 +499,7 @@ class LayersPage(QWidget):
                 factory=self._factory,
                 canvas=self._canvas,
                 bridge=self._bridge,
+                crs_id=crs_id,
             )
         finally:
             QApplication.restoreOverrideCursor()

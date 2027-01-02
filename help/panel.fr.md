@@ -93,7 +93,10 @@ chercher sur la carte. Tapez :
 
 Choisissez ensuite quoi y faire : **Centrer la carte**, **Préparer une mission
 ici** (le point devient le lieu de la mission) ou **Nouvelle zone ici…** (la carte
-s'y place, et vous dessinez le contour).
+s'y place, et vous dessinez le contour). Si le projet est encore vide, la carte
+s'ouvre sur le fond de carte par défaut : OpenStreetMap, ou le fond que vous avez
+coché à sa place dans l'onglet [Couches](layers.md). Un projet qui contient déjà
+une couche n'est pas modifié.
 
 !!! warning "Une adresse n'est pas un point de décollage"
     Ce peut être le milieu d'une rue ou le centre d'une commune. Ajustez le point

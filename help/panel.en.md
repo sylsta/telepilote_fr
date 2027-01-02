@@ -90,7 +90,9 @@ for it on the map. Type:
 
 Then choose what to do there: **Centre the map**, **Prepare a mission here** (the
 point becomes the place of the mission) or **New zone here…** (the map goes there,
-and you draw the outline).
+and you draw the outline). If the project is still empty, the map opens on the
+default base map: OpenStreetMap, or the base map you ticked instead in the
+[Layers](layers.md) tab. A project that holds a layer is left as it is.
 
 !!! warning "An address is not a take-off point"
     It may be the middle of a street or the centre of a commune. Adjust the point

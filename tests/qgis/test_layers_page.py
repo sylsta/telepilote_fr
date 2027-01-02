@@ -306,6 +306,39 @@ def test_empty_project_framed_before_qgis_first_layer_setup(personal_root, proje
         destroy(canvas)
 
 
+def test_open_the_map_of_an_empty_project(personal_root, project):
+    canvas = QgsMapCanvas()
+    bridge = QgsLayerTreeMapCanvasBridge(project.layerTreeRoot(), canvas)
+    page = LayersPage(
+        project=project, factory=fake_factory, canvas=canvas, bridge=bridge
+    )
+    try:
+        page.set_checked(["plan_ign", "zicad"])
+        assert page.open_map(3.81, 43.78)
+        # On the map at once: the caller goes to the place right after.
+        assert [layer.name() for layer in canvas.layers()] == ["Plan IGN"]
+        # The base map only, not the other layers ticked.
+        assert list(layer_loader.layer_ids_in(project)) == ["plan_ign"]
+        assert project.crs().authid() == "EPSG:2154"
+        # A project with a layer is left as it is.
+        assert not page.open_map(3.81, 43.78) and len(project.mapLayers()) == 1
+        # Overseas: metres there, not Lambert-93.
+        project.clear()
+        page.set_checked([])
+        assert page.open_map(55.45, -21.11)
+        assert list(layer_loader.layer_ids_in(project)) == ["osm"]
+        assert project.crs().authid() == "EPSG:32740"
+        assert canvas.mapSettings().destinationCrs().authid() == "EPSG:32740"
+        for _ in range(5):
+            QCoreApplication.processEvents()
+        assert project.crs().authid() == "EPSG:32740"
+        assert bridge.autoSetupOnFirstLayer()
+    finally:
+        destroy(page)
+        destroy(bridge)
+        destroy(canvas)
+
+
 def test_nothing_added_resumes_qgis_first_layer_setup(personal_root, project):
     canvas = QgsMapCanvas()
     bridge = QgsLayerTreeMapCanvasBridge(project.layerTreeRoot(), canvas)

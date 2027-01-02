@@ -153,11 +153,17 @@ class MapMenu(QObject):
         page.show_section("weather")
         return page.wind.refresh()
 
-    def prepare_at(self, lon: float, lat: float) -> bool:
-        """A new mission at this point; nothing is asked to a service."""
+    def prepare_at(self, lon: float, lat: float, first=None) -> bool:
+        """A new mission at this point; nothing is asked to a service.
+
+        :param first: called once the mission open is left, before the point
+            is set and drawn.
+        """
         page = self._pages.zone_page
         if not self._leave_mission():
             return False
+        if first is not None:
+            first()
         page.picker.set_point(lon, lat)
         self._dock.show_page(page)
         return True

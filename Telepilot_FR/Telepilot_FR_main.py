@@ -265,6 +265,9 @@ class TelepiloteFrPlugin:
         self.zones_page.set_missions(self.zone_page.missions.of_zone)
         self.zone_page.missions.missionsListed.connect(self.zones_page.show_missions)
         self.zones_page.missionRequested.connect(self._open_mission)
+        # A place searched while the project is empty: a base map to see it.
+        self.zones_page.placeFound.connect(self.layers_page.open_map)
+        self.zone_page.picker.points.placeFound.connect(self.layers_page.open_map)
         self._update_mission_title()
         # The pages follow the settings page; other plugins connect to the
         # same signal through Telepilot_FR.api.

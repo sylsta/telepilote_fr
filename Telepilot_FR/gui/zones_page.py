@@ -220,6 +220,8 @@ class ZonesPage(QWidget):
     areaRequested = pyqtSignal(object)  # noqa: N815
     #: The user left one box, and one only, ticked: the Mission tab follows.
     soleZoneTicked = pyqtSignal(object)  # noqa: N815
+    #: The map is about to go to a place searched: (longitude, latitude).
+    placeFound = pyqtSignal(float, float)  # noqa: N815
     #: Open this mission (its identifier) in the Mission tab.
     missionRequested = pyqtSignal(str)  # noqa: N815
 
@@ -1327,6 +1329,7 @@ class ZonesPage(QWidget):
             if chosen is None:
                 return False
             place = chosen[1]
+        self.placeFound.emit(place.lon, place.lat)
         place_dialog.centre_map(self._canvas, place)
         self.start_drawing("" if place.kind == geocoding.COORDINATES else place.name)
         return True

@@ -245,10 +245,14 @@ class MainMenu(QObject):
         if action == place_dialog.ZONE:
             self._dock.show_page(self._pages.zones_page)
             return self._pages.zones_page.draw_at_place(place)
-        if action == place_dialog.MISSION and not self._pages.map_menu.prepare_at(
-            place.lon, place.lat
-        ):
-            return False
+
+        def open_map():
+            self._pages.layers_page.open_map(place.lon, place.lat)
+
+        if action != place_dialog.MISSION:
+            open_map()
+        elif not self._pages.map_menu.prepare_at(place.lon, place.lat, open_map):
+            return False  # the mission open is kept, and the map with it
         place_dialog.centre_map(self._iface.mapCanvas(), place)
         return True
 

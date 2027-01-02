@@ -259,6 +259,7 @@ def add_layers(
     factory=None,
     canvas=None,
     bridge=None,
+    crs_id: str = FRANCE_CRS,
 ):
     """Add the catalogue layers ``ids`` to ``project``.
 
@@ -276,6 +277,8 @@ def add_layers(
     :param canvas: the map canvas to frame on France (None: not framed).
     :param bridge: ``iface.layerTreeCanvasBridge()`` (None in the tests
         without one).
+    :param crs_id: CRS of an empty project. Another one than Lambert-93 is for
+        a place overseas: the caller frames the map, not on France.
     :return: an :class:`AddReport`.
     """
     project = project or QgsProject.instance()
@@ -288,10 +291,13 @@ def add_layers(
         # otherwise take the CRS of the first layer, Web Mercator, and show
         # the whole world).
         pause = _FirstLayerSetupPause(bridge)
-        project.setCrs(QgsCoordinateReferenceSystem(FRANCE_CRS))
-        if canvas is not None:
+        crs = QgsCoordinateReferenceSystem(crs_id)
+        project.setCrs(crs)
+        report.framed_france = crs_id == FRANCE_CRS
+        if canvas is not None and report.framed_france:
             frame_france(canvas)
-        report.framed_france = True
+        elif canvas is not None:
+            canvas.setDestinationCrs(crs)  # without waiting for the project
     base_map = None
     for layer_id in catalog.draw_order(ids):
         source = catalog.BY_ID[layer_id]
