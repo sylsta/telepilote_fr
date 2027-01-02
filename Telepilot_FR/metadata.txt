@@ -20,7 +20,7 @@ server=False
 
 tags=drone,uav,uas,france,drone pilot,remote pilot,télépilote,telepilote,telepilot,flight preparation,préparation de vol,flight planning,mission,flight log,carnet de vol,drone inventory,regulation,réglementation,verification,vérification,uas zones,zones géographiques uas,airspace,restrictions drones,zicad,sia,ed-269,geovigilance,géovigilance,protected areas,espaces protégés,natura 2000,third-party exclusion,exclusion des tiers,weather,météo,wind,vent,arome,profile,terrain,offline,hors ligne,download,téléchargement,lidar,lidar hd,rge alti,bd topo,géoplateforme,cadastre,geodesy,gnss,rtk,centipede,nextcloud,flypath
 
-description=Extension pour réparer des vols de drone en France : couches réglementaires et de terrain en un clic, vérifications d'un lieu, démarches et contacts, météo, profil du vol, données hors ligne, zones de vol, missions et carnet de vol partagés avec l'équipe
+description=Extension pour préparer des vols de drone en France : couches réglementaires et de terrain en un clic, vérifications d'un lieu, démarches et contacts, météo, profil du vol, données hors ligne, zones de vol, missions et carnet de vol partagés avec l'équipe
 about=Télépilote FR accompagne les télépilotes de la préparation d'un vol de drone en France jusqu'au carnet de vol, sans quitter QGIS : un panneau de quatre onglets, un menu et le clic droit sur la carte.
 
 	COUCHES. 46 couches utiles à un vol, rangées par thème et ajoutées en un clic : zones géographiques UAS du SIA, restrictions drones, ZICAD, espaces protégés, forêts publiques, zones d'habitation et sites sensibles, obstacles, bases RTK Centipède et leur portée, géodésie, cadastre, relief et fonds de carte. Chacune renvoie à la page de sa source.
