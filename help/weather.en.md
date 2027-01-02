@@ -125,6 +125,12 @@ For the wind:
 * the layer of the arrows is the one of the first block: it shows those
   asked last, and its name ends with *AROME*.
 
+The map shown **follows the place of the mission**: choose another point (on the
+map, by an [address](panel.md#go-to-a-place)…) or another flight zone, and it is
+asked again there. Not when the place is the *Map view*: click **Show** then.
+*Centre the map* moves the map, not the place of the mission: the status line says
+so when the map asked is out of sight.
+
 Each hour and each height is asked when you choose it, as long as the layer
 is in the project (2 requests for the wind, 3 at 10 m with the gusts; those
 already received are kept). The status line gives the run of the model (a new

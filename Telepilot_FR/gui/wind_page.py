@@ -32,6 +32,8 @@ holds a button to the settings.
 * the table opens on the day of the mission, at the first window the forecast
   favours (core/weather_window.py), written above it; a day out of reach of the
   forecast is said so, with the day to look again from;
+* a map of AROME shown follows the place of the mission, as it follows the hour
+  and the height chosen;
 * a forecast is asked only on **Refresh** (one request), never on its own
   nor when the map moves: the free service has fair-use limits;
 * the point is the one of the place of the Mission tab
@@ -63,7 +65,7 @@ import contextlib
 import json
 from datetime import date, datetime, timedelta, timezone
 
-from qgis.core import QgsProject
+from qgis.core import QgsCoordinateTransform, QgsCsException, QgsProject
 from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt
 from qgis.PyQt.QtGui import QBrush, QColor, QFont, QPalette
 from qgis.PyQt.QtWidgets import (
@@ -159,6 +161,7 @@ class WindPage(QWidget):
         """
         super().__init__(parent)
         self._project = project
+        self._canvas = canvas
         self._fetch = fetch or network_fetch
         self._settings_opener = settings_opener
         self._day = day
@@ -184,6 +187,8 @@ class WindPage(QWidget):
         #: Areas of the coloured maps asked, by kind (core/arome.py).
         self.grid_areas: dict[str, tuple[float, float, float, float]] = {}
         self._arome = arome_loader.AromeLoader(arome_request)
+        #: The place changed while the section was hidden.
+        self._place_to_follow = False
         self._build_ui()
         # The last forecast kept, shown again (with its age).
         self.show_forecast(wind.load_last(preferences.personal_root()))
@@ -275,6 +280,26 @@ class WindPage(QWidget):
         self._show_windows()
         if self.forecast is not None and not self._busy:
             self.status_label.setText(self._status(self.forecast))
+        # A map of AROME on the screen goes to the new place; asked when the
+        # section is looked at, not behind another one.
+        self._place_to_follow = True
+        if self.isVisible():
+            self._follow_place()
+
+    def _follow_place(self) -> None:
+        self._place_to_follow = False
+        kind = self.map_kind()
+        if self._arome_area(kind) not in (None, self._area_at_place(kind)):
+            self.update_arome_map()
+
+    def _take_point(self) -> bool:
+        """Before a request: the point of the place, or the centre of the map
+        as it is now when there is no place."""
+        if self.point() is None or getattr(self.picker, "at_map_centre", False):
+            if not self.use_map_centre():
+                return False
+            self._show_place()
+        return True
 
     def _show_place(self) -> None:
         describe = getattr(self.picker, "describe", None)
@@ -475,6 +500,8 @@ class WindPage(QWidget):
     def showEvent(self, event):  # noqa: N802 - Qt override
         super().showEvent(event)
         self.refresh_state()
+        if self._place_to_follow:
+            self._follow_place()
 
     def refresh_state(self) -> None:
         """Settings or the time may have changed: warning, on/off, limit,
@@ -506,7 +533,7 @@ class WindPage(QWidget):
         """
         if not preferences.wind_enabled() or self._busy:
             return False
-        if self.point() is None and not self.use_map_centre():
+        if not self._take_point():
             self.status_label.setText(self.tr("Choose a point first."))
             return False
         lon, lat = self.point()
@@ -791,7 +818,7 @@ class WindPage(QWidget):
         """
         if not preferences.wind_enabled() or self._grid_busy or self._arrows_waiting:
             return False
-        if self.point() is None and not self.use_map_centre():
+        if not self._take_point():
             self.status_label.setText(self.tr("Choose a point first."))
             return False
         if (
@@ -846,7 +873,9 @@ class WindPage(QWidget):
             return
         # The arrows of the map are now these ones.
         self.arome_area = None
-        self.status_label.setText(self._status(self.forecast) if self.forecast else "")
+        text = self._status(self.forecast) if self.forecast else ""
+        note = self._sight_note(wind_map.find_layer(self.project()))
+        self.status_label.setText(f"{text} {note}".strip())
 
     def update_forecast_map(self, add: bool = False):
         """Draw the hour selected in the table in the layer of the arrows, if
@@ -968,6 +997,54 @@ class WindPage(QWidget):
                 half_height = min(arome.MAX_HALF_SIDE_M, max(half_height, height))
         return arome.box(lon, lat, half_width, half_height)
 
+    def _arome_area(self, kind: str):
+        """Area of the map of AROME asked last, or None."""
+        return self.arome_area if kind == arome.KIND_WIND else self.grid_areas.get(kind)
+
+    def _set_arome_area(self, kind: str, area) -> None:
+        if kind == arome.KIND_WIND:
+            self.arome_area = area
+        else:
+            self.grid_areas[kind] = area
+
+    def _area_at_point(self, kind: str):
+        """Area of a map of AROME around the point; None out of the model."""
+        point = self.point()
+        if point is None or not arome.covers(*point):
+            return None
+        return self.arome_box(
+            *point,
+            arome.HALF_SIDE_M if kind == arome.KIND_WIND else arome.GRID_HALF_SIDE_M,
+        )
+
+    def _area_at_place(self, kind: str):
+        """Area a map already asked goes to: around the place of the mission,
+        or its own when the place is the map itself, which moves all the time,
+        or is out of the model."""
+        area = None
+        if getattr(self.picker, "is_fixed", True):
+            area = self._area_at_point(kind)
+        return area or self._arome_area(kind)
+
+    def _sight_note(self, layer) -> str:
+        """Said when what was just asked is drawn where the map is not: the map
+        was moved, the place of the mission was not."""
+        if layer is None or self._canvas is None:
+            return ""
+        view = self._canvas.mapSettings()
+        try:
+            extent = QgsCoordinateTransform(
+                layer.crs(), view.destinationCrs(), self.project()
+            ).transformBoundingBox(layer.extent())
+        except QgsCsException:
+            return ""
+        shown = view.visibleExtent()
+        if shown.isEmpty() or extent.intersects(shown):
+            return ""
+        return "⚠ " + self.tr(
+            "Drawn around the place of the mission, out of sight on the map."
+        )
+
     def make_arome_map(self) -> bool:
         """Draw the map of AROME chosen around the point, for the hour
         chosen.
@@ -981,31 +1058,26 @@ class WindPage(QWidget):
             or self._arome.busy
         ):
             return False
-        if self.point() is None and not self.use_map_centre():
+        if not self._take_point():
             self.arome_status_label.setText(self.tr("Choose a point first."))
             return False
-        lon, lat = self.point()
         self._offer_hours()
         kind = self.map_kind()
-        half_side = (
-            arome.HALF_SIDE_M if kind == arome.KIND_WIND else arome.GRID_HALF_SIDE_M
-        )
-        area = self.arome_box(lon, lat, half_side) if arome.covers(lon, lat) else None
+        area = self._area_at_point(kind)
         if area is None:
             self.arome_status_label.setText(
                 self.tr("No map: the point is out of the area of AROME.")
             )
             return False
+        self._set_arome_area(kind, area)
         if kind == arome.KIND_WIND:
-            self.arome_area = area
             self._arrows_asked = AROME
-        else:
-            self.grid_areas[kind] = area
         return self._load_arome(add=True)
 
     def update_arome_map(self, add: bool = False):
         """Draw the hour chosen in the layer of the map chosen (updated if it
-        is in the project; added only if ``add``). It may have to be asked
+        is in the project; added only if ``add``), at the place of the mission
+        as it is now. It may have to be asked
         first: it is then drawn when the answer comes.
 
         :return: the layer, or None.
@@ -1013,16 +1085,15 @@ class WindPage(QWidget):
         kind = self.map_kind()
         if kind == arome.KIND_WIND:
             find = wind_map.find_layer
-            asked = self.arome_area is not None
         else:
 
             def find(project):
                 return weather_map.find_layer(kind, project)
 
-            asked = kind in self.grid_areas
         # Nothing is asked for a layer the user removed.
-        if not asked or (not add and find(self.project()) is None):
+        if self._arome_area(kind) is None or (not add and find(self.project()) is None):
             return None
+        self._set_arome_area(kind, self._area_at_place(kind))
         self._load_arome(add=add)
         return find(self.project())
 
@@ -1031,7 +1102,7 @@ class WindPage(QWidget):
         None; the height is None for the coloured maps."""
         kind = self.map_kind()
         valid = self.selected_valid()
-        area = self.arome_area if kind == arome.KIND_WIND else self.grid_areas.get(kind)
+        area = self._arome_area(kind)
         if area is None or valid is None:
             return None
         height = (
@@ -1128,7 +1199,10 @@ class WindPage(QWidget):
         if layer is not None:
             # The arrows of the map are now these ones.
             self.grid = None
-            self.arome_status_label.setText(self._run_text(result.run))
+            note = self._sight_note(layer) if add else ""
+            self.arome_status_label.setText(
+                f"{self._run_text(result.run)} {note}".strip()
+            )
 
     def _show_grid(self, kind: str, result, job, time: str, add: bool) -> None:
         _kind, valid, _height, area = job
@@ -1155,7 +1229,10 @@ class WindPage(QWidget):
         if self.point() is not None:
             here = arome.value_at(values, result.geotransform, *self.point())
         text = self._summary(kind, here, arome.value_range(values))
-        self.arome_status_label.setText(f"{text} {self._run_text(result.run)}".strip())
+        note = self._sight_note(layer) if add else ""
+        self.arome_status_label.setText(
+            f"{text} {self._run_text(result.run)} {note}".strip()
+        )
 
     def _run_text(self, run: datetime) -> str:
         return self.tr("AROME run of {}.").format(f"{run.astimezone():%d/%m %H:%M}")

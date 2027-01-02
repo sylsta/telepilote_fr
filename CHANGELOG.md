@@ -21,6 +21,8 @@ Added: Layers tab: a filter finds a layer by its name, its theme or what it show
 Changed: list of all the missions: a column gives the place, and the filter looks there too
 Changed: the texts agree with the numbers: "1 flight", "2 flights", no longer "flight(s)"
 Changed: Flight zones tab: the three "Edit" buttons no longer have the same name
+Changed: weather: the AROME map shown follows the place of the mission, by an address for instance; it stayed at the former one
+Fixed: weather: without a place chosen, the forecast and the maps stayed at the first centre of the map
 Fixed: weather: with an empty table, the wind arrows said that the hour selected was not in the forecast; the forecast is now asked first, and the arrows follow
 
 ## 0.5.0 - 2027-01-02

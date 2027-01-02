@@ -922,6 +922,18 @@ class PlacePoint(QObject):
             (box.xmin + box.xmax) / 2, (box.ymin + box.ymax) / 2
         )
 
+    @property
+    def at_map_centre(self) -> bool:
+        """No place is chosen: the point is the centre of the map, as it was
+        when it was last used (:meth:`use_map_centre`)."""
+        picker = self._picker
+        return not picker.is_point and picker.zone() is None and picker.box() is None
+
+    @property
+    def is_fixed(self) -> bool:
+        """The place stays where it is when the map moves."""
+        return self._picker.choice() != EXTENT_MAP and not self.at_map_centre
+
     def describe(self) -> str:
         """Where the point is, for the user."""
         picker = self._picker

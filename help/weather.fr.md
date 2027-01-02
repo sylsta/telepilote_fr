@@ -131,6 +131,13 @@ Pour le vent :
 * la couche des flèches est la même que celle du premier bloc : elle montre
   les dernières demandées, et son nom finit par *AROME*.
 
+La carte affichée **suit le lieu de la mission** : choisissez un autre point (sur
+la carte, par une [adresse](panel.md#aller-a-un-lieu)…) ou une autre zone de vol, et
+elle est redemandée là-bas. Ce n'est pas le cas quand le lieu est la *Vue de la
+carte* : cliquez alors sur **Afficher**. *Centrer la carte* déplace la carte, pas le
+lieu de la mission : la ligne d'état prévient quand la carte demandée est hors de
+la vue.
+
 Chaque heure et chaque hauteur est demandée quand vous la choisissez, tant
 que la couche est dans le projet (2 requêtes pour le vent, 3 à 10 m avec les
 rafales ; celles déjà reçues sont gardées). La ligne d'état donne le passage

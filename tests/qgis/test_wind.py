@@ -4,8 +4,10 @@
 Météo-France come from fakes."""
 
 import json
+import re
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from urllib.parse import unquote
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -300,6 +302,110 @@ def test_grid_step_covers_the_flypath_mission(qgis_app, personal_root, project, 
         assert page.grid_step(LON, LAT) == wind.GRID_STEP_M
     finally:
         destroy(page)
+
+
+class AromeThere:
+    """Météo-France: a raster of the area asked, 5 everywhere."""
+
+    def __init__(self):
+        self.urls = []
+
+    def __call__(self, url, key, done):
+        self.urls.append(url)
+        bounds = []
+        for axis in ("lat", "long"):
+            found = re.search(rf"{axis}\(([-\d.]+),([-\d.]+)\)", unquote(url))
+            low, high = (float(value) for value in found.groups())
+            bounds.append((low, round((high - low) / 0.01) + 1))
+        (south, rows), (west, columns) = bounds
+        done(200, _geotiff(5.0, west, south, columns, rows), "")
+
+
+def _drawn_near(layer, lon, lat) -> bool:
+    centre = layer.extent().center()
+    return abs(centre.x() - lon) < 0.2 and abs(centre.y() - lat) < 0.2
+
+
+@pytest.mark.parametrize("kind", ["wind", "temperature"])
+def test_arome_map_follows_the_place(
+    qgis_app, personal_root, project, canvas, meteofrance_key, kind
+):
+    from Telepilot_FR.gui import weather_map, wind_map
+    from Telepilot_FR.gui.area_picker import EXTENT_MAP, AreaPicker, PlacePoint
+
+    def layer():
+        if kind == "wind":
+            return wind_map.find_layer(project)
+        return weather_map.find_layer(kind, project)
+
+    service = AromeThere()
+    place = AreaPicker(project=project, canvas=canvas)
+    page = _meteo_page(project, canvas, service, picker=PlacePoint(place))
+    try:
+        page.arome_kind_combo.setCurrentIndex(page.arome_kind_combo.findData(kind))
+        page.show()
+        # A place chosen before any map: nothing is asked.
+        place.set_point(LON, LAT)
+        assert service.urls == []
+        page.arome_button.click()
+        assert _drawn_near(layer(), LON, LAT)
+        assert "out of sight" not in page.arome_status_label.text()
+        # Another place, by an address for instance: the map goes there.
+        place.set_point(2.35, 48.85)
+        assert _drawn_near(layer(), 2.35, 48.85)
+        # Asked again there, while the map of QGIS still shows the other one.
+        page.arome_button.click()
+        assert "out of sight" in page.arome_status_label.text()
+        # Nothing is asked behind another section, only once it is back.
+        page.hide()
+        asked = len(service.urls)
+        place.set_point(LON, LAT)
+        assert len(service.urls) == asked and _drawn_near(layer(), 2.35, 48.85)
+        page.show()
+        assert _drawn_near(layer(), LON, LAT)
+        # Out of the model: the map stays.
+        place.set_point(55.45, -21.11)
+        assert _drawn_near(layer(), LON, LAT)
+        # The place is the map itself: not at each of its moves.
+        place.combo.setCurrentIndex(place.combo.findData(EXTENT_MAP))
+        asked = len(service.urls)
+        x, y = offline.lonlat_to_mercator(2.35, 48.85)
+        canvas.setExtent(QgsRectangle(x - 1000, y - 1000, x + 1000, y + 1000))
+        assert len(service.urls) == asked and _drawn_near(layer(), LON, LAT)
+        page.arome_button.click()
+        assert _drawn_near(layer(), 2.35, 48.85)
+        # A layer removed is not asked again.
+        project.removeMapLayer(layer().id())
+        asked = len(service.urls)
+        place.set_point(LON, LAT)
+        assert len(service.urls) == asked and layer() is None
+    finally:
+        page.hide()
+        destroy(page)
+        destroy(place)
+
+
+def test_weather_without_a_place_follows_the_map(
+    qgis_app, personal_root, project, canvas, meteofrance_key
+):
+    """No area drawn yet: the centre of the map, as it is at each request."""
+    from Telepilot_FR.gui import wind_map
+    from Telepilot_FR.gui.area_picker import EXTENT_DRAWN, AreaPicker, PlacePoint
+
+    place = AreaPicker(project=project, canvas=canvas)
+    place.combo.setCurrentIndex(place.combo.findData(EXTENT_DRAWN))
+    page = _meteo_page(project, canvas, AromeThere(), picker=PlacePoint(place))
+    try:
+        page.arome_button.click()
+        assert _drawn_near(wind_map.find_layer(project), LON, LAT)
+        x, y = offline.lonlat_to_mercator(2.35, 48.85)
+        canvas.setExtent(QgsRectangle(x - 1000, y - 1000, x + 1000, y + 1000))
+        page.arome_button.click()
+        assert _drawn_near(wind_map.find_layer(project), 2.35, 48.85)
+        assert "48.8" in page.place_label.text()
+    finally:
+        destroy(page)
+        destroy(place)
 
 
 def _geotiff(value: float, west=3.83, south=43.57, columns=11, rows=9) -> bytes:

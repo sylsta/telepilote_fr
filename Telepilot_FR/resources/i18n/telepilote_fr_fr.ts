@@ -3352,6 +3352,11 @@ Cette version : modifiée le {} par {}.</translation>
         <source>The service gives no wind there.</source>
         <translation>Le service ne donne pas de vent à cet endroit.</translation>
     </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="1044"/>
+        <source>Drawn around the place of the mission, out of sight on the map.</source>
+        <translation>Dessinée autour du lieu de la mission, hors de la vue de la carte.</translation>
+    </message>
 </context>
 <context>
     <name>DownloadPage</name>
