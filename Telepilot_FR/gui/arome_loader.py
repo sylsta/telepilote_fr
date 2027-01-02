@@ -22,6 +22,7 @@ from qgis.PyQt.QtCore import QUrl
 from qgis.PyQt.QtNetwork import QNetworkRequest
 
 from Telepilot_FR.core import arome
+from Telepilot_FR.gui.network import when_finished
 from Telepilot_FR.toolbelt.compat import qenum
 
 #: Maps kept in memory.
@@ -34,18 +35,16 @@ def fetch(url: str, key: str, done) -> None:
     ``status`` 0 when nothing answered."""
     request = QNetworkRequest(QUrl(url))
     request.setRawHeader(b"apikey", key.encode("ascii", "ignore"))
-    reply = QgsNetworkAccessManager.instance().get(request)
 
-    def finished():
+    def read(reply):
         status = reply.attribute(
             qenum(QNetworkRequest, "Attribute.HttpStatusCodeAttribute")
         )
         content = bytes(reply.readAll())
         error = "" if status == 200 else reply.errorString()
-        reply.deleteLater()
         done(int(status or 0), content, error)
 
-    reply.finished.connect(finished)
+    when_finished(QgsNetworkAccessManager.instance().get(request), read)
 
 
 def read_raster(content: bytes):

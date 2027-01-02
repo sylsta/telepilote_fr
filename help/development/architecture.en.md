@@ -98,6 +98,7 @@ Telepilot_FR/
 │   ├── layer_feature_dialog.py  an object chosen in a layer (New zone)
 │   ├── drone_dialog.py   creating or editing a drone card
 │   ├── list_view.py      two-line lists for the narrow panel
+│   ├── network.py        one small request without blocking QGIS
 │   ├── messages.py       translated texts of the codes of core/
 │   ├── layers_page.py    the Layers tab (catalogue, SIA import)
 │   ├── sia_files.py      the imported UAS zones of the SIA: import, cycle
@@ -121,7 +122,6 @@ Telepilot_FR/
 │   ├── mission_actions_row.py  the buttons of other plugins
 │   ├── field_page.py     the Field section: offline layers or data to keep
 │   ├── place_dialog.py   go to a place: search and uses (core/geocoding.py)
-│   ├── network.py        one small request without blocking QGIS
 │   ├── point_picker.py   the take-off point (buttons, marker), in the place
 │   ├── wind_page.py      the Weather section (forecast table, wind arrows, AROME maps)
 │   ├── wind_map.py       the layer of arrows of the wind map
