@@ -10,7 +10,7 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
-## 0.5.0 - 2027-01-02
+## 1.0.0 - 2027-01-04
 
 Added: plugin menu: start or open a mission, draw a flight zone, record a flight, without looking for the tab; each entry can be given a keyboard shortcut
 Added: plugin menu, Layers: the layers by theme; ticking one adds it to the project, unticking it removes it, and it can be put back as it was

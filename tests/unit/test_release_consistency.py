@@ -65,7 +65,7 @@ def test_metadata_has_french_description_and_about():
     parser = configparser.ConfigParser(interpolation=None)
     parser.read(sc.METADATA, encoding="utf-8")
     general = parser["general"]
-    assert general["description[fr]"].startswith("Préparer des vols de drone")
+    assert "préparer des vols de drone" in general["description[fr]"].lower()
     assert "Outil non officiel" in general["about[fr]"]
     assert "Unofficial tool" in general["about"]
 

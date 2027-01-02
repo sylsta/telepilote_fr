@@ -1,6 +1,6 @@
 [general]
 name=Télépilote FR
-version=0.5.0
+version=1.0.0
 author=Sylvain Théry - CNRS - UMR 5281 ART-Dev
 email=sylvain.thery@cnrs.fr
 
@@ -96,7 +96,7 @@ about[en]=Télépilote FR goes with remote pilots from the preparation of a dron
 
 	Interface and documentation in English and French: https://telepilote-fr.readthedocs.io/
 
-description[fr]=Préparer des vols de drone en France : couches réglementaires et de terrain en un clic, vérifications d'un lieu, démarches et contacts, météo, profil du vol, données hors ligne, zones de vol, missions et carnet de vol partagés avec l'équipe
+description[fr]=Extension pour préparer des vols de drone en France : couches réglementaires et de terrain en un clic, vérifications d'un lieu, démarches et contacts, météo, profil du vol, données hors ligne, zones de vol, missions et carnet de vol partagés avec l'équipe
 about[fr]=Télépilote FR accompagne les télépilotes de la préparation d'un vol de drone en France jusqu'au carnet de vol, sans quitter QGIS : un panneau de quatre onglets, un menu et le clic droit sur la carte.
 
 	COUCHES. 46 couches utiles à un vol, rangées par thème et ajoutées en un clic : zones géographiques UAS du SIA, restrictions drones, ZICAD, espaces protégés, forêts publiques, zones d'habitation et sites sensibles, obstacles, bases RTK Centipède et leur portée, géodésie, cadastre, relief et fonds de carte. Chacune renvoie à la page de sa source.
@@ -122,7 +122,7 @@ about[fr]=Télépilote FR accompagne les télépilotes de la préparation d'un v
 	Interface et documentation en français et en anglais : https://telepilote-fr.readthedocs.io/fr/
 
 changelog=
-    0.5.0 (2027-01-02)
+    1.0.0 (2027-01-04)
         Added:
         - plugin menu: start or open a mission, draw a flight zone, record a flight, without looking for the tab; each entry can be given a keyboard shortcut
         - plugin menu, Layers: the layers by theme; ticking one adds it to the project, unticking it removes it, and it can be put back as it was
