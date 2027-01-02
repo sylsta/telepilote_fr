@@ -80,12 +80,13 @@ la prévision est celle d'un autre lieu (à plus de 10 km).
 Sous le tableau, **Flèches du vent** dessine le vent autour du point sur la
 carte :
 
-1. Sélectionnez une **heure** dans le tableau et choisissez la **hauteur** (10, 80 ou 120 m ; 120 m par
-   défaut).
+1. Sélectionnez une **heure** dans le tableau et choisissez la **hauteur**
+   (10, 80 ou 120 m ; 120 m par défaut).
 2. Cliquez sur **Afficher**. Une seule requête demande la prévision
    d'une grille de 5 × 5 points espacés de 1 km autour du point (plus
    espacés, jusqu'à 5 km, pour couvrir une grande mission FlyPath autour
-   de lui).
+   de lui). Si le tableau est vide, ou montre la prévision d'un autre lieu, il
+   est d'abord rempli : les flèches ont besoin de ses heures.
 
 Les flèches sont placées dans une couche du groupe **Météo**, *Vent – jour heure –
 hauteur*, en mémoire : elle disparaît à la fermeture du projet. Chaque

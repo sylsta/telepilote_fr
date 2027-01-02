@@ -179,6 +179,8 @@ class WindPage(QWidget):
         #: The block that asked for arrows last (:data:`OPEN_METEO`,
         #: :data:`AROME`): the answer of the other one is not drawn over it.
         self._arrows_asked = ""
+        #: The arrows of Open-Meteo wait for the forecast asked before them.
+        self._arrows_waiting = False
         #: Areas of the coloured maps asked, by kind (core/arome.py).
         self.grid_areas: dict[str, tuple[float, float, float, float]] = {}
         self._arome = arome_loader.AromeLoader(arome_request)
@@ -380,7 +382,8 @@ class WindPage(QWidget):
         self.forecast_map_button.setToolTip(
             self.tr(
                 "Arrows of the wind on a grid of {0} × {0} points around the "
-                "point, for the hour selected in the table (one request)"
+                "point, for the hour selected in the table (one request, and one "
+                "more for the table when it is empty or for another place)"
             ).format(wind.GRID_SIZE)
         )
         map_row = QHBoxLayout()
@@ -518,6 +521,9 @@ class WindPage(QWidget):
         if self._closed:
             return
         self._busy = False
+        # Arrows of AROME asked in the meantime are the ones wanted.
+        arrows = self._arrows_waiting and self._arrows_asked == OPEN_METEO
+        self._arrows_waiting = False
         retrieved = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
             if content is None:
@@ -536,14 +542,16 @@ class WindPage(QWidget):
             wind.save_last(preferences.personal_root(), data, retrieved)
         self.refresh_state()
         self.show_forecast(forecast)
+        if arrows and self.table.rowCount():
+            self._ask_grid()
 
     def _update_forecast_map_button(self) -> None:
-        """The arrows of Open-Meteo need a forecast (their hours are those of
-        the table) and no grid request running."""
+        """One request of arrows at a time. Without a forecast, whose hours
+        are those of the arrows, **Show** asks it first."""
         self.forecast_map_button.setEnabled(
             preferences.wind_enabled()
             and not self._grid_busy
-            and self.forecast is not None
+            and not self._arrows_waiting
         )
 
     def show_forecast(self, forecast: wind.Forecast | None) -> None:
@@ -667,7 +675,11 @@ class WindPage(QWidget):
                 "{} is out of reach of the forecast ({} days, today included): look "
                 "again from {}."
             ).format(written, wind.FORECAST_DAYS, messages.day_text(first))
-        if self.forecast is None or self._is_elsewhere(self.forecast):
+        if (
+            self.forecast is None
+            or self._is_elsewhere(self.forecast)
+            or not self.forecast.upcoming()  # said by the status line
+        ):
             return ""
         weather = self._weather(day)
         if weather is None:
@@ -711,6 +723,15 @@ class WindPage(QWidget):
         )
 
     def _status(self, forecast: wind.Forecast) -> str:
+        if not forecast.upcoming():
+            # The table is empty: say why.
+            last = forecast.utc(forecast.hours[-1].time) if forecast.hours else None
+            if last is not None and last > datetime.now(timezone.utc):
+                return "⚠ " + self.tr("The service gives no wind there.")
+            # Kept from some days ago.
+            return "⚠ " + self.tr(
+                "The last forecast received is over: click Refresh for a new one."
+            )
         parts = []
         age = forecast.age_hours()
         if age is not None:
@@ -762,13 +783,30 @@ class WindPage(QWidget):
         """Draw the arrows of Open-Meteo around the point, from a grid of
         forecasts.
 
+        They are those of the hour selected in the table: when it has none (no
+        forecast yet, or one that is over) or is the one of another place, its
+        forecast is asked first, and the arrows follow.
+
         :return: False if nothing was asked (turned off, busy, no point).
         """
-        if not preferences.wind_enabled() or self._grid_busy:
+        if not preferences.wind_enabled() or self._grid_busy or self._arrows_waiting:
             return False
         if self.point() is None and not self.use_map_centre():
             self.status_label.setText(self.tr("Choose a point first."))
             return False
+        if (
+            not self._busy
+            and self.selected_time() is not None
+            and not self._is_elsewhere(self.forecast)
+        ):
+            return self._ask_grid()
+        self._arrows_asked = OPEN_METEO
+        self._arrows_waiting = True
+        self._update_forecast_map_button()
+        return self._busy or self.refresh()
+
+    def _ask_grid(self) -> bool:
+        """Ask the forecasts of the grid of the arrows (one request)."""
         lon, lat = self.point()
         points = wind.grid_points(lon, lat, self.grid_step(lon, lat))
         url = wind.grid_url(points, preferences.open_meteo_key())

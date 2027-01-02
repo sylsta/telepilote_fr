@@ -3023,11 +3023,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Hauteur du vent sur la carte</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="213"/>
-        <source>Arrows of the wind on a grid of {0} × {0} points around the point, for the hour selected in the table (one request)</source>
-        <translation>Flèches du vent sur une grille de {0} × {0} points autour du point, pour l&apos;heure sélectionnée dans le tableau (une requête)</translation>
-    </message>
-    <message>
         <location filename="../../gui/wind_page.py" line="219"/>
         <source>Map</source>
         <translation>Carte</translation>
@@ -3341,6 +3336,21 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="712"/>
         <source>Some hours or heights of that day have no value.</source>
         <translation>Certaines heures ou hauteurs de ce jour n&apos;ont pas de valeur.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="383"/>
+        <source>Arrows of the wind on a grid of {0} × {0} points around the point, for the hour selected in the table (one request, and one more for the table when it is empty or for another place)</source>
+        <translation>Flèches du vent sur une grille de {0} × {0} points autour du point, pour l&apos;heure sélectionnée dans le tableau (une requête, et une de plus pour le tableau s&apos;il est vide ou d&apos;un autre lieu)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="728"/>
+        <source>The last forecast received is over: click Refresh for a new one.</source>
+        <translation>La dernière prévision reçue est passée : cliquer sur Actualiser pour en avoir une nouvelle.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="730"/>
+        <source>The service gives no wind there.</source>
+        <translation>Le service ne donne pas de vent à cet endroit.</translation>
     </message>
 </context>
 <context>

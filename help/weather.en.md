@@ -80,7 +80,8 @@ Below the table, **Wind arrows** draws the wind around the point on the map:
    choose the **height** (10, 80 or 120 m; 120 m by default).
 2. Click **Show**. One request asks the forecast of a grid of 5 × 5
    points, 1 km apart, around the point (more apart, up to 5 km, to cover
-   a large FlyPath mission around it).
+   a large FlyPath mission around it). If the table is empty, or shows the
+   forecast of another place, it is filled first: the arrows need its hours.
 
 The arrows are put in a layer of the **Weather** group, *Wind – day hour – height*,
 in memory: it is gone when the project is closed. Each arrow points to
