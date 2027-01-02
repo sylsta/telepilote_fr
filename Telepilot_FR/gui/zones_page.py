@@ -96,7 +96,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR import api
-from Telepilot_FR.core import annotators, links, zone_actions, zone_plan
+from Telepilot_FR.core import annotators, geocoding, links, zone_actions, zone_plan
 from Telepilot_FR.core import flight as flight_log
 from Telepilot_FR.core import library as library_kinds
 from Telepilot_FR.core import zone as zones
@@ -104,7 +104,7 @@ from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.item_store import ItemChangedError, ItemStoreError
 from Telepilot_FR.core.library import Library
 from Telepilot_FR.core.zone import FlightZone, Takeoff
-from Telepilot_FR.gui import map_layers, messages, style, zone_map
+from Telepilot_FR.gui import map_layers, messages, place_dialog, style, zone_map
 from Telepilot_FR.gui.dialogs import ask_yes_no
 from Telepilot_FR.gui.exclusion_dialog import REMOVE, ExclusionDialog
 from Telepilot_FR.gui.layer_feature_dialog import LayerFeatureDialog
@@ -288,6 +288,7 @@ class ZonesPage(QWidget):
         self._entries: dict[str, tuple] = {}
         self._totals: dict[str, flight_log.Totals] = {}
         self._draw_tool: zone_map.PolygonTool | None = None
+        self._drawn_name = ""  # proposed for the zone being drawn
         self._point_tool: QgsMapToolEmitPoint | None = None
         self._previous_tool = None
         self._editor: zone_map.OutlineEditor | None = None
@@ -327,9 +328,17 @@ class ZonesPage(QWidget):
                 "the last vertex, Escape gives up"
             )
         )
+        self.place_action = QAction(self.tr("At an address or a place…"), self)
+        self.place_action.setToolTip(
+            self.tr(
+                "Search an address, a place name or coordinates: the map goes "
+                "there, then draw the outline"
+            )
+        )
         menu = QMenu(self)
         for action in (
             self.draw_action,
+            self.place_action,
             self.flypath_action,
             self.selection_action,
             self.layer_action,
@@ -523,6 +532,7 @@ class ZonesPage(QWidget):
         layout.addWidget(self.libraries_label)
 
         self.draw_action.triggered.connect(lambda *_: self.start_drawing())
+        self.place_action.triggered.connect(lambda *_: self.draw_at_place())
         self.flypath_action.triggered.connect(lambda *_: self.new_from_flypath())
         self.selection_action.triggered.connect(lambda *_: self.new_from_selection())
         self.layer_action.triggered.connect(lambda *_: self.new_from_layer())
@@ -1042,6 +1052,7 @@ class ZonesPage(QWidget):
         self.exclusion_button.setEnabled(has and zone.has_outline)
         self.new_button.setEnabled(not editing)
         self.draw_action.setEnabled(self._canvas is not None)
+        self.place_action.setEnabled(self._canvas is not None)
 
     def _tokens(self) -> dict:
         """``{zone id: token of its library}`` of the readable zones."""
@@ -1289,10 +1300,14 @@ class ZonesPage(QWidget):
             self.refresh(path)
         return path
 
-    def start_drawing(self) -> None:
-        """Draw the outline of a new zone on the map."""
+    def start_drawing(self, name: str = "") -> None:
+        """Draw the outline of a new zone on the map.
+
+        :param name: the name proposed for it.
+        """
         if self._canvas is None:
             return
+        self._drawn_name = name
         if self._draw_tool is None:
             self._draw_tool = zone_map.PolygonTool(self._canvas)
             self._draw_tool.finished.connect(self._drawn)
@@ -1304,6 +1319,17 @@ class ZonesPage(QWidget):
                 "click: last vertex removed, Escape: give up)."
             )
         )
+
+    def draw_at_place(self, place=None) -> bool:
+        """Go to a place (searched if not given), then draw the outline."""
+        if place is None:
+            chosen = place_dialog.ask_place((place_dialog.ZONE,), self.window())
+            if chosen is None:
+                return False
+            place = chosen[1]
+        place_dialog.centre_map(self._canvas, place)
+        self.start_drawing("" if place.kind == geocoding.COORDINATES else place.name)
+        return True
 
     def _use_tool(self, tool) -> None:
         current = self._canvas.mapTool()
@@ -1322,7 +1348,7 @@ class ZonesPage(QWidget):
 
     def _drawn(self, vertices) -> None:
         self._tool_done()
-        self.create(vertices, [], zones.ORIGIN_DRAWN)
+        self.create(vertices, [], zones.ORIGIN_DRAWN, name=self._drawn_name)
 
     def new_from_flypath(self):
         found = zone_map.flypath_zone(self.project())

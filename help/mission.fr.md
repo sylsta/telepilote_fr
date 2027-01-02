@@ -189,6 +189,8 @@ sans son lieu, et ne l'efface pas.
 - **Centre de la carte** (par défaut, tant qu'aucun point n'est choisi) ;
 - **Choisir sur la carte** : cliquez le point de décollage sur la carte ;
 - **Mission FlyPath** : le centre de la mission affichée par FlyPath ;
+- **Adresse…** (à côté du point) : [une adresse, un nom de lieu ou des
+  coordonnées](panel.md#aller-a-un-lieu) ;
 - **Zone de vol** (à côté du point) : un point de décollage d'une
   [zone de vol](zones.md), choisi dans un menu (une entrée par zone, un
   sous-menu pour une zone à plusieurs points de décollage ; le centre de

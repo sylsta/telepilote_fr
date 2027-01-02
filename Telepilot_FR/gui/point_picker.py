@@ -4,11 +4,12 @@
 
 Layout (narrow panel)::
 
-    Point: 43.6108° N, 3.8767° E          [Flight zone ▾]  marked on
-    [Map centre] [Pick on map] [FlyPath mission]           the map
+    Point: 43.6108° N, 3.8767° E  [Address…] [Flight zone ▾]  marked on
+    [Map centre] [Pick on map] [FlyPath mission]               the map
 
 * the point: the centre of the map, a point clicked on the map (**Pick on
-  map**), the centre of the FlyPath mission shown in the project, or a
+  map**), the centre of the FlyPath mission shown in the project, an address, a
+  place or coordinates (**Address…**, gui/place_dialog.py), or a
   take-off point of a flight zone (gui/zones_page.py), whose zone is then
   kept with the checks and the flight logged (:meth:`PointPicker.zone`);
 * it is marked on the map (an orange circle) while the picker is shown;
@@ -41,7 +42,7 @@ from qgis.PyQt.QtWidgets import (
 
 from Telepilot_FR.core import offline
 from Telepilot_FR.gui import offline as offline_gui
-from Telepilot_FR.gui import style
+from Telepilot_FR.gui import place_dialog, style
 from Telepilot_FR.gui.share import names_apart
 from Telepilot_FR.toolbelt.compat import qenum
 
@@ -91,6 +92,11 @@ class PointPicker(QWidget):
         self.flypath_button.setToolTip(
             self.tr("The centre of the mission shown by FlyPath")
         )
+        self.address_button = QToolButton()
+        self.address_button.setText(self.tr("Address…"))
+        self.address_button.setToolTip(
+            self.tr("Search an address, a place name, or type coordinates")
+        )
         self.zone_button = QToolButton()
         self.zone_button.setText(self.tr("Flight zone"))
         self.zone_button.setPopupMode(
@@ -100,6 +106,7 @@ class PointPicker(QWidget):
         self.zone_button.setMenu(self.zone_menu)
         top = QHBoxLayout()
         top.addWidget(self.point_label, 1)
+        top.addWidget(self.address_button)
         top.addWidget(self.zone_button)
         row = QHBoxLayout()
         row.addWidget(self.centre_button)
@@ -113,6 +120,7 @@ class PointPicker(QWidget):
         self.centre_button.clicked.connect(lambda: self.use_map_centre())
         self.pick_button.clicked.connect(lambda: self.start_picking())
         self.flypath_button.clicked.connect(lambda: self.use_flypath())
+        self.address_button.clicked.connect(lambda: self.find_place())
         self.zone_menu.aboutToShow.connect(lambda: self._fill_zone_menu())
         self.set_enabled(True)
         self._show_point()
@@ -132,6 +140,7 @@ class PointPicker(QWidget):
     def set_enabled(self, enabled: bool) -> None:
         """Enable the buttons (Pick on map needs the canvas)."""
         self.centre_button.setEnabled(enabled)
+        self.address_button.setEnabled(enabled)
         self.flypath_button.setEnabled(enabled)
         self.pick_button.setEnabled(enabled and self._canvas is not None)
         self.zone_button.setEnabled(enabled and bool(self._zones))
@@ -249,6 +258,19 @@ class PointPicker(QWidget):
         if found is None:
             return False
         self.set_point(*found)
+        return True
+
+    def find_place(self) -> bool:
+        """Search an address or a place: the point, or only the map on it."""
+        chosen = place_dialog.ask_place(
+            (place_dialog.USE, place_dialog.CENTRE), self.window()
+        )
+        if chosen is None:
+            return False
+        action, place = chosen
+        place_dialog.centre_map(self._canvas, place)
+        if action == place_dialog.USE:
+            self.set_point(place.lon, place.lat)
         return True
 
     def use_flypath(self) -> bool:

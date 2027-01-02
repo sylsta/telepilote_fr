@@ -62,6 +62,7 @@ Telepilot_FR/
 │   │                     colleagues' changes
 │   ├── library.py        Library (a folder, one sub-folder per item kind),
 │   │                     item folders registered by other plugins
+│   ├── geocoding.py      coordinates typed, addresses and places (Géoplateforme)
 │   ├── plural.py         texts that agree with a number: "{} flight[|s]"
 │   ├── library_info.py   shared identity file of a team library, discovery
 │   ├── first_steps.py    what is still to register before a first flight, and
@@ -119,6 +120,8 @@ Telepilot_FR/
 │   ├── mission_bar.py    the missions saved: list, save, all missions
 │   ├── mission_actions_row.py  the buttons of other plugins
 │   ├── field_page.py     the Field section: offline layers or data to keep
+│   ├── place_dialog.py   go to a place: search and uses (core/geocoding.py)
+│   ├── network.py        one small request without blocking QGIS
 │   ├── point_picker.py   the take-off point (buttons, marker), in the place
 │   ├── wind_page.py      the Weather section (forecast table, wind arrows, AROME maps)
 │   ├── wind_map.py       the layer of arrows of the wind map

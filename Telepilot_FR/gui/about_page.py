@@ -32,7 +32,7 @@ from Telepilot_FR.__about__ import (
     __uri_repository__,
     __version__,
 )
-from Telepilot_FR.core import contacts, profile
+from Telepilot_FR.core import contacts, geocoding, profile
 from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import layer_loader
 from Telepilot_FR.toolbelt.compat import qenum
@@ -121,6 +121,19 @@ class AboutPage(QWidget):
                     self.tr(
                         "contacts of the town halls, gendarmerie and police in the "
                         "checks (Annuaire de l'administration, Licence Ouverte 2.0)"
+                    )
+                ),
+            )
+        )
+        # Nor this one: the addresses and places searched.
+        items.append(
+            '<li><a href="{}">{}</a>: {}</li>'.format(
+                esc(geocoding.PAGE),
+                esc(geocoding.ATTRIBUTION),
+                esc(
+                    self.tr(
+                        "search of an address or a place (Géoplateforme, Licence "
+                        "Ouverte 2.0)"
                     )
                 ),
             )

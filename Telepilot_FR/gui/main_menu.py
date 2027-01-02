@@ -12,6 +12,8 @@ the panel: it would be greyed out here most of the time. ::
     Open a mission        ▸  To come / To debrief / All missions…
     New flight zone       ▸  Draw on the map / From a layer… / …
     Record a flight…
+    ─────────────
+    Go to a place…           an address, a place name, coordinates
 
 The missions are also behind the arrow of the toolbar button. The entries do
 nothing themselves: they show the page concerned, then call what its own
@@ -28,7 +30,7 @@ from __future__ import annotations
 from qgis.PyQt.QtCore import QObject
 from qgis.PyQt.QtWidgets import QMenu
 
-from Telepilot_FR.gui import messages, style
+from Telepilot_FR.gui import messages, place_dialog, style
 from Telepilot_FR.gui.layers_menu import LayersMenu
 from Telepilot_FR.toolbelt.compat import QAction
 
@@ -149,6 +151,7 @@ class MainMenu(QObject):
         self.record_flight = self._action(
             "record_flight", self.tr("Record a flight…"), self.new_flight
         )
+        self.go_to = self._action("go_to", self.tr("Go to a place…"), self.find_place)
         self.import_sia = self._action(
             "import", self.tr("Import the UAS zones of the SIA…"), self.import_zones
         )
@@ -166,12 +169,15 @@ class MainMenu(QObject):
             self.missions_menu.menuAction(),
             self.zone_menu.menuAction(),
             self.record_flight,
+            None,
+            self.go_to,
         ]
         #: Those the user may give a keyboard shortcut to.
         self.shortcuts = [
             self.new_mission,
             *self.zone_entries,
             self.record_flight,
+            self.go_to,
             self.import_sia,
             self.tidy,
         ]
@@ -225,6 +231,26 @@ class MainMenu(QObject):
         self._dock.show_page(zones)
         if zones.new_button.isEnabled():  # not while an outline is edited
             source.trigger()
+
+    def find_place(self) -> bool:
+        """An address, a place or coordinates: the map goes there, and a
+        mission or a flight zone is prepared if asked."""
+        place_actions = [place_dialog.CENTRE, place_dialog.MISSION]
+        if self._pages.zones_page.new_button.isEnabled():  # no outline edited
+            place_actions.append(place_dialog.ZONE)
+        chosen = place_dialog.ask_place(place_actions, self._iface.mainWindow())
+        if chosen is None:
+            return False
+        action, place = chosen
+        if action == place_dialog.ZONE:
+            self._dock.show_page(self._pages.zones_page)
+            return self._pages.zones_page.draw_at_place(place)
+        if action == place_dialog.MISSION and not self._pages.map_menu.prepare_at(
+            place.lon, place.lat
+        ):
+            return False
+        place_dialog.centre_map(self._iface.mapCanvas(), place)
+        return True
 
     def new_flight(self) -> None:
         self._dock.show_page(self._pages.drones_tab)

@@ -10,11 +10,14 @@ team library, everyone works on the same sites.
 
 ## Creating a zone
 
-**New zone** offers four ways:
+**New zone** offers five ways:
 
 - **Draw on the map**: click the vertices of the outline; double click to
   finish (three vertices at least). Right click (or Backspace) removes the
   last vertex, Escape gives up.
+- **At an address or a place…**: [search a place](panel.md#go-to-a-place): the map
+  goes there, then draw the outline as above. The name of the place is proposed
+  as name of the zone.
 - **From the FlyPath mission**: the survey area of the mission shown in
   FlyPath becomes the outline, and each of its take-off areas a take-off
   point (*Take-off 1*, *Take-off 2*…).

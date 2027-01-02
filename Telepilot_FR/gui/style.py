@@ -177,6 +177,7 @@ ICONS: dict[str, tuple[tuple[str, ...], str]] = {
     # Entries of the plugin menu (gui/main_menu.py).
     "new_mission": (("/mActionFileNew.svg", "/mActionAdd.svg"), "+"),
     "open_mission": (("/mActionFileOpen.svg",), "▤"),
+    "go_to": (("/mActionZoomToSelected.svg", "/mActionZoomIn.svg"), "⌖"),
     "new_zone": (("/mActionCapturePolygon.svg", "/mActionAddPolygon.svg"), "+"),
     "record_flight": (("/mActionNewTableRow.svg", "/mActionAdd.svg"), "+"),
     "layers": (("/mActionDataSourceManager.svg", "/mActionAddLayer.svg"), "▤"),

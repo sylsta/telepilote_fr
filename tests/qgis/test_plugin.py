@@ -266,6 +266,8 @@ def test_menu_toolbar_and_unload(iface):
         "New flight zone",
         "Record a flight…",
         "",
+        "Go to a place…",
+        "",
         "Settings…",
         "Help",
         "First steps…",

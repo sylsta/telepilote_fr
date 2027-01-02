@@ -281,3 +281,18 @@ def test_arome_grids_from_meteofrance():
             values = arome.celsius(values)
         lowest, highest = arome.value_range(values)
         assert low <= lowest <= highest <= high, kind
+
+
+def test_search_of_a_place():
+    """The geocoding service still answers addresses and places together, and
+    the address nearest to a point."""
+    from Telepilot_FR.core import geocoding
+
+    data = json.loads(_get(geocoding.search_url("pic saint loup")))
+    pic = next(p for p in geocoding.parse_places(data) if p.category == "pic")
+    assert (pic.city, pic.department) == ("Valflaunès", "34")
+    assert abs(pic.lon - 3.813) < 0.02 and abs(pic.lat - 43.780) < 0.02
+    nearest = geocoding.parse_nearest(
+        json.loads(_get(geocoding.reverse_url(3.8385, 43.7892)))
+    )
+    assert "Valflaunès" in nearest.label and nearest.distance_m < 1000

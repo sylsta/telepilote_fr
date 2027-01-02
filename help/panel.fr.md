@@ -58,6 +58,7 @@ fait la même chose que son bouton :
 | Ouvrir une mission | les prochaines missions avec leur jour, celles à débriefer, puis *Toutes les missions…* |
 | Nouvelle zone de vol | dessiner sur la carte, depuis une couche, depuis l'objet sélectionné ou depuis la mission FlyPath |
 | Noter un vol… | un nouveau vol dans le [carnet de vol](flights.md) |
+| Aller à un lieu… | une adresse, un nom de lieu ou des coordonnées : voir [plus bas](#aller-a-un-lieu) |
 
 [![Le menu Télépilote FR, et les missions à ouvrir](img/screenshots/fr/menu-alone.png)](img/screenshots/fr/menu-alone.png)
 
@@ -73,6 +74,34 @@ Aucun raccourci clavier n'est défini. Pour en choisir un, ouvrez *Préférences
 Raccourcis clavier* et cherchez le nom de l'entrée. La recherche de QGIS
 (**Ctrl+K**) trouve aussi ces entrées, et les missions par leur nom : tapez un
 point et une espace, puis le début du nom (`. noter`, `. vignes`).
+
+## Aller à un lieu
+
+*Extensions > Télépilote FR > Aller à un lieu…* trouve un lieu de vol sans le
+chercher sur la carte. Tapez :
+
+- **une adresse, un hameau, un sommet, une commune…**, puis cliquez sur
+  **Chercher** (ou Entrée). Chaque résultat dit ce que c'est et sa commune, pour
+  distinguer deux lieux du même nom. La recherche est faite par la Géoplateforme de
+  l'IGN : rien n'est envoyé avant que vous ne la demandiez ;
+- **des coordonnées**, lues aussitôt et sans réseau : degrés décimaux
+  (`43.7804, 3.8131`), degrés minutes secondes (`43°46'49"N 3°48'47"E`) ou
+  Lambert-93 (`765481 6298263`) ;
+- **le lien d'une carte** reçu dans un message (OpenStreetMap, Google Maps,
+  Géoportail). Un lien court ne contient pas de coordonnées : ouvrez-le dans un
+  navigateur, puis copiez l'adresse de la page.
+
+Choisissez ensuite quoi y faire : **Centrer la carte**, **Préparer une mission
+ici** (le point devient le lieu de la mission) ou **Nouvelle zone ici…** (la carte
+s'y place, et vous dessinez le contour).
+
+!!! warning "Une adresse n'est pas un point de décollage"
+    Ce peut être le milieu d'une rue ou le centre d'une commune. Ajustez le point
+    avec *Choisir sur la carte* avant de le vérifier.
+
+La même fenêtre s'ouvre par le bouton **Adresse…** d'un
+[point de décollage](mission.md#un-point-de-decollage), et par *Nouvelle zone > À une
+adresse ou un lieu…* dans l'onglet [Zones de vol](zones.md).
 
 ## Clic droit
 

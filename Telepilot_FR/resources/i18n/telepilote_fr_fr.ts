@@ -53,6 +53,11 @@
         <source>Prepare drone flights in France with QGIS: the layers useful to prepare a flight; the flight zones of the team, with their procedures and the perimeter free of uninvolved persons; the missions, checked against the data, with the weather and the profile of the flight; data and offline layers for the field; the drones, the remote pilots and the flight log of the team, shared with Nextcloud.</source>
         <translation>Préparer ses vols de drone en France avec QGIS : les couches utiles pour préparer un vol ; les zones de vol de l’équipe, avec leurs démarches et leur périmètre sans personnes non impliquées ; les missions, vérifiées d’après les données, avec la météo et le profil du vol ; des données et des couches hors ligne pour le terrain ; les drones, les télépilotes et le carnet de vol de l’équipe, partagés avec Nextcloud.</translation>
     </message>
+    <message>
+        <location filename="../../gui/about_page.py" line="134"/>
+        <source>search of an address or a place (Géoplateforme, Licence Ouverte 2.0)</source>
+        <translation>recherche d&apos;une adresse ou d&apos;un lieu (Géoplateforme, Licence Ouverte 2.0)</translation>
+    </message>
 </context>
 <context>
     <name>DroneDialog</name>
@@ -4836,6 +4841,16 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>Flight zone: {} ({})</source>
         <translation>Zone de vol : {} ({})</translation>
     </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="96"/>
+        <source>Address…</source>
+        <translation>Adresse…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/point_picker.py" line="98"/>
+        <source>Search an address, a place name, or type coordinates</source>
+        <translation>Chercher une adresse, un nom de lieu, ou taper des coordonnées</translation>
+    </message>
 </context>
 <context>
     <name>ZonePage</name>
@@ -6519,6 +6534,16 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>{} zone[|s] exported: {}</source>
         <translation>{} zone[|s] exportée[|s] : {}</translation>
     </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="331"/>
+        <source>At an address or a place…</source>
+        <translation>À une adresse ou un lieu…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="333"/>
+        <source>Search an address, a place name or coordinates: the map goes there, then draw the outline</source>
+        <translation>Chercher une adresse, un nom de lieu ou des coordonnées : la carte s&apos;y place, puis dessiner le contour</translation>
+    </message>
 </context>
 <context>
     <name>LayerFeatureDialog</name>
@@ -8009,6 +8034,11 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <source>Tidy up the layers</source>
         <translation>Ranger les couches</translation>
     </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="154"/>
+        <source>Go to a place…</source>
+        <translation>Aller à un lieu…</translation>
+    </message>
 </context>
 <context>
     <name>MapMenu</name>
@@ -8062,6 +8092,129 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <location filename="../../gui/mission_summary.py" line="60"/>
         <source>Click to change the flight</source>
         <translation>Cliquer pour modifier le vol</translation>
+    </message>
+</context>
+<context>
+    <name>PlaceDialog</name>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="101"/>
+        <source>Go to a place</source>
+        <translation>Aller à un lieu</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="110"/>
+        <source>Address, place or coordinates</source>
+        <translation>Adresse, lieu ou coordonnées</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="111"/>
+        <source>Search</source>
+        <translation>Chercher</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="121"/>
+        <source>Centre the map</source>
+        <translation>Centrer la carte</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="122"/>
+        <source>Use as the point</source>
+        <translation>Prendre comme point</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="123"/>
+        <source>Prepare a mission here</source>
+        <translation>Préparer une mission ici</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="124"/>
+        <source>New zone here…</source>
+        <translation>Nouvelle zone ici…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="140"/>
+        <source>An address, a place name, a commune, coordinates or the link of a map. Nothing is sent before Search.</source>
+        <translation>Une adresse, un nom de lieu, une commune, des coordonnées ou le lien d&apos;une carte. Rien n&apos;est envoyé avant Chercher.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="150"/>
+        <source>An address is not a take-off point: adjust it on the map. Data: IGN Géoplateforme, Base Adresse Nationale, BD TOPO.</source>
+        <translation>Une adresse n&apos;est pas un point de décollage : l&apos;ajuster sur la carte. Données : Géoplateforme de l&apos;IGN, Base Adresse Nationale, BD TOPO.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="197"/>
+        <source>N</source>
+        <translation>N</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="197"/>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="199"/>
+        <source>E</source>
+        <translation>E</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="199"/>
+        <source>W</source>
+        <translation>O</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="217"/>
+        <source>No coordinates in this link. Open a short link in a browser, then copy the address of the page.</source>
+        <translation>Pas de coordonnées dans ce lien. Ouvrir un lien court dans un navigateur, puis copier l&apos;adresse de la page.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="227"/>
+        <source>Asking the Géoplateforme…</source>
+        <translation>Interrogation de la Géoplateforme…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="240"/>
+        <source>no answer</source>
+        <translation>pas de réponse</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="244"/>
+        <source>No search: {}. Coordinates are read without network.</source>
+        <translation>Pas de recherche : {}. Les coordonnées sont lues sans réseau.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="250"/>
+        <source>Nothing found.</source>
+        <translation>Rien trouvé.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="255"/>
+        <source>address</source>
+        <translation>adresse</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="256"/>
+        <source>street</source>
+        <translation>rue</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="257"/>
+        <source>locality</source>
+        <translation>lieu-dit</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="258"/>
+        <source>commune</source>
+        <translation>commune</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="259"/>
+        <source>coordinates, read without network</source>
+        <translation>coordonnées, lues sans réseau</translation>
+    </message>
+    <message>
+        <location filename="../../gui/place_dialog.py" line="268"/>
+        <source>group of communes</source>
+        <translation>intercommunalité</translation>
     </message>
 </context>
 </TS>

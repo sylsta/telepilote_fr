@@ -55,6 +55,7 @@ the same as its button:
 | Open a mission | the next missions with their day, those to debrief, then *All missions…* |
 | New flight zone | draw on the map, from a layer, from the object selected or from the FlyPath mission |
 | Record a flight… | a new flight in the [flight log](flights.md) |
+| Go to a place… | an address, a place name or coordinates: see [below](#go-to-a-place) |
 
 [![The Télépilote FR menu, and the missions to open](img/screenshots/en/menu-alone.png)](img/screenshots/en/menu-alone.png)
 
@@ -70,6 +71,34 @@ No keyboard shortcut is set. To choose one, open *Settings > Keyboard
 Shortcuts* and look for the name of the entry. The search of QGIS (**Ctrl+K**)
 also finds these entries, and the missions by their name: type a dot and a
 space, then the start of the name (`. record`, `. vineyards`).
+
+## Go to a place
+
+*Plugins > Télépilote FR > Go to a place…* finds a place to fly without looking
+for it on the map. Type:
+
+- **an address, a hamlet, a summit, a commune…**, then click **Search** (or
+  Return). Each result says what it is and its commune, to tell two places of the
+  same name apart. The search is made by the IGN Géoplateforme: nothing is sent
+  before you ask for it;
+- **coordinates**, read at once and without network: decimal degrees
+  (`43.7804, 3.8131`), degrees minutes seconds (`43°46'49"N 3°48'47"E`) or
+  Lambert-93 (`765481 6298263`);
+- **the link of a map** received in a message (OpenStreetMap, Google Maps,
+  Géoportail). A short link holds no coordinates: open it in a browser, then copy
+  the address of the page.
+
+Then choose what to do there: **Centre the map**, **Prepare a mission here** (the
+point becomes the place of the mission) or **New zone here…** (the map goes there,
+and you draw the outline).
+
+!!! warning "An address is not a take-off point"
+    It may be the middle of a street or the centre of a commune. Adjust the point
+    with *Pick on map* before checking it.
+
+The same window opens from the **Address…** button of a
+[take-off point](mission.md#a-take-off-point), and from *New zone > At an address or
+a place…* in the [Flight zones](zones.md) tab.
 
 ## Right click
 

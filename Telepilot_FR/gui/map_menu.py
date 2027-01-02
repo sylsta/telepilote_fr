@@ -153,6 +153,15 @@ class MapMenu(QObject):
         page.show_section("weather")
         return page.wind.refresh()
 
+    def prepare_at(self, lon: float, lat: float) -> bool:
+        """A new mission at this point; nothing is asked to a service."""
+        page = self._pages.zone_page
+        if not self._leave_mission():
+            return False
+        page.picker.set_point(lon, lat)
+        self._dock.show_page(page)
+        return True
+
     def prepare(self, zone) -> bool:
         """A new mission on this flight zone; nothing is asked to a service."""
         page = self._pages.zone_page

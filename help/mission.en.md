@@ -177,6 +177,8 @@ not erase it.
 - **Map centre** (the default, until a point is chosen);
 - **Pick on map**: click the take-off point on the map;
 - **FlyPath mission**: the centre of the mission shown by FlyPath;
+- **Address…** (next to the point): [an address, a place name or
+  coordinates](panel.md#go-to-a-place);
 - **Flight zone** (next to the point): a take-off point of a
   [flight zone](zones.md), chosen in a menu (one entry per zone, a
   sub-menu for a zone of several take-off points; the centre of its

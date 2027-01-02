@@ -11,11 +11,14 @@ d'équipe, tout le monde travaille sur les mêmes sites.
 
 ## Créer une zone
 
-**Nouvelle zone** propose quatre façons :
+**Nouvelle zone** propose cinq façons :
 
 - **Dessiner sur la carte** : cliquez les sommets du contour ; double-clic
   pour terminer (trois sommets au moins). Le clic droit (ou Retour arrière)
   retire le dernier sommet, Échap abandonne.
+- **À une adresse ou un lieu…** : [cherchez un lieu](panel.md#aller-a-un-lieu) :
+  la carte s'y place, puis dessinez le contour comme ci-dessus. Le nom du lieu est
+  proposé comme nom de la zone.
 - **Depuis la mission FlyPath** : la zone à survoler de la mission affichée
   dans FlyPath devient le contour, et chacune de ses zones de décollage un
   point de décollage (*Décollage 1*, *Décollage 2*…).
