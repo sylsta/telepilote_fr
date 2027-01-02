@@ -23,7 +23,7 @@ from qt_helpers import destroy
 
 from Telepilot_FR.core import offline, wind
 from Telepilot_FR.gui import layer_tree
-from Telepilot_FR.gui.wind_page import WindPage
+from Telepilot_FR.gui.wind_page import OPEN_METEO, WindPage
 from Telepilot_FR.toolbelt import preferences
 
 LON, LAT = 3.88, 43.61
@@ -65,6 +65,14 @@ class FakeService:
         self.urls.append(url)
         content = None if self.answer is None else json.dumps(self.answer).encode()
         done(content, "" if content else "Host not found")
+
+
+@pytest.fixture(autouse=True)
+def no_map_chosen():
+    """The map chosen in a test is not the one of the next."""
+    preferences.set_weather_map("")
+    yield
+    preferences.set_weather_map("")
 
 
 @pytest.fixture
@@ -256,10 +264,10 @@ def test_wind_map(qgis_app, personal_root, project, canvas):
     page = WindPage(project=project, canvas=canvas, fetch=service)
     try:
         page.refresh()
-        assert page.forecast_map_button.isEnabled()
+        assert page.map_button.isEnabled()
         assert page.selected_time() == page.forecast.hours[0].time
-        assert page.forecast_height_combo.currentData() == 120
-        assert page.make_forecast_map()
+        assert page.height_combo.currentData() == 120
+        assert _make(page, OPEN_METEO)
         # One request for the 25 points of the grid.
         assert len(service.urls) == 2
         latitudes = service.urls[1].split("latitude=")[1].split("&")[0]
@@ -279,11 +287,11 @@ def test_wind_map(qgis_app, personal_root, project, canvas):
         assert len(service.urls) == 2
         assert {f["level"] for f in layer.getFeatures()} == {wind.OVER}
         # At 10 m, the gusts in the label.
-        page.forecast_height_combo.setCurrentIndex(0)
+        page.height_combo.setCurrentIndex(0)
         assert next(layer.getFeatures())["label"] == "20 (gusts 45)"
         assert layer.name().endswith("– 10 m")
         # A new map replaces the arrows of the same layer.
-        page.make_forecast_map()
+        _make(page, OPEN_METEO)
         assert [wind_map.find_layer(project)] == [
             lyr for lyr in project.mapLayers().values()
         ]
@@ -342,20 +350,20 @@ def test_arome_map_follows_the_place(
     place = AreaPicker(project=project, canvas=canvas)
     page = _meteo_page(project, canvas, service, picker=PlacePoint(place))
     try:
-        page.arome_kind_combo.setCurrentIndex(page.arome_kind_combo.findData(kind))
+        page.choose_map(kind)
         page.show()
         # A place chosen before any map: nothing is asked.
         place.set_point(LON, LAT)
         assert service.urls == []
-        page.arome_button.click()
+        page.map_button.click()
         assert _drawn_near(layer(), LON, LAT)
-        assert "out of sight" not in page.arome_status_label.text()
+        assert "out of sight" not in page.map_status_label.text()
         # Another place, by an address for instance: the map goes there.
         place.set_point(2.35, 48.85)
         assert _drawn_near(layer(), 2.35, 48.85)
         # Asked again there, while the map of QGIS still shows the other one.
-        page.arome_button.click()
-        assert "out of sight" in page.arome_status_label.text()
+        page.map_button.click()
+        assert "out of sight" in page.map_status_label.text()
         # Nothing is asked behind another section, only once it is back.
         page.hide()
         asked = len(service.urls)
@@ -372,7 +380,7 @@ def test_arome_map_follows_the_place(
         x, y = offline.lonlat_to_mercator(2.35, 48.85)
         canvas.setExtent(QgsRectangle(x - 1000, y - 1000, x + 1000, y + 1000))
         assert len(service.urls) == asked and _drawn_near(layer(), LON, LAT)
-        page.arome_button.click()
+        page.map_button.click()
         assert _drawn_near(layer(), 2.35, 48.85)
         # A layer removed is not asked again.
         project.removeMapLayer(layer().id())
@@ -395,12 +403,13 @@ def test_weather_without_a_place_follows_the_map(
     place = AreaPicker(project=project, canvas=canvas)
     place.combo.setCurrentIndex(place.combo.findData(EXTENT_DRAWN))
     page = _meteo_page(project, canvas, AromeThere(), picker=PlacePoint(place))
+    page.choose_map("wind")
     try:
-        page.arome_button.click()
+        page.map_button.click()
         assert _drawn_near(wind_map.find_layer(project), LON, LAT)
         x, y = offline.lonlat_to_mercator(2.35, 48.85)
         canvas.setExtent(QgsRectangle(x - 1000, y - 1000, x + 1000, y + 1000))
-        page.arome_button.click()
+        page.map_button.click()
         assert _drawn_near(wind_map.find_layer(project), 2.35, 48.85)
         assert "48.8" in page.place_label.text()
     finally:
@@ -480,6 +489,12 @@ def meteofrance_key(monkeypatch):
     monkeypatch.setattr(preferences, "meteofrance_key", lambda: "secret")
 
 
+def _make(page, kind) -> bool:
+    """Choose a map, then Show."""
+    page.choose_map(kind)
+    return page.make_map()
+
+
 def _meteo_page(project, canvas, service, **kwargs):
     kwargs.setdefault("fetch", FakeService(_answer()))
     return WindPage(project=project, canvas=canvas, arome_request=service, **kwargs)
@@ -501,17 +516,17 @@ def test_wind_map_without_an_hour_in_the_table(
     try:
         assert page.forecast is not None and page.table.rowCount() == 0
         assert "is over" in page.status_label.text()
-        page.forecast_map_button.click()
+        page.map_button.click()
         assert len(service.urls) == 2 and page.table.rowCount() == 4
         layer = wind_map.find_layer(project)
         assert layer.featureCount() == wind.GRID_SIZE**2
         assert "Received" in page.status_label.text()
         # The table is filled: the arrows alone.
-        page.forecast_map_button.click()
+        page.map_button.click()
         assert len(service.urls) == 3
         # Another place: its forecast, then its arrows.
         page.set_point(LON + 1, LAT)
-        page.forecast_map_button.click()
+        page.map_button.click()
         assert len(service.urls) == 5
         # Hours to come without any value: not "over", and no arrows.
         empty = _answer()
@@ -522,15 +537,15 @@ def test_wind_map_without_an_hour_in_the_table(
         assert page.table.rowCount() == 0
         assert "gives no wind" in page.status_label.text()
         asked = len(service.urls)
-        page.forecast_map_button.click()
+        page.map_button.click()
         assert len(service.urls) == asked + 1  # the table, no grid
-        assert page.forecast_map_button.isEnabled()
+        assert page.map_button.isEnabled()
         # No network: said, and the button is there for another try.
         page.show_forecast(None)
         service.answer = None
-        page.forecast_map_button.click()
+        page.map_button.click()
         assert "Host not found" in page.status_label.text()
-        assert page.forecast_map_button.isEnabled()
+        assert page.map_button.isEnabled()
     finally:
         destroy(page)
 
@@ -542,19 +557,19 @@ def test_wind_map_while_the_forecast_comes(qgis_app, personal_root, project, can
     )
     try:
         page.refresh()
-        assert page.make_forecast_map() and len(waiting) == 1
-        assert not page.forecast_map_button.isEnabled()
-        assert not page.make_forecast_map()  # once is enough
+        assert _make(page, OPEN_METEO) and len(waiting) == 1
+        assert not page.map_button.isEnabled()
+        assert not _make(page, OPEN_METEO)  # once is enough
         waiting.pop()(json.dumps(_answer()).encode(), "")
         assert len(waiting) == 1  # the grid, without another click
         # Turned to AROME in the meantime: no arrows of Open-Meteo after all.
         waiting.clear()
         page._grid_busy = False
         page.show_forecast(None)
-        page.make_forecast_map()
-        page._arrows_asked = "arome"
+        _make(page, OPEN_METEO)
+        page._map_waiting = "wind"  # no key here: nothing is asked
         waiting.pop()(json.dumps(_answer()).encode(), "")
-        assert waiting == [] and page.forecast_map_button.isEnabled()
+        assert waiting == [] and page.map_button.isEnabled()
     finally:
         destroy(page)
 
@@ -565,7 +580,8 @@ def test_arome_map(qgis_app, personal_root, project, canvas, meteofrance_key):
     meteo, arome_service = FakeService(_answer()), Arome(missing=1)
     page = _meteo_page(project, canvas, arome_service, fetch=meteo)
     try:
-        heights = page.arome_height_combo
+        page.choose_map("wind")
+        heights = page.height_combo
         assert [heights.itemData(i) for i in range(heights.count())] == [
             10,
             20,
@@ -573,23 +589,24 @@ def test_arome_map(qgis_app, personal_root, project, canvas, meteofrance_key):
             100,
         ]
         assert heights.currentData() == 100
-        hours = page.arome_hour_combo
-        assert hours.count() == 48 and hours.itemText(0).startswith("Today ")
-        assert not page.arome_hint_label.isVisibleTo(page)
-        # No forecast of Open-Meteo is needed.
-        assert page.forecast is None and page.arome_button.isEnabled()
-        assert page.make_arome_map()
+        assert not page.key_label.isVisibleTo(page)
+        # The hour is the one of the table: it is filled first.
+        assert page.forecast is None and page.map_button.isEnabled()
+        assert page.make_map()
+        assert len(meteo.urls) == 1 and page.table.rowCount() == 4
         # The latest run is not there: the one before, both components.
         assert len(arome_service.urls) == 3
         assert arome_service.keys == ["secret"] * 3
         assert "subset=height(100)" in arome_service.urls[-1]
-        assert meteo.urls == []  # nothing asked to Open-Meteo
         layer = wind_map.find_layer(project)
         assert layer.name().endswith("– 100 m – AROME")
+        # The hour of its name is the one selected.
+        hour = datetime.fromisoformat(page.selected_time())
+        assert f"{hour:%H:%M}" in layer.name()
         assert layer.featureCount() == 99
         first = next(layer.getFeatures())
         assert first["speed_kmh"] == 18.0 and first["direction_deg"] == 90
-        assert "AROME" in page.arome_status_label.text()
+        assert "AROME" in page.map_status_label.text()
 
         # At 10 m, the gusts too: three rasters.
         arome_service.missing = 0
@@ -601,15 +618,21 @@ def test_arome_map(qgis_app, personal_root, project, canvas, meteofrance_key):
         heights.setCurrentIndex(3)
         assert len(arome_service.urls) == 3
         assert layer.name().endswith("– 100 m – AROME")
-        # The table of Open-Meteo leaves these arrows alone.
-        page.refresh()
+        # Another hour of the table: the same arrows, for it.
         page.table.selectRow(1)
-        assert layer.name().endswith("– 100 m – AROME")
-        assert len(arome_service.urls) == 3
+        assert len(arome_service.urls) == 5
+        hour = datetime.fromisoformat(page.selected_time())
+        assert f"{hour:%H:%M}" in layer.name()
         # A layer removed by the user is not asked again.
         project.removeMapLayer(layer.id())
-        hours.setCurrentIndex(1)
-        assert len(arome_service.urls) == 3
+        page.table.selectRow(2)
+        assert len(arome_service.urls) == 5
+        # Open-Meteo does not answer: AROME, for the current hour.
+        page.show_forecast(None)
+        meteo.answer = None
+        assert page.make_map()
+        assert "Host not found" in page.status_label.text()
+        assert wind_map.find_layer(project) is not None
     finally:
         destroy(page)
 
@@ -623,21 +646,24 @@ def test_arrows_of_one_source_at_a_time(
     page = _meteo_page(project, canvas, service, fetch=meteo)
     try:
         page.refresh()
-        assert page.make_forecast_map()
+        assert _make(page, OPEN_METEO)
         layer = wind_map.find_layer(project)
         assert layer.name().endswith("– 120 m")
         # AROME takes the same layer over.
-        assert page.make_arome_map()
+        assert _make(page, "wind")
         assert layer.name().endswith("– 100 m – AROME")
-        asked = len(service.urls)
-        page.table.selectRow(1)
-        page.forecast_height_combo.setCurrentIndex(0)
-        assert layer.name().endswith("– 100 m – AROME")
-        # And Open-Meteo takes it back.
-        assert page.make_forecast_map()
+        asked = len(meteo.urls)
+        page.choose_map(OPEN_METEO)
+        page.height_combo.setCurrentIndex(0)
+        assert layer.name().endswith("– 100 m – AROME") and len(meteo.urls) == asked
+        # And Open-Meteo takes it back, with the height chosen for it.
+        assert page.make_map()
         assert layer.name().endswith("– 10 m")
-        page.arome_hour_combo.setCurrentIndex(2)
-        page.arome_height_combo.setCurrentIndex(1)
+        asked = len(service.urls)
+        page.choose_map("wind")
+        assert page.height_combo.currentData() == 100
+        page.height_combo.setCurrentIndex(1)
+        page.table.selectRow(2)
         assert len(service.urls) == asked and layer.name().endswith("– 10 m")
     finally:
         destroy(page)
@@ -652,9 +678,9 @@ def test_arrows_asked_last_win(
     page = _meteo_page(project, canvas, service, fetch=GridService(_answer()))
     try:
         page.refresh()
-        assert page.make_arome_map()
+        assert _make(page, "wind")
         # Arrows of Open-Meteo asked before the answer of AROME comes.
-        assert page.make_forecast_map()
+        assert _make(page, OPEN_METEO)
         while service.waiting:
             service.release()
         assert wind_map.find_layer(project).name().endswith("– 120 m")
@@ -670,16 +696,16 @@ def test_arome_one_map_at_a_time(
     arome_service = Arome(hold=True)
     page = _meteo_page(project, canvas, arome_service)
     try:
-        assert page.make_arome_map()
-        assert not page.arome_button.isEnabled() and not page.make_arome_map()
+        assert _make(page, "wind")
+        assert not page.map_button.isEnabled() and not page.make_map()
         # The height changes while the answer comes: it is the one drawn.
-        page.arome_height_combo.setCurrentIndex(1)
+        page.height_combo.setCurrentIndex(1)
         assert len(arome_service.urls) == 1
         while arome_service.waiting:
             arome_service.release()
         layer = wind_map.find_layer(project)
         assert layer.name().endswith("– 20 m – AROME")
-        assert page.arome_button.isEnabled()
+        assert page.map_button.isEnabled()
     finally:
         destroy(page)
 
@@ -690,23 +716,19 @@ def test_arome_refused_key(qgis_app, personal_root, project, canvas, meteofrance
     arome_service = Arome(status=401)
     page = _meteo_page(project, canvas, arome_service)
     try:
-        page.make_arome_map()
+        _make(page, "wind")
         assert len(arome_service.urls) == 1
-        assert "refuses the key" in page.arome_status_label.text()
+        assert "refuses the key" in page.map_status_label.text()
         assert wind_map.find_layer(project) is None
-        assert page.arome_button.isEnabled()
+        assert page.map_button.isEnabled()
         # Overseas, out of the model: nothing to ask Météo-France.
         page.set_point(55.45, -20.88)
-        assert not page.arome_button.isEnabled()
-        assert not page.make_arome_map()
+        assert not page.map_button.isEnabled()
+        assert not page.make_map()
         assert len(arome_service.urls) == 1
-        assert "out of the area" in page.arome_status_label.text()
+        assert "out of the area" in page.map_status_label.text()
     finally:
         destroy(page)
-
-
-def _choose(page, kind):
-    page.arome_kind_combo.setCurrentIndex(page.arome_kind_combo.findData(kind))
 
 
 def test_arome_coloured_maps(qgis_app, personal_root, project, canvas, meteofrance_key):
@@ -716,25 +738,25 @@ def test_arome_coloured_maps(qgis_app, personal_root, project, canvas, meteofran
     service = Arome()
     page = _meteo_page(project, canvas, service)
     try:
-        assert page.map_kind() == arome.KIND_WIND
-        assert page.make_arome_map()
+        assert page.map_kind() == OPEN_METEO
+        assert _make(page, arome.KIND_WIND)
         wind_layer = wind_map.find_layer(project)
         asked = len(service.urls)
 
-        _choose(page, arome.KIND_TEMPERATURE)
+        page.choose_map(arome.KIND_TEMPERATURE)
         # Choosing a map that is not in the project asks nothing.
         assert len(service.urls) == asked
-        assert not page.arome_height_combo.isVisibleTo(page)
-        assert page.make_arome_map()
+        assert not page.height_combo.isVisibleTo(page)
+        assert page.make_map()
         assert len(service.urls) == asked + 1
         assert "subset=height(2)" in service.urls[-1]
         layer = weather_map.find_layer(arome.KIND_TEMPERATURE, project)
         assert layer.isValid() and layer.name().startswith("Temperature at 2 m – ")
-        assert "At the point: 8 °C." in page.arome_status_label.text()
+        assert "At the point: 8 °C." in page.map_status_label.text()
         assert layer.renderer().opacity() == pytest.approx(weather_map.OPACITY)
         # Shown again for the same hour: the file is reused.
         source = layer.source()
-        assert page.make_arome_map()
+        assert page.make_map()
         assert len(service.urls) == asked + 1
         assert layer.isValid() and layer.source() == source
         # Under the wind arrows.
@@ -756,31 +778,36 @@ def test_arome_coloured_maps(qgis_app, personal_root, project, canvas, meteofran
         )
         assert [n.itemVisibilityChecked() for n in maps.children()] == [False, True]
         project.removeMapLayer(rain.id())
-        assert page.make_arome_map()
+        assert page.make_map()
         assert maps.children()[0].itemVisibilityChecked()
 
         # Another hour: the same layer, the opacity of the user kept.
         layer.renderer().setOpacity(0.3)
         name = layer.name()
-        page.arome_hour_combo.setCurrentIndex(1)
-        assert len(service.urls) == asked + 2
+        page.table.selectRow(1)
+        # And the wind, ticked too: its two rasters.
+        assert len(service.urls) == asked + 4
+        assert name.split(" – ")[1] not in wind_layer.name()
         assert weather_map.find_layer(arome.KIND_TEMPERATURE, project) == layer
         assert layer.isValid() and layer.name() != name
         assert layer.renderer().opacity() == pytest.approx(0.3)
 
-        _choose(page, arome.KIND_PRECIPITATION)
-        assert page.make_arome_map()
+        page.choose_map(arome.KIND_PRECIPITATION)
+        assert page.make_map()
         assert "_PT1H" in service.urls[-1] and "height" not in service.urls[-1]
-        assert "1.5 mm" in page.arome_status_label.text()
+        assert "1.5 mm" in page.map_status_label.text()
 
-        _choose(page, arome.KIND_VISIBILITY)
-        assert page.make_arome_map()
-        assert "800 m" in page.arome_status_label.text()
+        page.choose_map(arome.KIND_VISIBILITY)
+        assert page.make_map()
+        assert "800 m" in page.map_status_label.text()
         assert len(project.mapLayers()) == 4
 
-        # Back to a map of the project: it takes the hour chosen.
-        page.arome_hour_combo.setCurrentIndex(2)
-        _choose(page, arome.KIND_TEMPERATURE)
+        # The temperature is hidden by the visibility: it does not follow the
+        # hour, until it is chosen again.
+        name = layer.name()
+        page.table.selectRow(2)
+        assert layer.name() == name
+        page.choose_map(arome.KIND_TEMPERATURE)
         assert layer.name().endswith("– AROME") and len(project.mapLayers()) == 4
         assert layer.name() != name
     finally:
@@ -837,13 +864,13 @@ def test_arome_map_chosen_while_waiting(
     service = Arome(hold=True)
     page = _meteo_page(project, canvas, service)
     try:
-        _choose(page, arome.KIND_PRECIPITATION)
-        assert page.make_arome_map()
-        _choose(page, arome.KIND_WIND)
+        page.choose_map(arome.KIND_PRECIPITATION)
+        assert page.make_map()
+        page.choose_map(arome.KIND_WIND)
         service.release()
         # The answer still makes its layer; nothing else is asked.
         assert weather_map.find_layer(arome.KIND_PRECIPITATION, project)
-        assert len(service.urls) == 1 and page.arome_button.isEnabled()
+        assert len(service.urls) == 1 and page.map_button.isEnabled()
     finally:
         destroy(page)
 
@@ -854,12 +881,17 @@ def test_without_meteofrance_key(qgis_app, personal_root, project, canvas):
         project, canvas, Arome(), settings_opener=lambda: opened.append(True)
     )
     try:
-        assert page.arome_hint_label.isVisibleTo(page)
-        assert not page.arome_controls.isVisibleTo(page)
-        assert not page.make_arome_map()
-        assert page.arome_key_button.isVisibleTo(page)
-        page.arome_key_button.click()
+        # The wind of Open-Meteo needs none.
+        assert not page.key_label.isVisibleTo(page)
+        assert page.map_button.isEnabled()
+        page.choose_map("temperature")
+        assert page.key_label.isVisibleTo(page)
+        assert not page.map_button.isVisibleTo(page)
+        assert not page.make_map()
+        page.key_button.click()
         assert opened == [True]
+        # The map chosen is kept for the next time.
+        assert preferences.weather_map() == "temperature"
         # The forecast of Open-Meteo does not depend on it.
         assert page.refresh_button.isEnabled()
     finally:

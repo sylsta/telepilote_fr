@@ -73,26 +73,24 @@ With a DJI Enterprise drone in *System* mode (Matrice 4E…), FlyPath draws only
 the take-off point among the waypoints: the Profile then reads the flight along
 the line of the path.
 
-## A Show button of the weather is greyed
+## The Show button of the weather is greyed
 
-Below the table, the **wind arrows** use the hours of the table: click
-**Refresh** first. In the **AROME maps** block, the point may be out of the
-area of the model (overseas). Both are greyed while a map is being asked,
-and when the Weather section is turned off in the settings.
+For a map whose name ends with *AROME*, the point may be out of the area of the
+model (overseas): choose *Wind – Open-Meteo*. The button is also greyed while the
+map is being asked, and when the Weather section is turned off in the settings.
 
 ## No AROME map
 
-The line under the **Show** button of the block says why. *Météo-France refuses the key*: the key
+The line under the maps says why. *Météo-France refuses the key*: the key
 has expired, or the account is not subscribed to the **AROME model** API
 (generate the key after subscribing). *Too many requests*: wait a minute.
 *AROME does not go as far as this hour*: choose an earlier hour. Without
-an AROME map, the wind arrows of Open-Meteo, below the table, stay
-available.
+an AROME map, *Wind – Open-Meteo* stays available.
 
-The *Wind / Temperature / Precipitation / Visibility* list appears only with
+These maps need
 a [Météo-France key](weather.md#arome-from-meteo-france). A precipitation or
 visibility layer that looks empty is normal in fine weather: the line under
-the button gives the numbers.
+the maps gives the numbers.
 
 ## The procedures of a zone have no deadline
 

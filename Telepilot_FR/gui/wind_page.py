@@ -1,62 +1,46 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Sylvain Théry - CNRS - UMR 5281 ART-Dev
-"""The *Weather* section of the Mission tab, one block per source.
+"""The *Weather* section of the Mission tab: a table, and maps of its hours.
 
 Layout (narrow panel, scrolled when it does not fit)::
 
-    ┌ Forecast at the point – Open-Meteo ───────────────────────────┐
-    │ ⚠ Free Open-Meteo service: non-commercial use only…  (no key) │
-    │ Forecast for a model cell, not a measurement…                 │
-    │ [                         Refresh                           ] │
-    │ Favoured by the forecast on 2027-01-03: 09:00–12:00 (by day…) │
-    │ Hour  10 m  80 m  120 m  Gusts  Dir.  °C  Rain                │
-    │ 14:00  12    18    22     25    ↗ SW  11   0     km/h; above  │
-    │ …                        **45**                  the limit:   │
-    │ Received 13:05 (12 min ago) · altitude 27 m      orange, bold │
-    │ Wind arrows on the map  [120 m ▾] [Show]                      │
-    │ Data: Open-Meteo.com (CC BY 4.0), Météo-France models         │
-    └───────────────────────────────────────────────────────────────┘
-    ┌ AROME maps – Météo-France ────────────────────────────────────┐
-    │ Map   [Wind ▾] [100 m ▾]                                      │
-    │ Hour  [Today 14:00 ▾]                                         │
-    │ [                          Show                             ] │
-    │ Data: Météo-France AROME (Licence Ouverte 2.0)                │
-    └───────────────────────────────────────────────────────────────┘
+    Weather at: take-off point of the zone (43.6, 3.9)   [Refresh]
+    Favoured by the forecast on 2027-01-03: 09:00–12:00 (by day…)
+    Hour  10 m  80 m  120 m  Gusts  Dir.  °C  Rain
+    14:00  12    18    22     25    ↗ SW  11   0       km/h; above
+    …                        **45**                    the limit:
+    Received 13:05 (12 min ago) · altitude 27 m        orange, bold
+    Map [Wind – Open-Meteo ▾] [120 m ▾] [Show]
+    Around the point, for the hour selected in the table…
+    ⚠ Free Open-Meteo service: non-commercial use only…  (no key)
+    Forecast for a model cell, not a measurement…
+    Data: Open-Meteo.com (CC BY 4.0), Météo-France
 
-Without a key of Météo-France, the second block says what it would give and
-holds a button to the settings.
-
-* the two blocks do not depend on each other: the table and its arrows are
-  Open-Meteo, the maps of the second block are Météo-France, each with its
-  own hour and heights;
-* the table opens on the day of the mission, at the first window the forecast
-  favours (core/weather_window.py), written above it; a day out of reach of the
-  forecast is said so, with the day to look again from;
-* a map of AROME shown follows the place of the mission, as it follows the hour
-  and the height chosen;
-* a forecast is asked only on **Refresh** (one request), never on its own
-  nor when the map moves: the free service has fair-use limits;
+* the table is the forecast of Open-Meteo at the point. It opens on the day of
+  the mission, at the first window the forecast favours
+  (core/weather_window.py), written above it; a day out of reach of the forecast
+  is said so, with the day to look again from;
+* a forecast is asked only on **Refresh** or **Show** (one request), never on its
+  own nor when the map moves: the free service has fair-use limits;
 * the point is the one of the place of the Mission tab
   (gui/area_picker.py ``PlacePoint``: the point, the take-off point of the
   flight zone, or the centre of the area), said at the top; used alone
   (tests), the page makes its own point picker;
-* the last forecast is kept (personal library) and shown again without
-  network, with its age, never as a fresh one;
-* the indicative limit and the keys are in the settings; the page can be
-  turned off there (no request at all then);
-* **Show** of the first block draws the wind as arrows: it asks the
-  forecast of a grid of 5 × 5 points around the point (one request,
-  core/wind.py), drawn by gui/wind_map.py for the hour selected in the table
-  and the height chosen; another hour or height updates the layer without a
-  new request;
-* **Show** of the second block draws a map of the AROME model (core/arome.py,
-  gui/arome_loader.py): the wind (one arrow per cell, at 10, 20, 50 or
-  100 m), the temperature, the precipitation or the visibility as coloured
-  grids (gui/weather_map.py). Each hour is asked when chosen, for the map
-  chosen, as long as its layer is in the project;
-* the wind arrows are one layer of the project, whichever block drew them
-  last (its name says when they come from AROME); the hour and height of the
-  other block then leave it alone.
+* an indicative limit (settings) highlights strong winds;
+* the last forecast is kept in the personal library (``wind_last.json``) and
+  shown again, with its age, when there is no network;
+* **Show** draws the map chosen around the point, for **the hour selected in the
+  table**: there is one hour for everything. Without an hour in the table, or
+  with the one of another place, the forecast is asked first;
+* the maps: the wind arrows of Open-Meteo, a grid of 5 × 5 points
+  (core/wind.py), one request for all the hours; the maps of the AROME model of
+  Météo-France (core/arome.py, gui/arome_loader.py; a free key is needed), the
+  wind (one arrow per cell, at 10, 20, 50 or 100 m), the temperature, the
+  precipitation or the visibility as coloured grids (gui/weather_map.py);
+* another hour, height or place: the AROME maps shown follow, asked one after the
+  other (:meth:`WindPage._sync_maps`). A layer removed or unticked is not asked;
+* the wind arrows are one layer of the project, whichever source drew them
+  last (its name says when they come from AROME).
 """
 
 from __future__ import annotations
@@ -66,14 +50,12 @@ import json
 from datetime import date, datetime, timedelta, timezone
 
 from qgis.core import QgsCoordinateTransform, QgsCsException, QgsProject
-from qgis.PyQt.QtCore import QCoreApplication, QDate, Qt
+from qgis.PyQt.QtCore import QCoreApplication, Qt
 from qgis.PyQt.QtGui import QBrush, QColor, QFont, QPalette
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
     QComboBox,
-    QFormLayout,
     QFrame,
-    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -102,11 +84,8 @@ OTHER_PLACE_KM = 10
 #: Columns of the table.
 COLUMNS = ("hour", "10", "80", "120", "gusts", "direction", "temperature", "rain")
 
-#: Hours offered for the maps of AROME, from the current one (the model goes
-#: to 51 hours after its run).
-AROME_HOURS = 48
-
-#: Sources of the wind arrows of the map.
+#: The map that is not of AROME (the others: core/arome.py ``KIND_*``); also the
+#: source of the wind arrows of the map, like :data:`AROME`.
 OPEN_METEO, AROME = "open-meteo", "arome"
 
 
@@ -176,18 +155,25 @@ class WindPage(QWidget):
         #: The forecasts of the arrows of Open-Meteo and their points, or
         #: None when the arrows of the map are not theirs.
         self.grid: tuple[list[wind.Forecast], list[tuple[float, float]]] | None = None
-        #: Area of the arrows of AROME (west, south, east, north), or None
-        #: when the arrows of the map are not its own.
-        self.arome_area: tuple[float, float, float, float] | None = None
-        #: The block that asked for arrows last (:data:`OPEN_METEO`,
-        #: :data:`AROME`): the answer of the other one is not drawn over it.
+        #: Areas (west, south, east, north) of the maps of AROME asked, by kind.
+        self.areas: dict[str, tuple[float, float, float, float]] = {}
+        #: What each of them shows, or could not (see :meth:`_job`): it is not
+        #: asked again.
+        self._settled: dict[str, tuple] = {}
+        #: The map of AROME asked with **Show**, until it is there.
+        self._adding = ""
+        #: The source that asked for arrows last: the answer of the other one is
+        #: not drawn over it.
         self._arrows_asked = ""
-        #: The arrows of Open-Meteo wait for the forecast asked before them.
-        self._arrows_waiting = False
-        #: Areas of the coloured maps asked, by kind (core/arome.py).
-        self.grid_areas: dict[str, tuple[float, float, float, float]] = {}
+        #: The map that waits for the forecast asked before it.
+        self._map_waiting = ""
+        #: Height of the wind chosen for each source.
+        self._heights = {
+            OPEN_METEO: max(wind.HEIGHTS),
+            arome.KIND_WIND: max(arome.HEIGHTS),
+        }
         self._arome = arome_loader.AromeLoader(arome_request)
-        #: The place changed while the section was hidden.
+        #: The place or the day changed while the section was hidden.
         self._place_to_follow = False
         self._build_ui()
         # The last forecast kept, shown again (with its age).
@@ -232,10 +218,7 @@ class WindPage(QWidget):
         self.place_label = style.help_label("")
         self.place_label.setVisible(hasattr(self.picker, "describe"))
         content = QWidget()
-        blocks = QVBoxLayout(content)
-        blocks.setContentsMargins(0, 0, 0, 0)
-        blocks.addWidget(self._forecast_block(), 1)
-        blocks.addWidget(self._arome_block())
+        self._fill_content(QVBoxLayout(content))
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(qenum(QFrame, "Shape.NoFrame"))
@@ -243,44 +226,38 @@ class WindPage(QWidget):
 
         layout = QVBoxLayout(self)
         self.intro_label = style.intro_label(
-            self.tr(
-                "Forecast at the place, hour by hour; maps of the wind, the "
-                "temperature and the rain."
-            )
+            self.tr("Forecast hour by hour. The maps show the hour selected.")
         )
         layout.addWidget(self.intro_label)
         layout.addWidget(self.off_label)
         if self._own_picker:
             layout.addWidget(self.picker)
-        layout.addWidget(self.place_label)
+        top = QHBoxLayout()
+        top.addWidget(self.place_label, 1)
+        top.addWidget(self.refresh_button)
+        layout.addLayout(top)
         layout.addWidget(scroll, 1)
 
         self.refresh_button.clicked.connect(lambda: self.refresh())
-        self.forecast_map_button.clicked.connect(lambda: self.make_forecast_map())
-        self.table.itemSelectionChanged.connect(lambda: self.update_forecast_map())
-        self.forecast_height_combo.currentIndexChanged.connect(
-            lambda *_: self.update_forecast_map()
-        )
-        self.arome_button.clicked.connect(lambda: self.make_arome_map())
-        self.arome_key_button.clicked.connect(lambda: self._open_settings())
-        self.arome_kind_combo.currentIndexChanged.connect(
-            lambda *_: self._kind_chosen()
-        )
-        for combo in (self.arome_height_combo, self.arome_hour_combo):
-            combo.currentIndexChanged.connect(lambda *_: self.update_arome_map())
+        self.table.itemSelectionChanged.connect(lambda: self._hour_changed())
+        self.map_combo.currentIndexChanged.connect(lambda *_: self._map_chosen())
+        self.height_combo.currentIndexChanged.connect(lambda *_: self._height_changed())
+        self.map_button.clicked.connect(lambda: self.make_map())
+        self.key_button.clicked.connect(lambda: self._open_settings())
         self.picker.failed.connect(self.status_label.setText)
         # A point out of the AROME model: no map of Météo-France there.
         self.picker.changed.connect(lambda: self._place_changed())
+        self._offer_heights()
 
     def _place_changed(self) -> None:
         """Another point: the maps offered there, and a forecast shown for
         another place said so (nothing is asked)."""
-        self._update_arome_controls()
+        self._update_map_controls()
         self._show_place()
         self._show_windows()
         if self.forecast is not None and not self._busy:
             self.status_label.setText(self._status(self.forecast))
-        # A map of AROME on the screen goes to the new place; asked when the
+        # The maps of AROME on the screen go to the new place; asked when the
         # section is looked at, not behind another one.
         self._place_to_follow = True
         if self.isVisible():
@@ -288,9 +265,9 @@ class WindPage(QWidget):
 
     def _follow_place(self) -> None:
         self._place_to_follow = False
-        kind = self.map_kind()
-        if self._arome_area(kind) not in (None, self._area_at_place(kind)):
-            self.update_arome_map()
+        for kind in self.areas:
+            self.areas[kind] = self._area_at_place(kind)
+        self._sync_maps()
 
     def _take_point(self) -> bool:
         """Before a request: the point of the place, or the centre of the map
@@ -309,36 +286,12 @@ class WindPage(QWidget):
         where = f" ({point[1]:.4f}, {point[0]:.4f})" if point is not None else ""
         self.place_label.setText(self.tr("Weather at: {}").format(describe()) + where)
 
-    def _height_combo(self, heights, tooltip: str) -> QComboBox:
-        """A list of heights, the highest chosen."""
-        combo = QComboBox()
-        for height in heights:
-            combo.addItem(self.tr("{} m").format(height), height)
-        combo.setCurrentIndex(len(heights) - 1)
-        combo.setToolTip(tooltip)
-        return combo
-
-    def _forecast_block(self) -> QGroupBox:
-        """The block of Open-Meteo: the table at the point, its arrows."""
-        box = QGroupBox(self.tr("Forecast at the point – Open-Meteo"))
-        self.licence_label = style.WrappedHelpLabel(
-            "⚠ "
-            + self.tr(
-                "Free Open-Meteo service: non-commercial use only. For a "
-                "professional use, enter an Open-Meteo API key in the settings."
-            )
-        )
-        self.caveat_label = style.WrappedHelpLabel(
-            self.tr(
-                "Forecast for a model cell of 1.5 to 2.5 km (about 10 km after two "
-                "days), not a measurement: the anemometer on site prevails."
-            )
-        )
+    def _fill_content(self, layout) -> None:
+        """The table, the row of the maps, then the notes."""
         self.refresh_button = QPushButton(self.tr("Refresh"))
         self.refresh_button.setToolTip(
             self.tr("Ask Open-Meteo for the forecast at the point (one request)")
         )
-
         #: The windows of the day of the mission.
         self.window_label = style.WrappedHelpLabel("")
         self.window_label.hide()
@@ -368,6 +321,10 @@ class WindPage(QWidget):
         ):
             self.table.horizontalHeaderItem(column).setToolTip(tip)
         self.table.verticalHeader().setVisible(False)
+        # More hours in sight: the default height is made to be clicked and edited.
+        self.table.verticalHeader().setDefaultSectionSize(
+            self.fontMetrics().height() + 8
+        )
         # Read only, and no ask to edit on double click.
         self.table.setEditTriggers(
             qenum(QAbstractItemView, "EditTrigger.NoEditTriggers")
@@ -396,101 +353,77 @@ class WindPage(QWidget):
             small.setPointSizeF(small.pointSizeF() * 0.9)
             self.table.setFont(small)
             self.table.horizontalHeader().setFont(small)
-        # A few hours stay readable; more when the panel is tall.
-        self.table.setMinimumHeight(150)
+        # The hours are what is read here: the notes are further down.
+        self.table.setMinimumHeight(250)
         self.status_label = style.WrappedHelpLabel("")
 
-        self.forecast_height_combo = self._height_combo(
-            wind.HEIGHTS, self.tr("Height of the wind on the map")
+        self.map_combo = QComboBox()
+        for kind, label in (
+            (OPEN_METEO, self.tr("Wind – Open-Meteo")),
+            (arome.KIND_WIND, self.tr("Wind – AROME")),
+            (arome.KIND_TEMPERATURE, self.tr("Temperature – AROME")),
+            (arome.KIND_PRECIPITATION, self.tr("Precipitation – AROME")),
+            (arome.KIND_VISIBILITY, self.tr("Visibility – AROME")),
+        ):
+            self.map_combo.addItem(label, kind)
+        self.map_combo.setToolTip(
+            self.tr("What the map shows; the AROME maps need a key of Météo-France")
         )
-        self.forecast_map_button = QPushButton(self.tr("Show"))
-        self.forecast_map_button.setToolTip(
-            self.tr(
-                "Arrows of the wind on a grid of {0} × {0} points around the "
-                "point, for the hour selected in the table (one request, and one "
-                "more for the table when it is empty or for another place)"
-            ).format(wind.GRID_SIZE)
+        self.map_combo.setCurrentIndex(
+            max(0, self.map_combo.findData(preferences.weather_map()))
         )
+        self.height_combo = QComboBox()
+        self.height_combo.setToolTip(self.tr("Height of the wind on the map"))
+        self.map_button = QPushButton(self.tr("Show"))
+        self.key_button = QPushButton(self.tr("Add a key…"))
+        self.key_button.setToolTip(self.tr("Open the settings, group Weather"))
         map_row = QHBoxLayout()
-        map_row.addWidget(QLabel(self.tr("Wind arrows")))
-        map_row.addWidget(self.forecast_height_combo)
-        map_row.addWidget(self.forecast_map_button, 1)
-
-        self.attribution_label = style.WrappedHelpLabel(
-            self.tr("Data: {} (CC BY 4.0), Météo-France models").format(
-                '<a href="https://open-meteo.com">Open-Meteo.com</a>'
+        map_row.addWidget(QLabel(self.tr("Map")))
+        map_row.addWidget(self.map_combo, 1)
+        map_row.addWidget(self.height_combo)
+        map_row.addWidget(self.map_button)
+        map_row.addWidget(self.key_button)
+        self.key_label = style.WrappedHelpLabel(
+            self.tr(
+                "This map is made by Météo-France: it needs a key, which is free. "
+                "The wind of Open-Meteo needs none."
             )
+        )
+        self.map_status_label = style.WrappedHelpLabel("")
+        self.map_status_label.hide()
+
+        self.licence_label = style.WrappedHelpLabel(
+            "⚠ "
+            + self.tr(
+                "Free Open-Meteo service: non-commercial use only. For a "
+                "professional use, enter an Open-Meteo API key in the settings."
+            )
+        )
+        self.caveat_label = style.WrappedHelpLabel(
+            self.tr(
+                "Forecast for a model cell of 1.5 to 2.5 km (about 10 km after two "
+                "days), not a measurement: the anemometer on site prevails."
+            )
+        )
+        self.attribution_label = style.WrappedHelpLabel(
+            self.tr(
+                "Data: {} (CC BY 4.0), Météo-France models; AROME maps: Météo-France "
+                "(Licence Ouverte 2.0)"
+            ).format('<a href="https://open-meteo.com">Open-Meteo.com</a>')
         )
         self.attribution_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
         self.attribution_label.setOpenExternalLinks(True)
 
-        layout = QVBoxLayout(box)
-        layout.setContentsMargins(4, 4, 4, 4)
-        layout.addWidget(self.licence_label)
-        layout.addWidget(self.caveat_label)
-        layout.addWidget(self.refresh_button)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.window_label)
         layout.addWidget(self.table, 1)
         layout.addWidget(self.status_label)
         layout.addLayout(map_row)
+        layout.addWidget(self.key_label)
+        layout.addWidget(self.map_status_label)
+        layout.addWidget(self.licence_label)
+        layout.addWidget(self.caveat_label)
         layout.addWidget(self.attribution_label)
-        return box
-
-    def _arome_block(self) -> QGroupBox:
-        """The block of Météo-France: the maps of the AROME model."""
-        box = QGroupBox(self.tr("AROME maps – Météo-France"))
-        self.arome_hint_label = style.WrappedHelpLabel(
-            self.tr(
-                "Detailed wind, temperature, precipitation and visibility as "
-                "maps, with a free key of Météo-France."
-            )
-        )
-        self.arome_key_button = QPushButton(self.tr("Add a key…"))
-        self.arome_key_button.setToolTip(self.tr("Open the settings, group Weather"))
-
-        self.arome_kind_combo = QComboBox()
-        for kind, label in (
-            (arome.KIND_WIND, self.tr("Wind")),
-            (arome.KIND_TEMPERATURE, self.tr("Temperature")),
-            (arome.KIND_PRECIPITATION, self.tr("Precipitation")),
-            (arome.KIND_VISIBILITY, self.tr("Visibility")),
-        ):
-            self.arome_kind_combo.addItem(label, kind)
-        self.arome_height_combo = self._height_combo(
-            arome.HEIGHTS, self.tr("Height of the wind on the map")
-        )
-        self.arome_hour_combo = QComboBox()
-        self.arome_hour_combo.setToolTip(
-            self.tr("Hour of the map, in the time of this computer")
-        )
-        self.arome_button = QPushButton(self.tr("Show"))
-
-        # The controls, hidden together without a key.
-        self.arome_controls = QWidget()
-        kind_row = QHBoxLayout()
-        kind_row.addWidget(self.arome_kind_combo, 1)
-        kind_row.addWidget(self.arome_height_combo)
-        form = QFormLayout()
-        form.addRow(self.tr("Map"), kind_row)
-        form.addRow(self.tr("Hour"), self.arome_hour_combo)
-        controls = QVBoxLayout(self.arome_controls)
-        controls.setContentsMargins(0, 0, 0, 0)
-        controls.addLayout(form)
-        controls.addWidget(self.arome_button)
-
-        self.arome_status_label = style.WrappedHelpLabel("")
-        self.arome_attribution_label = style.WrappedHelpLabel(
-            self.tr("Data: Météo-France AROME (Licence Ouverte 2.0)")
-        )
-
-        layout = QVBoxLayout(box)
-        layout.setContentsMargins(4, 4, 4, 4)
-        layout.addWidget(self.arome_hint_label)
-        layout.addWidget(self.arome_key_button)
-        layout.addWidget(self.arome_controls)
-        layout.addWidget(self.arome_status_label)
-        layout.addWidget(self.arome_attribution_label)
-        return box
 
     def _open_settings(self) -> None:
         if self._settings_opener is not None:
@@ -505,7 +438,7 @@ class WindPage(QWidget):
 
     def refresh_state(self) -> None:
         """Settings or the time may have changed: warning, on/off, limit,
-        key of Météo-France, hours of its maps."""
+        key of Météo-France."""
         enabled = preferences.wind_enabled()
         self.licence_label.setVisible(enabled and not preferences.has_open_meteo_key())
         self.licence_label.setStyleSheet(
@@ -513,11 +446,9 @@ class WindPage(QWidget):
         )
         self.off_label.setVisible(not enabled)
         if not preferences.has_meteofrance_key():
-            self.arome_area = None
-            self.grid_areas.clear()
-        self._offer_hours()
+            self.areas.clear()
         self._show_place()
-        self._update_arome_controls()
+        self._update_map_controls()
         self.refresh_button.setEnabled(enabled and not self._busy)
         if self._own_picker:
             self.picker.set_enabled(enabled and not self._busy)
@@ -548,9 +479,7 @@ class WindPage(QWidget):
         if self._closed:
             return
         self._busy = False
-        # Arrows of AROME asked in the meantime are the ones wanted.
-        arrows = self._arrows_waiting and self._arrows_asked == OPEN_METEO
-        self._arrows_waiting = False
+        waiting, self._map_waiting = self._map_waiting, ""
         retrieved = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
             if content is None:
@@ -563,29 +492,23 @@ class WindPage(QWidget):
             if self.forecast is not None:
                 message += " " + self.tr("The previous one is still shown.")
             self.status_label.setText(message)
+            # A map of AROME does not need it: the hour is then the current one.
+            if waiting and waiting != OPEN_METEO:
+                self._ask_map(waiting)
             return
         # The forecast is shown even when it cannot be kept (disk full).
         with contextlib.suppress(OSError):
             wind.save_last(preferences.personal_root(), data, retrieved)
         self.refresh_state()
         self.show_forecast(forecast)
-        if arrows and self.table.rowCount():
-            self._ask_grid()
-
-    def _update_forecast_map_button(self) -> None:
-        """One request of arrows at a time. Without a forecast, whose hours
-        are those of the arrows, **Show** asks it first."""
-        self.forecast_map_button.setEnabled(
-            preferences.wind_enabled()
-            and not self._grid_busy
-            and not self._arrows_waiting
-        )
+        if waiting and (self.table.rowCount() or waiting != OPEN_METEO):
+            self._ask_map(waiting)
+        else:
+            self._sync_maps()  # the hour selected may not be there any more
 
     def show_forecast(self, forecast: wind.Forecast | None) -> None:
         """Fill the table and the status line."""
         self.forecast = forecast
-        # Here, not in refresh_state: a new forecast arrives after it.
-        self._update_forecast_map_button()
         selected = self.selected_time()
         self.table.blockSignals(True)
         self.table.setRowCount(0)
@@ -650,9 +573,16 @@ class WindPage(QWidget):
     # The day of the mission (core/weather_window.py)
     # ------------------------------------------------------------------
     def day_changed(self) -> None:
-        """Another day for the mission: its windows, and the table on it."""
+        """Another day for the mission: its windows, and the table on it. The
+        maps shown follow, when the section is looked at."""
         self._show_windows()
+        self.table.blockSignals(True)
         self._select_day()
+        self.table.blockSignals(False)
+        self.update_forecast_map()
+        self._place_to_follow = True
+        if self.isVisible():
+            self._follow_place()
 
     def _select_time(self, time: str | None) -> bool:
         """Select an hour of the table and bring it at the top; False if it is
@@ -782,8 +712,16 @@ class WindPage(QWidget):
         return text
 
     # ------------------------------------------------------------------
-    # Wind arrows of Open-Meteo
+    # The maps: the one chosen, its hour and its height
     # ------------------------------------------------------------------
+    def map_kind(self) -> str:
+        """Map chosen in the list: :data:`OPEN_METEO`, or a map of AROME
+        (core/arome.py ``KIND_*``)."""
+        return self.map_combo.currentData()
+
+    def choose_map(self, kind: str) -> None:
+        self.map_combo.setCurrentIndex(self.map_combo.findData(kind))
+
     def selected_time(self) -> str | None:
         """Hour selected in the table (as in the forecast), or None."""
         rows = (
@@ -796,6 +734,151 @@ class WindPage(QWidget):
         item = self.table.item(rows[0].row(), 0)
         return item.data(qenum(Qt, "ItemDataRole.UserRole")) if item else None
 
+    def selected_valid(self) -> datetime:
+        """The hour of the maps of AROME, in UTC: the one selected in the table,
+        or the current one when it has none (Open-Meteo did not answer)."""
+        time = self.selected_time()
+        valid = self.forecast.utc(time) if time and self.forecast else None
+        return valid or datetime.now(timezone.utc).replace(
+            minute=0, second=0, microsecond=0
+        )
+
+    def _hour_changed(self) -> None:
+        """Another hour in the table: the maps shown follow."""
+        self.update_forecast_map()
+        self._sync_maps()
+
+    def _offer_heights(self) -> None:
+        """The heights of the wind of the source chosen, with its last one."""
+        kind = self.map_kind()
+        self.height_combo.blockSignals(True)
+        self.height_combo.clear()
+        for height in wind.HEIGHTS if kind == OPEN_METEO else arome.HEIGHTS:
+            self.height_combo.addItem(self.tr("{} m").format(height), height)
+        if kind in self._heights:
+            self.height_combo.setCurrentIndex(
+                self.height_combo.findData(self._heights[kind])
+            )
+        self.height_combo.blockSignals(False)
+
+    def _height_changed(self) -> None:
+        kind = self.map_kind()
+        if kind in self._heights:
+            self._heights[kind] = int(self.height_combo.currentData())
+        self._hour_changed()
+
+    def _map_chosen(self) -> None:
+        """Another map in the list: if it is in the project, it takes the hour
+        selected. Nothing else is asked before **Show**."""
+        preferences.set_weather_map(self.map_kind())
+        self._say_map("")
+        self._offer_heights()
+        self._update_map_controls()
+        self._hour_changed()
+
+    def _update_map_controls(self) -> None:
+        """What the row of the maps offers: **Show**, greyed out of the area of
+        AROME and while this map is asked, or a key to add."""
+        kind = self.map_kind()
+        of_arome = kind != OPEN_METEO
+        keyed = not of_arome or preferences.has_meteofrance_key()
+        self.key_label.setVisible(not keyed)
+        self.key_button.setVisible(not keyed and self._settings_opener is not None)
+        self.map_button.setVisible(keyed)
+        self.height_combo.setVisible(keyed and kind in self._heights)
+        covered = not of_arome or self._point_covered()
+        if not covered:
+            tip = self.tr(
+                "The point is out of the area of AROME (metropolitan France and "
+                "its neighbours)."
+            )
+        elif kind == OPEN_METEO:
+            tip = self.tr(
+                "Arrows of the wind on a grid of {0} × {0} points around the "
+                "point, for the hour selected in the table (one request, and one "
+                "more for the table when it is empty or for another place)"
+            ).format(wind.GRID_SIZE)
+        elif kind == arome.KIND_WIND:
+            tip = self.tr(
+                "Arrows of the wind on the cells of the AROME model around the "
+                "point, for the hour selected in the table (Météo-France)"
+            )
+        else:
+            tip = self.tr(
+                "Coloured grid of the AROME model, 30 km wide around the point, "
+                "for the hour selected in the table (Météo-France)"
+            )
+        self.map_button.setToolTip(tip)
+        asked = (
+            self._grid_busy
+            if kind == OPEN_METEO
+            else self._arome.busy and self._adding == kind
+        )
+        self.map_button.setEnabled(
+            preferences.wind_enabled()
+            and keyed
+            and covered
+            and not asked
+            and self._map_waiting != kind
+        )
+
+    def make_map(self) -> bool:
+        """**Show**: draw the map chosen around the point, for the hour selected
+        in the table.
+
+        When the table has no hour (no forecast yet, or one that is over) or is
+        the one of another place, its forecast is asked first, and the map
+        follows.
+
+        :return: False if nothing was asked (turned off, no key, already asked,
+            no point, point out of the model).
+        """
+        kind = self.map_kind()
+        if (
+            not preferences.wind_enabled()
+            or self._map_waiting == kind
+            or (kind == OPEN_METEO and self._grid_busy)
+        ):
+            return False
+        if kind != OPEN_METEO and (
+            not preferences.has_meteofrance_key()
+            or (self._arome.busy and self._adding == kind)
+        ):
+            return False
+        if not self._take_point():
+            self._say_map(self.tr("Choose a point first."))
+            return False
+        if kind != OPEN_METEO and not self._point_covered():
+            self._say_map(self.tr("No map: the point is out of the area of AROME."))
+            return False
+        if (
+            not self._busy
+            and self.selected_time() is not None
+            and not self._is_elsewhere(self.forecast)
+        ):
+            return self._ask_map(kind)
+        self._map_waiting = kind
+        self._update_map_controls()
+        return self._busy or self.refresh()
+
+    def _ask_map(self, kind: str) -> bool:
+        if kind == OPEN_METEO:
+            return self._ask_grid()
+        area = self._area_at_point(kind)
+        if area is None:  # the point changed in the meantime
+            self._update_map_controls()
+            return False
+        if kind == arome.KIND_WIND:
+            self._arrows_asked = AROME
+        self.areas[kind] = area
+        self._settled.pop(kind, None)
+        self._adding = kind
+        self._sync_maps()
+        return True
+
+    # ------------------------------------------------------------------
+    # Wind arrows of Open-Meteo
+    # ------------------------------------------------------------------
     def grid_step(self, lon: float, lat: float) -> int:
         """1 km, or more to cover the FlyPath mission around the point."""
         box = offline_gui.flypath_box(self.project())
@@ -806,32 +889,6 @@ class WindPage(QWidget):
             return wind.GRID_STEP_M
         return wind.grid_step(*box.ground_size())
 
-    def make_forecast_map(self) -> bool:
-        """Draw the arrows of Open-Meteo around the point, from a grid of
-        forecasts.
-
-        They are those of the hour selected in the table: when it has none (no
-        forecast yet, or one that is over) or is the one of another place, its
-        forecast is asked first, and the arrows follow.
-
-        :return: False if nothing was asked (turned off, busy, no point).
-        """
-        if not preferences.wind_enabled() or self._grid_busy or self._arrows_waiting:
-            return False
-        if not self._take_point():
-            self.status_label.setText(self.tr("Choose a point first."))
-            return False
-        if (
-            not self._busy
-            and self.selected_time() is not None
-            and not self._is_elsewhere(self.forecast)
-        ):
-            return self._ask_grid()
-        self._arrows_asked = OPEN_METEO
-        self._arrows_waiting = True
-        self._update_forecast_map_button()
-        return self._busy or self.refresh()
-
     def _ask_grid(self) -> bool:
         """Ask the forecasts of the grid of the arrows (one request)."""
         lon, lat = self.point()
@@ -839,8 +896,10 @@ class WindPage(QWidget):
         url = wind.grid_url(points, preferences.open_meteo_key())
         self._grid_busy = True
         self._arrows_asked = OPEN_METEO
-        self._update_forecast_map_button()
-        self.status_label.setText(self.tr("Asking Open-Meteo for the wind map…"))
+        if self._adding == arome.KIND_WIND:
+            self._adding = ""
+        self._update_map_controls()
+        self._say_map(self.tr("Asking Open-Meteo for the wind map…"))
         self._fetch(
             url, lambda content, error: self._grid_received(points, content, error)
         )
@@ -850,12 +909,9 @@ class WindPage(QWidget):
         if self._closed:
             return
         self._grid_busy = False
-        self._update_forecast_map_button()
+        self._update_map_controls()
         # Arrows of AROME were asked in the meantime: they are the ones wanted.
         if self._arrows_asked != OPEN_METEO:
-            self.status_label.setText(
-                self._status(self.forecast) if self.forecast else ""
-            )
             return
         retrieved = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
@@ -863,19 +919,18 @@ class WindPage(QWidget):
                 raise ValueError(error or self.tr("no answer"))
             forecasts = wind.parse_grid(json.loads(content.decode("utf-8")), retrieved)
         except (ValueError, UnicodeDecodeError) as exc:
-            self.status_label.setText(self.tr("No wind map: {}.").format(exc))
+            self._say_map(self.tr("No wind map: {}.").format(exc))
             return
         self.grid = (forecasts, points)
-        if self.update_forecast_map(add=True) is None:
-            self.status_label.setText(
+        layer = self.update_forecast_map(add=True)
+        if layer is None:
+            self._say_map(
                 self.tr("No wind map: the hour selected is not in the forecast.")
             )
             return
         # The arrows of the map are now these ones.
-        self.arome_area = None
-        text = self._status(self.forecast) if self.forecast else ""
-        note = self._sight_note(wind_map.find_layer(self.project()))
-        self.status_label.setText(f"{text} {note}".strip())
+        self.areas.pop(arome.KIND_WIND, None)
+        self._say_map(self._sight_note(layer))
 
     def update_forecast_map(self, add: bool = False):
         """Draw the hour selected in the table in the layer of the arrows, if
@@ -888,7 +943,7 @@ class WindPage(QWidget):
         if self.grid is None or time is None:
             return None
         forecasts, points = self.grid
-        height = int(self.forecast_height_combo.currentData())
+        height = self._heights[OPEN_METEO]
         cells = wind.grid_at(
             forecasts, points, time, height, preferences.wind_limit_kmh()
         )
@@ -906,83 +961,10 @@ class WindPage(QWidget):
     # ------------------------------------------------------------------
     # Maps of AROME (Météo-France)
     # ------------------------------------------------------------------
-    def map_kind(self) -> str:
-        """Map chosen in the list of AROME (core/arome.py ``KIND_*``)."""
-        return self.arome_kind_combo.currentData()
-
-    def selected_valid(self) -> datetime | None:
-        """Hour chosen for the maps of AROME (UTC), or None."""
-        text = self.arome_hour_combo.currentData()
-        return datetime.fromisoformat(text) if text else None
-
-    def _offer_hours(self) -> None:
-        """The hours of the list, from the current one; the hour chosen is
-        kept while it is still to come."""
-        now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
-        hours = [now + timedelta(hours=i) for i in range(AROME_HOURS)]
-        combo = self.arome_hour_combo
-        if combo.count() and combo.itemData(0) == hours[0].isoformat():
-            return
-        chosen = combo.currentData()
-        today = datetime.now().astimezone().date()
-        combo.blockSignals(True)
-        combo.clear()
-        for hour in hours:
-            local = hour.astimezone()
-            days = (local.date() - today).days
-            if days == 0:
-                day = self.tr("Today")
-            elif days == 1:
-                day = self.tr("Tomorrow")
-            else:
-                day = self.locale().toString(QDate(local.date()), "ddd d")
-            combo.addItem(f"{day} {local:%H:%M}", hour.isoformat())
-        combo.setCurrentIndex(max(0, combo.findData(chosen)))
-        combo.blockSignals(False)
-
     def _point_covered(self) -> bool:
         """The point (if chosen) is in the area of the AROME model."""
         point = self.point()
         return point is None or arome.covers(*point)
-
-    def _update_arome_controls(self) -> None:
-        """What the block of Météo-France offers: a key asked for, or the
-        maps, **Show** greyed out of the area of the model."""
-        keyed = preferences.has_meteofrance_key()
-        self.arome_hint_label.setVisible(not keyed)
-        self.arome_key_button.setVisible(
-            not keyed and self._settings_opener is not None
-        )
-        for widget in (self.arome_controls, self.arome_attribution_label):
-            widget.setVisible(keyed)
-        self.arome_status_label.setVisible(keyed)
-        self.arome_height_combo.setVisible(self.map_kind() == arome.KIND_WIND)
-        covered = self._point_covered()
-        if self.map_kind() == arome.KIND_WIND:
-            tip = self.tr(
-                "Arrows of the wind on the cells of the AROME model around the "
-                "point, for the hour chosen (Météo-France)"
-            )
-        else:
-            tip = self.tr(
-                "Coloured grid of the AROME model, 30 km wide around the point, "
-                "for the hour chosen (Météo-France)"
-            )
-        if not covered:
-            tip = self.tr(
-                "The point is out of the area of AROME (metropolitan France and "
-                "its neighbours)."
-            )
-        self.arome_button.setToolTip(tip)
-        self.arome_button.setEnabled(
-            preferences.wind_enabled() and keyed and covered and not self._arome.busy
-        )
-
-    def _kind_chosen(self) -> None:
-        """Another map in the list: its layer, if in the project, takes the
-        hour chosen."""
-        self._update_arome_controls()
-        self.update_arome_map()
 
     def arome_box(self, lon: float, lat: float, half_side: int = arome.HALF_SIDE_M):
         """Area of an AROME map: ``half_side`` metres around the point (4 km
@@ -996,16 +978,6 @@ class WindPage(QWidget):
                 half_width = min(arome.MAX_HALF_SIDE_M, max(half_width, width))
                 half_height = min(arome.MAX_HALF_SIDE_M, max(half_height, height))
         return arome.box(lon, lat, half_width, half_height)
-
-    def _arome_area(self, kind: str):
-        """Area of the map of AROME asked last, or None."""
-        return self.arome_area if kind == arome.KIND_WIND else self.grid_areas.get(kind)
-
-    def _set_arome_area(self, kind: str, area) -> None:
-        if kind == arome.KIND_WIND:
-            self.arome_area = area
-        else:
-            self.grid_areas[kind] = area
 
     def _area_at_point(self, kind: str):
         """Area of a map of AROME around the point; None out of the model."""
@@ -1024,7 +996,7 @@ class WindPage(QWidget):
         area = None
         if getattr(self.picker, "is_fixed", True):
             area = self._area_at_point(kind)
-        return area or self._arome_area(kind)
+        return area or self.areas[kind]
 
     def _sight_note(self, layer) -> str:
         """Said when what was just asked is drawn where the map is not: the map
@@ -1045,139 +1017,115 @@ class WindPage(QWidget):
             "Drawn around the place of the mission, out of sight on the map."
         )
 
-    def make_arome_map(self) -> bool:
-        """Draw the map of AROME chosen around the point, for the hour
-        chosen.
-
-        :return: False if nothing was asked (turned off, no key, busy, no
-            point, point out of the model).
-        """
-        if (
-            not preferences.wind_enabled()
-            or not preferences.has_meteofrance_key()
-            or self._arome.busy
-        ):
-            return False
-        if not self._take_point():
-            self.arome_status_label.setText(self.tr("Choose a point first."))
-            return False
-        self._offer_hours()
-        kind = self.map_kind()
-        area = self._area_at_point(kind)
-        if area is None:
-            self.arome_status_label.setText(
-                self.tr("No map: the point is out of the area of AROME.")
-            )
-            return False
-        self._set_arome_area(kind, area)
+    def _layer(self, kind: str):
+        """The layer of a map of AROME in the project, or None."""
         if kind == arome.KIND_WIND:
-            self._arrows_asked = AROME
-        return self._load_arome(add=True)
+            return wind_map.find_layer(self.project())
+        return weather_map.find_layer(kind, self.project())
 
-    def update_arome_map(self, add: bool = False):
-        """Draw the hour chosen in the layer of the map chosen (updated if it
-        is in the project; added only if ``add``), at the place of the mission
-        as it is now. It may have to be asked
-        first: it is then drawn when the answer comes.
-
-        :return: the layer, or None.
-        """
-        kind = self.map_kind()
-        if kind == arome.KIND_WIND:
-            find = wind_map.find_layer
-        else:
-
-            def find(project):
-                return weather_map.find_layer(kind, project)
-
-        # Nothing is asked for a layer the user removed.
-        if self._arome_area(kind) is None or (not add and find(self.project()) is None):
-            return None
-        self._set_arome_area(kind, self._area_at_place(kind))
-        self._load_arome(add=add)
-        return find(self.project())
-
-    def _arome_job(self):
-        """(kind, time in UTC, height, area) of the AROME map to draw, or
-        None; the height is None for the coloured maps."""
-        kind = self.map_kind()
-        valid = self.selected_valid()
-        area = self._arome_area(kind)
-        if area is None or valid is None:
-            return None
-        height = (
-            int(self.arome_height_combo.currentData())
-            if kind == arome.KIND_WIND
-            else None
-        )
-        return kind, valid, height, area
-
-    def _load_arome(self, add: bool = False) -> bool:
-        """Ask Météo-France the map chosen, for the hour chosen (at once if
-        already received). While one is being asked, a new choice waits: it
-        is asked when the answer comes (:meth:`_arome_received`)."""
-        job = self._arome_job()
-        key = preferences.meteofrance_key() if job else ""
-        if job is None or not key:
-            if job is not None:
-                self.arome_status_label.setText(
-                    self.tr("No map: the Météo-France key cannot be read.")
-                )
+    def _is_followed(self, kind: str) -> bool:
+        """A map already shown takes the hour selected if it is the one chosen in
+        the list, or if it is ticked in the layer tree."""
+        layer = self._layer(kind)
+        if layer is None:
             return False
-        kind, valid, height, area = job
-        if self._arome.cached(valid, height, area, kind) is None:
+        node = self.project().layerTreeRoot().findLayer(layer.id())
+        return kind == self.map_kind() or (node is not None and node.isVisible())
+
+    def _job(self, kind: str) -> tuple:
+        """What a map of AROME has to show now: (kind, time in UTC, height,
+        area); the height is None for the coloured maps."""
+        return kind, self.selected_valid(), self._heights.get(kind), self.areas[kind]
+
+    def _sync_maps(self) -> None:
+        """Ask Météo-France the maps that do not show what they have to: the one
+        asked with **Show**, then those shown, after another hour, height or
+        place. One at a time: each answer calls this again, so that the choices
+        made while one comes are the ones drawn."""
+        if self._arome.busy or self._closed:
+            return
+        order = [self._adding, self.map_kind(), *self.areas]
+        for kind in dict.fromkeys(k for k in order if k in self.areas):
+            if kind not in self.areas or self._job(kind) == self._settled.get(kind):
+                continue
+            if kind == self._adding or self._is_followed(kind):
+                self._load_map(self._job(kind))
             if self._arome.busy:
-                return False
-            self.arome_status_label.setText(self.tr("Asking Météo-France for the map…"))
-        self.arome_button.setEnabled(False)
-        # The hour as the layers write it: local, without zone.
-        time = valid.astimezone().replace(tzinfo=None).isoformat(timespec="minutes")
-        return self._arome.load(
+                break
+        self._update_map_controls()
+
+    def _load_map(self, job: tuple) -> None:
+        """Ask one map of AROME (at once if already received)."""
+        kind, valid, height, area = job
+        key = preferences.meteofrance_key()
+        if not key:
+            self._settled[kind] = job
+            self._adding = ""
+            self._say_map(self.tr("No map: the Météo-France key cannot be read."))
+            return
+        if self._arome.cached(valid, height, area, kind) is None:
+            self._tell(kind, self.tr("Asking Météo-France for the map…"))
+        self._arome.load(
             valid,
             height,
             area,
             key,
-            lambda result: self._arome_received(job, time, add, result),
+            lambda result: self._arome_received(job, result),
             kind=kind,
         )
 
-    def _arome_received(self, job, time: str, add: bool, result) -> None:
+    def _say_map(self, text: str) -> None:
+        """The line under the row of the maps; no empty line for nothing."""
+        self.map_status_label.setText(text)
+        self.map_status_label.setVisible(bool(text))
+
+    def _tell(self, kind: str, text: str) -> None:
+        """The line under the maps is about the one asked or chosen, not about
+        another one that follows the hour."""
+        if kind in (self._adding, self.map_kind()):
+            self._say_map(text)
+
+    def _arome_received(self, job: tuple, result) -> None:
         if self._closed:
             return
-        self._update_arome_controls()
         kind = job[0]
         failed = isinstance(result, arome_loader.Failure)
-        # A refusal would be the same for another choice.
-        refused = failed and result.kind in (arome.ERROR_KEY, arome.ERROR_QUOTA)
-        chosen = None if refused else self._arome_job()
-        # The hour or the height changed while the answer was coming: the
-        # map asked now is the one of the new choice.
-        if chosen is not None and chosen[0] == kind and chosen != job:
-            self._load_arome(add=add)
+        if failed and result.kind in (arome.ERROR_KEY, arome.ERROR_QUOTA):
+            # It would be the same for the others.
+            self._tell(kind, self.tr("No map: {}.").format(self._arome_reason(result)))
+            self._adding = ""
+            for other in list(self.areas):
+                self._settled[other] = self._job(other)
+                if self._layer(other) is None:
+                    del self.areas[other]
+            self._update_map_controls()
             return
-        if failed:
-            self._arome_failed(kind, result)
-        elif kind != arome.KIND_WIND:
-            self._show_grid(kind, result, job, time, add)
-        elif self._arrows_asked == AROME:
-            self._show_wind(result, job[2], time, add)
-        else:
-            # Arrows of Open-Meteo were asked in the meantime.
-            self.arome_status_label.setText("")
-        # Another map was chosen while the answer was coming.
-        if chosen is not None and chosen[0] != kind:
-            self.update_arome_map()
-
-    def _arome_failed(self, kind: str, failure) -> None:
-        # No map at all: the page is as before the request.
-        if kind == arome.KIND_WIND:
-            if self.grid is not None or wind_map.find_layer(self.project()) is None:
-                self.arome_area = None
-        elif weather_map.find_layer(kind, self.project()) is None:
-            self.grid_areas.pop(kind, None)
-        self.arome_status_label.setText(
-            self.tr("No map: {}.").format(self._arome_reason(failure))
-        )
+        # Otherwise taken over by the arrows of Open-Meteo, or another hour,
+        # height or place was chosen while it was coming.
+        if kind in self.areas and self._job(kind) == job:
+            self._settled[kind] = job
+            add = kind == self._adding
+            if failed:
+                self._tell(
+                    kind, self.tr("No map: {}.").format(self._arome_reason(result))
+                )
+                if self._layer(kind) is None:
+                    del self.areas[kind]
+            else:
+                # The hour as the table writes it: local to the point.
+                time = self.selected_time() or (
+                    job[1]
+                    .astimezone()
+                    .replace(tzinfo=None)
+                    .isoformat(timespec="minutes")
+                )
+                if kind == arome.KIND_WIND:
+                    self._show_wind(result, job[2], time, add)
+                else:
+                    self._show_grid(kind, result, job, time, add)
+            if add:
+                self._adding = ""
+        self._sync_maps()
 
     def _show_wind(self, result, height: int, time: str, add: bool) -> None:
         cells = arome.cells(
@@ -1200,9 +1148,7 @@ class WindPage(QWidget):
             # The arrows of the map are now these ones.
             self.grid = None
             note = self._sight_note(layer) if add else ""
-            self.arome_status_label.setText(
-                f"{self._run_text(result.run)} {note}".strip()
-            )
+            self._tell(arome.KIND_WIND, f"{self._run_text(result.run)} {note}".strip())
 
     def _show_grid(self, kind: str, result, job, time: str, add: bool) -> None:
         _kind, valid, _height, area = job
@@ -1217,12 +1163,13 @@ class WindPage(QWidget):
             weather_map.purge()
             weather_map.write_raster(path, values, result.geotransform)
         except (OSError, RuntimeError) as exc:  # RuntimeError: GDAL
-            self.arome_status_label.setText(self.tr("No map: {}.").format(exc))
+            self._tell(kind, self.tr("No map: {}.").format(exc))
             return
         layer = weather_map.show(kind, path, time, project=self.project(), add=add)
         if layer is None:
-            self.arome_status_label.setText(
-                self.tr("No map: {}.").format(self.tr("the raster cannot be read"))
+            self._tell(
+                kind,
+                self.tr("No map: {}.").format(self.tr("the raster cannot be read")),
             )
             return
         here = None
@@ -1230,9 +1177,7 @@ class WindPage(QWidget):
             here = arome.value_at(values, result.geotransform, *self.point())
         text = self._summary(kind, here, arome.value_range(values))
         note = self._sight_note(layer) if add else ""
-        self.arome_status_label.setText(
-            f"{text} {self._run_text(result.run)} {note}".strip()
-        )
+        self._tell(kind, f"{text} {self._run_text(result.run)} {note}".strip())
 
     def _run_text(self, run: datetime) -> str:
         return self.tr("AROME run of {}.").format(f"{run.astimezone():%d/%m %H:%M}")

@@ -261,7 +261,7 @@ Open-Meteo subscription.
 Optional. A free key of
 [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr) (the
 *AROME model* API, [how to get it](weather.md#arome-from-meteo-france)),
-professional use included. It gives the maps of the **AROME maps** block:
+professional use included. It gives the [maps](weather.md#the-maps) whose name ends with *AROME*:
 the wind on every cell of the model, and the
 [temperature, precipitation and visibility](weather.md#temperature-precipitation-and-visibility).
 The hourly forecast stays on Open-Meteo.

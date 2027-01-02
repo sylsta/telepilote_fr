@@ -800,7 +800,8 @@ class Studio:
         self.wait(lambda: not page.wind._busy, "forecast")
         if page.wind.forecast is None:
             self.note("no forecast")
-        if page.wind.make_forecast_map():
+        page.wind.choose_map("open-meteo")
+        if page.wind.make_map():
             self.wait(lambda: not page.wind._grid_busy, "wind map")
             self.frame(2500)
         self.window(page)

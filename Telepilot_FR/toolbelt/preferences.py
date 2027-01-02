@@ -53,6 +53,7 @@ KEY_WIND_HAS_KEY = f"{__slug__}/wind/has_key"
 KEY_AROME_HAS_KEY = f"{__slug__}/wind/has_meteofrance_key"
 KEY_MISSION = f"{__slug__}/mission"
 KEY_MISSION_FOLDED = f"{__slug__}/mission/folded"
+KEY_WEATHER_MAP = f"{__slug__}/weather/map"
 KEY_HIDDEN_ZONES = "telepilote_fr/zones/hidden"
 KEY_NARROW_TABS = f"{__slug__}/panel/tabs"
 KEY_MAP_LOCATION = f"{__slug__}/map/location"
@@ -268,6 +269,16 @@ def mission_folded() -> bool:
 
 def set_mission_folded(folded: bool) -> None:
     QgsSettings().setValue(KEY_MISSION_FOLDED, bool(folded))
+
+
+def weather_map() -> str:
+    """The map chosen last in the Weather section (gui/wind_page.py), "" if
+    none was."""
+    return QgsSettings().value(KEY_WEATHER_MAP, "", type=str)
+
+
+def set_weather_map(kind: str) -> None:
+    QgsSettings().setValue(KEY_WEATHER_MAP, kind)
 
 
 # ----------------------------------------------------------------------

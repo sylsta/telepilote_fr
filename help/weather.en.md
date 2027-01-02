@@ -1,12 +1,14 @@
 # Weather
 
-The **Weather** section of the [Mission](mission.md) tab has two blocks, one per
-source, independent of each other:
+The **Weather** section of the [Mission](mission.md) tab is a table, hour by hour,
+and maps around the point. There is **one hour for everything**: the one selected
+in the table is the one of the maps.
 
-| Block | Source | What it gives |
+| | Source | What it gives |
 | --- | --- | --- |
-| **Forecast at the point** | Open-Meteo (no key) | hour by hour at the take-off point: wind at 10, 80 and 120 m, gusts, direction, temperature, rain; wind arrows on the map |
-| **AROME maps** | Météo-France (free key) | maps of the model around the point: wind, temperature, precipitation, visibility |
+| **The table** | Open-Meteo (no key) | at the take-off point: wind at 10, 80 and 120 m, gusts, direction, temperature, rain |
+| **The maps** | Open-Meteo (no key) | wind arrows around the point |
+| | Météo-France, AROME model (free key) | wind, temperature, precipitation, visibility |
 
 The weather is the one of a point, written at the top of the section: the
 point chosen as the place, the first take-off point of the flight zone, or
@@ -17,7 +19,7 @@ the flight zones: one click hides them all. You can move it or rename it, the ne
 layers still go there. The layers of a project saved before this group stay
 where they are.
 
-## Forecast at the point (Open-Meteo)
+## The table (Open-Meteo)
 
 !!! warning "Free Open-Meteo service: non-commercial use only"
     The forecasts come from the Météo-France models (AROME, ARPEGE beyond
@@ -35,7 +37,7 @@ where they are.
     be quite different: **the anemometer on site prevails**, and the limit
     is the one of the drone's manual.
 
-### The table
+### Ask for the forecast
 
 1. Choose the [place](mission.md#choosing-the-place) at the top of the tab.
 2. Click **Refresh**. One request is sent to Open-Meteo: never on its own,
@@ -72,16 +74,23 @@ another place (farther than 10 km).
 
 [![The Weather section: the table hour by hour](img/screenshots/en/mission-weather-panel.png)](img/screenshots/en/mission-weather-panel.png)
 
-### Wind arrows
+## The maps
 
-Below the table, **Wind arrows** draws the wind around the point on the map:
+Below the table, one row: **Map**, the height for the wind, and **Show**.
 
-1. Select an **hour** in the table and
-   choose the **height** (10, 80 or 120 m; 120 m by default).
-2. Click **Show**. One request asks the forecast of a grid of 5 × 5
-   points, 1 km apart, around the point (more apart, up to 5 km, to cover
-   a large FlyPath mission around it). If the table is empty, or shows the
-   forecast of another place, it is filled first: the arrows need its hours.
+1. Select an **hour** in the table.
+2. Choose the **Map**: *Wind – Open-Meteo*, or one of AROME.
+3. Click **Show**. If the table is empty, or shows the forecast of another place,
+   it is filled first: the map needs its hours.
+
+Then select another hour, or another height: the map follows. The choice of the map
+is kept for the next time.
+
+### Wind of Open-Meteo
+
+One request asks the forecast of a grid of 5 × 5 points, 1 km apart, around the
+point (more apart, up to 5 km, to cover a large FlyPath mission around it), at 10,
+80 or 120 m (120 m by default).
 
 The arrows are put in a layer of the **Weather** group, *Wind – day hour – height*,
 in memory: it is gone when the project is closed. Each arrow points to
@@ -105,16 +114,10 @@ or a fresher forecast).
 
 ## AROME from Météo-France
 
-The **AROME maps** block shows the AROME model itself, asked to
-Météo-France. It needs a free key; without one, the block offers
-**Add a key…**, which opens the settings. It does not depend on the table of
-Open-Meteo:
-
-1. choose the **Map**: *Wind*, *Temperature*, *Precipitation* or
-   *Visibility* (and the height, for the wind);
-2. choose the **Hour**, among the next 48 (in the time of your computer);
-3. click **Show**. The map asked for replaces on screen the coloured map
-   shown before it, which stays in the project, unticked.
+The maps whose name ends with *AROME* show the AROME model itself, asked to
+Météo-France. They need a free key; without one, the row offers **Add a key…**,
+which opens the settings. The map asked for replaces on screen the coloured map
+shown before it, which stays in the project, unticked.
 
 For the wind:
 
@@ -122,20 +125,19 @@ For the wind:
   point, or more to cover a large FlyPath mission around it (beyond 200
   arrows, one cell out of two or more is drawn);
 * the heights of the model, **10, 20, 50 or 100 m** (100 m by default);
-* the layer of the arrows is the one of the first block: it shows those
+* the layer of the arrows is the one of Open-Meteo: it shows those
   asked last, and its name ends with *AROME*.
 
-The map shown **follows the place of the mission**: choose another point (on the
-map, by an [address](panel.md#go-to-a-place)…) or another flight zone, and it is
-asked again there. Not when the place is the *Map view*: click **Show** then.
-*Centre the map* moves the map, not the place of the mission: the status line says
+The maps shown **follow the place and the day of the mission**: choose another point
+(on the map, by an [address](panel.md#go-to-a-place)…) or another flight zone, and
+they are asked again there. Not when the place is the *Map view*: click **Show**
+then. *Centre the map* moves the map, not the place of the mission: the status line says
 so when the map asked is out of sight.
 
-Each hour and each height is asked when you choose it, as long as the layer
-is in the project (2 requests for the wind, 3 at 10 m with the gusts; those
+Each hour and each height is asked when you choose it, for the layers shown (2 requests for the wind, 3 at 10 m with the gusts; those
 already received are kept). The status line gives the run of the model (a new
 one every 3 hours, available a few hours later, up to 51 hours: the last
-hours of the list may be missing).
+days of the table have no AROME map).
 
 The data are under the
 [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/),
@@ -151,7 +153,7 @@ To get a key:
    generate another when it is refused.
 
 The model covers metropolitan France and its neighbours: overseas, the
-**Show** button of this block is greyed, and the first block stays
+**Show** is greyed for these maps, and the wind of Open-Meteo stays
 available.
 
 ## Temperature, precipitation and visibility
@@ -162,8 +164,8 @@ large FlyPath mission), below the wind arrows.
 
 | Map | What it shows | Colours |
 | --- | --- | --- |
-| Temperature | at 2 m, at the hour chosen | from blue to red, between the lowest and the highest of the map |
-| Precipitation | total of the hour ending at the hour chosen (rain and snow, mm) | very pale green up to 0.1 mm, then light blue to red, up to the highest of the map |
+| Temperature | at 2 m, at the hour selected | from blue to red, between the lowest and the highest of the map |
+| Precipitation | total of the hour ending at the hour selected (rain and snow, mm) | very pale green up to 0.1 mm, then light blue to red, up to the highest of the map |
 | Visibility | the lowest of that same hour | red up to 1 km, orange, yellow, grey up to 10 km, very pale green above |
 
 The legend of the temperature and the precipitation is **computed for each
@@ -176,8 +178,8 @@ status line gives the numbers: the value at the point and the extremes on the
 map (the model caps the visibility around 20 km). The opacity of the layer
 (60 %) is set in its properties, and yours is kept.
 
-The layer of the map **chosen in the list** follows the **Hour** of the
-block; the others keep the hour written in their name. Each map is one
+The map **shown** follows the hour of the table, with the wind arrows; those unticked
+keep the hour written in their name until you choose them again. Each map is one
 request per hour (those already received are kept).
 
 The grids are GeoTIFF files in the `weather` folder of the personal library:
@@ -199,6 +201,6 @@ never shown as a fresh one.
 
 Forecasts: Météo-France models, served by Open-Meteo.com under the
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence; the
-AROME maps with a key: Météo-France, Licence Ouverte 2.0. Each block credits its
-source. The section can be turned off in the settings: it then sends no
+AROME maps with a key: Météo-France, Licence Ouverte 2.0. The sources are credited below the
+maps. The section can be turned off in the settings: it then sends no
 request at all.

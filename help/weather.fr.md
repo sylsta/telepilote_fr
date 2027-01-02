@@ -1,12 +1,14 @@
 # Météo
 
-La section **Météo** de l'onglet [Mission](mission.md) a deux blocs, un par
-source, indépendants l'un de l'autre :
+La section **Météo** de l'onglet [Mission](mission.md) est un tableau, heure par
+heure, et des cartes autour du point. Il y a **une seule heure pour tout** : celle
+qui est sélectionnée dans le tableau est celle des cartes.
 
-| Bloc | Source | Ce qu'il donne |
+| | Source | Ce qu'il donne |
 | --- | --- | --- |
-| **Prévision au point** | Open-Meteo (sans clé) | heure par heure au point de décollage : vent à 10, 80 et 120 m, rafales, direction, température, pluie ; flèches du vent sur la carte |
-| **Cartes AROME** | Météo-France (clé gratuite) | cartes du modèle autour du point : vent, température, précipitations, visibilité |
+| **Le tableau** | Open-Meteo (sans clé) | au point de décollage : vent à 10, 80 et 120 m, rafales, direction, température, pluie |
+| **Les cartes** | Open-Meteo (sans clé) | flèches du vent autour du point |
+| | Météo-France, modèle AROME (clé gratuite) | vent, température, précipitations, visibilité |
 
 La météo est celle d'un point, écrit en haut de la section : le point choisi
 comme lieu, le premier point de décollage de la zone de vol, ou le centre de
@@ -17,7 +19,7 @@ couches, sous les zones de vol : un clic les masque toutes. Vous pouvez le dépl
 le renommer, les couches suivantes y vont quand même. Les couches d'un projet
 enregistré avant ce groupe restent où elles sont.
 
-## Prévision au point (Open-Meteo)
+## Le tableau (Open-Meteo)
 
 !!! warning "Service gratuit d'Open-Meteo : usage non commercial uniquement"
     Les prévisions viennent des modèles de Météo-France (AROME, ARPEGE
@@ -36,7 +38,7 @@ enregistré avant ce groupe restent où elles sont.
     entre des bâtiments, peut être bien différent : **l'anémomètre sur
     place fait foi**, et la limite est celle du manuel du drone.
 
-### Le tableau
+### Demander la prévision
 
 1. Choisissez le [lieu](mission.md#choisir-le-lieu) en haut de l'onglet.
 2. Cliquez sur **Actualiser**. Une requête est envoyée à Open-Meteo :
@@ -75,18 +77,24 @@ la prévision est celle d'un autre lieu (à plus de 10 km).
 
 [![La section Météo : le tableau heure par heure](img/screenshots/fr/mission-weather-panel.png)](img/screenshots/fr/mission-weather-panel.png)
 
-### Flèches du vent
+## Les cartes
 
-Sous le tableau, **Flèches du vent** dessine le vent autour du point sur la
-carte :
+Sous le tableau, une seule ligne : **Carte**, la hauteur pour le vent, et
+**Afficher**.
 
-1. Sélectionnez une **heure** dans le tableau et choisissez la **hauteur**
-   (10, 80 ou 120 m ; 120 m par défaut).
-2. Cliquez sur **Afficher**. Une seule requête demande la prévision
-   d'une grille de 5 × 5 points espacés de 1 km autour du point (plus
-   espacés, jusqu'à 5 km, pour couvrir une grande mission FlyPath autour
-   de lui). Si le tableau est vide, ou montre la prévision d'un autre lieu, il
-   est d'abord rempli : les flèches ont besoin de ses heures.
+1. Sélectionnez une **heure** dans le tableau.
+2. Choisissez la **Carte** : *Vent – Open-Meteo*, ou l'une de celles d'AROME.
+3. Cliquez sur **Afficher**. Si le tableau est vide, ou montre la prévision d'un
+   autre lieu, il est d'abord rempli : la carte a besoin de ses heures.
+
+Sélectionnez ensuite une autre heure, ou une autre hauteur : la carte suit. Le choix
+de la carte est gardé pour la fois suivante.
+
+### Vent d'Open-Meteo
+
+Une seule requête demande la prévision d'une grille de 5 × 5 points espacés de 1 km
+autour du point (plus espacés, jusqu'à 5 km, pour couvrir une grande mission FlyPath
+autour de lui), à 10, 80 ou 120 m (120 m par défaut).
 
 Les flèches sont placées dans une couche du groupe **Météo**, *Vent – jour heure –
 hauteur*, en mémoire : elle disparaît à la fermeture du projet. Chaque
@@ -110,17 +118,10 @@ aussitôt, sans nouvelle requête ; **Afficher** redemande la grille
 
 ## AROME par Météo-France
 
-Le bloc **Cartes AROME** montre le modèle AROME lui-même, demandé à
-Météo-France. Il lui faut une clé gratuite ; sans clé, le bloc propose
-**Ajouter une clé…**, qui ouvre les réglages. Il ne dépend pas du tableau
-d'Open-Meteo :
-
-1. choisissez la **Carte** : *Vent*, *Température*, *Précipitations* ou
-   *Visibilité* (et la hauteur, pour le vent) ;
-2. choisissez l'**Heure**, parmi les 48 à venir (à l'heure de votre
-   ordinateur) ;
-3. cliquez sur **Afficher**. La carte demandée remplace à l'écran la carte
-   colorée affichée avant elle, qui reste dans le projet, décochée.
+Les cartes dont le nom finit par *AROME* montrent le modèle AROME lui-même, demandé à
+Météo-France. Il leur faut une clé gratuite ; sans clé, la ligne propose
+**Ajouter une clé…**, qui ouvre les réglages. La carte demandée remplace à l'écran la
+carte colorée affichée avant elle, qui reste dans le projet, décochée.
 
 Pour le vent :
 
@@ -128,21 +129,21 @@ Pour le vent :
   du point, ou plus pour couvrir une grande mission FlyPath autour de lui
   (au-delà de 200 flèches, une maille sur deux ou plus est dessinée) ;
 * les hauteurs du modèle, **10, 20, 50 ou 100 m** (100 m par défaut) ;
-* la couche des flèches est la même que celle du premier bloc : elle montre
+* la couche des flèches est la même que celle d'Open-Meteo : elle montre
   les dernières demandées, et son nom finit par *AROME*.
 
-La carte affichée **suit le lieu de la mission** : choisissez un autre point (sur
-la carte, par une [adresse](panel.md#aller-a-un-lieu)…) ou une autre zone de vol, et
-elle est redemandée là-bas. Ce n'est pas le cas quand le lieu est la *Vue de la
-carte* : cliquez alors sur **Afficher**. *Centrer la carte* déplace la carte, pas le
+Les cartes affichées **suivent le lieu et le jour de la mission** : choisissez un
+autre point (sur la carte, par une [adresse](panel.md#aller-a-un-lieu)…) ou une autre
+zone de vol, et elles sont redemandées là-bas. Ce n'est pas le cas quand le lieu est
+la *Vue de la carte* : cliquez alors sur **Afficher**. *Centrer la carte* déplace la carte, pas le
 lieu de la mission : la ligne d'état prévient quand la carte demandée est hors de
 la vue.
 
-Chaque heure et chaque hauteur est demandée quand vous la choisissez, tant
-que la couche est dans le projet (2 requêtes pour le vent, 3 à 10 m avec les
+Chaque heure et chaque hauteur est demandée quand vous la choisissez, pour les
+couches affichées (2 requêtes pour le vent, 3 à 10 m avec les
 rafales ; celles déjà reçues sont gardées). La ligne d'état donne le passage
 du modèle (un nouveau toutes les 3 heures, disponible quelques heures après,
-jusqu'à 51 heures : les dernières heures de la liste peuvent manquer).
+jusqu'à 51 heures : les derniers jours du tableau n'ont pas de carte AROME).
 
 Les données sont sous
 [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/),
@@ -157,9 +158,8 @@ Pour obtenir une clé :
    (groupe **Météo**, *Cartes AROME*, **Clé d'API**). Une clé a une fin de
    validité : générez-en une autre quand elle est refusée.
 
-Le modèle couvre la France métropolitaine et ses voisins : outre-mer, le
-bouton **Afficher** de ce bloc est grisé, et le premier bloc reste
-disponible.
+Le modèle couvre la France métropolitaine et ses voisins : outre-mer, **Afficher**
+est grisé pour ces cartes, et le vent d'Open-Meteo reste disponible.
 
 ## Température, précipitations et visibilité
 
@@ -169,8 +169,8 @@ d'environ 1 km), ajoutées au projet sur **30 km de côté** autour du point
 
 | Carte | Ce qu'elle montre | Couleurs |
 | --- | --- | --- |
-| Température | à 2 m, à l'heure choisie | du bleu au rouge, entre le minimum et le maximum de la carte |
-| Précipitations | cumul de l'heure qui finit à l'heure choisie (pluie et neige, en mm) | vert très pâle jusqu'à 0,1 mm, puis du bleu clair au rouge, jusqu'au maximum de la carte |
+| Température | à 2 m, à l'heure sélectionnée | du bleu au rouge, entre le minimum et le maximum de la carte |
+| Précipitations | cumul de l'heure qui finit à l'heure sélectionnée (pluie et neige, en mm) | vert très pâle jusqu'à 0,1 mm, puis du bleu clair au rouge, jusqu'au maximum de la carte |
 | Visibilité | la plus faible de cette même heure | rouge jusqu'à 1 km, orange, jaune, gris jusqu'à 10 km, vert très pâle au-delà |
 
 La légende de la température et des précipitations est **recalculée sur chaque
@@ -184,8 +184,10 @@ extrêmes sur la carte (le modèle plafonne la visibilité vers 20 km).
 L'opacité de la couche (60 %) se règle dans ses propriétés, et vos réglages
 d'opacité sont conservés.
 
-La couche de la carte **choisie dans la liste** suit l'**Heure** du bloc ; les autres gardent l'heure écrite dans leur nom. Chaque
-carte est une requête par heure (celles déjà reçues sont gardées).
+La carte **affichée** suit l'heure du tableau, avec les flèches du vent ; celles qui
+sont décochées gardent l'heure écrite dans leur nom jusqu'à ce que vous les
+choisissiez de nouveau. Chaque carte est une requête par heure (celles déjà reçues
+sont gardées).
 
 Les grilles sont des fichiers GeoTIFF du dossier `weather` de la
 bibliothèque personnelle : un projet enregistré les retrouve. Ils sont
@@ -209,6 +211,6 @@ comme récente.
 
 Prévisions : modèles de Météo-France, diffusés par Open-Meteo.com sous la
 licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ; les
-cartes AROME avec une clé : Météo-France, Licence Ouverte 2.0. Chaque bloc
-crédite sa source. La section peut être désactivée dans les réglages : elle
+cartes AROME avec une clé : Météo-France, Licence Ouverte 2.0. Les sources
+sont citées sous les cartes. La section peut être désactivée dans les réglages : elle
 n'envoie alors plus aucune requête.

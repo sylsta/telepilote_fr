@@ -282,7 +282,7 @@ abonnement Open-Meteo.
 Facultative. Une clé gratuite de
 [portail-api.meteofrance.fr](https://portail-api.meteofrance.fr) (API
 *Modèle AROME*, [comment l'obtenir](weather.md#arome-par-meteo-france)), usage
-professionnel compris. Elle donne les cartes du bloc **Cartes AROME** : le
+professionnel compris. Elle donne les [cartes](weather.md#les-cartes) dont le nom finit par *AROME* : le
 vent sur chaque maille du modèle, et la
 [température, les précipitations et la visibilité](weather.md#temperature-precipitations-et-visibilite).
 La prévision heure par heure reste sur Open-Meteo.

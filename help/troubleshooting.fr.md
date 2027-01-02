@@ -78,27 +78,25 @@ Avec un drone DJI Enterprise en mode *System* (Matrice 4E…), FlyPath ne
 dessine que le point de décollage parmi les points de passage : le Profil lit
 alors le vol le long de la ligne du trajet.
 
-## Un bouton Afficher de la météo est grisé
+## Le bouton Afficher de la météo est grisé
 
-Sous le tableau, les **flèches du vent** utilisent les heures du tableau :
-cliquez d'abord sur **Actualiser**. Dans le bloc **Cartes AROME**, le point
-est peut-être hors de la zone du modèle (outre-mer). Les deux sont grisés
-pendant la demande d'une carte, et quand la section Météo est désactivée
-dans les réglages.
+Pour une carte dont le nom finit par *AROME*, le point est peut-être hors de la zone
+du modèle (outre-mer) : choisissez *Vent – Open-Meteo*. Le bouton est aussi grisé
+pendant la demande de la carte, et quand la section Météo est désactivée dans les
+réglages.
 
 ## Pas de carte AROME
 
-La ligne sous le bouton **Afficher** du bloc en donne la raison. *Météo-France refuse la clé* :
+La ligne sous les cartes en donne la raison. *Météo-France refuse la clé* :
 la clé a expiré, ou le compte n'est pas abonné à l'API **Modèle AROME**
 (générez la clé après l'abonnement). *Trop de requêtes* : attendez une
 minute. *AROME ne va pas jusqu'à cette heure* : choisissez une heure plus
-proche. Sans carte AROME, les flèches du vent d'Open-Meteo, sous le
-tableau, restent disponibles.
+proche. Sans carte AROME, *Vent – Open-Meteo* reste disponible.
 
-La liste *Vent / Température / Précipitations / Visibilité* n'apparaît
-qu'avec une [clé de Météo-France](weather.md#arome-par-meteo-france). Une
+Ces cartes demandent
+une [clé de Météo-France](weather.md#arome-par-meteo-france). Une
 couche de précipitations ou de visibilité qui semble vide est normale par
-beau temps : la ligne sous le bouton donne les chiffres.
+beau temps : la ligne sous les cartes donne les chiffres.
 
 ## Les démarches d'une zone n'ont pas d'échéance
 
