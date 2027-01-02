@@ -10,9 +10,7 @@
 ## From the QGIS plugin manager
 
 1. Open *Plugins > Manage and Install Plugins*.
-2. Télépilote FR is currently an **experimental** plugin: in the *Settings*
-   tab, tick *Show also experimental plugins*.
-3. In the *All* tab, search for **Télépilote FR** and click *Install Plugin*.
+2. In the *All* tab, search for **Télépilote FR** and click *Install Plugin*.
 
 ## From a zip file
 

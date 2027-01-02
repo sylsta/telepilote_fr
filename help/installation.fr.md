@@ -10,9 +10,7 @@
 ## Depuis le gestionnaire d'extensions de QGIS
 
 1. Ouvrez *Extensions > Installer/Gérer les extensions*.
-2. Télépilote FR est pour l'instant une extension **expérimentale** : dans
-   l'onglet *Paramètres*, cochez *Afficher les extensions expérimentales*.
-3. Dans l'onglet *Toutes*, cherchez **Télépilote FR** et cliquez sur
+2. Dans l'onglet *Toutes*, cherchez **Télépilote FR** et cliquez sur
    *Installer l'extension*.
 
 ## Depuis un fichier zip

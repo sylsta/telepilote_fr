@@ -9,7 +9,9 @@ when a step fails are in [PUBLISH.md](https://gitlab.huma-num.fr/sthery/telepilo
 - `X.Y.Z`, without a leading `v`: the tag must be exactly the `version=` of
   `metadata.txt`, or the packaging job stops.
 - `Z` for fixes only, `Y` for new features, `X` when settings, libraries or
-  saved projects of earlier versions would no longer be read.
+  saved projects of earlier versions would no longer be read. `1.0.0` is the
+  exception: it ends the trials of the 0.x versions with remote pilots, and
+  reads all they saved.
 - A tag that has been pushed is never moved nor reused: if something is
   wrong after the tag, fix it and release `X.Y.Z+1`.
 
