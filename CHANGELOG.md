@@ -22,6 +22,7 @@ Changed: the button and the menu entry of the panel bring it to the front; when 
 Changed: the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
 Changed: the PDF sheet ends with the author of the plugin and the address of its documentation
 Fixed: weather: QGIS could crash when the answer of Open-Meteo or of Météo-France arrived
+Fixed: weather: with an empty table, the wind arrows said that the hour selected was not in the forecast; the forecast is now asked first, and the arrows follow
 
 ## 0.4.1 - 2026-12-27
 

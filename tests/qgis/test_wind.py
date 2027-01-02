@@ -180,10 +180,12 @@ class GridService(FakeService):
     """The answer of one point, repeated for each point of a grid."""
 
     def __call__(self, url, done):
+        if self.answer is None:
+            return super().__call__(url, done)
         self.urls.append(url)
         count = url.split("latitude=")[1].split("&")[0].count(",") + 1
         answer = self.answer if count == 1 else [self.answer] * count
-        done(json.dumps(answer).encode(), "")
+        return done(json.dumps(answer).encode(), "")
 
 
 def test_wind_map(qgis_app, personal_root, project, canvas):
@@ -192,7 +194,6 @@ def test_wind_map(qgis_app, personal_root, project, canvas):
     service = GridService(_answer())
     page = WindPage(project=project, canvas=canvas, fetch=service)
     try:
-        assert not page.forecast_map_button.isEnabled()  # no forecast yet
         page.refresh()
         assert page.forecast_map_button.isEnabled()
         assert page.selected_time() == page.forecast.hours[0].time
@@ -317,6 +318,68 @@ def meteofrance_key(monkeypatch):
 def _meteo_page(project, canvas, service, **kwargs):
     kwargs.setdefault("fetch", FakeService(_answer()))
     return WindPage(project=project, canvas=canvas, arome_request=service, **kwargs)
+
+
+def test_wind_map_without_an_hour_in_the_table(
+    qgis_app, personal_root, project, canvas
+):
+    """The arrows asked while the table is empty, or for another place: the
+    forecast is asked first, and they follow."""
+    from Telepilot_FR.gui import wind_map
+
+    # The last forecast kept is over: no hour left to show.
+    past = _answer()
+    past["hourly"]["time"] = [f"2026-12-20T1{i}:00" for i in range(4)]
+    wind.save_last(personal_root, past, "2026-12-20T09:00:00+00:00")
+    service = GridService(_answer())
+    page = WindPage(project=project, canvas=canvas, fetch=service)
+    try:
+        assert page.forecast is not None and page.table.rowCount() == 0
+        assert "is over" in page.status_label.text()
+        page.forecast_map_button.click()
+        assert len(service.urls) == 2 and page.table.rowCount() == 4
+        layer = wind_map.find_layer(project)
+        assert layer.featureCount() == wind.GRID_SIZE**2
+        assert "Received" in page.status_label.text()
+        # The table is filled: the arrows alone.
+        page.forecast_map_button.click()
+        assert len(service.urls) == 3
+        # Another place: its forecast, then its arrows.
+        page.set_point(LON + 1, LAT)
+        page.forecast_map_button.click()
+        assert len(service.urls) == 5
+        # No network: said, and the button is there for another try.
+        page.show_forecast(None)
+        service.answer = None
+        page.forecast_map_button.click()
+        assert "Host not found" in page.status_label.text()
+        assert page.forecast_map_button.isEnabled()
+    finally:
+        destroy(page)
+
+
+def test_wind_map_while_the_forecast_comes(qgis_app, personal_root, project, canvas):
+    waiting = []
+    page = WindPage(
+        project=project, canvas=canvas, fetch=lambda url, done: waiting.append(done)
+    )
+    try:
+        page.refresh()
+        assert page.make_forecast_map() and len(waiting) == 1
+        assert not page.forecast_map_button.isEnabled()
+        assert not page.make_forecast_map()  # once is enough
+        waiting.pop()(json.dumps(_answer()).encode(), "")
+        assert len(waiting) == 1  # the grid, without another click
+        # Turned to AROME in the meantime: no arrows of Open-Meteo after all.
+        waiting.clear()
+        page._grid_busy = False
+        page.show_forecast(None)
+        page.make_forecast_map()
+        page._arrows_asked = "arome"
+        waiting.pop()(json.dumps(_answer()).encode(), "")
+        assert waiting == [] and page.forecast_map_button.isEnabled()
+    finally:
+        destroy(page)
 
 
 def test_arome_map(qgis_app, personal_root, project, canvas, meteofrance_key):

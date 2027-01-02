@@ -3013,11 +3013,6 @@ Cette version : modifiée le {} par {}.</translation>
         <translation>Hauteur du vent sur la carte</translation>
     </message>
     <message>
-        <location filename="../../gui/wind_page.py" line="213"/>
-        <source>Arrows of the wind on a grid of {0} × {0} points around the point, for the hour selected in the table (one request)</source>
-        <translation>Flèches du vent sur une grille de {0} × {0} points autour du point, pour l&apos;heure sélectionnée dans le tableau (une requête)</translation>
-    </message>
-    <message>
         <location filename="../../gui/wind_page.py" line="219"/>
         <source>Map</source>
         <translation>Carte</translation>
@@ -3291,6 +3286,16 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="248"/>
         <source>Forecast at the place, hour by hour; maps of the wind, the temperature and the rain.</source>
         <translation>Prévision sur le lieu, heure par heure ; cartes du vent, de la température et de la pluie.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="371"/>
+        <source>Arrows of the wind on a grid of {0} × {0} points around the point, for the hour selected in the table (one request, and one more for the table when it is empty or for another place)</source>
+        <translation>Flèches du vent sur une grille de {0} × {0} points autour du point, pour l&apos;heure sélectionnée dans le tableau (une requête, et une de plus pour le tableau s&apos;il est vide ou d&apos;un autre lieu)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="622"/>
+        <source>The last forecast received is over: click Refresh for a new one.</source>
+        <translation>La dernière prévision reçue est passée : cliquer sur Actualiser pour en avoir une nouvelle.</translation>
     </message>
 </context>
 <context>

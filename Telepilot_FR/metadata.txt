@@ -136,6 +136,7 @@ changelog=
         - the PDF sheet ends with the author of the plugin and the address of its documentation
         Fixed:
         - weather: QGIS could crash when the answer of Open-Meteo or of Météo-France arrived
+        - weather: with an empty table, the wind arrows said that the hour selected was not in the forecast; the forecast is now asked first, and the arrows follow
     0.4.1 (2026-12-27)
         Changed:
         - checks: a drone without a class mark lighter than 250 g is in the A1 subcategory, no longer in A3

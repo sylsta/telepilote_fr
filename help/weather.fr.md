@@ -73,7 +73,8 @@ carte :
 2. Cliquez sur **Afficher**. Une seule requête demande la prévision
    d'une grille de 5 × 5 points espacés de 1 km autour du point (plus
    espacés, jusqu'à 5 km, pour couvrir une grande mission FlyPath autour
-   de lui).
+   de lui). Si le tableau est vide, ou montre la prévision d'un autre lieu, il
+   est d'abord rempli : les flèches ont besoin de ses heures.
 
 Les flèches sont placées dans une couche du groupe **Météo**, *Vent – jour heure –
 hauteur*, en mémoire : elle disparaît à la fermeture du projet. Chaque

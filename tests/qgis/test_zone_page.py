@@ -295,7 +295,8 @@ def test_forecast_of_another_place_is_said(mission):
 
     page, _runner, _service = mission
     page.picker.set_point(LON, LAT)
-    page.wind.show_forecast(wind.Forecast(LAT, LON, 27.0, "Europe/Paris", []))
+    hours = [wind.Hour("2099-01-01T12:00", {10: 5.0})]  # one to come
+    page.wind.show_forecast(wind.Forecast(LAT, LON, 27.0, "Europe/Paris", hours))
     assert "another place" not in page.wind.status_label.text()
     page.picker.set_point(2.35, 48.85)
     assert "Forecast of another place" in page.wind.status_label.text()
