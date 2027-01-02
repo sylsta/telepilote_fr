@@ -19,18 +19,17 @@ Changed: list of all the missions: a column gives the place, and the filter look
 Changed: the texts agree with the numbers: "1 flight", "2 flights", no longer "flight(s)"
 Changed: Flight zones tab: the three "Edit" buttons no longer have the same name
 
-## 0.5.0 - 2027-01-01
+## 0.5.0 - 2027-01-02
 
-Added: plugin menu: the layers of the catalogue by theme: a tick adds the layer to the project at once, no tick removes it, and it can be put back as it was
-Added: an icon for each theme of the layers, in the tab and in the menu, and for each section of the Mission and Team tabs
-Added: an icon for each tab of the panel; when it is too narrow, arrows scroll the tabs, or they show less: the names alone, the icons alone, or the icons with the name of the open tab (settings, Panel)
-Added: plugin menu: new mission, open a mission (to come, to debrief), new flight zone, record a flight; each one can be given a keyboard shortcut
+Added: plugin menu: start or open a mission, draw a flight zone, record a flight, without looking for the tab; each entry can be given a keyboard shortcut
+Added: plugin menu, Layers: the layers by theme; ticking one adds it to the project, unticking it removes it, and it can be put back as it was
 Added: the arrow of the toolbar button opens the missions
 Added: right click on the map: check this point, weather forecast here, prepare a mission on the flight zone under the click
 Added: right click on a layer of polygons or points: new flight zone from this layer
-Changed: the PDF sheet ends with the author of the plugin and the address of its documentation, with their links
+Added: icons for the themes of the layers, the tabs of the panel and the sections of Mission and Team; in a narrow panel, arrows scroll the tabs, or the tabs show less (settings, Panel)
 Changed: the button and the menu entry of the panel bring it to the front; when it was behind the one of FlyPath, they closed it
 Changed: the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
+Changed: the PDF sheet ends with the author of the plugin and the address of its documentation
 
 ## 0.4.1 - 2026-12-27
 
