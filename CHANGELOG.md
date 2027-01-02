@@ -10,7 +10,7 @@ the three files disagree on the version.
 
 <!-- --8<-- [start:changes] -->
 
-## 0.6.0 - 2027-01-01
+## 1.1.0 - 2027-01-05
 
 Added: Go to a place: an address, a place name, coordinates or the link of a map, from the plugin menu, for a take-off point and for a new flight zone; an empty project opens on the default base map
 Added: To do list: procedures to ask, missions to check or to debrief, certificates and papers soon out of date, by urgency; a button of the panel counts the pressing ones, a click opens each of them
@@ -29,9 +29,8 @@ Changed: Flight zones tab: the three "Edit" buttons no longer have the same name
 Changed: weather: one hour for everything, the one selected in the table, and one row for all the maps (wind, temperature, rain, visibility); the table shows more hours
 Changed: weather: the AROME maps shown follow the hour, the place and the day of the mission; they stayed at the former place
 Fixed: weather: without a place chosen, the forecast and the maps stayed at the first centre of the map
-Fixed: weather: with an empty table, the wind arrows said that the hour selected was not in the forecast; the forecast is now asked first, and the arrows follow
 
-## 0.5.0 - 2027-01-02
+## 1.0.0 - 2027-01-04
 
 Added: plugin menu: start or open a mission, draw a flight zone, record a flight, without looking for the tab; each entry can be given a keyboard shortcut
 Added: plugin menu, Layers: the layers by theme; ticking one adds it to the project, unticking it removes it, and it can be put back as it was
@@ -39,10 +38,12 @@ Added: the arrow of the toolbar button opens the missions
 Added: right click on the map: check this point, weather forecast here, prepare a mission on the flight zone under the click
 Added: right click on a layer of polygons or points: new flight zone from this layer
 Added: icons for the themes of the layers, the tabs of the panel and the sections of Mission and Team; in a narrow panel, arrows scroll the tabs, or the tabs show less (settings, Panel)
+Changed: after the trials of remote pilots, the plugin is no longer experimental: it is found without ticking "Show also experimental plugins"
 Changed: the button and the menu entry of the panel bring it to the front; when it was behind the one of FlyPath, they closed it
 Changed: the toolbar button is in a "Drones" toolbar, shared with FlyPath Plus and FlyPath
 Changed: the PDF sheet ends with the author of the plugin and the address of its documentation
 Fixed: weather: QGIS could crash when the answer of Open-Meteo or of Météo-France arrived
+Fixed: weather: with an empty table, the wind arrows said that the hour selected was not in the forecast; the forecast is now asked first, and the arrows follow
 
 ## 0.4.1 - 2026-12-27
 
