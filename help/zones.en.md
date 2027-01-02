@@ -50,12 +50,12 @@ the mark of the last checks. *Point only* marks a zone without outline;
 team zones show a small badge. Filter them by name, description or notes;
 double click (or **Edit the form…**) to edit the form.
 
-Under the list, the zone selected: its description, its area (ha) and the
-length of its outline, its height limit, its category, its last checks,
-its flights and hours from the [flight log](flights.md), the days planned
-for its next flights and its procedures with their deadlines (see
-[below](#procedures-and-deadlines)), and its
-[third-party exclusion](#third-party-exclusion) with what crosses it.
+Under the list, the zone selected: its description, then its
+[procedures](#procedures-and-deadlines) **still open**, in orange when they cannot
+wait, and its [third-party exclusion](#third-party-exclusion) with what crosses it.
+Then come its area (ha), the length of its outline, its height limit and its category,
+the days planned for its next flights, its last checks, and its flights and hours from
+the [flight log](flights.md).
 **Procedures…**, next to **Edit the form…**, opens the procedures.
 
 Below, **Missions** lists those prepared for this zone (or one of its take-off

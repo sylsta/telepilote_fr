@@ -53,7 +53,7 @@ importé) et le soleil peuvent être vérifiés.
 ## Les zones UAS sont « ? » dans les vérifications
 
 Aucun jeu de données du SIA n'a été importé, ou son cycle est périmé :
-importez le fichier en vigueur dans l'onglet
+cliquez sur **Importer…** dans cet encadré, ou passez par l'onglet
 [Couches](layers.md#zones-geographiques-uas-du-sia).
 
 ## Les contacts sont vides

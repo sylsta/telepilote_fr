@@ -119,3 +119,40 @@ def test_announce_new_team_library(
     plugin.unload()
     # A timer firing after unload does nothing.
     plugin._announce_libraries()
+
+
+def test_the_introductions_can_be_hidden(iface, personal_root):
+    """Those of the tabs and sections, but not the texts that warn."""
+    plugin = TelepiloteFrPlugin(iface)
+    plugin.initGui()
+    pages = (
+        plugin.zone_page,
+        plugin.zones_page,
+        plugin.drones_tab,
+        plugin.zone_page.wind,
+    )
+    page = SettingsPage()
+    try:
+        assert page.intros_check.isChecked()
+        assert not any(p.intro_label.isHidden() for p in pages)
+        page.intros_check.setChecked(False)
+        page.apply()
+        plugin._settings_applied()
+        assert all(p.intro_label.isHidden() for p in pages)
+        assert not plugin.zone_page.checks.caveat_label.isHidden()
+        assert not plugin.zone_page.profile.caveat_label.isHidden()
+        # The choices folded then shown again: still hidden.
+        plugin.zone_page.set_folded(True)
+        plugin.zone_page.set_folded(False)
+        assert plugin.zone_page.intro_label.isHidden()
+        # And at the next start.
+        plugin.unload()
+        plugin.initGui()
+        assert plugin.zones_page.intro_label.isHidden()
+        preferences.set_show_intros(True)
+        plugin._settings_applied()
+        assert not plugin.zones_page.intro_label.isHidden()
+    finally:
+        preferences.set_show_intros(True)
+        plugin.unload()
+        destroy(page)

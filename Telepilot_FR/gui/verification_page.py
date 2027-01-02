@@ -47,7 +47,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 from qgis.core import QgsApplication, QgsBlockingNetworkRequest, QgsTask
-from qgis.PyQt.QtCore import QCoreApplication, Qt, QUrl, pyqtSignal
+from qgis.PyQt.QtCore import QCoreApplication, Qt, QTimer, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QColor, QDesktopServices
 from qgis.PyQt.QtNetwork import QNetworkRequest
 from qgis.PyQt.QtWidgets import (
@@ -101,7 +101,21 @@ class CheckCard(QFrame):
     :ivar details: ``[(text, link), ...]``, as shown.
     """
 
-    def __init__(self, check, status, mark, title, summary, details, source, colour):
+    def __init__(
+        self,
+        check,
+        status,
+        mark,
+        title,
+        summary,
+        details,
+        source,
+        colour,
+        action=None,
+    ):
+        """
+        :param action: ``(text, callback)`` of a button at the end, or None.
+        """
         super().__init__()
         self.check = check
         self.status = status
@@ -138,6 +152,15 @@ class CheckCard(QFrame):
             label.setToolTip(style.tooltip(tip or text))
             layout.addWidget(label)
             self.detail_labels.append(label)
+        self.action_button = None
+        if action is not None:
+            text, callback = action
+            self.action_button = QPushButton(text)
+            self.action_button.clicked.connect(lambda: callback())
+            row = QHBoxLayout()
+            row.addWidget(self.action_button)
+            row.addStretch(1)
+            layout.addLayout(row)
 
 
 def json_get(url: str) -> bytes:
@@ -254,6 +277,8 @@ class VerificationPage(QWidget):
     checksDone = pyqtSignal(object)  # noqa: N815
     #: The PDF sheet of the checks shown was written: its path.
     sheetSaved = pyqtSignal(str)  # noqa: N815
+    #: "Import…" clicked on the card of the UAS zones.
+    siaImportRequested = pyqtSignal()  # noqa: N815
     #: What :meth:`flight_state` says may have changed.
     stateChanged = pyqtSignal()  # noqa: N815
 
@@ -359,6 +384,7 @@ class VerificationPage(QWidget):
             self.tr(
                 "The regulations in force and the decision stay with the remote pilot."
             ),
+            warning=True,
         )
         self.check_button = QPushButton(self.tr("Check"))
         self.summary_label = QLabel()
@@ -745,6 +771,11 @@ class VerificationPage(QWidget):
                 )
             )
             return
+        self._announce(report)
+
+    def _announce(self, report) -> None:
+        """Tell the result, kept with the mission and the flight zone."""
+        zone = self._zone
         if zone is not None:
             found = zone_plan.found_procedures(
                 procedures.procedures(report, self.drone())
@@ -798,6 +829,7 @@ class VerificationPage(QWidget):
                 details,
                 self.source_text(result),
                 None if sun else self._colour(status),
+                self._card_action(result, report),
             )
             # Before the stretch that keeps the cards at the top.
             self.cards_layout.insertWidget(len(self.cards), card)
@@ -819,6 +851,34 @@ class VerificationPage(QWidget):
             ).format((self._checked_at or datetime.now()).strftime("%H:%M"))
         )
         self._show_stale()
+
+    def _card_action(self, result, report):
+        """The button of a card: to import the UAS zones, none or too old."""
+        if result.check != verification.SIA or (
+            report.sia_cycle is not None and report.sia_status != sia.OUTDATED
+        ):
+            return None
+        # Once the click is over: the cards are made again after the import.
+        return (
+            self.tr("Import…"),
+            lambda: QTimer.singleShot(0, self.siaImportRequested.emit),
+        )
+
+    def refresh_sia(self) -> None:
+        """UAS zones were imported: read again in the checks shown, without
+        asking the services."""
+        if self.report is None or self._busy:
+            return
+        report = verification.with_day(
+            # As if none had been read: the same cycle may be imported again.
+            replace(self.report, sia_cycle=None),
+            sia_files.sia_folder(),
+            self.report.day,
+        )
+        self.last_sheet = ""  # the sheet saved does not have them
+        self.show_report(report)
+        if not report.unanswered:
+            self._announce(report)
 
     def show_procedures(self, report: verification.Report) -> None:
         """The procedures to plan, after the checks (the drone chosen
@@ -1086,9 +1146,16 @@ class VerificationPage(QWidget):
         if report.sia_cycle is None:
             return (
                 self.tr(
-                    "No UAS zones of the SIA imported: import them in the Layers tab."
+                    "No UAS zones of the SIA imported on this computer: download them "
+                    "(free), then import the file."
                 ),
-                [],
+                [
+                    (
+                        self.tr("Page of the SIA to download them"),
+                        sia_files.SIA_DOWNLOAD_URL,
+                        "",
+                    )
+                ],
             )
         cycle = messages.day_text(report.sia_cycle)
         prefix = ""

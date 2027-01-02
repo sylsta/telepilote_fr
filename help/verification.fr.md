@@ -70,7 +70,7 @@ les vérifications le jour du vol.
 
 | Vérification | Source | Ce qui est cherché |
 | --- | --- | --- |
-| Zones UAS (SIA) | le jeu de données importé dans l'onglet [Couches](layers.md#zones-geographiques-uas-du-sia), cycle en vigueur le jour choisi | les zones dont le contour horizontal contient le point, avec leur restriction, leurs limites verticales et le site de leur autorité ; un cycle périmé est signalé, et l'absence de zone y est « à lire », pas « rien trouvé » |
+| Zones UAS (SIA) | le jeu de données importé dans l'onglet [Couches](layers.md#zones-geographiques-uas-du-sia), cycle en vigueur le jour choisi | les zones dont le contour horizontal contient le point, avec leur restriction, leurs limites verticales et le site de leur autorité ; un cycle périmé est signalé, et l'absence de zone y est « à lire », pas « rien trouvé » ; sans jeu importé, ou s'il est périmé, **Importer…** est proposé sur place |
 | Restrictions drones | WFS de la Géoplateforme, `carte_restriction_drones_lf` (DGAC) | la restriction qui contient le point : vol interdit, ou la hauteur maximale lue dans son texte (`limite`), et sa remarque ; près d'un aérodrome, la remarque donne son altitude de référence, d'où se compte la hauteur (pas depuis le sol) |
 | ZICAD | WFS de la Géoplateforme (SGDSN) | une zone où la captation de données depuis un aéronef est interdite sans dérogation, même là où le vol est permis |
 | Espaces protégés | WFS de la Géoplateforme, les neuf types d'objets PatriNat de l'onglet [Couches](layers.md#espaces-proteges-patrinat-geoplateforme-wfs) | les espaces protégés qui contiennent le point, avec leur fiche INPN, où sont leurs règles |

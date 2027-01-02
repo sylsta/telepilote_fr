@@ -53,13 +53,12 @@ une zone sans contour ; les zones d'équipe portent un petit badge.
 Filtrez-les par nom, description ou notes ; double-clic (ou
 **Modifier la fiche…**) pour modifier la fiche.
 
-Sous la liste, la zone sélectionnée : sa description, sa surface (ha) et
-la longueur de son contour, sa hauteur maximale, sa catégorie, ses
-dernières vérifications, ses vols et heures d'après le
-[carnet de vol](flights.md), les jours prévus pour ses prochains vols,
-ses démarches avec leurs échéances (voir
-[plus bas](#demarches-et-echeances)), et son
-[exclusion des tiers](#exclusion-des-tiers) avec ce qui la traverse.
+Sous la liste, la zone sélectionnée : sa description, puis ses
+[démarches](#demarches-et-echeances) **en attente**, en orange quand elles ne peuvent
+pas attendre, et son [exclusion des tiers](#exclusion-des-tiers) avec ce qui la
+traverse. Viennent ensuite sa surface (ha), la longueur de son contour, sa hauteur
+maximale et sa catégorie, les jours prévus pour ses prochains vols, ses dernières
+vérifications, et ses vols et heures d'après le [carnet de vol](flights.md).
 **Démarches…**, à côté de **Modifier la fiche…**, ouvre les démarches.
 
 Plus bas, **Missions** liste celles préparées pour cette zone (ou un de ses

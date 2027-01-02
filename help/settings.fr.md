@@ -189,6 +189,10 @@ qu'il fait sinon :
 
 Un onglet sans son nom le dit quand la souris passe dessus.
 
+**Afficher les textes d'introduction des onglets** : décochez la case pour gagner une
+ou deux lignes dans chaque onglet et chaque section. Les textes qui avertissent, comme
+« Rien trouvé ne veut jamais dire autorisé », restent toujours affichés.
+
 ## Couches des zones et du carnet de vol
 
 Les couches des [zones de vol](zones.md#le-fichier-des-couches) et du

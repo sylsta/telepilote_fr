@@ -732,6 +732,7 @@ class ProfilePage(QWidget):
                 "Look at the place before flying."
             ),
             self.tr("The data have an accuracy of a few metres."),
+            warning=True,
         )
         self.flight_combo = QComboBox()
         self.flight_combo.setToolTip(self.tr("Flight of the FlyPath mission"))

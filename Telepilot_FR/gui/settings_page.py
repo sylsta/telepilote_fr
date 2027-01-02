@@ -251,9 +251,20 @@ class SettingsPage(QgsOptionsPageWidget):
                 "name. A tab without its name says it when the mouse is over it."
             )
         )
+        self.intros_check = QCheckBox(
+            self.tr("Show the short texts at the top of the tabs")
+        )
+        intros_help = style.WrappedHelpLabel(
+            self.tr(
+                "They say what each tab and section is for. Those that warn are "
+                "always shown."
+            )
+        )
         panel_layout = QVBoxLayout(panel_box)
         panel_layout.addLayout(panel_form)
         panel_layout.addWidget(panel_help)
+        panel_layout.addWidget(self.intros_check)
+        panel_layout.addWidget(intros_help)
 
         # --- Offline areas -------------------------------------------
         # Thresholds of the download of an offline area (Layers tab):
@@ -946,6 +957,7 @@ class SettingsPage(QgsOptionsPageWidget):
         warn, limit = preferences.download_thresholds()
         self.download_warn_spin.setValue(warn // 2**20)
         self.download_max_spin.setValue(limit // 2**20)
+        self.intros_check.setChecked(preferences.show_intros())
         self.narrow_tabs_combo.setCurrentIndex(
             self.narrow_tabs_combo.findData(preferences.narrow_tabs())
         )
@@ -1003,6 +1015,7 @@ class SettingsPage(QgsOptionsPageWidget):
             self.download_warn_spin.value(), self.download_max_spin.value()
         )
         preferences.set_narrow_tabs(self.narrow_tabs_combo.currentData())
+        preferences.set_show_intros(self.intros_check.isChecked())
         preferences.set_map_location(self.map_location_combo.currentData())
         preferences.set_wind_enabled(self.wind_check.isChecked())
         preferences.set_wind_limit_kmh(self.wind_limit_spin.value())

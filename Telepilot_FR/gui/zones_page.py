@@ -474,6 +474,11 @@ class ZonesPage(QWidget):
         self.exclusion_label = QLabel()
         self.exclusion_label.setWordWrap(True)
         self.exclusion_label.setTextFormat(qenum(Qt, "TextFormat.PlainText"))
+        # The procedures too: those still open must be seen, not read among the
+        # size and the flights of the zone.
+        self.procedures_label = QLabel()
+        self.procedures_label.setWordWrap(True)
+        self.procedures_label.setTextFormat(qenum(Qt, "TextFormat.RichText"))
         self.exclusion_row = QWidget()
         row = QHBoxLayout(self.exclusion_row)
         row.setContentsMargins(0, 0, 0, 0)
@@ -523,6 +528,7 @@ class ZonesPage(QWidget):
         layout.addWidget(self.tree, 1)
         layout.addWidget(self.empty_label)
         layout.addWidget(self.description_label)
+        layout.addWidget(self.procedures_label)
         layout.addWidget(self.exclusion_row)
         layout.addWidget(self.details_label)
         layout.addWidget(self.missions_label)
@@ -693,27 +699,29 @@ class ZonesPage(QWidget):
         return " · ".join(parts)
 
     def details(self, zone: FlightZone) -> str:
-        """The details shown under the description and the third-party
-        exclusion."""
-        lines = []
+        """The details shown under the procedures and the third-party exclusion:
+        the zone itself on one line, then what happens there."""
         area, perimeter = zone.area_ha(), zone.perimeter_m()
-        if area is not None:
-            lines.append(
-                self.tr("Outline: {:.1f} ha, {:.2f} km around").format(
-                    messages.number(area), messages.number(perimeter / 1000)
-                )
+        shape = [
+            self.tr("{:.1f} ha, {:.2f} km around").format(
+                messages.number(area), messages.number(perimeter / 1000)
             )
-        else:
-            lines.append(self.tr("No outline"))
-        lines.append(
-            self.tr("Height limit: {:.0f} m").format(zone.max_height_m)
+            if area is not None
+            else self.tr("No outline"),
+            self.tr("{:.0f} m at most").format(zone.max_height_m)
             if zone.max_height_m
-            else self.tr("No height limit set")
-        )
+            else self.tr("no height limit"),
+        ]
         if zone.category:
+            shape.append(messages.category_label(zone.category))
+        lines = [" · ".join(shape)]
+        first, last = zone_plan.planned_days(zone)
+        if first is not None:
             lines.append(
-                self.tr("Planned category: {}").format(
-                    messages.category_label(zone.category)
+                self.tr("Flights planned on {}").format(messages.day_text(first))
+                if last == first
+                else self.tr("Flights planned from {} to {}").format(
+                    messages.day_text(first), messages.day_text(last)
                 )
             )
         checks = zone.last_checks
@@ -729,21 +737,35 @@ class ZonesPage(QWidget):
             lines.append(
                 self.tr("Flight log: {}").format(messages.flights_text(totals))
             )
-        first, last = zone_plan.planned_days(zone)
-        if first is not None:
-            lines.append(
-                self.tr("Flights planned on {}").format(messages.day_text(first))
-                if last == first
-                else self.tr("Flights planned from {} to {}").format(
-                    messages.day_text(first), messages.day_text(last)
-                )
-            )
-        today = self._today()
-        for step in zone_plan.steps(zone, today):
-            lines.append(messages.plan_line(step, today))
         if zone.notes:
             lines.append(zone.notes)
         return "\n".join(lines)
+
+    def procedures_text(self, zone: FlightZone) -> str:
+        """The procedures still open, one a line under their title, those that
+        cannot wait in the warning colour; those finished are only counted. HTML,
+        "" for a zone without any."""
+        today = self._today()
+        steps = zone_plan.steps(zone, today)
+        open_steps = [step for step in steps if step.state != zone_plan.DONE]
+        finished = len(steps) - len(open_steps)
+        done = self.tr("✓ finished: {}").format(finished)
+        if not open_steps:
+            return (
+                html.escape(messages.labelled(self.tr("Procedures"), done))
+                if steps
+                else ""
+            )
+        lines = [f"<b>{html.escape(self.tr('Procedures still open:'))}</b>"]
+        colour = style.css(style.warning_color(self))
+        for step in open_steps:
+            line = html.escape(messages.plan_line(step, today))
+            if step.state in (zone_plan.LATE, zone_plan.ENDS, zone_plan.DUE):
+                line = f'<span style="color: {colour};">{line}</span>'
+            lines.append(line)
+        if finished:
+            lines.append(html.escape(done))
+        return "<br>".join(lines)
 
     def exclusion_text(self, zone: FlightZone) -> tuple[str, bool]:
         """The line of the third-party exclusion, and whether something was
@@ -873,6 +895,9 @@ class ZonesPage(QWidget):
         self.description_label.setVisible(bool(description))
         self.details_label.setText(self.details(zone) if zone else "")
         self.exclusion_row.setVisible(zone is not None)
+        procedures = self.procedures_text(zone) if zone else ""
+        self.procedures_label.setText(procedures)
+        self.procedures_label.setVisible(bool(procedures))
         self.show_missions()
         self.show_annotations()
         if zone is None:

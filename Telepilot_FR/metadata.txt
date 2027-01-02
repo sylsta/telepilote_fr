@@ -132,7 +132,10 @@ changelog=
         - Weather: the table opens on the day of the mission, up to 4 days ahead, with the hours the forecast favours: by day, without rain, wind under your limit
         - the icon of the plugin in the title bar of the panel
         - Layers tab: a filter finds a layer by its name, its theme or what it shows
+        - checks: the UAS zones of the SIA, missing or outdated, are imported from their card, and the checks shown have them at once
+        - settings, Panel: the short texts at the top of the tabs can be hidden
         Changed:
+        - Flight zones tab: the procedures still open stand out, the late ones in colour; the size, height and category are on one line
         - list of all the missions: a column gives the place, and the filter looks there too
         - the texts agree with the numbers: "1 flight", "2 flights", no longer "flight(s)"
         - Flight zones tab: the three "Edit" buttons no longer have the same name

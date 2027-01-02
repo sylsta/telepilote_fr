@@ -397,8 +397,19 @@ def test_procedures_and_their_deadlines(qgis_app, personal_root, project):
         assert zone.planned_from == "2027-03-10"
         details = page.details_label.text()
         assert "Flights planned from 2027-03-10 to 2027-03-12" in details
-        assert "ZICAD derogation (Prison): ✕ late: by 2027-01-09" in details
-        assert "Declaration to the prefect: not yet: from" in details
+        assert "ZICAD" not in details
+        # Those still open have their own lines, the late ones in colour.
+        text = page.procedures_label.text()
+        late, waiting = text.split("<br>")[1:]
+        assert "ZICAD derogation (Prison): ✕ late: by 2027-01-09" in late
+        assert late.startswith("<span") and not waiting.startswith("<span")
+        assert "Declaration to the prefect: not yet: from" in waiting
+        over = zone.copy()
+        for procedure in over.procedures:
+            procedure.status = zones.OBTAINED
+        assert page.procedures_text(over) == "Procedures: ✓ finished: 2"
+        over.procedures = []
+        assert page.procedures_text(over) == ""
         item = page.tree.topLevelItem(0)
         assert "✕ procedure" in item.data(0, SUBTITLE_ROLE)
     finally:

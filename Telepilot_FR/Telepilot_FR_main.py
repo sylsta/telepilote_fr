@@ -247,6 +247,12 @@ class TelepiloteFrPlugin:
         self.zone_page.checks.zoneChecked.connect(self.zones_page.record_checks)
         # What crosses its third-party exclusion, searched by "Check everything".
         self.zone_page.crossingFound.connect(self.zones_page.record_crossing)
+        # The UAS zones imported from the checks that miss them, or from the
+        # Layers tab: read again in the checks shown.
+        self.zone_page.checks.siaImportRequested.connect(
+            lambda: self.layers_page.import_sia()
+        )
+        self.layers_page.siaImported.connect(self.zone_page.checks.refresh_sia)
         # The flight zones offered as places of the mission, and "Use" of the
         # Flight zones tab.
         self.zones_page.zonesChanged.connect(self._zones_changed)
@@ -701,6 +707,9 @@ class TelepiloteFrPlugin:
         """
         if self.dock is not None:
             self.dock.tabs.apply_preferences()
+            style.apply_intros(self.dock)
+            # Folded, the Mission tab hides its own anyway.
+            self.zone_page.set_folded(self.zone_page.is_folded())
         events().librariesChanged.emit()
 
     def show_drones(self, drone_id: str | None = None) -> None:

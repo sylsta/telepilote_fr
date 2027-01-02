@@ -164,7 +164,7 @@ def test_check_at_the_map_centre(qgis_app, personal_root, project, canvas):
         assert by_check["restrictions"].details == []
         # No SIA data imported: unknown, with the way to get them.
         assert by_check["sia"].title_label.text().startswith("?")
-        assert "Layers" in by_check["sia"].summary_label.text()
+        assert "import the file" in by_check["sia"].summary_label.text()
         # The INPN page of the park, opened on a double click.
         text, link = by_check["protected"].details[0]
         assert "Cévennes" in text
@@ -609,3 +609,50 @@ def test_pdf_that_cannot_be_written_is_an_error(tmp_path):
     (target / "x").touch()
     with pytest.raises(OSError):
         check_sheet.write_pdf(target, "<p>two</p>")
+
+
+def test_import_the_uas_zones_from_their_card(
+    qgis_app, personal_root, project, canvas, tmp_path
+):
+    """Missing or of a past cycle: a button on the card; once imported, the
+    checks shown have them, without asking the services again."""
+    import json
+
+    from qgis.PyQt.QtCore import QCoreApplication
+    from sia_data import raw_dataset
+
+    from Telepilot_FR.gui import sia_files
+
+    runner = SyncRunner()
+    page = VerificationPage(project=project, canvas=canvas, runner=runner)
+    asked, told = [], []
+    page.siaImportRequested.connect(lambda: asked.append(True))
+    page.checksDone.connect(told.append)
+    try:
+        page.refresh_sia()  # nothing checked yet
+        assert told == []
+        page.check()
+        card = _cards(page)["sia"]
+        assert card.action_button.text() == "Import…"
+        assert card.details[0][1] == sia_files.SIA_DOWNLOAD_URL
+        # Only this card has a button.
+        others = [c for c in page.cards if c is not card]
+        assert all(c.action_button is None for c in others)
+        card.action_button.click()
+        for _ in range(3):
+            QCoreApplication.processEvents()
+        assert asked == [True]
+
+        data = json.loads(raw_dataset().decode("utf-8-sig"))
+        today = date.today()
+        data["title"] = f"UASZoneVersion {today.isoformat()}"
+        path = tmp_path / "UASZones.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        assert sia_files.import_dataset(path, project) is not None
+        page.refresh_sia()
+        assert len(runner.calls) == 1 and len(told) == 2
+        assert page.report.sia_cycle == today
+        assert _cards(page)["sia"].action_button is None
+    finally:
+        page.shutdown()
+        destroy(page)

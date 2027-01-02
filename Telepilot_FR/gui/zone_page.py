@@ -526,7 +526,7 @@ class ZonePage(QWidget):
         :param remember: the user asked for it: so for the next missions.
         """
         self._folded = folded
-        self.intro_label.setVisible(not folded)
+        self.intro_label.setVisible(not folded and preferences.show_intros())
         self.missions.status_label.setHidden(
             folded or not self.missions.status_label.text()
         )

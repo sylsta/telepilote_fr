@@ -37,6 +37,7 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from Telepilot_FR.__about__ import DIR_PLUGIN_ROOT
+from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
 
 # ----------------------------------------------------------------------
@@ -354,7 +355,12 @@ class WrappedHelpLabel(HelpLabel):
 
 class IntroLabel(HelpLabel):
     """A :class:`HelpLabel` without room to spare: outside a scroll area, a
-    layout keeps for a wrapped text the height of a narrower column."""
+    layout keeps for a wrapped text the height of a narrower column.
+
+    :ivar may_hide: the settings may hide it (*Panel*).
+    """
+
+    may_hide = False
 
     def __init__(self, text: str = "", parent=None):
         super().__init__(text, parent)
@@ -377,14 +383,28 @@ class IntroLabel(HelpLabel):
             self.updateGeometry()
 
 
-def intro_label(text: str, tooltip: str = "") -> QLabel:
+def intro_label(text: str, tooltip: str = "", warning: bool = False) -> QLabel:
     """What a tab or a section does, first thing in it: two lines at most in
     a narrow panel (about 100 characters, French included), the rest in the
-    tooltip."""
+    tooltip.
+
+    :param warning: it also warns ("nothing found" never means allowed…): always
+        shown, whatever the settings say of these texts.
+    """
     label = IntroLabel(text)
     label.setObjectName(INTRO)
     label.setToolTip(tooltip)
+    label.may_hide = not warning
+    label.setHidden(label.may_hide and not preferences.show_intros())
     return label
+
+
+def apply_intros(parent: QWidget) -> None:
+    """Show or hide the introductions in ``parent``, after the settings."""
+    shown = preferences.show_intros()
+    for label in parent.findChildren(IntroLabel):
+        if label.may_hide:
+            label.setHidden(not shown)
 
 
 def help_label(text: str, parent=None) -> QLabel:

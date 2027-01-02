@@ -2796,6 +2796,16 @@ Cette version : modifiée le {} par {}.</translation>
         <source>{} file[|s] not downloaded</source>
         <translation>{} fichier[|s] non téléchargé[|s]</translation>
     </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="255"/>
+        <source>Show the short texts at the top of the tabs</source>
+        <translation>Afficher les textes d&apos;introduction des onglets</translation>
+    </message>
+    <message>
+        <location filename="../../gui/settings_page.py" line="258"/>
+        <source>They say what each tab and section is for. Those that warn are always shown.</source>
+        <translation>Ils disent à quoi sert chaque onglet et chaque section. Ceux qui avertissent restent toujours affichés.</translation>
+    </message>
 </context>
 <context>
     <name>TelepiloteFrPlugin</name>
@@ -4604,11 +4614,6 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>Zones UAS du SIA importées dans l&apos;onglet Couches</translation>
     </message>
     <message>
-        <location filename="../../gui/verification_page.py" line="832"/>
-        <source>No UAS zones of the SIA imported: import them in the Layers tab.</source>
-        <translation>Aucune zone UAS du SIA importée : les importer dans l&apos;onglet Couches.</translation>
-    </message>
-    <message>
         <location filename="../../gui/verification_page.py" line="516"/>
         <source>The area is {:.1f} km a side: {} km at most can be checked. Draw a smaller rectangle or zone.</source>
         <translation>La zone fait {:.1f} km de côté : {} km au plus peuvent être vérifiés. Tracer un rectangle ou une zone plus petits.</translation>
@@ -4817,6 +4822,21 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/verification_page.py" line="679"/>
         <source>to do</source>
         <translation>à faire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="863"/>
+        <source>Import…</source>
+        <translation>Importer…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1148"/>
+        <source>No UAS zones of the SIA imported on this computer: download them (free), then import the file.</source>
+        <translation>Aucune zone UAS du SIA importée sur cet ordinateur : les télécharger (gratuit), puis importer le fichier.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="1154"/>
+        <source>Page of the SIA to download them</source>
+        <translation>Page du SIA pour les télécharger</translation>
     </message>
 </context>
 <context>
@@ -6395,29 +6415,9 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <translation>{:.0f} m</translation>
     </message>
     <message>
-        <location filename="../../gui/zones_page.py" line="469"/>
-        <source>Outline: {:.1f} ha, {:.2f} km around</source>
-        <translation>Contour : {:.1f} ha, {:.2f} km de pourtour</translation>
-    </message>
-    <message>
         <location filename="../../gui/zones_page.py" line="474"/>
         <source>No outline</source>
         <translation>Pas de contour</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zones_page.py" line="476"/>
-        <source>Height limit: {:.0f} m</source>
-        <translation>Hauteur maximale : {:.0f} m</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zones_page.py" line="478"/>
-        <source>No height limit set</source>
-        <translation>Pas de hauteur maximale</translation>
-    </message>
-    <message>
-        <location filename="../../gui/zones_page.py" line="482"/>
-        <source>Planned category: {}</source>
-        <translation>Catégorie prévue : {}</translation>
     </message>
     <message>
         <location filename="../../gui/zones_page.py" line="487"/>
@@ -6708,6 +6708,36 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/zones_page.py" line="333"/>
         <source>Search an address, a place name or coordinates: the map goes there, then draw the outline</source>
         <translation>Chercher une adresse, un nom de lieu ou des coordonnées : la carte s&apos;y place, puis dessiner le contour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="706"/>
+        <source>{:.1f} ha, {:.2f} km around</source>
+        <translation>{:.1f} ha, {:.2f} km de pourtour</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="711"/>
+        <source>{:.0f} m at most</source>
+        <translation>{:.0f} m au plus</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="713"/>
+        <source>no height limit</source>
+        <translation>sans hauteur maximale</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="752"/>
+        <source>✓ finished: {}</source>
+        <translation>✓ terminées : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="755"/>
+        <source>Procedures</source>
+        <translation>Démarches</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zones_page.py" line="759"/>
+        <source>Procedures still open:</source>
+        <translation>Démarches en attente :</translation>
     </message>
 </context>
 <context>

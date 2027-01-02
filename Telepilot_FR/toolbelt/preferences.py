@@ -54,6 +54,7 @@ KEY_AROME_HAS_KEY = f"{__slug__}/wind/has_meteofrance_key"
 KEY_MISSION = f"{__slug__}/mission"
 KEY_MISSION_FOLDED = f"{__slug__}/mission/folded"
 KEY_WEATHER_MAP = f"{__slug__}/weather/map"
+KEY_INTROS = f"{__slug__}/panel/intros"
 KEY_HIDDEN_ZONES = "telepilote_fr/zones/hidden"
 KEY_NARROW_TABS = f"{__slug__}/panel/tabs"
 KEY_MAP_LOCATION = f"{__slug__}/map/location"
@@ -168,6 +169,15 @@ def narrow_tabs() -> str:
 
 def set_narrow_tabs(choice: str) -> None:
     QgsSettings().setValue(KEY_NARROW_TABS, choice)
+
+
+def show_intros() -> bool:
+    """The short texts at the top of the tabs and of their sections are shown."""
+    return QgsSettings().value(KEY_INTROS, True, type=bool)
+
+
+def set_show_intros(shown: bool) -> None:
+    QgsSettings().setValue(KEY_INTROS, bool(shown))
 
 
 # ----------------------------------------------------------------------

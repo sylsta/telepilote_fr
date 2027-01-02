@@ -47,8 +47,8 @@ the sun can be checked.
 
 ## The UAS zones are "?" in the checks
 
-No dataset of the SIA has been imported, or its cycle is outdated: import
-the current file in the [Layers](layers.md#uas-geographical-zones-of-the-sia)
+No dataset of the SIA has been imported, or its cycle is outdated: click
+**Import…** on this card, or use the [Layers](layers.md#uas-geographical-zones-of-the-sia)
 tab.
 
 ## The contacts are empty

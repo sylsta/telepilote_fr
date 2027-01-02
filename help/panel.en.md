@@ -26,7 +26,8 @@ panel automatically again.
 | Team | three sections: Pilots (the [remote pilots](pilots.md) and their certificates), Drones (the team's [drone inventory](drones.md)) and Flight log (the [flights](flights.md) of the team, with their totals by drone); above them, what expires soon |
 
 **Flight zones**, **Mission**, **Team** and each of their sections begin with
-a short text saying what they do.
+a short text saying what they do. Once you know them, these texts can be hidden in
+the [settings](settings.md#panel).
 
 The tabs **Mission**, **Pilots** and **Drones** are named in the singular or in
 the plural after what your libraries hold: one at most, or several.

@@ -174,6 +174,10 @@ and its name. **Tabs of a narrow panel** says what it does otherwise:
 
 A tab without its name says it when the mouse is over it.
 
+**Show the short texts at the top of the tabs**: untick it to gain a line or two in
+each tab and section. The texts that warn, such as "Nothing found never means allowed",
+are always shown.
+
 ## Layers of the zones and flight log
 
 The layers of the [flight zones](zones.md#the-file-of-the-layers) and of the
