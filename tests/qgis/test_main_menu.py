@@ -135,4 +135,4 @@ def test_arrow_of_the_button_and_icons(plugin, iface):
     for entry in plugin.main_menu.entries:
         assert entry is None or not entry.icon().isNull(), entry.text()
     names = [action.objectName() for action in iface.shortcut_actions]
-    assert len(names) == len(set(names)) == 9
+    assert len(names) == len(set(names)) == 10

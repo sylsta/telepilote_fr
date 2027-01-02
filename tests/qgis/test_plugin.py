@@ -266,6 +266,7 @@ def test_menu_toolbar_and_unload(iface):
         "Open a mission",
         "New flight zone",
         "Record a flight…",
+        "To do…",
         "",
         "Go to a place…",
         "",

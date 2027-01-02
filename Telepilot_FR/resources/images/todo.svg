@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Télépilote FR: what is left to do, a clipboard with one line done and one
+     to do.
+     Drawn for 16 px, on a light and on a dark background.
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <rect x="3.4" y="3.6" width="17.2" height="19" rx="2" fill="#fff" stroke="#6b829e" stroke-width="1.7"/>
+  <rect x="8" y="1.2" width="8" height="4.6" rx="1.4" fill="#6b829e"/>
+  <path d="M6.4 10.8L8.2 12.6L11.4 8.8" fill="none" stroke="#2a9d4a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="8.6" cy="18" r="2.1" fill="#e67800"/>
+  <path d="M13.8 11H17.6M13.8 18H17.6" stroke="#6b829e" stroke-width="2" stroke-linecap="round"/>
+</svg>

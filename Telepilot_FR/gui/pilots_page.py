@@ -286,6 +286,18 @@ class PilotsPage(QWidget):
             item = self.tree.topLevelItem(index)
             item.setHidden(bool(text) and text not in item.text(COL_PILOT).casefold())
 
+    def show_pilot(self, pilot_id: str) -> bool:
+        """Select the pilot with this identifier; False if not listed."""
+        for index in range(self.tree.topLevelItemCount()):
+            item = self.tree.topLevelItem(index)
+            found = self._entries.get(item.data(COL_PILOT, PATH_ROLE))
+            if found is not None and found[0].ok and found[0].item.id == pilot_id:
+                self.filter_edit.clear()
+                self.tree.setCurrentItem(item)
+                self.tree.scrollToItem(item)
+                return True
+        return False
+
     def _selected(self):
         items = self.tree.selectedItems()
         if not items:

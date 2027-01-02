@@ -159,6 +159,17 @@ class DronesTab(QWidget):
     def show_inventory(self) -> None:
         self.sections.setCurrentWidget(self.inventory)
 
+    def show_card(self, item) -> bool:
+        """Select a pilot or a drone in its section."""
+        for page, show in (
+            (self.pilots, self.pilots.show_pilot),
+            (self.inventory, self.inventory.show_drone),
+        ):
+            if show(item.id):
+                self.sections.setCurrentWidget(page)
+                return True
+        return False
+
     def show_log(self) -> None:
         self.sections.setCurrentWidget(self.log)
 

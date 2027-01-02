@@ -15,7 +15,7 @@ are side by side without Télépilote FR touching FlyPath's widgets.
 from __future__ import annotations
 
 from qgis.gui import QgsDockWidget
-from qgis.PyQt.QtCore import QRect, Qt
+from qgis.PyQt.QtCore import QRect, QSize, Qt
 from qgis.PyQt.QtWidgets import (
     QHBoxLayout,
     QStyle,
@@ -123,10 +123,12 @@ class TelepiloteDock(QgsDockWidget):
         what is not a page of its own stays at hand without taking a tab."""
         corner = QWidget(self.tabs)
         layout = QHBoxLayout(corner)
-        layout.setContentsMargins(0, 0, 2, 0)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         for button in buttons:
             button.setAutoRaise(True)
+            # The size of the icons of the tabs: each pixel is one less for them.
+            button.setIconSize(QSize(16, 16))
             layout.addWidget(button)
         self.tabs.setCornerWidget(corner, qenum(Qt, "Corner.TopRightCorner"))
         self.corner = corner

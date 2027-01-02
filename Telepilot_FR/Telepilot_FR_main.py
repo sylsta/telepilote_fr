@@ -79,6 +79,7 @@ from Telepilot_FR.gui.main_menu import MainMenu
 from Telepilot_FR.gui.map_menu import MapMenu
 from Telepilot_FR.gui.settings_page import PAGE_OBJECT_NAME, SettingsPageFactory
 from Telepilot_FR.gui.source_indicators import SourceIndicators
+from Telepilot_FR.gui.todo_list import TodoList
 from Telepilot_FR.gui.zone_page import ZonePage
 from Telepilot_FR.gui.zones_page import ZonesPage
 from Telepilot_FR.toolbelt import preferences, shared_toolbar
@@ -249,7 +250,7 @@ class TelepiloteFrPlugin:
         # The flight zones offered as places of the mission, and "Use" of the
         # Flight zones tab.
         self.zones_page.zonesChanged.connect(self._zones_changed)
-        self.zone_page.proceduresRequested.connect(self._show_procedures)
+        self.zone_page.proceduresRequested.connect(self.show_procedures)
         self.zone_page.exclusionRequested.connect(self._show_exclusion)
         self._mission_zone = ""
         self.zone_page.picker.changed.connect(lambda: self._show_mission_zone())
@@ -356,10 +357,15 @@ class TelepiloteFrPlugin:
         )
         self.settings_button = style.tool_button("settings", self.tr("Settings…"))
         self.settings_button.clicked.connect(self.open_settings)
-        self.dock.set_corner_buttons([self.help_button, self.settings_button])
 
         # What prepares a flight, between two lines (gui/main_menu.py).
         self.main_menu = MainMenu(self.iface, self.dock, self)
+        # What is left to do, from every tab: its button says how much.
+        self.todo = TodoList(self.dock, self, main_window)
+        self.main_menu.todo.triggered.connect(lambda *_: self.todo.show())
+        self.dock.set_corner_buttons(
+            [self.todo.button, self.help_button, self.settings_button]
+        )
         # Right click on the map and on a layer.
         self.map_menu = MapMenu(self.iface, self.dock, self, icon)
         self._actions = [
@@ -407,6 +413,9 @@ class TelepiloteFrPlugin:
         if self.map_menu is not None:
             self.map_menu.shutdown()
             self.map_menu = None
+        if getattr(self, "todo", None) is not None:
+            self.todo.shutdown()
+            self.todo = None
         if self.first_steps is not None:
             self.first_steps.close()
             self.first_steps.deleteLater()
@@ -761,7 +770,7 @@ class TelepiloteFrPlugin:
             self.zones_page.show_zone(zone_id)
         self._mission_zone = zone_id
 
-    def _show_procedures(self, zone) -> None:
+    def show_procedures(self, zone) -> None:
         """The procedures of the flight zone of the mission, in its tab."""
         if zone is not None and self.zones_page.select_zone(zone.id):
             self.dock.show_page(self.zones_page)

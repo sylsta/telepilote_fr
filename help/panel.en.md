@@ -35,10 +35,11 @@ When the panel is too narrow for the four tabs, two arrows at the end of the bar
 scroll them. Widen it to see them all, or have them show less in the
 [settings](settings.md#panel): the names alone, or the icons.
 
-At the right end of the tab bar, two small buttons: **?** (this
+At the right end of the tab bar, three small buttons: the [To do](#to-do) list, with
+the number of pressing lines, **?** (this
 documentation, the [First steps](installation.md#first-steps), and *About Télépilote FR*: purpose of the plugin, its
 limits, sources of the data, links to the source code) and the gear
-(the settings). Both are also in *Plugins > Télépilote FR*.
+(the settings). They are also in *Plugins > Télépilote FR*.
 
 [![The About Télépilote FR window and its sources of data](img/screenshots/en/about-window.png)](img/screenshots/en/about-window.png)
 
@@ -55,6 +56,7 @@ the same as its button:
 | Open a mission | the next missions with their day, those to debrief, then *All missions…* |
 | New flight zone | draw on the map, from a layer, from the object selected or from the FlyPath mission |
 | Record a flight… | a new flight in the [flight log](flights.md) |
+| To do… | what is left to do for your flights: see [below](#to-do) |
 | Go to a place… | an address, a place name or coordinates: see [below](#go-to-a-place) |
 
 [![The Télépilote FR menu, and the missions to open](img/screenshots/en/menu-alone.png)](img/screenshots/en/menu-alone.png)
@@ -71,6 +73,30 @@ No keyboard shortcut is set. To choose one, open *Settings > Keyboard
 Shortcuts* and look for the name of the entry. The search of QGIS (**Ctrl+K**)
 also finds these entries, and the missions by their name: type a dot and a
 space, then the start of the name (`. record`, `. vineyards`).
+
+## To do
+
+The **To do** list gathers what is spread over the tabs:
+
+- the [procedures](zones.md#procedures-and-deadlines) of the flight zones where a
+  flight is planned, by a mission or by the days written on the zone;
+- the [missions](mission.md) to come never checked, and those whose checks are old:
+  more than 7 days while the flight is within the week, or more than one day on the
+  eve of the flight;
+- the missions of the last 7 days without a flight logged, to debrief;
+- the certificates of the [pilots](pilots.md) and the papers of the
+  [drones](drones.md), out of date or within 60 days of it;
+- the UAS zones of the SIA, when those you imported are no longer in force.
+
+The lines are under **Late**, **This week** and **Later**. A click opens what it is
+about in the panel; the window stays open beside it, and follows what is done.
+
+The badge of the button counts what is late or for this week: red if something is
+late, orange otherwise. Nothing opens by itself.
+
+!!! note "A reminder, not an authorisation"
+    The list only knows what your libraries hold, and asks no service. An empty list
+    does not mean that a flight is allowed.
 
 ## Go to a place
 

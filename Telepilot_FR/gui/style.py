@@ -147,6 +147,7 @@ PLUGIN_ICONS: dict[str, str] = {
     "select_default": "select_default.svg",
     "fold": "fold.svg",
     "unfold": "unfold.svg",
+    "todo": "todo.svg",
 }
 
 

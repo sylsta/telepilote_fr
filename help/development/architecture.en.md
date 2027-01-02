@@ -53,6 +53,7 @@ Telepilot_FR/
 │   ├── crossing.py       roads, paths, railways, buildings (BD TOPO) meeting
 │   │                     the outer edge of the perimeter of a zone
 │   ├── pilot.py          remote pilots and their certificates (pilots sub-folder)
+│   ├── todo.py           what is left to do, from every tab, by urgency
 │   ├── deadline.py       dated papers: certificates, insurance…, states, checks
 │   ├── item.py           identifiers, timestamps, file names of JSON items
 │   ├── atomic_file.py    files written whole or not at all, readable by the
@@ -73,6 +74,7 @@ Telepilot_FR/
 │   │                     and settings buttons at the end of the tab bar
 │   ├── panel_tabs.py     its tabs: icons and names, or less when the panel is
 │   │                     too narrow for both (choice of the settings)
+│   ├── todo_list.py      the To do window and its button (core/todo.py)
 │   ├── main_menu.py      entries of the plugin menu that prepare a flight,
 │   │                     and the missions behind the arrow of the button
 │   ├── layers_menu.py    the Layers submenu: a tick is a layer of the project

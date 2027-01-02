@@ -8204,6 +8204,11 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <source>Go to a place…</source>
         <translation>Aller à un lieu…</translation>
     </message>
+    <message>
+        <location filename="../../gui/main_menu.py" line="156"/>
+        <source>To do…</source>
+        <translation>À faire…</translation>
+    </message>
 </context>
 <context>
     <name>MapMenu</name>
@@ -8423,6 +8428,102 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <location filename="../../gui/mission_status.py" line="178"/>
         <source>Checking everything…</source>
         <translation>Vérification en cours…</translation>
+    </message>
+</context>
+<context>
+    <name>TodoDialog</name>
+    <message>
+        <location filename="../../gui/todo_list.py" line="94"/>
+        <source>To do</source>
+        <translation>À faire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="104"/>
+        <source>Nothing to do for now, from what your libraries hold.</source>
+        <translation>Rien à faire pour l&apos;instant, d&apos;après ce que contiennent vos bibliothèques.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="107"/>
+        <source>From the flight zones, missions, pilots and drones of your libraries. A reminder, not an authorisation to fly.</source>
+        <translation>D&apos;après les zones de vol, missions, télépilotes et drones de vos bibliothèques. Un rappel, pas une autorisation de voler.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="114"/>
+        <source>Open</source>
+        <translation>Ouvrir</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="138"/>
+        <source>Late</source>
+        <translation>En retard</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="139"/>
+        <source>This week</source>
+        <translation>Cette semaine</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="140"/>
+        <source>Later</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="168"/>
+        <source>flight on {}</source>
+        <translation>vol le {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="179"/>
+        <source>{}, answer awaited</source>
+        <translation>{}, réponse attendue</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="183"/>
+        <source>checked on {}, to do again</source>
+        <translation>vérifiée le {}, à refaire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="187"/>
+        <source>never checked</source>
+        <translation>jamais vérifiée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="189"/>
+        <source>Check: {}</source>
+        <translation>Vérifier : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="192"/>
+        <source>Debrief: {}</source>
+        <translation>Débriefer : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="193"/>
+        <source>{}, no flight logged yet</source>
+        <translation>{}, pas encore noté</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="201"/>
+        <source>Import the new UAS zones of the SIA</source>
+        <translation>Importer les nouvelles zones UAS du SIA</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="202"/>
+        <source>those of {} are no longer in force</source>
+        <translation>celles du {} ne sont plus en vigueur</translation>
+    </message>
+</context>
+<context>
+    <name>TodoButton</name>
+    <message>
+        <location filename="../../gui/todo_list.py" line="75"/>
+        <source>To do: {} late, {} this week</source>
+        <translation>À faire : {} en retard, {} cette semaine</translation>
+    </message>
+    <message>
+        <location filename="../../gui/todo_list.py" line="77"/>
+        <source>To do: nothing this week</source>
+        <translation>À faire : rien cette semaine</translation>
     </message>
 </context>
 </TS>

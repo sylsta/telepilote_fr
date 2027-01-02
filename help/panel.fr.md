@@ -38,10 +38,11 @@ de la barre les font défiler. Élargissez-le pour les voir tous, ou réduisez c
 qu'ils montrent dans les [réglages](settings.md#panneau) : les noms seuls, ou les
 icônes.
 
-Au bout de la barre d'onglets, deux petits boutons : **?** (cette
+Au bout de la barre d'onglets, trois petits boutons : la liste
+[À faire](#a-faire), avec le nombre de points urgents, **?** (cette
 documentation, les [Premiers pas](installation.md#premiers-pas), et *À propos de Télépilote FR* : objet de l'extension, ses
 limites, sources des données, liens vers le code source) et l'engrenage
-(les réglages). Les deux sont aussi dans *Extensions > Télépilote FR*.
+(les réglages). Ils sont aussi dans *Extensions > Télépilote FR*.
 
 [![La fenêtre À propos de Télépilote FR et ses sources de données](img/screenshots/fr/about-window.png)](img/screenshots/fr/about-window.png)
 
@@ -58,6 +59,7 @@ fait la même chose que son bouton :
 | Ouvrir une mission | les prochaines missions avec leur jour, celles à débriefer, puis *Toutes les missions…* |
 | Nouvelle zone de vol | dessiner sur la carte, depuis une couche, depuis l'objet sélectionné ou depuis la mission FlyPath |
 | Noter un vol… | un nouveau vol dans le [carnet de vol](flights.md) |
+| À faire… | ce qui reste à faire pour vos vols : voir [plus bas](#a-faire) |
 | Aller à un lieu… | une adresse, un nom de lieu ou des coordonnées : voir [plus bas](#aller-a-un-lieu) |
 
 [![Le menu Télépilote FR, et les missions à ouvrir](img/screenshots/fr/menu-alone.png)](img/screenshots/fr/menu-alone.png)
@@ -74,6 +76,31 @@ Aucun raccourci clavier n'est défini. Pour en choisir un, ouvrez *Préférences
 Raccourcis clavier* et cherchez le nom de l'entrée. La recherche de QGIS
 (**Ctrl+K**) trouve aussi ces entrées, et les missions par leur nom : tapez un
 point et une espace, puis le début du nom (`. noter`, `. vignes`).
+
+## À faire
+
+La liste **À faire** réunit ce qui est réparti entre les onglets :
+
+- les [démarches](zones.md#demarches-et-echeances) des zones de vol où un vol est
+  prévu, par une mission ou par les jours écrits sur la zone ;
+- les [missions](mission.md) à venir jamais vérifiées, et celles dont les
+  vérifications ont vieilli : plus de 7 jours alors que le vol a lieu dans la
+  semaine, ou plus d'un jour à la veille du vol ;
+- les missions des 7 derniers jours sans vol noté, à débriefer ;
+- les attestations des [télépilotes](pilots.md) et les documents des
+  [drones](drones.md), périmés ou qui le seront dans les 60 jours ;
+- les zones UAS du SIA, quand celles que vous avez importées ne sont plus en vigueur.
+
+Les lignes sont rangées en **En retard**, **Cette semaine** et **Plus tard**. Un clic
+ouvre ce dont il s'agit dans le panneau ; la fenêtre reste ouverte à côté, et se met à
+jour quand c'est fait.
+
+La pastille du bouton compte ce qui est en retard ou à faire cette semaine : rouge
+s'il y a du retard, orange sinon. Rien ne s'ouvre tout seul.
+
+!!! note "Un rappel, pas une autorisation"
+    La liste ne connaît que ce que contiennent vos bibliothèques, et n'interroge aucun
+    service. Une liste vide ne veut pas dire qu'un vol est autorisé.
 
 ## Aller à un lieu
 

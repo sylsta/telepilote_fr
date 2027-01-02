@@ -12,6 +12,7 @@ the panel: it would be greyed out here most of the time. ::
     Open a mission        ▸  To come / To debrief / All missions…
     New flight zone       ▸  Draw on the map / From a layer… / …
     Record a flight…
+    To do…                   what is left to do (gui/todo_list.py)
     ─────────────
     Go to a place…           an address, a place name, coordinates
 
@@ -151,6 +152,8 @@ class MainMenu(QObject):
         self.record_flight = self._action(
             "record_flight", self.tr("Record a flight…"), self.new_flight
         )
+        # Connected by the plugin: the list needs every page.
+        self.todo = self._action("todo", self.tr("To do…"), lambda: None)
         self.go_to = self._action("go_to", self.tr("Go to a place…"), self.find_place)
         self.import_sia = self._action(
             "import", self.tr("Import the UAS zones of the SIA…"), self.import_zones
@@ -169,6 +172,7 @@ class MainMenu(QObject):
             self.missions_menu.menuAction(),
             self.zone_menu.menuAction(),
             self.record_flight,
+            self.todo,
             None,
             self.go_to,
         ]
@@ -177,6 +181,7 @@ class MainMenu(QObject):
             self.new_mission,
             *self.zone_entries,
             self.record_flight,
+            self.todo,
             self.go_to,
             self.import_sia,
             self.tidy,
@@ -188,7 +193,11 @@ class MainMenu(QObject):
         action = QAction(text, self._iface.mainWindow())
         # The shortcut chosen by the user is kept under this name.
         action.setObjectName("TelepiloteFr" + key.title().replace("_", ""))
-        icon = style.theme_icon(key)
+        icon = (
+            style.plugin_icon(key)
+            if key in style.PLUGIN_ICONS
+            else style.theme_icon(key)
+        )
         if icon is not None:
             action.setIcon(icon)
         action.triggered.connect(lambda *_: callback())
