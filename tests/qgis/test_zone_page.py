@@ -400,3 +400,162 @@ def test_the_name_of_the_flypath_mission(mission, project, monkeypatch):
     assert not picker.flypath_label.isVisible()
     panel.missionNameEdit.setText("Elsewhere")
     assert _names(page) == ("", "")
+
+
+class _Later:
+    """A runner whose answers come when the test wants."""
+
+    def __init__(self):
+        self.asked = []
+
+    def __call__(self, *args):
+        self.asked.append(args)
+
+    def answer(self, *answer):
+        self.asked.pop(0)[-1](*answer)
+
+
+def _cells(page):
+    page.show_status()
+    return {
+        key: cell.whole_text()
+        for key, cell in page.status.cells.items()
+        if cell.state is not None
+    }
+
+
+def test_check_everything(qgis_app, personal_root, project, canvas, monkeypatch):
+    """One button for the checks, the weather, the profile and what crosses the
+    exclusion; a few words for each, which open it."""
+    import json
+
+    from qgis.PyQt.QtCore import QDate
+
+    from Telepilot_FR.core import exclusion, profile, verification
+    from Telepilot_FR.core.crossing import Crossing
+    from Telepilot_FR.core.zone import FlightZone, ProcedureState
+    from Telepilot_FR.gui import profile_page
+    from tests.qgis.test_wind import _answer
+
+    flights = []
+    monkeypatch.setattr(profile_page, "flypath_flights", lambda _project: flights)
+    checks, weather, profiles, crossings = _Later(), _Later(), _Later(), _Later()
+    page = ZonePage(
+        project=project,
+        canvas=canvas,
+        task_manager=False,
+        runner=checks,
+        fetch=weather,
+        profile_runner=profiles,
+        crossing_runner=crossings,
+        drones=lambda: [],
+        pilots=lambda: [],
+    )
+    found = []
+    page.crossingFound.connect(lambda *args: found.append(args))
+    try:
+        # No flight zone: neither its procedures nor its exclusion.
+        page.picker.set_point(LON, LAT)
+        assert _cells(page) == {
+            "checks": "– Checks: to do",
+            "weather": "– Weather: to ask",
+            "profile": "– Profile: no flight path",
+            "offline": "– Offline: not prepared",
+        }
+        ring = exclusion.Ring(exclusion.KEEP_AWAY, 30.0, "zone")
+        plan = exclusion.Plan("A2", exclusion.OPEN_A2, 60, [ring])
+        zone = FlightZone(
+            name="Vines",
+            outline=[
+                (LON, LAT),
+                (LON + 0.002, LAT),
+                (LON + 0.002, LAT + 0.002),
+                (LON, LAT + 0.002),
+            ],
+            procedures=[ProcedureState("town_hall", status="requested")],
+            exclusion=plan,
+            max_height_m=60,
+            category="A2",
+        )
+        page.picker.set_zones([zone])
+        assert page.picker.set_zone(zone)
+        flights.append(
+            [profile.Waypoint(LON, LAT, 60.0), profile.Waypoint(LON + 0.002, LAT, 60.0)]
+        )
+        page.profile.read_mission()
+        cells = _cells(page)
+        assert cells["profile"] == "– Profile: to compute"
+        assert cells["exclusion"] == "– Exclusion: 30 m, to search"
+        assert cells["procedures"] == "– Procedures: 1 pending"
+
+        assert page.check_all() == ["checks", "weather", "profile", "exclusion"]
+        assert set(_cells(page).values()) >= {
+            "… Checks: asking…",
+            "… Weather: asking…",
+            "… Profile: asking…",
+            "… Exclusion: asking…",
+        }
+        assert not page.status.button.isEnabled()
+        # The answers, in any order.
+        answer = _answer()
+        answer["latitude"], answer["longitude"] = LAT, LON
+        weather.answer(json.dumps(answer).encode(), "")
+        cells = _cells(page)
+        assert "asking" not in cells["weather"] and "asking" in cells["checks"]
+        area, day, folder, _done = checks.asked[0]
+        report = verification.run_area(
+            area, lambda _url: b'{"features": []}', folder, day
+        )
+        checks.answer(report, "")
+        waypoints, height, _done = profiles.asked[0]
+        samples = profile.sample_path(waypoints, height)
+        profiles.answer(profile.Profile(samples, [50.0] * len(samples)), "")
+        crossings.answer(None, "HTTP 503")
+        cells = _cells(page)
+        assert page.status.button.isEnabled()
+        # No file of the UAS zones here.
+        assert cells["checks"] == "? Checks: Could not be read"
+        assert cells["profile"].split(": ")[1] in ("to read", "computed")
+        assert cells["exclusion"] == "⚠ Exclusion: 30 m, search failed"
+        assert "HTTP 503" in page.status.cells["exclusion"].toolTip()
+
+        # Again: the forecast of this hour holds, the rest is asked.
+        assert page.check_all() == ["checks", "profile", "exclusion"]
+        crossings.answer(Crossing(), "")
+        assert found[0][0] == zone.id and found[0][1] is plan and found[0][2].date
+        # Kept by the Flight zones tab, which gives the zone again.
+        plan.crossing = found[0][2]
+        assert _cells(page)["exclusion"] == "✓ Exclusion: 30 m, nothing crosses it"
+        assert page.check_all() == []  # those asked are still coming
+
+        # A day out of reach of the forecast.
+        page.header.day_edit.setDate(QDate.currentDate().addDays(30))
+        assert _cells(page)["weather"].startswith("– Weather: from ")
+        # Another place: what was found is to do again.
+        checks.answer(report, "")
+        page.picker.set_point(2.35, 48.85)
+        cells = _cells(page)
+        assert cells["checks"] == "– Checks: to do again"
+        assert "procedures" not in cells and "exclusion" not in cells
+    finally:
+        page.shutdown()
+        destroy(page)
+
+
+def test_a_click_on_a_state_opens_its_part(mission):
+    page, _runner, _service = mission
+    page.show()
+    page.show_status()
+    for key, section in (("weather", page.wind), ("checks", page.checks)):
+        page.status.cells[key].clicked.emit(key)
+        assert page.sections.currentWidget() is section
+    page.status.cells["offline"].clicked.emit("offline")
+    assert page.sections.currentWidget() is page.field
+    assert page.field.current() is page.offline
+    # Narrow: the text is cut, whole in the tooltip.
+    cell = page.status.cells["profile"]
+    cell.resize(60, 20)
+    assert cell.text().endswith("…") and "no flight path" in cell.whole_text()
+    # Folded, the states stay in sight.
+    page.set_folded(True)
+    assert page.status.isVisibleTo(page) and not page.choices_box.isVisibleTo(page)

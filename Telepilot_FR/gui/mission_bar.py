@@ -700,6 +700,12 @@ class MissionBar(QWidget):
             or bool(self._files)
         )
 
+    def checked_short(self) -> str:
+        """The day of the last checks kept, and the mark of their result."""
+        checks = self._checks or (self.current.last_checks if self.current else {})
+        mark = messages.status_mark(checks.get("status", ""))
+        return f"{mark} {messages.day_text(checks.get('date'))}".strip()
+
     def update_state(self) -> None:
         """Buttons and line below, after a change of the choices."""
         saved = self.current is not None
@@ -727,7 +733,7 @@ class MissionBar(QWidget):
         if self._stale:
             lines.append(self._stale)
         self.alerts = [f"⚠ {line}" for line in lines]
-        self.checked = ""
+        self.checked = self.checks_text = ""
         if saved:
             checks = self._checks or self.current.last_checks
             same = self._checks is not None or self._same_place()
@@ -744,18 +750,15 @@ class MissionBar(QWidget):
                     messages.day_text(checks.get("date")),
                     messages.status_text(checks["status"]),
                 )
-                lines.append(
-                    self.tr(
-                        "Checked on {} for {}: {}. Check again before the flight."
-                    ).format(
-                        messages.day_text(checks.get("date")),
-                        messages.day_text(checks.get("day")) or "?",
-                        messages.status_text(checks["status"]),
-                    )
+                self.checks_text = self.tr(
+                    "Checked on {} for {}: {}. Check again before the flight."
+                ).format(
+                    messages.day_text(checks.get("date")),
+                    messages.day_text(checks.get("day")) or "?",
+                    messages.status_text(checks["status"]),
                 )
             else:
-                lines.append(self.tr("Not checked yet."))
-                self.checked = lines[-1]
+                self.checks_text = self.tr("Not checked yet.")
             if self.current.sheet_kept:
                 day = messages.day_text(self.current.sheet_kept.get("saved")) or "?"
                 lines.append(

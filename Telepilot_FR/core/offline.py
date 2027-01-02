@@ -118,6 +118,15 @@ class Box:
             min(HALF_WORLD, self.ymax + margin),
         )
 
+    def holds(self, other: Box) -> bool:
+        """``other`` is whole inside this one."""
+        return (
+            self.xmin <= other.xmin
+            and self.ymin <= other.ymin
+            and self.xmax >= other.xmax
+            and self.ymax >= other.ymax
+        )
+
     def lonlat_bounds(self) -> tuple[float, float, float, float]:
         """``(west, south, east, north)`` in degrees (MBTiles ``bounds``)."""
         west, south = mercator_to_lonlat(self.xmin, self.ymin)

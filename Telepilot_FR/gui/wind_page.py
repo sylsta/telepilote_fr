@@ -50,7 +50,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 
 from qgis.core import QgsCoordinateTransform, QgsCsException, QgsProject
-from qgis.PyQt.QtCore import QCoreApplication, Qt
+from qgis.PyQt.QtCore import QCoreApplication, Qt, pyqtSignal
 from qgis.PyQt.QtGui import QBrush, QColor, QFont, QPalette
 from qgis.PyQt.QtWidgets import (
     QAbstractItemView,
@@ -70,6 +70,7 @@ from qgis.PyQt.QtWidgets import (
 from Telepilot_FR.core import arome, offline, verification, weather_window, wind
 from Telepilot_FR.gui import arome_loader, messages, style, weather_map, wind_map
 from Telepilot_FR.gui import offline as offline_gui
+from Telepilot_FR.gui.mission_status import ALERT, BUSY, DONE, TODO, State
 from Telepilot_FR.gui.network import network_fetch
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt import preferences
@@ -112,6 +113,9 @@ def _hour_text(time: str) -> str:
 
 class WindPage(QWidget):
     """Hour by hour forecast at a point, and the maps around it."""
+
+    #: What :meth:`flight_state` says may have changed.
+    stateChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
 
     def __init__(
         self,
@@ -262,6 +266,7 @@ class WindPage(QWidget):
         self._place_to_follow = True
         if self.isVisible():
             self._follow_place()
+        self.stateChanged.emit()
 
     def _follow_place(self) -> None:
         self._place_to_follow = False
@@ -518,6 +523,7 @@ class WindPage(QWidget):
             self.status_label.setText(
                 self.tr("No forecast yet: choose a point and click Refresh.")
             )
+            self.stateChanged.emit()
             return
         limit = preferences.wind_limit_kmh()
         warn = style.warning_color(self)
@@ -568,6 +574,7 @@ class WindPage(QWidget):
             self._select_day()
         self.table.blockSignals(False)
         self.status_label.setText(self._status(forecast))
+        self.stateChanged.emit()
 
     # ------------------------------------------------------------------
     # The day of the mission (core/weather_window.py)
@@ -583,6 +590,7 @@ class WindPage(QWidget):
         self._place_to_follow = True
         if self.isVisible():
             self._follow_place()
+        self.stateChanged.emit()
 
     def _select_time(self, time: str | None) -> bool:
         """Select an hour of the table and bring it at the top; False if it is
@@ -606,6 +614,49 @@ class WindPage(QWidget):
         if not self._select_time(time) and self.table.rowCount():
             self.table.selectRow(0)
             self.table.scrollToTop()
+
+    def is_current(self, hours: float = OLD_FORECAST_HOURS) -> bool:
+        """The forecast shown is the one of the place, received less than this
+        ago."""
+        if self.forecast is None or not self.forecast.upcoming():
+            return False
+        age = self.forecast.age_hours()
+        return age is not None and age < hours and not self._is_elsewhere(self.forecast)
+
+    def reaches(self, day: date) -> bool:
+        """The forecasts go as far as this day (and it is not over)."""
+        return 0 <= (day - date.today()).days < wind.FORECAST_DAYS
+
+    def flight_state(self) -> State | None:
+        """What the forecast says of the day of the mission, in a few words; None
+        when there is nothing to ask (section turned off, day over)."""
+        day = self._day() if self._day is not None else date.today()
+        if not preferences.wind_enabled() or day < date.today():
+            return None
+        if self._busy:
+            return State(BUSY, self.tr("asking…"))
+        text = self._windows_text()
+        if not self.reaches(day):
+            first = day - timedelta(days=wind.FORECAST_DAYS - 1)
+            return State(
+                TODO, self.tr("from {}").format(messages.day_text(first)), text
+            )
+        weather = self._weather(day) if self.is_current() else None
+        if weather is None:
+            again = self.forecast is not None and not self._is_elsewhere(self.forecast)
+            return State(
+                TODO,
+                self.tr("to refresh") if again else self.tr("to ask"),
+                self.status_label.text(),
+            )
+        if not weather.windows:
+            return State(ALERT, self.tr("no favoured hour"), text)
+        windows = ", ".join(
+            f"{w.start:%H:%M}–{w.end:%H:%M}" for w in weather.windows[:2]
+        )
+        if len(weather.windows) > 2:
+            windows += "…"
+        return State(DONE, windows, text)
 
     def _weather(self, day: date):
         """What the forecast shown says of a day, None for nothing."""

@@ -14,8 +14,8 @@ sections:
   itself, not the place chosen);
 - **Weather**: the [forecast](weather.md) hour by hour, and the maps.
 
-Changing a choice asks nothing: each section has its own button, because each
-asks other services.
+Changing a choice asks nothing. **[Check everything](#check-everything)** asks
+everything in one click; each section also keeps its own button.
 
 As long as no drone or no remote pilot is registered, a line at the top of
 the tab says so, with the button to add it ([First
@@ -23,6 +23,39 @@ steps](installation.md#first-steps)).
 
 A flight prepared can be [saved](#saving-a-mission) as a **mission**, found
 again later and shared with the team.
+
+## Check everything
+
+Below the choices, **Check everything** asks in one click:
+
+- the [checks](verification.md) of the place;
+- the [forecast](weather.md), if it reaches the day and if the one shown is more than
+  an hour old, or of another place;
+- the [profile](profile.md), if FlyPath shows a mission;
+- [what crosses the third-party exclusion](zones.md#third-party-exclusion) of the
+  flight zone, if it was not searched yet; the result is kept with the zone.
+
+The offline layers and the data to keep are not in it: they take time and room, they
+are yours to choose.
+
+Below, a few words say where each part stands. A click opens it, and the tooltip
+gives the details.
+
+| Mark | Meaning |
+| --- | --- |
+| – | to do, to do again (the place, the day or the path changed), or pending |
+| … | being asked |
+| ✓ | done, nothing in particular to say |
+| ⚠ | to read |
+
+For the **checks**, the mark is the one of the worst result (⛔, ⚠, ?, 🛈 or ○). For a
+mission opened again, they are the last ones, with their date and "to do again". The
+**weather** gives the favoured hours of the day. The **procedures** and the
+**exclusion** are there for a flight zone only.
+
+!!! warning "A state, not an authorisation"
+    None of these marks says that the flight is allowed: they say what was asked, and
+    what is left to read.
 
 ## Saving a mission
 
@@ -59,8 +92,8 @@ opening another mission asks what to do with it), **Copy to another library…**
 ### More room for the sections
 
 The arrow at the left of the list folds the choices (place, day, category, drone,
-pilot): one line sums them up, with the last checks of the mission, and the
-checks, the profile or the weather below take the height of the panel. Click the
+pilot): one line sums them up. **Check everything** and the state of each part stay
+in sight, and the checks, the profile or the weather below take the height of the panel. Click the
 arrow or this line to change something.
 
 What needs a look stays in sight, in orange: changes not saved, a certificate or
@@ -109,10 +142,10 @@ library, the whole team reads it.
 
 The [procedures](zones.md#procedures-and-deadlines) stay in the flight zone,
 because one authorisation often covers several outings. When the place is a
-flight zone, the most urgent of those not finished is written below the
-choices (hover for all of them), with its deadline counted from the **day** of
-the tab. **Procedures…** opens them in
-the Flight zones tab.
+flight zone, [its state](#check-everything) says how many are not finished (hover for
+all of them); a click opens them in the Flight zones tab. The one that cannot wait,
+late or to ask soon, is also written below the choices, with its deadline counted
+from the **day** of the tab.
 
 ### With other plugins
 

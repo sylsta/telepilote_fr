@@ -78,6 +78,7 @@ from Telepilot_FR.core import layer_catalog as catalog
 from Telepilot_FR.gui import check_sheet, messages, sia_files, style
 from Telepilot_FR.gui.layer_styles import restriction_label
 from Telepilot_FR.gui.mission_header import MissionHeader
+from Telepilot_FR.gui.mission_status import ALERT, BUSY, DONE, TODO, State
 from Telepilot_FR.gui.point_picker import PointPicker
 from Telepilot_FR.toolbelt.compat import qenum
 
@@ -253,6 +254,8 @@ class VerificationPage(QWidget):
     checksDone = pyqtSignal(object)  # noqa: N815
     #: The PDF sheet of the checks shown was written: its path.
     sheetSaved = pyqtSignal(str)  # noqa: N815
+    #: What :meth:`flight_state` says may have changed.
+    stateChanged = pyqtSignal()  # noqa: N815
 
     def __init__(
         self,
@@ -490,6 +493,7 @@ class VerificationPage(QWidget):
                 if self.is_area
                 else self.tr("Choose the take-off point, then click Check.")
             )
+        self.stateChanged.emit()
 
     # ------------------------------------------------------------------
     # Drone
@@ -661,6 +665,26 @@ class VerificationPage(QWidget):
         self.summary_label.setEnabled(not stale)
         self.pdf_button.setEnabled(self.current_report() is not None)
         self.update_log_button()
+        self.stateChanged.emit()
+
+    def flight_state(self) -> State:
+        """Where the checks of the place stand, in a few words: the worst of what
+        was found."""
+        if self._busy:
+            return State(BUSY, self.tr("asking…"))
+        report = self.current_report()
+        if report is None:
+            if self.report is not None:
+                return State(TODO, self.tr("to do again"), self.stale_label.text())
+            return State(TODO, self.tr("to do"), self.status_label.text())
+        worst = report.worst()
+        serious = worst in (checks.FORBIDDEN, checks.LIMITED, checks.UNKNOWN)
+        return State(
+            ALERT if serious else DONE,
+            messages.status_word(worst),
+            "\n".join([self.summary_label.text(), self.status_label.text()]),
+            messages.status_mark(worst),
+        )
 
     def update_log_button(self) -> None:
         self.log_button.setEnabled(self.current_report() is not None or self.can_log())

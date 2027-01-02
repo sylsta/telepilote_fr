@@ -55,7 +55,7 @@ from qgis.core import (
     QgsProject,
     QgsRectangle,
 )
-from qgis.PyQt.QtCore import QCoreApplication, QUrl
+from qgis.PyQt.QtCore import QCoreApplication, QUrl, pyqtSignal
 from qgis.PyQt.QtGui import QDesktopServices
 from qgis.PyQt.QtWidgets import (
     QCheckBox,
@@ -83,6 +83,7 @@ from Telepilot_FR.gui.list_view import (
     SUBTITLE_ROLE,
     setup_two_line_tree,
 )
+from Telepilot_FR.gui.mission_status import ALERT, DONE, TODO, State
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.log_handler import INFO, SUCCESS, WARNING, PlgLogger
 
@@ -107,6 +108,9 @@ def _megabytes(size: int) -> str:
 
 class OfflinePage(QWidget):
     """Prepare offline areas and switch the project to them."""
+
+    #: The areas prepared changed, or the one in use.
+    areasChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
 
     def __init__(
         self, parent=None, project=None, canvas=None, task_manager=None, picker=None
@@ -603,6 +607,33 @@ class OfflinePage(QWidget):
         self.areas_tree.setVisible(not empty)
         self._update_state(in_use)
         self._update_buttons()
+        self.areasChanged.emit()
+
+    def flight_state(self) -> State:
+        """Whether the place can be worked at without network, in a few words."""
+        in_use = offline_gui.current_area(self.project())
+        box = self.picker.box()
+        ready = [
+            area
+            for area in offline.areas(preferences.personal_root())
+            if box is not None and area.box is not None and area.box.holds(box)
+        ]
+        if not ready:
+            return State(
+                TODO,
+                self.tr("not prepared"),
+                self.tr(
+                    "No layers kept on this computer for the place: prepare them "
+                    "if there is no network there."
+                ),
+            )
+        used = in_use is not None and in_use.folder in [a.folder for a in ready]
+        area = in_use if used else ready[0]  # the newest first
+        day = messages.day_text(area.created)
+        tip = self.tr("Prepared area: {} ({})").format(area.name, day)
+        if area.is_stale():
+            return State(ALERT, self.tr("to prepare again"), tip)
+        return State(DONE, self.tr("in use") if used else day, tip)
 
     def selected_folder(self) -> str | None:
         item = self.areas_tree.currentItem()

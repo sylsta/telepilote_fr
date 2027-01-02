@@ -1773,6 +1773,28 @@ class ZonesPage(QWidget):
                 return path
         return None
 
+    def record_crossing(self, zone_id: str, searched, crossing):
+        """Keep what crosses the third-party exclusion of a zone, searched from
+        the Mission tab.
+
+        :param searched: the exclusion it was searched for
+            (core/exclusion.py ``Plan``): nothing is kept if it changed since.
+        :return: the path written, or None.
+        """
+        for entry, library in self._entries.values():
+            if not entry.ok or entry.is_conflict or entry.item.id != zone_id:
+                continue
+            zone = entry.item.copy()
+            plan = zone.exclusion
+            if plan is None or plan.outer_edges() != searched.outer_edges():
+                return None
+            plan.crossing = crossing
+            path = self._save(zone, library)
+            if path is not None:
+                self.refresh()
+            return path
+        return None
+
     def shutdown(self) -> None:
         """The plugin is unloaded: tools left, outline editing cancelled."""
         self._disconnect_project()

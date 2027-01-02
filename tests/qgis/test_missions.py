@@ -132,7 +132,7 @@ def test_save_and_open_again(world):
     assert again.header.pilot_name() == "Alice"
     assert again.header.category() == "A2"
     assert not again.missions.is_changed()
-    assert "Not checked yet" in again.missions.status_label.text()
+    assert "Not checked yet" in again.missions.checks_text
 
 
 def test_the_choices_fold_to_a_few_words(world):
@@ -149,11 +149,11 @@ def test_the_choices_fold_to_a_few_words(world):
     bar.save()
     page.checks.check()
     bar.save()
-    assert not folded() and not bar.status_label.isHidden()
+    assert not folded()
     bar.fold_button.click()
     assert folded() and bar.status_label.isHidden()
     text = summary.choices_label.text()
-    for part in ("<b>Vignes</b>", "Mavic", "Alice", "Checked on"):
+    for part in ("<b>Vignes</b>", "Mavic", "Alice"):
         assert part in text, part
     assert summary.alerts_label.isHidden()
 
@@ -176,7 +176,7 @@ def test_the_choices_fold_to_a_few_words(world):
     assert folded()
     # A click on the summary unfolds, and is remembered.
     summary.clicked.emit()
-    assert not folded() and not bar.status_label.isHidden()
+    assert not folded()
     bar.new()
     bar.open(path)
     assert not folded()
@@ -201,13 +201,13 @@ def test_checks_are_kept_but_not_their_results(world):
     saved = page.missions.current
     assert saved.last_checks["status"] in checks.SEVERITY
     assert saved.last_checks["day"] == _iso(3)
-    assert "Check again before the flight" in page.missions.status_label.text()
+    assert "Check again before the flight" in page.missions.checks_text
     assert not page.missions.is_changed()
     page.checks.sheetSaved.emit("/tmp/sheet.pdf")
     assert page.missions.current.sheet == "/tmp/sheet.pdf"
     # Another place: its checks are not those.
     page.picker.set_point(2.35, 48.85)
-    assert "Not checked yet" in page.missions.status_label.text()
+    assert "Not checked yet" in page.missions.checks_text
     page.missions.save()
     assert page.missions.current.last_checks == {}
     # Another mission: the cards of the first are removed.
@@ -373,7 +373,7 @@ def test_texts_in_words_and_in_the_format_of_the_language(world, monkeypatch):
     page.header.day_edit.setDate(QDate(2030, 4, 1))
     bar.save()
     page.checks.check()
-    text = bar.status_label.text()
+    text = bar.checks_text
     status = bar.current.last_checks["status"]
     assert f"for 01/04/2030: {messages.status_text(status)}." in text
     assert f"Checked on {TODAY:%d/%m/%Y}" in text
@@ -1072,4 +1072,4 @@ def test_checks_of_a_zone_redrawn_since(world):
     assert "outline of the flight zone changed" in bar.status_label.text()
     page.header.pilot_combo.setEditText("Bob")
     assert bar.save() and bar.current.last_checks == {}
-    assert "Not checked yet" in bar.status_label.text()
+    assert "Not checked yet" in bar.checks_text

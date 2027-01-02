@@ -2288,6 +2288,26 @@ Cette version : modifiée le {} par {}.</translation>
         <source>{} layer[|s]</source>
         <translation>{} couche[|s]</translation>
     </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="624"/>
+        <source>not prepared</source>
+        <translation>pas préparé</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="625"/>
+        <source>No layers kept on this computer for the place: prepare them if there is no network there.</source>
+        <translation>Aucune couche gardée sur cet ordinateur pour ce lieu : les préparer s&apos;il n&apos;y a pas de réseau sur place.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="633"/>
+        <source>Prepared area: {} ({})</source>
+        <translation>Zone préparée : {} ({})</translation>
+    </message>
+    <message>
+        <location filename="../../gui/offline_page.py" line="635"/>
+        <source>to prepare again</source>
+        <translation>à préparer de nouveau</translation>
+    </message>
 </context>
 <context>
     <name>SettingsPage</name>
@@ -3331,6 +3351,31 @@ Cette version : modifiée le {} par {}.</translation>
         <location filename="../../gui/wind_page.py" line="802"/>
         <source>Coloured grid of the AROME model, 30 km wide around the point, for the hour selected in the table (Météo-France)</source>
         <translation>Grille colorée du modèle AROME, sur 30 km de côté autour du point, pour l&apos;heure sélectionnée dans le tableau (Météo-France)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="637"/>
+        <source>asking…</source>
+        <translation>demande en cours…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="642"/>
+        <source>from {}</source>
+        <translation>à partir du {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="649"/>
+        <source>to refresh</source>
+        <translation>à actualiser</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="649"/>
+        <source>to ask</source>
+        <translation>à demander</translation>
+    </message>
+    <message>
+        <location filename="../../gui/wind_page.py" line="653"/>
+        <source>no favoured hour</source>
+        <translation>aucune heure favorable</translation>
     </message>
 </context>
 <context>
@@ -4758,6 +4803,21 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <source>To tell someone where you are, with the coordinates: an address as the crow flies, not the way to come. Source: {}.</source>
         <translation>Pour dire où vous êtes, avec les coordonnées : une adresse à vol d&apos;oiseau, pas le chemin pour venir. Source : {}.</translation>
     </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="674"/>
+        <source>asking…</source>
+        <translation>demande en cours…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="678"/>
+        <source>to do again</source>
+        <translation>à refaire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/verification_page.py" line="679"/>
+        <source>to do</source>
+        <translation>à faire</translation>
+    </message>
 </context>
 <context>
     <name>PointPicker</name>
@@ -5053,6 +5113,66 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/zone_page.py" line="403"/>
         <source>No place chosen</source>
         <translation>Aucun lieu choisi</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="464"/>
+        <source>{}, to do again</source>
+        <translation>{}, à refaire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="485"/>
+        <source>{} urgent</source>
+        <translation>{} en urgence</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="488"/>
+        <source>{} to ask</source>
+        <translation>{} à demander</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="490"/>
+        <source>{} pending</source>
+        <translation>{} en attente</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="491"/>
+        <source>none pending</source>
+        <translation>aucune en attente</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="501"/>
+        <source>not set</source>
+        <translation>pas définie</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="502"/>
+        <source>{:.0f} m</source>
+        <translation>{:.0f} m</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="504"/>
+        <source>asking…</source>
+        <translation>demande en cours…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="513"/>
+        <source>{}, search failed</source>
+        <translation>{}, recherche échouée</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="514"/>
+        <source>The search failed: {}</source>
+        <translation>La recherche a échoué : {}</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="516"/>
+        <source>{}, to search</source>
+        <translation>{}, à rechercher</translation>
+    </message>
+    <message>
+        <location filename="../../gui/zone_page.py" line="517"/>
+        <source>{}, nothing crosses it</source>
+        <translation>{}, rien ne la traverse</translation>
     </message>
 </context>
 <context>
@@ -5414,6 +5534,36 @@ Le rectangle gardé dans la mission ; ce dont il vient n&apos;est plus affiché<
         <location filename="../../gui/profile_page.py" line="1117"/>
         <source>The surface model covers {} % of the path only: buildings and trees are not known on the rest.</source>
         <translation>Le modèle de surface ne couvre que {} % du trajet : bâtiments et arbres ne sont pas connus sur le reste.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="871"/>
+        <source>asking…</source>
+        <translation>demande en cours…</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="873"/>
+        <source>no flight path</source>
+        <translation>pas de trajet</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="875"/>
+        <source>to compute</source>
+        <translation>à calculer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="877"/>
+        <source>to compute again</source>
+        <translation>à recalculer</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="881"/>
+        <source>to read</source>
+        <translation>à lire</translation>
+    </message>
+    <message>
+        <location filename="../../gui/profile_page.py" line="884"/>
+        <source>computed</source>
+        <translation>calculé</translation>
     </message>
 </context>
 <context>
@@ -8230,6 +8380,49 @@ Vos collègues risquent de ne pas le trouver. Le copier aussi dans cette bibliot
         <location filename="../../gui/place_dialog.py" line="268"/>
         <source>group of communes</source>
         <translation>intercommunalité</translation>
+    </message>
+</context>
+<context>
+    <name>MissionStatus</name>
+    <message>
+        <location filename="../../gui/mission_status.py" line="139"/>
+        <source>Check everything</source>
+        <translation>Tout vérifier</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_status.py" line="144"/>
+        <source>Checks</source>
+        <translation>Vérifications</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_status.py" line="145"/>
+        <source>Weather</source>
+        <translation>Météo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_status.py" line="146"/>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_status.py" line="147"/>
+        <source>Procedures</source>
+        <translation>Démarches</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_status.py" line="148"/>
+        <source>Exclusion</source>
+        <translation>Exclusion</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_status.py" line="149"/>
+        <source>Offline</source>
+        <translation>Hors ligne</translation>
+    </message>
+    <message>
+        <location filename="../../gui/mission_status.py" line="178"/>
+        <source>Checking everything…</source>
+        <translation>Vérification en cours…</translation>
     </message>
 </context>
 </TS>

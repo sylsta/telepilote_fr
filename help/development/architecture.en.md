@@ -80,6 +80,7 @@ Telepilot_FR/
 │   │                     the zone under the click) and on a layer
 │   ├── first_steps.py    the First steps window, and the line of the Mission
 │   │                     tab when a drone or a pilot is missing
+│   ├── mission_status.py  "Check everything", and where each part stands
 │   ├── mission_summary.py  the choices of a mission folded, in a few words
 │   ├── drones_tab.py     the Team tab: Pilots, Drones, Flight log
 │   ├── drones_page.py    the drone inventory (list, details, actions)

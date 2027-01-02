@@ -7,7 +7,6 @@ are folded, so that the sections below have the height of the panel::
 
     ▸ Mission [January orthophoto ▾]  [Save] [⋯]
     Hortus vineyards · 2027-01-03 · A2 · Mapping · Camille Martin
-    Checked on 2027-01-01: ⚠ Constraint
     ⚠ Town hall informed: to ask by 2027-01-02 (1 day left)
 
 Folding never hides what needs a look: the last lines, in orange, are the
@@ -26,7 +25,7 @@ from Telepilot_FR.toolbelt.compat import qenum
 
 
 class MissionSummary(QWidget):
-    """What is chosen, the last checks, then the warnings."""
+    """What is chosen, then the warnings."""
 
     #: A click on it: unfold the choices.
     clicked = pyqtSignal()
@@ -43,19 +42,16 @@ class MissionSummary(QWidget):
         layout.addWidget(self.choices_label)
         layout.addWidget(self.alerts_label)
 
-    def show_flight(self, place: str, others: list[str], checked: str, alerts) -> None:
+    def show_flight(self, place: str, others: list[str], alerts) -> None:
         """
         :param place: the place, in bold.
         :param others: the day, the category, the drone and the pilot, those
             that are chosen.
-        :param checked: the last checks of the mission, "" for none to tell.
         :param alerts: the warnings, each starting with its mark.
         """
         text = " · ".join(
             [f"<b>{html.escape(place)}</b>", *(html.escape(part) for part in others)]
         )
-        if checked:
-            text += f"<br>{html.escape(checked)}"
         self.choices_label.setText(text)
         self.choices_label.setToolTip(self.tr("Click to change the flight"))
         self.alerts_label.setStyleSheet(

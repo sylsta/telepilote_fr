@@ -244,6 +244,8 @@ class TelepiloteFrPlugin:
         self.zone_page.checks.logFlightRequested.connect(self._log_flight)
         # Checks of a flight zone: kept as its last checks.
         self.zone_page.checks.zoneChecked.connect(self.zones_page.record_checks)
+        # What crosses its third-party exclusion, searched by "Check everything".
+        self.zone_page.crossingFound.connect(self.zones_page.record_crossing)
         # The flight zones offered as places of the mission, and "Use" of the
         # Flight zones tab.
         self.zones_page.zonesChanged.connect(self._zones_changed)

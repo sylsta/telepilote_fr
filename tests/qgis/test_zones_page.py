@@ -147,6 +147,32 @@ def test_take_offs_and_outline(qgis_app, personal_root, project, canvas):
         destroy(page)
 
 
+def test_what_crosses_the_exclusion_searched_elsewhere(
+    qgis_app, personal_root, project, canvas
+):
+    """By "Check everything" of the Mission tab: kept with the zone, unless its
+    rings changed meanwhile."""
+    page = _page(project, canvas)
+    try:
+        page.create(SQUARE, [], "drawn")
+        zone = page.selected_zone().copy()
+        zone.exclusion = exclusion.plan("A3", None, 60)
+        _zone, library, _entry = page._selected()
+        page.refresh(page._save(zone, library))
+        searched = page.selected_zone().exclusion
+        assert page.record_crossing("unknown", searched, Crossing()) is None
+        found = Crossing(paths=[{"name": "GR 60", "nature": "Sentier", "count": 1}])
+        assert page.record_crossing(zone.id, searched, found) is not None
+        kept = page.selected_zone().exclusion.crossing
+        assert [path["name"] for path in kept.paths] == ["GR 60"]
+        other = exclusion.plan("A3", None, 60, margin_m=20)
+        assert page.record_crossing(zone.id, other, Crossing()) is None
+        assert page.selected_zone().exclusion.crossing.paths
+    finally:
+        page.shutdown()
+        destroy(page)
+
+
 def test_outline_editor(qgis_app, personal_root, project, canvas):
     page = _page(project, canvas)
     try:

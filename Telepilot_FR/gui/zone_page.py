@@ -9,6 +9,9 @@ Layout (narrow panel)::
     Place [Drawn rectangle ▾] [Draw]                       outlined on
     Day   [21/12/2026]  Category [A3 ▾]                    the map
     Drone [Mavic 3E ▾]  Pilot    [Sylvain Théry ▾]
+    [                Check everything                ]
+    ⚠ Checks: Constraint        ✓ Weather: 09:00–12:00    (gui/mission_status.py)
+    – Profile: to compute       – Offline: not prepared
     [Prepare in FlyPath |▾]            actions of other plugins, if any
     ┌ Checks ┬ Field ┬ Profile ┬ Weather ┐
     │ (gui/verification_page.py, gui/wind_page.py,         │
@@ -38,7 +41,9 @@ the pilot of the flight (gui/mission_header.py). The sections below use them:
 
 This last section takes a square around a point. Each section keeps its own
 button, because each asks other services: nothing is asked when the place
-changes.
+changes. **Check everything** (:meth:`ZonePage.check_all`) clicks them all: the
+checks, the forecast, the profile, and what crosses the third-party exclusion.
+What takes time and room, the layers and the data for the field, is not in it.
 """
 
 from __future__ import annotations
@@ -47,11 +52,12 @@ import html
 from datetime import date
 
 from qgis.core import QgsCoordinateReferenceSystem, QgsRectangle
-from qgis.PyQt.QtCore import QDate, Qt, pyqtSignal
+from qgis.PyQt.QtCore import QDate, Qt, QTimer, pyqtSignal
 from qgis.PyQt.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 
 from Telepilot_FR.core import offline, profile, verification, zone_plan
 from Telepilot_FR.core.flight import Flight, from_mission
+from Telepilot_FR.core.item import now_iso
 from Telepilot_FR.core.mission import (
     AREA,
     FROM_FLYPATH,
@@ -64,15 +70,24 @@ from Telepilot_FR.core.mission import (
     procedure_steps,
 )
 from Telepilot_FR.core.mission_actions import MissionContext
-from Telepilot_FR.gui import messages, style
+from Telepilot_FR.gui import messages, style, zone_map
 from Telepilot_FR.gui.area_picker import AreaPicker, PlacePoint
 from Telepilot_FR.gui.download_page import DownloadPage
+from Telepilot_FR.gui.exclusion_dialog import crossing_runner as run_crossing
 from Telepilot_FR.gui.exclusion_dialog import sheet_part as exclusion_sheet_part
 from Telepilot_FR.gui.field_page import FieldPage
 from Telepilot_FR.gui.first_steps import SetupReminder
 from Telepilot_FR.gui.mission_actions_row import MissionActionsRow
 from Telepilot_FR.gui.mission_bar import Choices, MissionBar, short_place
 from Telepilot_FR.gui.mission_header import MissionHeader
+from Telepilot_FR.gui.mission_status import (
+    ALERT,
+    BUSY,
+    DONE,
+    TODO,
+    MissionStatus,
+    State,
+)
 from Telepilot_FR.gui.mission_summary import MissionSummary
 from Telepilot_FR.gui.obstacle_block import ObstacleBlock
 from Telepilot_FR.gui.offline_page import OfflinePage
@@ -91,6 +106,9 @@ class ZonePage(QWidget):
     proceduresRequested = pyqtSignal(object)  # noqa: N815 - Qt naming
     #: Open the third-party exclusion of this flight zone.
     exclusionRequested = pyqtSignal(object)  # noqa: N815 - Qt naming
+    #: What crosses the third-party exclusion of a flight zone was searched: its
+    #: identifier, its exclusion and what was found.
+    crossingFound = pyqtSignal(str, object, object)  # noqa: N815 - Qt naming
 
     def __init__(
         self,
@@ -106,6 +124,7 @@ class ZonePage(QWidget):
         pilots=None,
         flights=None,
         obstacle_runner=None,
+        crossing_runner=None,
     ):
         """
         :param task_manager: where the downloads run (QGIS's task manager
@@ -118,8 +137,14 @@ class ZonePage(QWidget):
         :param pilots: the pilots offered (MissionHeader; tests).
         :param flights: the flights logged (MissionBar; tests).
         :param obstacle_runner: runner of the tallest obstacle (tests).
+        :param crossing_runner: ``runner(outline, on_done)`` of what crosses
+            the third-party exclusion (gui/exclusion_dialog.py; tests).
         """
         super().__init__(parent)
+        self._run_crossing = crossing_runner or run_crossing
+        self._crossing_zone = ""  # the zone whose perimeter is searched now
+        self._crossing_error: tuple[str, str] = ("", "")  # (zone, reason)
+        self._closed = False
         self.picker = AreaPicker(
             canvas=canvas,
             project=project,
@@ -269,6 +294,9 @@ class ZonePage(QWidget):
         choices.addWidget(self.procedures_label)
         choices.addWidget(self.exclusion_label)
         layout.addWidget(self.choices_box)
+        # Shown folded or not: it is what the header is read for.
+        self.status = MissionStatus()
+        layout.addWidget(self.status)
         layout.addWidget(self.actions_row)
         layout.addWidget(self.sections, 1)
         self.sections.currentChanged.connect(lambda *_: self._section_changed())
@@ -318,6 +346,173 @@ class ZonePage(QWidget):
         self.missions.opened.connect(lambda: self._fold_as_usual())
         self.missions.stateChanged.connect(lambda: self._mission_written())
         self.set_folded(False)
+        # Many things change what the line of the states says, often together: it
+        # is written once, when they are done.
+        self._status_timer = QTimer(self)
+        self._status_timer.setSingleShot(True)
+        self._status_timer.setInterval(0)
+        self._status_timer.timeout.connect(lambda: self.show_status())
+        for changed in (
+            self.checks.stateChanged,
+            self.wind.stateChanged,
+            self.profile.stateChanged,
+            self.picker.changed,
+            self.header.changed,
+            self.header.dayChanged,
+            self.missions.stateChanged,
+        ):
+            changed.connect(lambda *_: self._status_timer.start())
+        self.offline.areasChanged.connect(lambda: self._status_timer.start())
+        self.status.checkRequested.connect(lambda: self.check_all())
+        self.status.opened.connect(self.open_part)
+        self.show_status()
+
+    # ------------------------------------------------------------------
+    # Check everything, and where each part stands (gui/mission_status.py)
+    # ------------------------------------------------------------------
+    def check_all(self) -> list[str]:
+        """Ask at once what the services know of the flight: the checks, the
+        forecast, the profile of the FlyPath mission and what crosses the
+        third-party exclusion. What is already there and still holds is not
+        asked again, but the checks are.
+
+        :return: the parts asked.
+        """
+        asked = []
+        if self.checks.check():
+            asked.append("checks")
+        # The free service has fair-use limits: a forecast of this hour holds.
+        if (
+            self.wind.reaches(self.header.day())
+            and not self.wind.is_current(hours=1)
+            and self.wind.refresh()
+        ):
+            asked.append("weather")
+        if self.profile.compute():
+            asked.append("profile")
+        if self.search_crossing():
+            asked.append("exclusion")
+        self.show_status()
+        return asked
+
+    def search_crossing(self) -> bool:
+        """Search what crosses the third-party exclusion of the flight zone, if it
+        was not searched for its rings yet; the Flight zones tab keeps it."""
+        zone = self.picker.zone()
+        if (
+            zone is None
+            or not zone.has_outline
+            or zone.exclusion is None
+            or zone.exclusion.crossing is not None
+            or self._crossing_zone
+        ):
+            return False
+        outline = zone_map.exclusion_outer(zone, self.picker.project())
+        if not outline:
+            return False
+        plan = zone.exclusion
+        self._crossing_zone = zone.id
+        self._crossing_error = ("", "")
+
+        def done(found, error):
+            if self._closed:
+                return
+            self._crossing_zone = ""
+            if found is None:
+                self._crossing_error = (zone.id, error or "?")
+            else:
+                found.date = now_iso()
+                self.crossingFound.emit(zone.id, plan, found)
+            self._status_timer.start()
+
+        self._run_crossing(outline, done)
+        return True
+
+    def open_part(self, key: str) -> None:
+        """A part of the line of the states clicked."""
+        zone = self.picker.zone()
+        if key == "procedures":
+            self.proceduresRequested.emit(zone)
+        elif key == "exclusion":
+            self.exclusionRequested.emit(zone)
+        elif key == "offline":
+            self.show_section("field")
+            self.field.show_page(self.offline)
+        else:
+            self.show_section(key)
+
+    def show_status(self) -> None:
+        """Write where each part of the preparation stands."""
+        self.status.show_states(
+            {
+                "checks": self._checks_state(),
+                "weather": self.wind.flight_state(),
+                "profile": self.profile.flight_state(),
+                "procedures": self._procedures_state(),
+                "exclusion": self._exclusion_state(),
+                "offline": self.offline.flight_state(),
+            }
+        )
+
+    def _checks_state(self) -> State:
+        """The checks made since the mission is open, or the last ones it
+        keeps."""
+        state = self.checks.flight_state()
+        if state.kind == TODO and self.missions.checked:
+            return State(
+                TODO,
+                self.tr("{}, to do again").format(self.missions.checked_short()),
+                self.missions.checks_text,
+            )
+        return state
+
+    def _procedures_state(self) -> State | None:
+        """The procedures of the flight zone still open for the day."""
+        zone = self.picker.zone()
+        if zone is None:
+            return None
+        today = date.today()
+        steps = [
+            step
+            for step in procedure_steps(zone, self.header.day(), today)
+            if step.state != zone_plan.DONE
+        ]
+        tip = "\n".join(messages.plan_line(step, today) for step in steps)
+        urgent = [s for s in steps if s.state in self.URGENT]
+        to_ask = [s for s in steps if s.state in (zone_plan.OPEN, zone_plan.TO_DO)]
+        if urgent:
+            return State(ALERT, self.tr("{} urgent").format(len(urgent)), tip)
+        if to_ask:
+            return State(TODO, self.tr("{} to ask").format(len(to_ask)), tip)
+        if steps:
+            return State(TODO, self.tr("{} pending").format(len(steps)), tip)
+        return State(DONE, self.tr("none pending"))
+
+    def _exclusion_state(self) -> State | None:
+        """The third-party exclusion of the flight zone, for this flight."""
+        zone = self.picker.zone()
+        if zone is None or not zone.has_outline:
+            return None
+        tip = "\n".join(self.exclusion_lines(zone))
+        plan = zone.exclusion
+        if plan is None:
+            return State(TODO, self.tr("not set"), tip)
+        width = self.tr("{:.0f} m").format(plan.total_m())
+        if self._crossing_zone == zone.id:
+            return State(BUSY, self.tr("asking…"), tip)
+        issues = [short for short, _text in self._exclusion_issues(zone)]
+        if issues:
+            return State(ALERT, f"{width}, {issues[0]}", tip)
+        if plan.crossing is None:
+            failed, reason = self._crossing_error
+            if failed == zone.id:
+                return State(
+                    ALERT,
+                    self.tr("{}, search failed").format(width),
+                    self.tr("The search failed: {}").format(reason),
+                )
+            return State(TODO, self.tr("{}, to search").format(width), tip)
+        return State(DONE, self.tr("{}, nothing crosses it").format(width), tip)
 
     # ------------------------------------------------------------------
     # The choices folded (gui/mission_summary.py)
@@ -370,11 +565,10 @@ class ZonePage(QWidget):
         found += [f"⚠ {issue}" for issue in self.header.issues()]
         zone = self.picker.zone()
         if zone is not None:
-            urgent = (zone_plan.LATE, zone_plan.ENDS, zone_plan.DUE)
             found += [
                 messages.plan_line(step, today)
                 for step in procedure_steps(zone, self.header.day(), today)
-                if step.state in urgent
+                if step.state in self.URGENT
             ]
             if zone.has_outline and zone.exclusion is not None:
                 issues = [short for short, _text in self._exclusion_issues(zone)]
@@ -403,7 +597,6 @@ class ZonePage(QWidget):
         self.summary.show_flight(
             short_place(place) if place is not None else self.tr("No place chosen"),
             [part for part in others if part],
-            self.missions.checked,
             self.alerts(),
         )
 
@@ -645,18 +838,21 @@ class ZonePage(QWidget):
 
     def show_procedures(self) -> None:
         """The procedures the flight zone still needs for the day chosen: the
-        most urgent one, all of them in the tooltip. Also refreshes the line of
-        its third-party exclusion."""
+        most urgent one, all of them in the tooltip; shown when it cannot wait,
+        the line of the states says the others. Also refreshes the line of its
+        third-party exclusion."""
         self.show_exclusion()
         zone = self.picker.zone()
         today = date.today()
-        lines = []
+        lines, urgent = [], False
         if zone is not None:
-            lines = [
-                messages.plan_line(step, today)
+            steps = [
+                step
                 for step in procedure_steps(zone, self.header.day(), today)
                 if step.state != zone_plan.DONE
             ]
+            lines = [messages.plan_line(step, today) for step in steps]
+            urgent = any(step.state in self.URGENT for step in steps)
         text = ""
         if lines:
             text = html.escape(lines[0])
@@ -665,7 +861,7 @@ class ZonePage(QWidget):
             text += f' <a href="procedures">{html.escape(self.tr("Procedures…"))}</a>'
         self.procedures_label.setText(text)
         self.procedures_label.setToolTip(style.tooltip("\n".join(lines)))
-        self.procedures_label.setVisible(bool(lines))
+        self.procedures_label.setVisible(urgent)
         self._show_summary()
 
     def exclusion_lines(self, zone) -> list[str]:
@@ -749,11 +945,11 @@ class ZonePage(QWidget):
 
     def show_exclusion(self) -> None:
         """The third-party exclusion of a zone with an outline: one line, and a
-        second one for what is to look at; whole in the tooltip."""
+        second one for what is to look at; whole in the tooltip. Shown when the
+        flight differs from it; otherwise the line of the states is enough."""
         zone = self.picker.zone()
-        shown = zone is not None and zone.has_outline
-        self.exclusion_label.setVisible(shown)
-        if not shown:
+        if zone is None or not zone.has_outline:
+            self.exclusion_label.hide()
             self.exclusion_label.setText("")
             return
         plan = zone.exclusion
@@ -786,6 +982,9 @@ class ZonePage(QWidget):
                     )
                 )
         self.exclusion_label.setText("<br>".join(parts))
+        self.exclusion_label.setVisible(
+            plan is not None and bool(self._exclusion_issues(zone))
+        )
         self.exclusion_label.setToolTip(style.tooltip("\n".join(lines)))
 
     def _exclusion_link(self, link: str) -> None:
@@ -795,6 +994,9 @@ class ZonePage(QWidget):
             self.header.take_perimeter(zone.exclusion)
         else:
             self.exclusionRequested.emit(zone)
+
+    #: Procedures that cannot wait: late, or close to their last day.
+    URGENT = (zone_plan.LATE, zone_plan.ENDS, zone_plan.DUE)
 
     #: Names of the sections for the other plugins (api ``show_mission``), in
     #: the order of the tabs.
@@ -847,6 +1049,9 @@ class ZonePage(QWidget):
             self.header.refresh()
             self._show_summary()
         self.actions_row.refresh()
+        # A mission planned in FlyPath since, or removed.
+        self.profile.read_mission()
+        self._status_timer.start()
         self._section_changed()
         self.picker.set_outline_visible(True)
 
@@ -878,6 +1083,7 @@ class ZonePage(QWidget):
     def shutdown(self) -> None:
         """The plugin is unloaded: downloads cancelled, outline and drawing
         tool off the map."""
+        self._closed = True
         self.missions.shutdown()
         self.obstacles.shutdown()
         self.offline.shutdown()

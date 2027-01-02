@@ -44,7 +44,15 @@ from qgis.core import (
     QgsRasterLayer,
     QgsTask,
 )
-from qgis.PyQt.QtCore import QCoreApplication, QPointF, QRectF, QSize, Qt, QTimer
+from qgis.PyQt.QtCore import (
+    QCoreApplication,
+    QPointF,
+    QRectF,
+    QSize,
+    Qt,
+    QTimer,
+    pyqtSignal,
+)
 from qgis.PyQt.QtGui import (
     QBrush,
     QColor,
@@ -71,6 +79,7 @@ from Telepilot_FR.core import flypath, lidar, obstacle_height, profile
 from Telepilot_FR.gui import messages, style
 from Telepilot_FR.gui import offline as offline_gui
 from Telepilot_FR.gui.list_view import text_flags
+from Telepilot_FR.gui.mission_status import ALERT, BUSY, DONE, TODO, State
 from Telepilot_FR.gui.verification_page import json_get
 from Telepilot_FR.toolbelt import preferences
 from Telepilot_FR.toolbelt.compat import qenum
@@ -642,6 +651,9 @@ class ProfileChart(QWidget):
 class ProfilePage(QWidget):
     """The profile of a flight of the FlyPath mission."""
 
+    #: What :meth:`flight_state` says may have changed.
+    stateChanged = pyqtSignal()  # noqa: N815 - Qt signal naming
+
     def __init__(
         self,
         parent=None,
@@ -851,6 +863,25 @@ class ProfilePage(QWidget):
             )
         self.warning_label.setText("\n".join(warnings))
         self.warning_label.setVisible(bool(warnings))
+        self.stateChanged.emit()
+
+    def flight_state(self) -> State:
+        """Where the profile of the FlyPath mission stands, in a few words."""
+        if self._busy:
+            return State(BUSY, self.tr("asking…"))
+        if self.flight() is None:
+            return State(TODO, self.tr("no flight path"), self._no_flight_text())
+        if self.profile is None:
+            return State(TODO, self.tr("to compute"))
+        if self.is_stale():
+            return State(TODO, self.tr("to compute again"), self.warning_label.text())
+        if self._warnings or self.profile.errors:
+            return State(
+                ALERT,
+                self.tr("to read"),
+                "\n".join([*self._warnings, self.status_label.text()]).strip(),
+            )
+        return State(DONE, self.tr("computed"), self.summary_label.text())
 
     def _no_flight_text(self) -> str:
         """Why there is nothing to compute. With a flight zone chosen above,

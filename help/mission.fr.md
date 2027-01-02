@@ -14,8 +14,9 @@ servent :
   pas le lieu choisi) ;
 - **Météo** : la [prévision](weather.md) heure par heure et les cartes.
 
-Changer un choix ne déclenche aucune requête : chaque section a son bouton,
-car chacune interroge d'autres services.
+Changer un choix ne déclenche aucune requête. **[Tout
+vérifier](#tout-verifier)** interroge tout d'un seul clic ; chaque section garde
+aussi son propre bouton.
 
 Tant qu'aucun drone ou aucun télépilote n'est enregistré, une ligne en haut
 de l'onglet le dit, avec le bouton pour l'ajouter ([Premiers
@@ -23,6 +24,39 @@ pas](installation.md#premiers-pas)).
 
 Un vol préparé peut être [enregistré](#enregistrer-une-mission) comme une
 **mission**, retrouvée plus tard et partagée avec l'équipe.
+
+## Tout vérifier
+
+Sous les choix, **Tout vérifier** demande d'un seul clic :
+
+- les [vérifications](verification.md) du lieu ;
+- la [prévision](weather.md), si le jour est à sa portée et si celle qui est
+  affichée a plus d'une heure, ou vient d'un autre lieu ;
+- le [profil](profile.md), si FlyPath affiche une mission ;
+- [ce qui traverse l'exclusion des tiers](zones.md#exclusion-des-tiers) de la zone de
+  vol, si ce n'est pas déjà fait ; le résultat est gardé avec la zone.
+
+Les couches hors ligne et les données à garder n'en font pas partie : elles prennent
+du temps et de la place, c'est à vous de les choisir.
+
+En dessous, quelques mots disent où en est chaque élément. Un clic l'ouvre, et
+l'infobulle donne le détail.
+
+| Signe | Signification |
+| --- | --- |
+| – | à faire, à refaire (le lieu, le jour ou le trajet a changé), ou en attente |
+| … | demande en cours |
+| ✓ | fait, rien de particulier à signaler |
+| ⚠ | à lire |
+
+Pour les **vérifications**, le signe est celui du résultat le plus grave (⛔, ⚠, ?,
+🛈 ou ○). Pour une mission rouverte, ce sont les dernières, avec leur date et « à
+refaire ». La **météo** donne les heures favorables du jour. Les **démarches** et
+l'**exclusion** n'apparaissent que pour une zone de vol.
+
+!!! warning "Un état, pas une autorisation"
+    Aucun de ces signes ne dit que le vol est autorisé : ils disent ce qui a été
+    demandé, et ce qu'il reste à lire.
 
 ## Enregistrer une mission
 
@@ -62,8 +96,8 @@ dans le carnet).
 ### Plus de place pour les sections
 
 La flèche à gauche de la liste replie les choix (lieu, jour, catégorie, drone,
-télépilote) : une ligne les résume, avec les dernières vérifications de la
-mission, et les vérifications, le profil ou la météo en dessous prennent la
+télépilote) : une ligne les résume. **Tout vérifier** et l'état de chaque élément
+restent visibles, et les vérifications, le profil ou la météo en dessous prennent la
 hauteur du panneau. Cliquez sur la flèche ou sur cette ligne pour changer quelque
 chose.
 
@@ -117,10 +151,10 @@ toute l'équipe la lit.
 
 Les [démarches](zones.md#demarches-et-echeances) restent dans la zone de vol,
 car une même autorisation couvre souvent plusieurs sorties. Quand le lieu est
-une zone de vol, la plus urgente de celles qui ne sont pas terminées est
-écrite sous les choix (toutes au survol), avec sa date limite comptée depuis
-le **jour** de l'onglet.
-**Démarches…** les ouvre dans l'onglet Zones de vol.
+une zone de vol, [l'état](#tout-verifier) dit combien ne sont pas terminées (toutes au
+survol) ; un clic les ouvre dans l'onglet Zones de vol. Celle qui ne peut pas
+attendre, en retard ou à demander bientôt, est aussi écrite sous les choix, avec sa
+date limite comptée depuis le **jour** de l'onglet.
 
 ### Avec d'autres extensions
 
